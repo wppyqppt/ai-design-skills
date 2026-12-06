@@ -35,6 +35,7 @@ An end-to-end visual production hub uniting **multi-dimensional asset retrieval*
   - [slide_deck_master.html](./templates/slide_deck_master.html) — 16:9 deck (Cover / Two-Column Comparison / Core Metrics).
   - [motion_showreel_master.html](./templates/motion_showreel_master.html) — Deterministic `window.renderAt(t)` + `window.TIMELINE_SPEC` code-animation showreel.
 - **CLI Toolchain (`scripts/`)**:
+  - [generate_brand.py](./scripts/generate_brand.py) — Synthesize full WCAG-verified Brand Design Token JSON + HTML preview from `--hex` or `--from-image`.
   - [ingest_assets.py](./scripts/ingest_assets.py) — Incremental MD5 local + GitHub + FFmpeg video-frame ingestion & visual feature extraction.
   - [query_assets.py](./scripts/query_assets.py) — Bilingual FTS5 + CIE Lab ΔE + safe-zone retrieval CLI (`bg` / `icon` / `illustration` / `svg` / `video` / `character_sheet` / `scene_design`; auto-bootstraps default DB on first run and outputs `template_zone_class` & `recommended_tier`).
   - [render_and_audit.py](./scripts/render_and_audit.py) — Single-pass static HTML/SVG Playwright renderer, DOM + blocking WCAG + Refactoring UI auditor, `--all-slides` multi-slide deck verifier, `@2x` PNG / vector PDF / multi-size exporter.
@@ -61,7 +62,7 @@ Before entering the 6-step state machine (per [style_anchors.md](./references/st
    - Rank copy into **Primary** (headline / hero KPI), **Secondary** (subheadline / visual proof), and **Tertiary** (eyebrow / metadata; labels as last resort).
    - Cap actions at **1 Primary CTA** per frame (AP-18).
 2. **Pick One Concrete Style Anchor** from [style_anchors.md](./references/style_anchors.md) (`linear-precision`, `apple-keynote`, `swiss-editorial`, `dieter-rams-braun`, `muji-aesop-quiet`, `kinetic-campaign`) and reject AI-slop defaults.
-3. **Bind Brand Tokens** (`brands/*.json` or synthesize a 9-shade HSL hue-rotated ramp) and lock canvas dimensions / multi-size matrix (`16:9` / `9:16` / `3:4`) or `TIMELINE_SPEC` duration & FPS.
+3. **Bind Brand Tokens** (`brands/*.json` or run `python3 "<SKILL_DIR>/scripts/generate_brand.py" --hex "#0D9488" --mode dark --name <brand>` / `--from-image ref.png --name <brand>` to synthesize a WCAG-verified brand pack) and lock canvas dimensions / multi-size matrix (`16:9` / `9:16` / `3:4`) or `TIMELINE_SPEC` duration & FPS.
 
 ### State 2: Federated Asset Retrieval (多通道联邦检索)
 Follow the 3-tier waterfall:
