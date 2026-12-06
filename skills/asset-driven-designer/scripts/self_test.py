@@ -166,6 +166,8 @@ def main() -> int:
             ("social_carousel_master.html", "1200x1600", "slide=1"),
             ("og_card_master.html", "1200x630", None),
             ("changelog_infographic.html", "1080x1920", None),
+            ("data_chart_infographic.html", "1920x1080", None),
+            ("architecture_diagram_master.html", "1920x1080", None),
         ]
 
         def check_static_templates() -> str:
@@ -188,7 +190,7 @@ def main() -> int:
                 checked += 1
             return f"{checked}/{len(static_cases)} static template views PASS (0 errors)"
 
-        results.append(run_check("4. Static Templates Audit (x9)", check_static_templates))
+        results.append(run_check("4. Static Templates Audit (x11)", check_static_templates))
 
         # ------------------------------------------------------------------
         # 5. Brand Switch + Multi-Size Export (16:9 & 9:16)
@@ -287,6 +289,47 @@ def main() -> int:
             return f"brand_vars={d['css_variable_count']} WCAG=PASS, sfx_wav={sfx_wav.stat().st_size // 1024}KB"
 
         results.append(run_check("8. Brand Gen & SFX Synth", check_brand_and_sfx))
+
+        # ------------------------------------------------------------------
+        # 9. Auto-Fix Self-Healing (M10) & Editable PPTX Export (M11)
+        # ------------------------------------------------------------------
+        def check_autofix_and_pptx() -> str:
+            broken = tmp_dir / "broken_selftest.html"
+            healed = tmp_dir / "healed_selftest.html"
+            broken.write_text(
+                """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>
+                * { box-sizing: border-box; margin: 0; padding: 0; }
+                body { width: 1280px; height: 720px; background: #070B14; font-family: sans-serif; position: relative; overflow: hidden; }
+                .t1 { position: absolute; left: 6px; top: 6px; color: #1E293B; font-size: 40px; line-height: 1.9; font-weight: 700; }
+                .t2 { position: absolute; left: 120px; top: 200px; width: 180px; white-space: nowrap; color: #F8FAFC; font-size: 26px; overflow: hidden; }
+                </style></head><body>
+                  <h1 class="t1">边缘低对比标题</h1>
+                  <div class="t2">这是一段故意横向溢出的超长单行文本测试</div>
+                </body></html>""",
+                encoding="utf-8",
+            )
+            rc, out, err = run_cli([
+                sys.executable, str(SCRIPTS_DIR / "render_and_audit.py"),
+                str(broken), "--size", "1280x720", "--scale", "1",
+                "--auto-fix", "--max-fix-rounds", "4", "--fixed-html-out", str(healed),
+            ], timeout=90)
+            assert rc == 0, f"Auto-Fix crashed: {err}"
+            af_rep = json.loads(out)
+            assert af_rep["overall_status"] == "PASS" and af_rep["total_errors"] == 0, f"Auto-Fix did not heal: {af_rep}"
+            assert af_rep["runs"][0]["auto_fix"]["healed"] is True and healed.exists(), "Auto-Fix trace invalid"
+
+            pptx_out = tmp_dir / "selftest_deck.pptx"
+            rc2, out2, err2 = run_cli([
+                sys.executable, str(SCRIPTS_DIR / "export_pptx.py"),
+                str(TEMPLATES_DIR / "slide_deck_master.html"),
+                "--out", str(pptx_out),
+            ], timeout=90)
+            assert rc2 == 0, f"export_pptx.py failed: {err2}"
+            p_rep = json.loads(out2)
+            assert p_rep["slides_exported"] == 3 and p_rep["total_editable_textboxes"] >= 30 and pptx_out.exists(), f"PPTX invalid: {p_rep}"
+            return f"auto_fix={af_rep['runs'][0]['auto_fix']['initial_errors']}->0, pptx=3 slides/{p_rep['total_editable_textboxes']} textboxes"
+
+        results.append(run_check("9. Auto-Fix & Editable PPTX", check_autofix_and_pptx))
 
     # ----------------------------------------------------------------------
     # Summary Table

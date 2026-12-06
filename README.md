@@ -5,7 +5,7 @@
 
 面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**双模式可视化 Web Studio**。
 
-- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 8 套母版换肤、改字、9 秒动效时间轴、SRT 口播对齐、96 变量色阶浏览与实时 DOM 质检）
+- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 10 套母版换肤、改字、9 秒动效时间轴、SRT 口播对齐、96 变量色阶浏览与实时 DOM 质检）
 - 🖥️ **本地全功能 Web Studio**：运行 `ads studio`（或 `python3 web_studio/server.py`）后访问 `http://127.0.0.1:8765`，自动解锁本地 SQLite 资产上传入库、3×3 安全区热力图检索、Playwright 像素级质检与 `@2x PNG / 矢量 PDF / MP4 / GIF` 一键导出。
 - 🔌 **统一 CLI (`ads`) + FastMCP Server**：安装 `pip install -e .` 即可直接使用 `ads` 命令行工具，或在 Claude Code / Cursor / Antigravity 中以标准 MCP 工具方式零脚本调用资产检索、品牌色阶合成、像素质检与动效渲染。
 
@@ -38,7 +38,7 @@
 |---|---|---|
 | **asset-driven-designer** *(旗舰全能)* | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | **全链路资产驱动视觉与代码动效中枢**：SQLite+FTS5 中英双语视觉资产库（40 套零版权内置底图/图标/插画 + Iconify 自动缓存 / K-Means 主色 / 3×3 九宫格安全区 / CIE Lab ΔE 色差）、96 变量 Design Tokens 自动合成器、8 套零外网依赖 HTML5 母版、Playwright DOM + 像素级底图对比度 + AP-19 防穿帮阻断质检、TTS 配音 + SRT 节拍对齐 + `-16dB` 音效自动混音。 |
 | **design-token-architect** *(轻量专精)* | [`skills/design-token-architect/`](./skills/design-token-architect/) | **品牌基因与 Design Token 架构师**：基于任意十六进制主色（`--hex`）或品牌参考图（`--from-image`）自动反推 Refactoring UI 96 变量中性色/语义色阶，执行 WCAG AA 自动微调并生成交互式色板预览。 |
-| **static-visual-studio** *(轻量专精)* | [`skills/static-visual-studio/`](./skills/static-visual-studio/) | **静态视觉与信息图工作台**：聚焦 7 套静态生产母版（海报 / 全屏主视觉合成 / Bento 看板 / PPT 演示 / 小红书 3:4 套图 / Open Graph 分享卡 / 更新日志长图），执行 DOM + 真实像素级背景采样对比度 + AP-19 图像越界质检，导出 `@2x` PNG 与矢量 PDF。 |
+| **static-visual-studio** *(轻量专精)* | [`skills/static-visual-studio/`](./skills/static-visual-studio/) | **静态视觉与信息图工作台**：聚焦 9 套静态生产母版（海报 / 全屏主视觉合成 / Bento 看板 / PPT 演示 / 小红书 3:4 套图 / Open Graph 分享卡 / 更新日志长图 / SVG 数据洞察看板 / 三层系统架构拓扑图），支持 `--auto-fix` 视觉质检自动自愈与 `@2x` PNG / 矢量 PDF / 原生可编辑 `.pptx` 导出。 |
 | **code-motion-director** *(轻量专精)* | [`skills/code-motion-director/`](./skills/code-motion-director/) | **代码级确定性动效与有声视频导演**：基于 `window.renderAt(t)` 与单一真相源 `window.TIMELINE_SPEC`，串联文本配音生成（`edge-tts` / macOS `say` / 自定义引擎）、SRT 呼吸停顿自动切镜、位级确定性校验、9 格 Contact Sheet 审片与 `-16dB` 录音室级克制 SFX 自动混音 MP4/GIF 导出。 |
 | **anime-2d-seedance** *(独立制片)* | [`skills/anime-2d-seedance/`](./skills/anime-2d-seedance/) | **日式 2D 动画制片技能（Seedance）**：TV 动画平涂三视图模板、GPT Image 去鱼鳞纹洗图 SOP、室外设定图解放构图 / 室内 Blender MCP 锁空间、尾部 5 秒视频续接、3–5 秒角色音色锚定、Seedance 6 段式分镜提示词、局部重抽与 UVR5 / SFX / MIDI+VST+Suno 后期流程。 |
 
@@ -48,9 +48,10 @@
 
 ### 1. 共享核心与双轨生产架构（`packages/design_core/` + `skills/asset-driven-designer/`）
 1. **Track A · 静态视觉设计**
-   - **7 套静态生产母版**：瑞士网格海报 (`poster_swiss_grid.html`)、全屏底图+自适应渐变遮罩毛玻璃舱 (`poster_hero_composite.html`)、12 列 Bento 看板 (`ui_bento_showcase.html`)、16:9 三版式演示文稿 (`slide_deck_master.html`)、小红书/IG 3:4 滑动套图 (`social_carousel_master.html`)、1200×630 Open Graph 分享卡 (`og_card_master.html`)、版本更新日志长图 (`changelog_infographic.html`)；
+   - **9 套静态生产母版**：瑞士网格海报 (`poster_swiss_grid.html`)、全屏底图+自适应渐变遮罩毛玻璃舱 (`poster_hero_composite.html`)、12 列 Bento 看板 (`ui_bento_showcase.html`)、16:9 三版式演示文稿 (`slide_deck_master.html`)、小红书/IG 3:4 滑动套图 (`social_carousel_master.html`)、1200×630 Open Graph 分享卡 (`og_card_master.html`)、版本更新日志长图 (`changelog_infographic.html`)、**SVG 数据洞察趋势与对比看板 (`data_chart_infographic.html`)**、**三层系统架构拓扑图 (`architecture_diagram_master.html`)**；
    - **40 套内置零版权资产 + Iconify 自动按需缓存**：14 张多主题几何底图、25 枚 `currentColor` SVG 图标、1 张矢量插画，且检索不到图标时支持 `--fetch-iconify` 自动拉取并落盘入库；
-   - **像素级阻断质检**：除破图、拉伸、溢出、6% 安全边距与 DOM WCAG 校验外，还对文字下方真实渲染像素采样计算局部亮度均值与方差（`PIXEL_LOW_CONTRAST` / `PIXEL_HIGH_VARIANCE_BG`），并阻断图像越界覆盖文字的 `AP19_IMAGE_BLEED` 穿帮。
+   - **像素级阻断质检 + `--auto-fix` 自动自愈闭环**：除破图、拉伸、溢出、6% 安全边距、真实像素对比度采样（`PIXEL_LOW_CONTRAST`）与 `AP19_IMAGE_BLEED` 检测外，开启 `--auto-fix` 后可多轮自动缩字、推入安全边距、补足毛玻璃护盾与防穿帮细边直至 0 Error；
+   - **HTML → 原生可编辑 `.pptx` 导出**：通过 `ads pptx` 或 `--export png,pdf,pptx` 按 Playwright 真实计算几何逐层重建原生可编辑文本框、圆角形状卡片、透明渐变遮罩与高清图元。
 2. **Track B · 代码级确定性动效视频（MP4 / GIF）**
    - 基于 `motion_showreel_master.html` 暴露的确定性 `window.renderAt(t)` 与单一真相源 `window.TIMELINE_SPEC`；
    - 支持 **纯文案一键生成口播 MP3 + 精确 SRT + TIMELINE_SPEC**（`ads voice`，支持 `edge-tts` / macOS `say` / 自定义命令行引擎）、`--srt` 呼吸停顿自动切镜（含 60ms 视觉提前量）、位级确定性双渲校验、9 格 Contact Sheet 预览先行，以及 `--mix-sfx` 自动合成并按 `-16dB` 柔和混入 `amix + alimiter` 防削波音轨导出 MP4 / GIF。
@@ -105,13 +106,14 @@ cp -R skills/anime-2d-seedance "$SKILLS_ROOT/"
 
 ## FastMCP Server 接入指南（Claude Code / Cursor / Antigravity）
 
-安装 `pip install -e .` 后，仓库提供基于官方 Python `mcp` SDK（`FastMCP`）的标准 stdio MCP Server，向 Agent 直接暴露 **5 个带完整 JSON Schema 的结构化设计工具**：
+安装 `pip install -e .` 后，仓库提供基于官方 Python `mcp` SDK（兼容 `mcp 2.x MCPServer` 与 `mcp 1.x FastMCP`）的标准 stdio MCP Server，向 Agent 直接暴露 **6 个带完整 JSON Schema 的结构化设计工具**：
 
 | MCP Tool | 能力说明 |
 |---|---|
 | `query_design_assets` | 多维资产检索（FTS5 关键词 + CIE Lab ΔE 色差 + 3×3 九宫格安全区 + Iconify 自动缓存） |
 | `generate_brand_tokens` | 基于 `--hex` 或 `--from-image` 自动合成 96 变量 WCAG AA 达标品牌 Token 与色板预览 |
-| `render_and_audit_static` | Playwright DOM + 像素级底图对比度 + AP-19 防穿帮阻断质检及 `@2x` PNG / 矢量 PDF 导出 |
+| `render_and_audit_static` | Playwright DOM + 像素级底图对比度 + AP-19 防穿帮质检、可选 `auto_fix=True` 多轮自愈及 `@2x` PNG / 矢量 PDF 导出 |
+| `export_editable_pptx` | 将 HTML/CSS 视觉稿或多页演示文稿按计算几何逐层导出为原生可编辑 PowerPoint (`.pptx`) |
 | `render_motion_preview` | 确定性 `renderAt(t)` 动效校验、9 格 Contact Sheet 审片及带 `-16dB` SFX 混音的 MP4/GIF 导出 |
 | `sync_srt_timeline` | 将纯文本 SRT 或 `.srt/.vtt/.json` 文件对齐为 `TIMELINE_SPEC` 分镜与克制 SFX 节拍表 |
 
@@ -157,9 +159,13 @@ ads query --query "tech hero" --type bg --ratio 16:9 \
 # 2. 基于主色或参考图一键合成 96 变量 WCAG AA 品牌 Token
 ads brand --hex "#0D9488" --mode dark --name emerald_saas
 
-# 3. 静态模板 DOM + 像素级质检 + @2x PNG / 矢量 PDF 导出
+# 3. 静态模板 DOM + 像素级质检 + --auto-fix 自动自愈 + @2x PNG / PDF / PPTX 导出
 ads audit skills/asset-driven-designer/templates/poster_hero_composite.html \
-  --size 1920x1080 --scale 2 --export png,pdf --strict --out-dir ./exports
+  --size 1920x1080 --scale 2 --auto-fix --export png,pdf --strict --out-dir ./exports
+
+# 3b. 一键将多页演示文稿或架构图导出为原生可编辑 .pptx
+ads pptx skills/asset-driven-designer/templates/slide_deck_master.html \
+  --brand editorial_minimal --out ./exports/deck.pptx
 
 # 4. 运行时一键换肤 + 16:9 / 9:16 / 3:4 多尺寸延展套图（或 --all-slides 逐页质检 PPT）
 ads audit skills/asset-driven-designer/templates/poster_swiss_grid.html \
@@ -176,7 +182,7 @@ ads motion skills/asset-driven-designer/templates/motion_showreel_master.html \
 # 7. 启动本地可视化 Web Studio（http://127.0.0.1:8765）
 ads studio
 
-# 8. 运行全量自动化回归测试（8/8 流水线质检 + 7/7 CLI & MCP 单元测试）
+# 8. 运行全量自动化回归测试（9/9 流水线自检 + 9/9 CLI & MCP 单元测试）
 ads test
 python3 tests/test_mcp_and_cli.py
 ```

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Architecture Diagram Master — Asset-Driven Designer</title>
+  <style>
+    :root {
+      --bg-canvas: #070B14;
+      --bg-surface: #0F172A;
+      --bg-elevated: #162038;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.42);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-on-accent: #030712;
+
+      --accent-primary: #38BDF8;
+      --accent-secondary: #818CF8;
+      --accent-tertiary: #2DD4BF;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+
+      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 9999px;
+      --shadow-card: 0 12px 26px rgba(2, 6, 23, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --safe-margin-x: 7%;
+      --safe-margin-y: 7.5%;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .canvas {
+      width: 100vw;
+      height: 100vh;
+      padding: var(--safe-margin-y) var(--safe-margin-x);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 22px;
+      background:
+        radial-gradient(circle at 86% 12%, var(--accent-soft), transparent 42%),
+        var(--bg-canvas);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .subtitle {
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 58ch;
+    }
+
+    .spec-strip {
+      display: flex;
+      gap: 12px;
+    }
+
+    .spec-pill {
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Architecture Stage: 3 Vertical Layers Connected by SVG Flow Arrows */
+    .arch-stage {
+      display: grid;
+      grid-template-columns: 1fr 56px 1.25fr 56px 1fr;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .lane {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+      min-height: 0;
+    }
+
+    .lane.core-lane {
+      border-color: var(--border-strong);
+    }
+
+    .lane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lane-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+    }
+
+    .lane-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .node-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .node {
+      flex: 1;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .node.highlight {
+      border-color: var(--border-strong);
+    }
+
+    .node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .node-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .node-proto {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-primary);
+      white-space: nowrap;
+    }
+
+    .node-desc {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .connector-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-primary);
+    }
+
+    .connector-col svg {
+      width: 56px;
+      height: 100%;
+      display: block;
+    }
+
+    /* Bottom Telemetry Bar */
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .tele-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tele-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .tele-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <header class="header">
+      <div class="header-left">
+        <span class="eyebrow" data-slot="eyebrow">SYSTEM TOPOLOGY // ARCHITECTURE BLUEPRINT</span>
+        <h1 class="headline" data-slot="headline">AI Design Skills 分层架构与自动化交付拓扑</h1>
+        <p class="subtitle" data-slot="subtitle">统一入口层、共享核心引擎与多模态交付层的完全解耦设计，支持命令行、MCP 协议与可视化工作台并行调度。</p>
+      </div>
+      <div class="spec-strip">
+        <span class="spec-pill" data-slot="spec-1">STDIO MCP v2</span>
+        <span class="spec-pill" data-slot="spec-2">ZERO EXTERNAL CDN</span>
+        <span class="spec-pill" data-slot="spec-3">SELF-HEALING LOOP</span>
+      </div>
+    </header>
+
+    <section class="arch-stage" aria-label="Three-layer system architecture">
+      <!-- Lane 1 -->
+      <div class="lane">
+        <div class="lane-head">
+          <span class="lane-tag" data-slot="lane-1-tag">01 · ACCESS &amp; SKILLS</span>
+          <span class="lane-count">3 ENTRYPOINTS</span>
+        </div>
+        <div class="node-stack">
+          <article class="node">
+            <div class="node-top">
+              <h2 class="node-title" data-slot="n1-title">5-Skill 低上下文矩阵</h2>
+              <span class="node-proto">SKILL.MD</span>
+            </div>
+            <p class="node-desc">按场景拆分 Token、静态视觉、代码动效与 2D 动画技能，按需加载不撑爆窗口。</p>
+          </article>
+          <article class="node">
+            <div class="node-top">
+              <h2 class="node-title" data-slot="n2-title">统一 `ads` CLI &amp; MCP</h2>
+              <span class="node-proto">JSON-RPC</span>
+            </div>
+            <p class="node-desc">标准 Python 打包入口，向 Claude Code / Cursor / Antigravity 暴露 6 个结构化工具。</p>
+          </article>
+          <article class="node">
+            <div class="node-top">
+              <h2 class="node-title" data-slot="n3-title">双模式 Web Studio</h2>
+              <span class="node-proto">HTTP / SPA</span>
+            </div>
+            <p class="node-desc">GitHub Pages 零安装游乐场 + 本地全功能后台服务无缝切换预览与导出。</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Connector 1 -> 2 -->
+      <div class="connector-col" aria-hidden="true">
+        <svg viewBox="0 0 56 420" preserveAspectRatio="none">
+          <defs>
+            <marker id="arrow-head-1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent-primary)" />
+            </marker>
+          </defs>
+          <path d="M2,75 L28,75 L28,210 L50,210" fill="none" stroke="var(--accent-primary)" stroke-width="2.2" marker-end="url(#arrow-head-1)" />
+          <path d="M2,210 L50,210" fill="none" stroke="var(--accent-primary)" stroke-width="2.2" marker-end="url(#arrow-head-1)" />
+          <path d="M2,345 L28,345 L28,210 L50,210" fill="none" stroke="var(--accent-primary)" stroke-width="2.2" />
+        </svg>
+      </div>
+
+      <!-- Lane 2: Core Engine -->
+      <div class="lane core-lane">
+        <div class="lane-head">
+          <span class="lane-tag" data-slot="lane-2-tag">02 · DESIGN CORE ENGINE</span>
+          <span class="lane-count">packages/design_core</span>
+        </div>
+        <div class="node-stack">
+          <article class="node highlight">
+            <div class="node-top">
+              <h2 class="node-title" data-slot="c1-title">SQLite + FTS5 多维资产中枢</h2>
+              <span class="node-proto">CIE LAB ΔE</span>
+            </div>
+            <p class="node-desc">K-Means 主色、3×3 九宫格安全区方差、MD5 增量去重与 Iconify 图标按需自动落盘。</p>
+          </article>
+          <article class="node highlight">
+            <div class="node-top">
+              <h2 class="node-title" data-slot="c2-title">WCAG 96 变量 Token 合成器</h2>
+              <span class="node-proto">AUTO-TUNE</span>
+            </div>
+            <p class="node-desc">支持单色 Hex 或参考图反推中性色与语义色阶，自动校验对比度并实时热注入母版。</p>
+          </article>
+          <article class="node highlight">
+            <div class="node-top">
+              <h2 class="node-title" data-slot="c3-title">Playwright 像素质检与 Auto-Fix 自愈</h2>
+              <span class="node-proto">CLOSED LOOP</span>
+            </div>
+            <p class="node-desc">检测溢出、安全边距、像素对比度与 AP-19 穿帮，自动多轮微调重渲至 0 Error。</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Connector 2 -> 3 -->
+      <div class="connector-col" aria-hidden="true">
+        <svg viewBox="0 0 56 420" preserveAspectRatio="none">
+          <defs>
+            <marker id="arrow-head-2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent-secondary)" />
+            </marker>
+          </defs>
+          <path d="M2,210 L28,210 L28,75 L50,75" fill="none" stroke="var(--accent-secondary)" stroke-width="2.2" marker-end="url(#arrow-head-2)" />
+          <path d="M2,210 L50,210" fill="none" stroke="var(--accent-secondary)" stroke-width="2.2" marker-end="url(#arrow-head-2)" />
+          <path d="M2,210 L28,210 L28,345 L50,345" fill="none" stroke="var(--accent-secondary)" stroke-width="2.2" marker-end="url(#arrow-head-2)" />
+        </svg>
+      </div>
+
+      <!-- Lane 3: Delivery -->
+      <div class="lane">
+        <div class="lane-head">
+          <span class="lane-tag" data-slot="lane-3-tag">03 · MULTI-FORMAT DELIVERY</span>
+          <span class="lane-count">PRODUCTION READY</span>
+        </div>
+        <div class="node-stack">
+          <article class="node">
+            <div class="node-top">
+              <h2 class="node-title" data-slot="o1-title">@2x PNG &amp; 矢量 PDF</h2>
+              <span class="node-proto">MULTI-SIZE</span>
+            </div>
+            <p class="node-desc">一键延展 16:9 / 9:16 / 3:4 多画幅套图，保留印刷级清晰文字与完整矢量路径。</p>
+          </article>
+          <article class="node">
+            <div class="node-top">
+              <h2 class="node-title" data-slot="o2-title">原生可编辑 PPTX 演示稿</h2>
+              <span class="node-proto">PYTHON-PPTX</span>
+            </div>
+            <p class="node-desc">按计算几何逐层还原文本框、圆角卡片与渐变遮罩，团队可在 Keynote/PPT 二次改稿。</p>
+          </article>
+          <article class="node">
+            <div class="node-top">
+              <h2 class="node-title" data-slot="o3-title">确定性有声 MP4 / GIF</h2>
+              <span class="node-proto">FFMPEG + SFX</span>
+            </div>
+            <p class="node-desc">口播配音 + SRT 节拍自动切镜 + -16dB 克制音效自动混音，双渲位级零漂移。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer class="telemetry-bar">
+      <div class="tele-item">
+        <span class="tele-label">TEMPLATE MATRIX</span>
+        <span class="tele-val" data-slot="tele-1">10 Offline Masters (9 Static + 1 Motion)</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">QUALITY GATE</span>
+        <span class="tele-val" data-slot="tele-2">DOM + Pixel WCAG AA + AP-19 Auto-Fix</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">AUDIO / VIDEO SYNC</span>
+        <span class="tele-val" data-slot="tele-3">60ms Anticipation · -16dB Soft Mix</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">CI VERIFICATION</span>
+        <span class="tele-val" data-slot="tele-4">GitHub Actions Ubuntu · 100% Automated</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    window.applyBrandTokens = function (tokens) {
+      const vars = (tokens && tokens.css_variables) ? tokens.css_variables : (tokens || {});
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) document.documentElement.style.setProperty(k, String(v));
+      });
+    };
+  </script>
+</body>
+</html>
