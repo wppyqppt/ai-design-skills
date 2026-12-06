@@ -41,9 +41,10 @@ An end-to-end visual production hub uniting **multi-dimensional asset retrieval*
   - [generate_brand.py](./scripts/generate_brand.py) — Synthesize full WCAG-verified Brand Design Token JSON + HTML preview from `--hex` or `--from-image`.
   - [ingest_assets.py](./scripts/ingest_assets.py) — Incremental MD5 local + GitHub + FFmpeg video-frame ingestion & visual feature extraction.
   - [query_assets.py](./scripts/query_assets.py) — Bilingual FTS5 + CIE Lab ΔE + safe-zone retrieval CLI (`bg` / `icon` / `illustration` / `svg` / `video` / `character_sheet` / `scene_design`; auto-bootstraps default DB on first run and outputs `template_zone_class` & `recommended_tier`).
-  - [render_and_audit.py](./scripts/render_and_audit.py) — Single-pass static HTML/SVG Playwright renderer, DOM + blocking WCAG + Refactoring UI auditor, `--all-slides` multi-slide deck verifier, `@2x` PNG / vector PDF / multi-size exporter.
+  - [render_and_audit.py](./scripts/render_and_audit.py) — Single-pass static HTML/SVG Playwright renderer, DOM + pixel-level contrast & AP-19 image-bleed + Refactoring UI auditor, `--all-slides` multi-slide deck verifier, `@2x` PNG / vector PDF / multi-size exporter.
+  - [build_voice_package.py](./scripts/build_voice_package.py) — Synthesizes voiceover MP3 + exact millisecond SRT + aligned `TIMELINE_SPEC` from plain text (`edge-tts` / macOS `say` / pluggable CLI).
   - [sync_timeline_srt.py](./scripts/sync_timeline_srt.py) — Parses `.srt/.vtt/.json` voiceover timestamps into breath-pause-aligned `TIMELINE_SPEC` + restrained SFX cue sheet (`min_sfx_gap >= 1.8s`).
-  - [render_motion.py](./scripts/render_motion.py) — Deterministic virtual-clock motion renderer, `--srt` voiceover beat aligner (`--shots`/`--lead-ms`/`--min-sfx-gap`), bit-level determinism checker, multi-keyframe DOM auditor, Contact Sheet previewer & FFmpeg MP4/GIF exporter.
+  - [render_motion.py](./scripts/render_motion.py) — Deterministic virtual-clock motion renderer, `--srt` voiceover beat aligner, `--mix-sfx` restrained `-16dB` SFX auto-mixer, bit-level determinism checker, multi-keyframe DOM auditor, Contact Sheet previewer & FFmpeg MP4/GIF exporter.
 
 ---
 
@@ -118,6 +119,6 @@ Follow the 3-tier waterfall:
 ### State 6: Engineering Delivery & Continuous Learning Loop
 1. **Final Export** (for Track B, confirm Contact Sheet preview first unless user explicitly requested direct MP4 export):
    - Static `@2x` PNG + Vector PDF / Multi-Size: `render_and_audit.py ... --export png,pdf` or `--multi-size 16:9,9:16,3:4 --export png`
-   - Motion MP4 / GIF (+ optional audio mux): `render_motion.py ... --size 1920x1080 --fps 30 --export mp4,gif [--audio bgm.mp3]`
+   - Motion MP4 / GIF (+ optional voiceover + `-16dB` SFX auto-mix): `build_voice_package.py --text "..."` → `render_motion.py ... --timeline-json timeline.json --audio voiceover.mp3 --mix-sfx --size 1920x1080 --fps 30 --export mp4,gif`
 2. Deliver files alongside a concise **《资产溯源与配色规范卡》** (deliverable paths, style anchor & brand token hexes, retrieved/generated asset URIs + safe zones + ΔE, audit status).
 3. If the user provides recurring aesthetic feedback in follow-up turns, ask whether to permanently append it to [anti_patterns.md](./references/anti_patterns.md) or save a new brand profile in `brands/<name>.json`.

@@ -19,6 +19,8 @@ import json
 import math
 import subprocess
 import sys
+import tempfile
+import wave
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -75,6 +77,122 @@ def is_black_frame(png_bytes: bytes, threshold: float = 3.5) -> Tuple[bool, floa
     arr = np.asarray(im, dtype=np.float32)
     mean_luma = float(np.mean(arr))
     return mean_luma < threshold, round(mean_luma, 2)
+
+
+# ---------------------------------------------------------------------------
+# M07: Procedural Restrained Studio SFX Synthesizer & FFmpeg Audio Mixer
+# ---------------------------------------------------------------------------
+def synthesize_sfx_wav(sfx_type: str, out_wav: Path, sr: int = 48000) -> None:
+    """Synthesize clean, non-fatiguing studio transition SFX (zero harsh metallic dings)."""
+    rng = np.random.default_rng(42)
+    if sfx_type == "soft_riser_in":
+        dur = 0.38
+        t = np.linspace(0, dur, int(sr * dur), endpoint=False)
+        noise = rng.normal(0, 0.25, len(t))
+        kernel = np.ones(28) / 28.0
+        smooth = np.convolve(noise, kernel, mode="same")
+        tone = 0.18 * np.sin(2 * np.pi * (140 + 180 * (t / dur)) * t)
+        env = np.sin(np.pi * (t / dur)) ** 1.4
+        mono = (smooth + tone) * env
+    elif sfx_type == "warm_sub_resolve":
+        dur = 0.50
+        t = np.linspace(0, dur, int(sr * dur), endpoint=False)
+        chord = (
+            0.35 * np.sin(2 * np.pi * 130.81 * t)
+            + 0.22 * np.sin(2 * np.pi * 196.00 * t)
+            + 0.14 * np.sin(2 * np.pi * 261.63 * t)
+        )
+        env = np.minimum(1.0, t / 0.03) * np.exp(-t * 5.2)
+        mono = chord * env
+    elif sfx_type == "subtle_tick":
+        dur = 0.045
+        t = np.linspace(0, dur, int(sr * dur), endpoint=False)
+        mono = 0.25 * np.sin(2 * np.pi * 920 * t) * np.exp(-t * 85.0)
+    else:
+        dur = 0.34
+        t = np.linspace(0, dur, int(sr * dur), endpoint=False)
+        noise = rng.normal(0, 0.32, len(t))
+        kernel = np.ones(16) / 16.0
+        smooth = np.convolve(noise, kernel, mode="same")
+        sub = 0.16 * np.sin(2 * np.pi * (240 - 110 * (t / dur)) * t)
+        env = np.sin(np.pi * (t / dur)) ** 1.8
+        mono = (smooth + sub) * env
+
+    peak = float(np.max(np.abs(mono))) or 1.0
+    mono = (mono / peak) * 0.65
+    pcm = np.clip(mono * 32767.0, -32768, 32767).astype(np.int16)
+    stereo = np.column_stack([pcm, pcm]).ravel()
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(stereo.tobytes())
+
+
+def build_mixed_audio_track(
+    duration: float,
+    sfx_cues: List[Dict[str, Any]],
+    voice_audio: Optional[Path],
+    sfx_volume_db: float,
+    out_audio_path: Path,
+) -> Path:
+    """Mix optional voiceover MP3/WAV with restrained SFX cues (-16dB) via FFmpeg amix + alimiter."""
+    with tempfile.TemporaryDirectory(prefix="ads_sfxmix_") as tmp_s:
+        tmp = Path(tmp_s)
+        inputs: List[str] = []
+        filter_parts: List[str] = []
+        mix_labels: List[str] = []
+        in_idx = 0
+
+        if voice_audio and voice_audio.exists():
+            inputs += ["-i", str(voice_audio)]
+            filter_parts.append(
+                f"[{in_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,apad=whole_dur={duration:.3f}[voice]"
+            )
+            mix_labels.append("[voice]")
+            in_idx += 1
+        else:
+            inputs += ["-f", "lavfi", "-t", f"{duration:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
+            filter_parts.append(f"[{in_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[bed]")
+            mix_labels.append("[bed]")
+            in_idx += 1
+
+        safe_cues: List[Dict[str, Any]] = []
+        last_t = -999.0
+        for cue in sorted(sfx_cues, key=lambda c: float(c.get("t", 0.0))):
+            ct = float(cue.get("t", 0.0))
+            if 0.0 <= ct <= duration and (ct - last_t >= 1.2):
+                safe_cues.append(cue)
+                last_t = ct
+
+        for idx, cue in enumerate(safe_cues):
+            wav_p = tmp / f"sfx_{idx:02d}.wav"
+            synthesize_sfx_wav(str(cue.get("type", "air_whoosh_clean")), wav_p)
+            delay_ms = max(0, int(round(float(cue["t"]) * 1000)))
+            inputs += ["-i", str(wav_p)]
+            lbl = f"[sfx{idx}]"
+            filter_parts.append(
+                f"[{in_idx}:a]volume={sfx_volume_db:.1f}dB,adelay={delay_ms}|{delay_ms},apad=whole_dur={duration:.3f}{lbl}"
+            )
+            mix_labels.append(lbl)
+            in_idx += 1
+
+        amix_in = "".join(mix_labels)
+        filter_parts.append(
+            f"{amix_in}amix=inputs={len(mix_labels)}:duration=first:dropout_transition=0:normalize=0,"
+            f"alimiter=limit=0.92:attack=5:release=50[aout]"
+        )
+        cmd = [
+            "ffmpeg", "-y", "-v", "error",
+            *inputs,
+            "-filter_complex", ";".join(filter_parts),
+            "-map", "[aout]",
+            "-t", f"{duration:.3f}",
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+            str(out_audio_path),
+        ]
+        subprocess.run(cmd, check=True)
+    return out_audio_path
 
 
 def export_video_stream(
@@ -189,6 +307,8 @@ def main() -> int:
     parser.add_argument("--samples", type=int, default=9, help="Number of frames on the preview contact sheet (default: 9)")
     parser.add_argument("--export", type=str, default=None, help="Optional video export formats: mp4, gif, or mp4,gif (omit for preview-first Contact Sheet + Audit only)")
     parser.add_argument("--audio", type=Path, default=None, help="Optional audio track (mp3/wav) to mux into MP4")
+    parser.add_argument("--mix-sfx", action="store_true", help="Automatically synthesize & mix restrained SFX cues (-16dB) with voiceover via FFmpeg amix")
+    parser.add_argument("--sfx-volume-db", type=float, default=-16.0, help="SFX mix attenuation in dB (default: -16.0)")
     parser.add_argument("--out-dir", type=Path, default=None, help="Output directory")
     parser.add_argument("--prefix", type=str, default=None, help="Output filename prefix")
     parser.add_argument("--safe-margin-pct", type=float, default=6.0, help="Short-edge safe margin pct (default: 6.0)")
@@ -368,10 +488,24 @@ def main() -> int:
             cols=3,
         )
 
-        # 4. Optional Video Export (MP4 / GIF) via FFmpeg
+        # 4. Optional Video Export (MP4 / GIF) via FFmpeg (+ optional M07 SFX auto-mix)
         exports: List[Dict[str, Any]] = []
         video_qa_flags: List[Dict[str, Any]] = []
         if export_formats:
+            final_audio = audio_resolved
+            spec_sfx_cues = list(spec.get("sfx_cues", []))
+            if args.mix_sfx and spec_sfx_cues:
+                out_dir.mkdir(parents=True, exist_ok=True)
+                mixed_audio_path = out_dir / f"{prefix}_mixed_audio.m4a"
+                build_mixed_audio_track(
+                    duration=duration,
+                    sfx_cues=spec_sfx_cues,
+                    voice_audio=final_audio,
+                    sfx_volume_db=args.sfx_volume_db,
+                    out_audio_path=mixed_audio_path,
+                )
+                final_audio = mixed_audio_path
+
             exports, video_qa_flags = export_video_stream(
                 page=page,
                 duration=duration,
@@ -381,7 +515,7 @@ def main() -> int:
                 width=width,
                 height=height,
                 export_formats=export_formats,
-                audio_path=audio_resolved,
+                audio_path=final_audio,
             )
 
         context.close()

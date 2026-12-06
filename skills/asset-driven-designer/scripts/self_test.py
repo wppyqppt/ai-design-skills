@@ -264,6 +264,30 @@ def main() -> int:
 
         results.append(run_check("7. SRT Beat Sync & SFX Cues", check_srt_sync))
 
+        # ------------------------------------------------------------------
+        # 8. Brand Token Generator (M04) + Procedural SFX Synthesis (M07)
+        # ------------------------------------------------------------------
+        def check_brand_and_sfx() -> str:
+            brand_out = tmp_dir / "brands_gen"
+            rc, out, err = run_cli([
+                sys.executable, str(SCRIPTS_DIR / "generate_brand.py"),
+                "--hex", "#0D9488", "--mode", "dark", "--name", "ci_teal", "--out-dir", str(brand_out),
+            ])
+            assert rc == 0, f"generate_brand.py failed: {err}"
+            d = json.loads(out)
+            assert d["status"] == "PASS" and d["css_variable_count"] >= 90, f"Brand gen check failed: {d}"
+            assert Path(d["json_path"]).exists() and Path(d["preview_path"]).exists(), "Brand outputs missing"
+
+            # Verify procedural SFX synthesizer produces valid non-empty WAV
+            sys.path.insert(0, str(SCRIPTS_DIR))
+            from render_motion import synthesize_sfx_wav  # noqa: E402
+            sfx_wav = tmp_dir / "test_whoosh.wav"
+            synthesize_sfx_wav("air_whoosh_clean", sfx_wav)
+            assert sfx_wav.exists() and sfx_wav.stat().st_size > 10000, "SFX WAV synthesis failed"
+            return f"brand_vars={d['css_variable_count']} WCAG=PASS, sfx_wav={sfx_wav.stat().st_size // 1024}KB"
+
+        results.append(run_check("8. Brand Gen & SFX Synth", check_brand_and_sfx))
+
     # ----------------------------------------------------------------------
     # Summary Table
     # ----------------------------------------------------------------------
