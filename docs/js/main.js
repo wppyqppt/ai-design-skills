@@ -21,11 +21,13 @@ import { handleAssetUpload, loadAssetsCatalog, registerAssetsTabSwitcher } from 
 import { handleSynthesizeBrand, registerTokensTabSwitcher, renderTokenViewer } from './tokens_panel.js';
 import { wireCopilotBar } from './copilot_bar.js';
 import { initDeckBuilder } from './deck_builder.js';
+import { initLaunchKitPanel, registerLaunchKitTabSwitcher } from './launch_kit_panel.js';
 
 export function switchTab(tabId) {
   $$('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
   $$('.view-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${tabId}`));
   if (tabId === 'studio') setTimeout(fitStageToContainer, 30);
+  if (tabId === 'launchkit') initLaunchKitPanel();
   if (tabId === 'deck') initDeckBuilder();
   if (tabId === 'assets') loadAssetsCatalog();
   if (tabId === 'tokens') renderTokenViewer(state.tokenViewerBrand);
@@ -34,6 +36,7 @@ export function switchTab(tabId) {
 registerMotionAuditRenderer(renderAuditPanel);
 registerAssetsTabSwitcher(switchTab);
 registerTokensTabSwitcher(switchTab);
+registerLaunchKitTabSwitcher(switchTab);
 
 /* ---------- Template Manifest / Registry Hydration & Filtering ---------- */
 function bindTemplateButtons() {

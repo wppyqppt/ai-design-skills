@@ -315,12 +315,13 @@ def generate_launch_kit(
     mode: Optional[str] = None,
     with_video: bool = False,
     scale: float = 2.0,
+    provider: str = "smart-local",
 ) -> str:
     """
     One-command Project-to-Launch-Kit Factory: reads any local repository, README file, or
-    GitHub URL and generates a complete Auto-Fix-verified launch package containing:
+    GitHub URL (`owner/repo`) and generates a complete Auto-Fix-verified launch package containing:
       - GitHub / Blog Open Graph Card (1200x630 @2x PNG)
-      - System Architecture Topology Diagram (1920x1080 @2x PNG)
+      - 9-Node Fully Customized System Architecture Topology Diagram (1920x1080 @2x PNG)
       - 5-Slide Native Editable Pitch Deck (HTML + .pptx + multi-page vector .pdf)
       - 4-Card Xiaohongshu / IG 3:4 Social Carousel (1200x1600 @2x PNG x 4)
       - Optional Narrated Promo Video (--with-video: TTS + SRT + -16dB SFX MP4)
@@ -334,6 +335,7 @@ def generate_launch_kit(
         mode=mode,
         with_video=with_video,
         scale=scale,
+        provider=provider,
     )
     return json.dumps(res, ensure_ascii=False, indent=2)
 

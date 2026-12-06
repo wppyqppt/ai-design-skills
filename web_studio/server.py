@@ -259,6 +259,27 @@ class StudioHandler(SimpleHTTPRequestHandler):
             self.wfile.write(data)
             return
 
+        if path.startswith("/api/launch-kit-file/"):
+            rel_parts = [p for p in unquote(path[len("/api/launch-kit-file/"):]).split("/") if p and p not in (".", "..")]
+            if len(rel_parts) != 2 or not rel_parts[0].startswith("launch_kit_"):
+                self.send_error(HTTPStatus.BAD_REQUEST, "Invalid launch kit file path")
+                return
+            fpath = (EXPORTS_DIR / rel_parts[0] / rel_parts[1]).resolve()
+            if not str(fpath).startswith(str(EXPORTS_DIR.resolve())) or not fpath.exists() or not fpath.is_file():
+                self.send_error(HTTPStatus.NOT_FOUND, "Launch kit artifact not found")
+                return
+            ctype = mimetypes.guess_type(str(fpath))[0] or "application/octet-stream"
+            data = fpath.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            if fpath.suffix.lower() in (".pptx", ".zip"):
+                self.send_header("Content-Disposition", f'attachment; filename="{fpath.name}"')
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if path.startswith("/api/download/"):
             fname = Path(unquote(path.rsplit("/", 1)[-1])).name
             fpath = EXPORTS_DIR / fname
@@ -388,13 +409,18 @@ class StudioHandler(SimpleHTTPRequestHandler):
             try:
                 body = self._read_json_body()
                 source = str(body.get("source") or str(REPO_ROOT)).strip()
+                raw_readme = body.get("raw_readme")
                 brand = str(body.get("brand") or "default_tech").strip()
                 hex_color = body.get("hex_color") or body.get("hex")
                 mode = body.get("mode")
                 with_video = bool(body.get("with_video", False))
                 scale = float(body.get("scale", 2.0))
-                stamp = time.strftime("%Y%m%d_%H%M%S")
-                out_dir = EXPORTS_DIR / f"launch_kit_{stamp}"
+                provider = str(body.get("provider") or "smart-local").strip()
+                api_key = body.get("api_key")
+                base_url = body.get("base_url")
+                model = body.get("model")
+                kit_id = f"launch_kit_{time.strftime('%Y%m%d_%H%M%S')}"
+                out_dir = EXPORTS_DIR / kit_id
                 res = api.generate_launch_kit(
                     source=source,
                     out_dir=str(out_dir),
@@ -403,7 +429,32 @@ class StudioHandler(SimpleHTTPRequestHandler):
                     mode=str(mode) if mode else None,
                     with_video=with_video,
                     scale=scale,
+                    raw_readme=str(raw_readme) if raw_readme else None,
+                    provider=provider,
+                    api_key=api_key,
+                    base_url=base_url,
+                    model=model,
                 )
+
+                def _kit_url(abs_p: Optional[str]) -> Optional[str]:
+                    if not abs_p:
+                        return None
+                    return f"/api/launch-kit-file/{kit_id}/{Path(abs_p).name}"
+
+                arts = res.get("artifacts", {})
+                res["kit_id"] = kit_id
+                res["urls"] = {
+                    "og_card_png": _kit_url(arts.get("og_card_png")),
+                    "architecture_png": _kit_url(arts.get("architecture_png")),
+                    "deck_html": _kit_url(arts.get("deck_html")),
+                    "deck_pptx": _kit_url(arts.get("deck_pptx")),
+                    "deck_pdf": _kit_url(arts.get("deck_pdf")),
+                    "preview_board_html": _kit_url(arts.get("preview_board_html")),
+                    "promo_video_mp4": _kit_url(arts.get("promo_video_mp4")),
+                    "social_carousel_pngs": [_kit_url(p) for p in arts.get("social_carousel_pngs", [])],
+                }
+                if arts.get("brand_tokens_json") and Path(arts["brand_tokens_json"]).exists():
+                    res["brand_tokens"] = json.loads(Path(arts["brand_tokens_json"]).read_text(encoding="utf-8"))
                 self._send_json(res)
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=400)

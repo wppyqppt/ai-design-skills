@@ -320,8 +320,13 @@ def generate_launch_kit(
     mode: Optional[str] = None,
     with_video: bool = False,
     scale: float = 2.0,
+    raw_readme: Optional[str] = None,
+    provider: str = "smart-local",
+    api_key: Optional[str] = None,
+    base_url: Optional[str] = None,
+    model: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """One-command Project-to-Launch-Kit Factory (OG card, architecture diagram, 5-slide PPTX/PDF, 4-card carousel, review board)."""
+    """One-command Project-to-Launch-Kit Factory (OG card, 9-node architecture diagram, 5-slide PPTX/PDF, 4-card carousel, review board)."""
     from .launch_kit import generate_launch_kit as _generate_launch_kit
 
     return _generate_launch_kit(
@@ -332,4 +337,9 @@ def generate_launch_kit(
         mode=mode,
         with_video=with_video,
         scale=scale,
+        raw_readme=raw_readme,
+        provider=provider,
+        api_key=api_key,
+        base_url=base_url,
+        model=model,
     )

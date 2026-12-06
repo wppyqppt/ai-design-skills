@@ -124,6 +124,31 @@ class TestDesignCoreUnit(unittest.TestCase):
         for feat in brief["features"]:
             self.assertEqual(feat["title"].count("（"), feat["title"].count("）"))
 
+        # Verify raw_readme extraction, 9-node architecture enrichment & semantic Hero asset selection
+        custom_md = (
+            "# RustFlow CLI\n\n"
+            "Ultra-fast local build & deployment orchestrator for Rust microservices.\n\n"
+            "- Zero-Config Pipelines: Automatically discovers Cargo workspaces and runs parallel checks.\n"
+            "- Live Flamegraph Profiler: Captures CPU and memory bottlenecks in under 10ms.\n"
+            "- Atomic Rollbacks: Snapshots every deployment artifact for instant recovery.\n\n"
+            "```bash\ncargo install rustflow-cli\n```\n"
+        )
+        raw_brief = launch_kit.extract_project_brief("rustflow-cli", raw_readme=custom_md)
+        self.assertEqual(raw_brief["display_title"], "RustFlow CLI")
+        self.assertIn("Rust", raw_brief["tech_stack"])
+        enriched = launch_kit.enrich_brief_with_llm(raw_brief, provider="smart-local")
+        self.assertEqual(enriched["enrichment_engine"], "smart-local")
+        for lk in ("lane_1", "lane_2", "lane_3"):
+            self.assertEqual(len(enriched["architecture"][lk]["nodes"]), 3)
+            for node in enriched["architecture"][lk]["nodes"]:
+                self.assertTrue(node["title"])
+                self.assertTrue(node["proto"])
+                self.assertTrue(node["desc"])
+        heroes_dark = launch_kit.select_hero_assets(enriched, theme_mode="dark")
+        heroes_light = launch_kit.select_hero_assets(enriched, theme_mode="light")
+        self.assertNotEqual(heroes_dark["landscape"], heroes_light["landscape"])
+        self.assertTrue(heroes_dark["portrait"].startswith("bg/"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

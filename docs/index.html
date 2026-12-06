@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asset-Driven Designer — Visual Studio v2.1</title>
+  <title>Asset-Driven Designer — Visual Studio v2.2</title>
   <link rel="stylesheet" href="./studio.css" />
 </head>
 <body>
@@ -16,11 +16,12 @@
         </svg>
       </div>
       <span class="brand-name">Asset-Driven Designer</span>
-      <span class="brand-ver">STUDIO v2.1</span>
+      <span class="brand-ver">STUDIO v2.2</span>
     </div>
 
     <nav class="nav-tabs" role="tablist">
       <button class="nav-tab active" data-tab="studio">Studio 工作台</button>
+      <button class="nav-tab nav-tab-highlight" data-tab="launchkit">🚀 Launch Kit</button>
       <button class="nav-tab" data-tab="deck">Deck 拼装器</button>
       <button class="nav-tab" data-tab="assets">Asset 资产库</button>
       <button class="nav-tab" data-tab="tokens">Tokens 令牌</button>
@@ -294,6 +295,86 @@
             </div>
             <div class="audit-list" id="auditList"></div>
           </section>
+        </main>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1B: LAUNCH KIT FACTORY (v2.2) ==================== -->
+    <section class="view-pane" id="pane-launchkit">
+      <div class="lk-layout">
+        <aside class="inspector lk-sidebar">
+          <div class="inspector-group">
+            <div class="group-label"><span>🚀 ONE-COMMAND LAUNCH KIT</span><span>v2.2</span></div>
+            <p class="slot-hint">
+              输入任意 <strong>GitHub 仓库（如 <code>owner/repo</code>）</strong>、本地项目路径（<code>.</code>）或直接粘贴 README，一键输出 <strong>OG 封面 + 9 节点架构图 + 5 页可编辑 PPTX/PDF + 4 张 3:4 社媒套图 + 首发文案</strong>。
+            </p>
+            <div class="field" style="margin-top:10px;">
+              <label for="lkSourceInput">项目来源（GitHub URL / <code>owner/repo</code> / 本地路径）</label>
+              <input type="text" id="lkSourceInput" value="." placeholder="如：wppyqppt/ai-design-skills 或 ." />
+            </div>
+            <div class="lk-presets-row">
+              <button class="copilot-chip lk-preset-chip" data-src="." data-hex="#0D9488" data-mode="dark">当前仓库 (.)</button>
+              <button class="copilot-chip lk-preset-chip" data-src="wppyqppt/ai-design-skills" data-hex="#0EA5E9" data-mode="dark">ai-design-skills</button>
+              <button class="copilot-chip lk-preset-chip" data-src="ollama/ollama" data-hex="#7C3AED" data-mode="dark">ollama/ollama</button>
+              <button class="copilot-chip lk-preset-chip" data-paste="1">粘贴 README</button>
+            </div>
+            <details id="lkReadmeWrap" class="lk-readme-details">
+              <summary>📝 或直接粘贴 Markdown README（免拉取 / 私有项目可用）</summary>
+              <textarea id="lkReadmeInput" rows="6" placeholder="# MyAwesomeTool&#10;面向开发者的下一代自动化工具...&#10;- 核心亮点 A：..."></textarea>
+            </details>
+          </div>
+
+          <div class="inspector-group">
+            <div class="group-label"><span>02 / 品牌色系与提炼引擎</span><span>WCAG AA</span></div>
+            <div class="lk-control-grid">
+              <label class="synth-color-pick" style="width:100%;justify-content:space-between;">
+                <span style="display:inline-flex;align-items:center;gap:8px;">
+                  <input type="color" id="lkHexInput" value="#0D9488" />
+                  主品牌色
+                </span>
+                <code id="lkHexReadout">#0D9488</code>
+              </label>
+              <div class="field">
+                <label for="lkModeSelect">主题模式</label>
+                <select id="lkModeSelect">
+                  <option value="dark" selected>暗黑科技 (Dark)</option>
+                  <option value="light">浅色编辑 (Light)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lkProviderSelect">内容提炼引擎</label>
+                <select id="lkProviderSelect">
+                  <option value="smart-local" selected>Smart Local（免 Key 极速）</option>
+                  <option value="copilot">复用 Copilot LLM 配置（深度提炼）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lkScaleSelect">成图分辨率（本地模式）</label>
+                <select id="lkScaleSelect">
+                  <option value="2" selected>@2x HiDPI（印刷/视网膜级）</option>
+                  <option value="1">@1x 极速预览</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-primary lk-generate-btn" id="lkGenerateBtn">🚀 一键生成全套发布会物料</button>
+            <div class="lk-status-text" id="lkStatusText">就绪 · 本地 Studio 模式全套生成仅需 ~9 秒，GitHub Pages 静态模式支持零后端实时预览。</div>
+          </div>
+        </aside>
+
+        <main class="lk-main-stage">
+          <div class="lk-results-host" id="lkResultsHost">
+            <div class="lk-empty-hero">
+              <span class="lk-eyebrow">PROJECT-TO-LAUNCH-KIT FACTORY · ZERO AUDIT ERRORS</span>
+              <h1>从一行仓库地址，到整套发布会视觉物料</h1>
+              <p>选择左侧项目来源与品牌色，点击「一键生成」，自动完成信息抽取、96 变量 WCAG 配色、语义配图与像素级 Auto-Fix 审校。</p>
+              <div class="lk-deliverables-grid">
+                <div class="lk-deliv-item"><strong>01 · OG 分享卡</strong><span>1200×630 `@2x` PNG，适配 GitHub Social Preview 与博客头图</span></div>
+                <div class="lk-deliv-item"><strong>02 · 9 节点系统架构图</strong><span>1920×1080 三层拓扑，全部节点标题、协议标签与说明全定制</span></div>
+                <div class="lk-deliv-item"><strong>03 · 5 页原生可编辑 PPTX</strong><span>16 原子区块装配，同时输出矢量 `.pdf` 与 Keynote/PPT 可改稿 `.pptx`</span></div>
+                <div class="lk-deliv-item"><strong>04 · 4 张 3:4 社媒套图</strong><span>小红书 / IG 竖屏滑动卡 + 即发即用首发文案，一键载入画布精修</span></div>
+              </div>
+            </div>
+          </div>
         </main>
       </div>
     </section>

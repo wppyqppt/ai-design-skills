@@ -1413,3 +1413,296 @@ button { cursor: pointer; border: none; background: transparent; }
     grid-template-columns: 260px 1fr 270px;
   }
 }
+
+/* ===================== v2.2 Launch Kit Factory Panel ===================== */
+.nav-tab-highlight {
+  color: var(--accent) !important;
+  border-color: rgba(56, 189, 248, 0.32);
+}
+.nav-tab-highlight.active {
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+}
+
+.lk-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  height: 100%;
+  min-height: 0;
+}
+
+.lk-sidebar {
+  border-right: 1px solid var(--border-subtle);
+  overflow-y: auto;
+}
+
+.lk-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.lk-readme-details {
+  margin-top: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  padding: 8px 10px;
+}
+.lk-readme-details summary {
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.lk-readme-details textarea {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  resize: vertical;
+}
+
+.lk-control-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.lk-control-grid select {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.lk-generate-btn {
+  width: 100%;
+  margin-top: 14px;
+  justify-content: center;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.lk-status-text {
+  margin-top: 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.lk-main-stage {
+  overflow-y: auto;
+  padding: 26px 32px;
+  background: var(--bg-canvas);
+}
+
+.lk-results-host {
+  max-width: 1220px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.lk-empty-hero {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.08), rgba(56, 189, 248, 0.05), var(--bg-panel));
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 36px 32px;
+}
+.lk-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.lk-empty-hero h1 {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 8px 0 10px;
+  color: var(--text-primary);
+}
+.lk-empty-hero > p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  max-width: 68ch;
+  line-height: 1.6;
+}
+
+.lk-deliverables-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+.lk-deliv-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.lk-deliv-item strong {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.lk-deliv-item span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.lk-result-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+}
+.lk-result-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 4px 0;
+  color: var(--text-primary);
+}
+.lk-result-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 64ch;
+}
+.lk-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lk-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lk-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lk-section-head h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.lk-meta-note {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.lk-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.lk-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.lk-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.lk-card img {
+  width: 100%;
+  display: block;
+}
+.lk-card figcaption {
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  border-top: 1px solid var(--border-subtle);
+}
+.lk-card-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.lk-mini-btn {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lk-mini-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.lk-mini-link:hover {
+  text-decoration: underline;
+}
+
+.lk-iframe-box {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #070B14;
+}
+.lk-aspect-og { aspect-ratio: 1200 / 630; }
+.lk-aspect-16x9 { aspect-ratio: 16 / 9; }
+.lk-iframe-box iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.lk-post-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px 18px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+@media (max-width: 1024px) {
+  .lk-layout { grid-template-columns: 1fr; }
+  .lk-grid-2, .lk-deliverables-grid { grid-template-columns: 1fr; }
+  .lk-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

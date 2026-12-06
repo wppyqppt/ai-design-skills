@@ -243,6 +243,74 @@ def _extract_json_object(raw_text: str) -> Dict[str, Any]:
     return json.loads(text)
 
 
+def call_llm_json(
+    sys_prompt: str,
+    user_payload: str,
+    provider: str,
+    api_key: Optional[str] = None,
+    base_url: Optional[str] = None,
+    model: Optional[str] = None,
+    temperature: float = 0.65,
+) -> Dict[str, Any]:
+    """Shared JSON-mode caller for Gemini, OpenAI-compatible (DeepSeek/OpenRouter), and local Ollama."""
+    prov = provider.lower().strip()
+    if prov == "gemini":
+        key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if not key:
+            raise ValueError("Missing Gemini API key.")
+        mdl = model or "gemini-2.5-flash"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent?key={key}"
+        resp = requests.post(
+            url,
+            json={
+                "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                "contents": [{"role": "user", "parts": [{"text": user_payload}]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": temperature},
+            },
+            timeout=35,
+        )
+        resp.raise_for_status()
+        body = resp.json()
+        text = body["candidates"][0]["content"]["parts"][0]["text"]
+        return _extract_json_object(text)
+
+    if prov in ("openai", "ollama"):
+        if prov == "ollama":
+            endpoint = (base_url or "http://127.0.0.1:11434/v1").rstrip("/") + "/chat/completions"
+            mdl = model or "qwen2.5:7b"
+            headers = {"Content-Type": "application/json"}
+        else:
+            key = api_key or os.environ.get("OPENAI_API_KEY")
+            if not key:
+                raise ValueError("Missing OpenAI-compatible API key.")
+            endpoint = (base_url or "https://api.openai.com/v1").rstrip("/") + "/chat/completions"
+            mdl = model or "gpt-4o-mini"
+            headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+
+        sess = requests.Session()
+        if "127.0.0.1" in endpoint or "localhost" in endpoint:
+            sess.trust_env = False
+        resp = sess.post(
+            endpoint,
+            headers=headers,
+            json={
+                "model": mdl,
+                "temperature": temperature,
+                "response_format": {"type": "json_object"},
+                "messages": [
+                    {"role": "system", "content": sys_prompt},
+                    {"role": "user", "content": user_payload},
+                ],
+            },
+            timeout=45,
+        )
+        resp.raise_for_status()
+        text = resp.json()["choices"][0]["message"]["content"]
+        return _extract_json_object(text)
+
+    raise ValueError(f"Unsupported LLM provider: {provider}")
+
+
 def _call_llm_for_slots(
     prompt: str,
     template_meta: Dict[str, Any],
@@ -274,63 +342,14 @@ def _call_llm_for_slots(
         },
         ensure_ascii=False,
     )
-
-    prov = provider.lower().strip()
-    if prov == "gemini":
-        key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-        if not key:
-            raise ValueError("Missing Gemini API key.")
-        mdl = model or "gemini-2.5-flash"
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent?key={key}"
-        resp = requests.post(
-            url,
-            json={
-                "systemInstruction": {"parts": [{"text": sys_prompt}]},
-                "contents": [{"role": "user", "parts": [{"text": user_payload}]}],
-                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.65},
-            },
-            timeout=35,
-        )
-        resp.raise_for_status()
-        body = resp.json()
-        text = body["candidates"][0]["content"]["parts"][0]["text"]
-        return _extract_json_object(text)
-
-    if prov in ("openai", "ollama"):
-        if prov == "ollama":
-            endpoint = (base_url or "http://127.0.0.1:11434/v1").rstrip("/") + "/chat/completions"
-            mdl = model or "qwen2.5:7b"
-            headers = {"Content-Type": "application/json"}
-        else:
-            key = api_key or os.environ.get("OPENAI_API_KEY")
-            if not key:
-                raise ValueError("Missing OpenAI-compatible API key.")
-            endpoint = (base_url or "https://api.openai.com/v1").rstrip("/") + "/chat/completions"
-            mdl = model or "gpt-4o-mini"
-            headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
-
-        sess = requests.Session()
-        if "127.0.0.1" in endpoint or "localhost" in endpoint:
-            sess.trust_env = False
-        resp = sess.post(
-            endpoint,
-            headers=headers,
-            json={
-                "model": mdl,
-                "temperature": 0.65,
-                "response_format": {"type": "json_object"},
-                "messages": [
-                    {"role": "system", "content": sys_prompt},
-                    {"role": "user", "content": user_payload},
-                ],
-            },
-            timeout=45,
-        )
-        resp.raise_for_status()
-        text = resp.json()["choices"][0]["message"]["content"]
-        return _extract_json_object(text)
-
-    raise ValueError(f"Unsupported LLM provider: {provider}")
+    return call_llm_json(
+        sys_prompt=sys_prompt,
+        user_payload=user_payload,
+        provider=provider,
+        api_key=api_key,
+        base_url=base_url,
+        model=model,
+    )
 
 
 def run_design_copilot(

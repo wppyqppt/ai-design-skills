@@ -86,6 +86,9 @@ def main(argv: List[str] | None = None) -> int:
         p.add_argument("--mode", choices=["dark", "light"], default=None, help="Theme mode when --hex is specified")
         p.add_argument("--with-video", action="store_true", help="Also generate TTS + SRT + -16dB SFX narrated promo MP4")
         p.add_argument("--scale", type=float, default=2.0, help="PNG HiDPI render scale (default: 2.0)")
+        p.add_argument("--provider", default="smart-local", help="Brief enrichment provider: smart-local|auto|gemini|openai|ollama")
+        p.add_argument("--model", default=None, help="Optional LLM model override when --provider uses an LLM")
+        p.add_argument("--base-url", default=None, help="Optional OpenAI-compatible or Ollama base URL")
         ns = p.parse_args(rest)
         try:
             res = api.generate_launch_kit(
@@ -96,6 +99,9 @@ def main(argv: List[str] | None = None) -> int:
                 mode=ns.mode,
                 with_video=ns.with_video,
                 scale=ns.scale,
+                provider=ns.provider,
+                base_url=ns.base_url,
+                model=ns.model,
             )
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 0
