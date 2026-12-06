@@ -310,6 +310,9 @@ export async function handleExport(format, switchTabFn) {
         format,
         is_motion: isMotion,
         srt: isMotion ? $('#srtInput')?.value : null,
+        bgm: isMotion ? ($('#motionBgmSelect')?.value || 'ambient') : 'none',
+        mix_sfx: isMotion ? Boolean($('#motionSfxToggle')?.checked) : false,
+        audio_filename: isMotion ? (state.motionAudioFilename || null) : null,
       }),
     });
     const data = await resp.json();

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLI &amp; Product Demo 16:9 Motion — Asset-Driven Designer</title>
+  <style>
+    :root {
+      --bg-canvas: #070B14;
+      --bg-surface: #0F172A;
+      --bg-elevated: #162038;
+      --bg-glass: rgba(15, 23, 42, 0.82);
+      --bg-glass-strong: rgba(10, 16, 30, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.42);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-on-accent: #030712;
+
+      --accent-primary: #38BDF8;
+      --accent-secondary: #818CF8;
+      --accent-tertiary: #2DD4BF;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+
+      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-pill: 9999px;
+      --elevation-4: 0 24px 56px rgba(2, 6, 23, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --safe-margin: 7%;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .stage-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .stage-bg-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .stage-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(120deg, rgba(7, 11, 20, 0.92) 0%, rgba(7, 11, 20, 0.78) 55%, rgba(7, 11, 20, 0.64) 100%);
+      pointer-events: none;
+    }
+
+    .hud-rail-top,
+    .hud-rail-bottom {
+      position: absolute;
+      left: var(--safe-margin);
+      right: var(--safe-margin);
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .hud-rail-top { top: var(--safe-margin); }
+    .hud-rail-bottom { bottom: var(--safe-margin); }
+
+    .progress-track {
+      width: 220px;
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-primary);
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      padding: calc(var(--safe-margin) + 42px) var(--safe-margin);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .eyebrow-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* SHOT 1: Kinetic Product Intro */
+    .intro-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 1200px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(46px, 5.2vw, 76px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .hero-title.accent {
+      color: var(--accent-primary);
+    }
+
+    .hero-lead {
+      font-size: clamp(19px, 1.8vw, 24px);
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 56ch;
+    }
+
+    .stack-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .stack-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* SHOT 2: Deterministic Typewriter Terminal Demo */
+    .terminal-shell {
+      width: min(1240px, 92%);
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elevation-4);
+      overflow: hidden;
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .win-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .win-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .win-dot.r { background: #F87171; }
+    .win-dot.y { background: #FBBF24; }
+    .win-dot.g { background: #34D399; }
+
+    .terminal-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .terminal-body {
+      padding: 32px 36px 36px;
+      font-family: var(--font-mono);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .cmd-line {
+      font-size: clamp(20px, 2vw, 26px);
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 36px;
+    }
+
+    .cmd-prompt {
+      color: var(--accent-primary);
+    }
+
+    .cmd-cursor {
+      display: inline-block;
+      width: 12px;
+      height: 26px;
+      background: var(--accent-primary);
+      vertical-align: middle;
+    }
+
+    .log-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      font-size: clamp(15px, 1.35vw, 18px);
+      color: var(--text-secondary);
+    }
+
+    .log-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* SHOT 3: 3-Col Feature Bento + CTA */
+    .outro-wrap {
+      width: min(1320px, 94%);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .bento-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .feat-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent-primary);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      box-shadow: var(--elevation-4);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feat-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .feat-title {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 1.8vw, 24px);
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .feat-desc {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .cta-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 22px 30px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-strong);
+    }
+
+    .cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: var(--text-on-accent);
+      font-weight: 800;
+      font-size: 17px;
+      white-space: nowrap;
+    }
+
+    .narration-caption {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--safe-margin) + 34px);
+      transform: translateX(-50%);
+      z-index: 14;
+      max-width: min(76%, 860px);
+      padding: 10px 24px;
+      border-radius: var(--radius-md);
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-align: center;
+      display: none;
+    }
+
+    .sr-data { display: none; }
+  </style>
+</head>
+<body data-brand="default_tech" data-template="motion_cli_product_demo">
+  <script id="brand-tokens-override" type="application/json">{}</script>
+
+  <!-- Editable source slot for typewriter command -->
+  <span class="sr-data" id="cmdSource" data-slot="install-cmd">ads launch-kit . --hex "#0D9488" --mode dark</span>
+
+  <main class="stage">
+    <div class="stage-bg-layer">
+      <img id="bgImg" data-slot="hero-image" src="../assets/library/bg/linear_indigo_grid_16x9.png" alt="Product demo background" />
+    </div>
+    <div class="stage-scrim" aria-hidden="true"></div>
+
+    <header class="hud-rail-top">
+      <span data-slot="brand-header">DEVELOPER PRODUCT DEMO // LAUNCH REEL</span>
+      <span id="shotReadout">SHOT 01 // INTRO</span>
+    </header>
+
+    <!-- SHOT 1: Kinetic Intro -->
+    <section class="scene" id="shot1" data-shot="1">
+      <div class="intro-wrap">
+        <div class="eyebrow-chip" id="s1Eyebrow" data-slot="eyebrow"><span>PRODUCT LAUNCH · v2.3</span></div>
+        <h1 class="hero-title" id="s1Title1" data-slot="headline-1">AI Design Skills</h1>
+        <h2 class="hero-title accent" id="s1Title2" data-slot="headline-2">一行命令驱动视觉与视频工厂</h2>
+        <p class="hero-lead" id="s1Lead" data-slot="subheadline">
+          自动化提取项目基因，批量交付 OG 封面、系统架构图、可编辑 PPTX、社媒套图与有声宣传短片。
+        </p>
+        <div class="stack-strip" id="s1Stack">
+          <span class="stack-pill" data-slot="tech-stack">Python · Playwright · MCP · FFmpeg</span>
+          <span class="stack-pill" data-slot="version">v2.3.0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOT 2: Typewriter Terminal Demo -->
+    <section class="scene" id="shot2" data-shot="2" style="display: none;">
+      <div class="terminal-shell" id="s2Terminal">
+        <div class="terminal-bar">
+          <div class="win-dots">
+            <span class="win-dot r"></span>
+            <span class="win-dot y"></span>
+            <span class="win-dot g"></span>
+          </div>
+          <span class="terminal-title" data-slot="terminal-title">zsh — launch-kit pipeline</span>
+          <span class="terminal-title">AUTO-FIX READY</span>
+        </div>
+        <div class="terminal-body">
+          <div class="cmd-line">
+            <span class="cmd-prompt">$</span>
+            <span id="typedCmd"></span>
+            <span class="cmd-cursor" id="cmdCursor"></span>
+          </div>
+          <div class="log-row" id="logRow1">
+            <span class="log-badge">✓ STEP 01</span>
+            <span data-slot="log-1">已提取项目元信息并合成 96 变量 WCAG AA 品牌令牌</span>
+          </div>
+          <div class="log-row" id="logRow2">
+            <span class="log-badge">✓ STEP 02</span>
+            <span data-slot="log-2">已通过 Playwright DOM + 像素级 Auto-Fix 零报错审校</span>
+          </div>
+          <div class="log-row" id="logRow3">
+            <span class="log-badge">✓ READY</span>
+            <span data-slot="log-3">输出 OG 封面 + 9 节点架构图 + 5 页可编辑 PPTX + 4 张社媒套图</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOT 3: 3-Col Feature Bento + CTA -->
+    <section class="scene" id="shot3" data-shot="3" style="display: none;">
+      <div class="outro-wrap">
+        <div class="eyebrow-chip" data-slot="outro-eyebrow"><span>PRODUCTION DELIVERABLES</span></div>
+        <div class="bento-3">
+          <article class="feat-card" id="s3Feat1">
+            <span class="feat-kicker">FEATURE 01</span>
+            <h3 class="feat-title" data-slot="feat-1-title">多维素材安全区检索</h3>
+            <p class="feat-desc" data-slot="feat-1-desc">SQLite+FTS5 与 3×3 安全区自动匹配契合底图与图标。</p>
+          </article>
+          <article class="feat-card" id="s3Feat2">
+            <span class="feat-kicker">FEATURE 02</span>
+            <h3 class="feat-title" data-slot="feat-2-title">原生可编辑 PPTX 导出</h3>
+            <p class="feat-desc" data-slot="feat-2-desc">逐层还原真实文本框与圆角卡片，支持二次改稿。</p>
+          </article>
+          <article class="feat-card" id="s3Feat3">
+            <span class="feat-kicker">FEATURE 03</span>
+            <h3 class="feat-title" data-slot="feat-3-title">有声确定性动效渲染</h3>
+            <p class="feat-desc" data-slot="feat-3-desc">口播配音 + 氛围 BGM 人声闪避 + -16dB 克制音效混音。</p>
+          </article>
+        </div>
+        <div class="cta-banner" id="s3CtaBanner">
+          <div>
+            <div style="font-size:22px;font-weight:800;color:var(--text-primary);" data-slot="outro-headline">立即体验开源自动化视觉工厂</div>
+            <div style="font-family:var(--font-mono);font-size:14px;color:var(--text-muted);margin-top:4px;" data-slot="repo-url">https://github.com/wppyqppt/ai-design-skills</div>
+          </div>
+          <div class="cta-pill" data-slot="cta">立即开始使用 →</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="narration-caption" id="narrationCaption" data-slot="narration-caption"></div>
+
+    <footer class="hud-rail-bottom">
+      <span id="timecode">00:00.00 / 00:09.00</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </footer>
+  </main>
+
+  <script>
+    window.TIMELINE_SPEC = {
+      duration: 9.0,
+      fps: 30,
+      shots: [
+        { id: 1, name: 'INTRO', start: 0.0, end: 2.8, peak_t: 1.5 },
+        { id: 2, name: 'TERMINAL_DEMO', start: 2.8, end: 6.0, peak_t: 4.8 },
+        { id: 3, name: 'FEATURES_CTA', start: 6.0, end: 9.0, peak_t: 7.8 }
+      ],
+      holds: [
+        { start: 1.3, end: 2.4, reason: 'Intro headline readability beat' },
+        { start: 7.4, end: 9.0, reason: 'Outro CTA lockup hold' }
+      ]
+    };
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp01(x)));
+    const seg = (t, a, b) => clamp01((t - a) / Math.max(0.0001, b - a));
+    const formatTimecode = (sec) => {
+      const safe = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(safe / 60);
+      const rem = safe - mins * 60;
+      return `${String(mins).padStart(2, '0')}:${rem.toFixed(2).padStart(5, '0')}`;
+    };
+
+    window.applyBrandTokens = function (tokenObj) {
+      if (!tokenObj) return;
+      const vars = tokenObj.css_variables || tokenObj;
+      const root = document.documentElement;
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) root.style.setProperty(k, String(v));
+      });
+    };
+
+    window.applyTimelineSpec = function (specObj) {
+      if (!specObj) return;
+      window.TIMELINE_SPEC = Object.assign({}, window.TIMELINE_SPEC, specObj);
+    };
+
+    window.renderAt = function (rawT) {
+      const spec = window.TIMELINE_SPEC;
+      const D = Math.max(0.1, Number(spec.duration) || 9.0);
+      const t = Math.max(0, Math.min(D, Number(rawT) || 0));
+      const shots = Array.isArray(spec.shots) && spec.shots.length >= 1
+        ? spec.shots
+        : [
+            { id: 1, name: 'INTRO', start: 0.0, end: D * 0.31 },
+            { id: 2, name: 'TERMINAL_DEMO', start: D * 0.31, end: D * 0.67 },
+            { id: 3, name: 'FEATURES_CTA', start: D * 0.67, end: D }
+          ];
+
+      let activeIdx = shots.length - 1;
+      for (let i = 0; i < shots.length; i++) {
+        if (t < Number(shots[i].end) || i === shots.length - 1) {
+          activeIdx = i;
+          break;
+        }
+      }
+      const curShot = shots[activeIdx];
+      const shStart = Math.max(0, Number(curShot.start) || 0);
+      const shEnd = Math.max(shStart + 0.1, Number(curShot.end) || D);
+      const lt = Math.max(0, t - shStart);
+      const sDur = Math.max(0.4, shEnd - shStart);
+      const isLast = activeIdx === shots.length - 1;
+
+      const bgScale = 1.02 + 0.07 * (t / D);
+      document.getElementById('bgImg').style.transform = `scale(${bgScale.toFixed(4)}) translateX(${(-16 * (t / D)).toFixed(2)}px)`;
+      document.getElementById('progressFill').style.width = `${((t / D) * 100).toFixed(2)}%`;
+      document.getElementById('timecode').textContent = `${formatTimecode(t)} / ${formatTimecode(D)}`;
+      document.getElementById('shotReadout').textContent = `SHOT ${String(curShot.id || activeIdx + 1).padStart(2, '0')} // ${curShot.name || 'SCENE'}`;
+
+      const capEl = document.getElementById('narrationCaption');
+      const subs = Array.isArray(spec.subtitles) ? spec.subtitles : [];
+      const activeSub = subs.find((sub) => {
+        const st = sub.visual_start !== undefined ? Number(sub.visual_start) : Number(sub.start);
+        return t >= st && t <= Number(sub.end);
+      });
+      if (activeSub) {
+        capEl.textContent = activeSub.text;
+        capEl.style.display = 'block';
+        const subStart = activeSub.visual_start !== undefined ? Number(activeSub.visual_start) : Number(activeSub.start);
+        const capIn = easeOutExpo(seg(t, subStart, subStart + 0.16));
+        capEl.style.opacity = String(capIn);
+        capEl.style.transform = `translate(-50%, ${(8 * (1 - capIn)).toFixed(1)}px)`;
+      } else {
+        capEl.style.display = 'none';
+      }
+
+      const shot1 = document.getElementById('shot1');
+      const shot2 = document.getElementById('shot2');
+      const shot3 = document.getElementById('shot3');
+      [shot1, shot2, shot3].forEach((s) => { s.style.display = 'none'; });
+
+      const arch = activeIdx === 0 ? 'shot1' : (isLast ? 'shot3' : 'shot2');
+      if (arch === 'shot1') {
+        shot1.style.display = 'flex';
+        const exitP = isLast ? 0 : easeOutExpo(seg(lt, Math.max(0, sDur - 0.4), sDur));
+        shot1.style.opacity = String(1 - exitP);
+        shot1.style.transform = `translateY(${(-26 * exitP).toFixed(2)}px)`;
+
+        const anim = (id, a, b, dy) => {
+          const p = easeOutExpo(seg(lt, a, b));
+          const el = document.getElementById(id);
+          el.style.opacity = String(p);
+          el.style.transform = `translateY(${(dy * (1 - p)).toFixed(2)}px)`;
+        };
+        anim('s1Eyebrow', 0.04, Math.min(0.45, sDur * 0.24), 16);
+        anim('s1Title1', 0.12, Math.min(0.72, sDur * 0.36), 36);
+        anim('s1Title2', 0.24, Math.min(0.92, sDur * 0.46), 36);
+        anim('s1Lead', 0.42, Math.min(1.12, sDur * 0.58), 22);
+        anim('s1Stack', 0.56, Math.min(1.26, sDur * 0.68), 16);
+      } else if (arch === 'shot2') {
+        shot2.style.display = 'flex';
+        const exitP = isLast ? 0 : easeOutExpo(seg(lt, Math.max(0, sDur - 0.4), sDur));
+        shot2.style.opacity = String(1 - exitP);
+        shot2.style.transform = `translateY(${(-24 * exitP).toFixed(2)}px)`;
+
+        const shellP = easeOutExpo(seg(lt, 0.0, Math.min(0.45, sDur * 0.2)));
+        const shell = document.getElementById('s2Terminal');
+        shell.style.opacity = String(shellP);
+        shell.style.transform = `scale(${(0.95 + 0.05 * shellP).toFixed(4)})`;
+
+        // Deterministic typewriter command reveal
+        const fullCmd = (document.getElementById('cmdSource')?.textContent || 'ads launch-kit .').trim();
+        const typeEnd = Math.min(1.35, sDur * 0.46);
+        const typeP = seg(lt, 0.18, typeEnd);
+        const charCount = Math.floor(fullCmd.length * typeP);
+        document.getElementById('typedCmd').textContent = fullCmd.slice(0, charCount);
+        // Deterministic cursor blink (no Date.now)
+        document.getElementById('cmdCursor').style.opacity = (Math.floor(lt * 3.5) % 2 === 0 || typeP < 1) ? '1' : '0.15';
+
+        [1, 2, 3].forEach((idx) => {
+          const rowStart = typeEnd + (idx - 1) * 0.28;
+          const rp = easeOutExpo(seg(lt, rowStart, Math.min(sDur * 0.88, rowStart + 0.38)));
+          const row = document.getElementById(`logRow${idx}`);
+          row.style.opacity = String(rp);
+          row.style.transform = `translateY(${(18 * (1 - rp)).toFixed(2)}px)`;
+        });
+      } else {
+        shot3.style.display = 'flex';
+        [1, 2, 3].forEach((idx) => {
+          const st = 0.06 + (idx - 1) * 0.14;
+          const fp = easeOutExpo(seg(lt, st, Math.min(sDur * 0.48, st + 0.52)));
+          const el = document.getElementById(`s3Feat${idx}`);
+          el.style.opacity = String(fp);
+          el.style.transform = `translateY(${(34 * (1 - fp)).toFixed(2)}px)`;
+        });
+        const ctaP = easeOutExpo(seg(lt, Math.min(0.48, sDur * 0.24), Math.min(1.05, sDur * 0.52)));
+        const banner = document.getElementById('s3CtaBanner');
+        banner.style.opacity = String(ctaP);
+        banner.style.transform = `translateY(${(24 * (1 - ctaP)).toFixed(2)}px)`;
+      }
+    };
+
+    (async function init() {
+      try {
+        const inlineRaw = document.getElementById('brand-tokens-override')?.textContent?.trim();
+        if (inlineRaw && inlineRaw !== '{}') window.applyBrandTokens(JSON.parse(inlineRaw));
+        const params = new URLSearchParams(window.location.search);
+        const brandParam = params.get('brand');
+        if (brandParam) {
+          const resp = await fetch(`../brands/${brandParam}.json`);
+          if (resp.ok) window.applyBrandTokens(await resp.json());
+        }
+        const tParam = params.get('t');
+        if (tParam !== null) {
+          window.renderAt(parseFloat(tParam));
+          return;
+        }
+        if (params.get('manual') === '1') {
+          window.renderAt(0);
+          return;
+        }
+        let startTs = null;
+        function tick(ts) {
+          if (startTs === null) startTs = ts;
+          window.renderAt(((ts - startTs) / 1000) % window.TIMELINE_SPEC.duration);
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      } catch (e) {
+        window.renderAt(0);
+      }
+    })();
+  </script>
+</body>
+</html>

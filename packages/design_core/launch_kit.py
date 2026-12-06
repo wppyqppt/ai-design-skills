@@ -972,44 +972,65 @@ def generate_launch_kit(
         e["path"] for r in car_rep["runs"] for e in r.get("exports", []) if e.get("format") == "png"
     ]
 
-    # 7. Optional Narrated Promo Video (--with-video)
+    # 7. Optional Narrated Promo Video (--with-video: patched CLI & Product Demo + Voiceover + Ambient BGM + -16dB SFX)
     promo_mp4: Optional[str] = None
     if with_video:
         voice_dir = target_dir / "_voice"
         script_text = (
-            f"{brief['display_title']} {brief['version']} 正式发布。"
-            f"{brief['tagline']}。"
-            f"核心提供{f0['title']}、{f1['title']}与{f2['title']}，立即体验全新工作流。"
+            f"{brief['display_title']} {brief['version']} 正式发布。\n"
+            f"一行命令运行 {brief['name']}，自动完成 {f0['title']} 与 {f1['title']}。\n"
+            f"基于 {brief['tech_stack']} 构建，立即开源体验全新工作流。"
         )
-        v_proc = subprocess.run(
-            [
-                sys.executable,
-                str(SCRIPTS_DIR / "build_voice_package.py"),
-                "--text",
-                script_text,
-                "--out-dir",
-                str(voice_dir),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=120,
+        v_data = api.build_voice_package(
+            text=script_text,
+            out_dir=str(voice_dir),
+            shots=3,
+            prefix=f"{safe_slug}_voice",
         )
-        if v_proc.returncode == 0:
-            v_data = json.loads(v_proc.stdout)
-            m_res = api.render_motion_preview(
-                html_path=str(TEMPLATES_DIR / "motion_showreel_master.html"),
-                size="1280x720",
-                fps=24,
-                brand=brand_arg,
-                srt_path=v_data["srt_path"],
-                audio_path=v_data["mp3_path"],
-                mix_sfx=True,
-                export_formats="mp4",
-                out_dir=str(target_dir),
-            )
-            mp4_exps = [e for e in m_res.get("exports", []) if e.get("format") == "mp4"]
-            if mp4_exps:
-                promo_mp4 = mp4_exps[0]["path"]
+        video_tpl_raw = (TEMPLATES_DIR / "motion_cli_product_demo.html").read_text(encoding="utf-8")
+        video_slots = {
+            "brand-header": f"{brief['name'].upper()[:24]} // LAUNCH REEL",
+            "eyebrow": f"PRODUCT LAUNCH · {brief['version']}",
+            "headline-1": brief["display_title"],
+            "headline-2": _smart_truncate(f0["title"], 22),
+            "subheadline": brief["tagline"],
+            "tech-stack": brief["tech_stack"],
+            "version": brief["version"],
+            "install-cmd": brief["install_cmd"],
+            "terminal-title": f"zsh — {brief['name'][:22]}",
+            "log-1": f"{f0['title']} · {_smart_truncate(f0['desc'], 36)}",
+            "log-2": f"{f1['title']} · {_smart_truncate(f1['desc'], 36)}",
+            "log-3": f"{f2['title']} · {_smart_truncate(f2['desc'], 36)}",
+            "outro-eyebrow": f"{brief['version']} · PRODUCTION READY",
+            "feat-1-title": f0["title"],
+            "feat-1-desc": _smart_truncate(f0["desc"], 46),
+            "feat-2-title": f1["title"],
+            "feat-2-desc": _smart_truncate(f1["desc"], 46),
+            "feat-3-title": f2["title"],
+            "feat-3-desc": _smart_truncate(f2["desc"], 46),
+            "outro-headline": f"立即开始使用 {_smart_truncate(brief['display_title'], 24)}",
+            "repo-url": brief["repo_url"],
+            "cta": f"立即体验 {brief['version']} →",
+        }
+        video_html = _patch_html_slots(video_tpl_raw, video_slots, TEMPLATES_DIR)
+        video_html_path = work_html_dir / "promo_video.html"
+        video_html_path.write_text(video_html, encoding="utf-8")
+        m_res = api.render_motion_preview(
+            html_path=str(video_html_path),
+            size="1280x720",
+            fps=24,
+            brand=brand_arg,
+            srt_path=v_data["srt_path"],
+            audio_path=v_data["mp3_path"],
+            mix_sfx=True,
+            bgm="ambient",
+            export_formats="mp4",
+            out_dir=str(target_dir),
+            prefix=f"{safe_slug}_promo",
+        )
+        mp4_exps = [e for e in m_res.get("exports", []) if e.get("format") == "mp4"]
+        if mp4_exps:
+            promo_mp4 = mp4_exps[0]["path"]
 
     total_errors = og_rep["total_errors"] + arch_rep["total_errors"] + car_rep["total_errors"]
     brief_clean = {k: v for k, v in brief.items() if k != "readme_excerpt"}

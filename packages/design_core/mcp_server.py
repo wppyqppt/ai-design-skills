@@ -262,13 +262,15 @@ def render_motion_preview(
     srt_path: Optional[str] = None,
     audio_path: Optional[str] = None,
     mix_sfx: bool = False,
+    bgm: str = "none",
     export_formats: Optional[str] = None,
     out_dir: Optional[str] = None,
 ) -> str:
     """
     Render a deterministic `window.renderAt(t)` code-motion HTML file, verify bit-level
     determinism and keyframe DOM geometry, generate a 9-frame Contact Sheet, and optionally
-    export FFmpeg MP4/GIF with voiceover + restrained -16dB SFX auto-mixing.
+    export FFmpeg MP4/GIF with voiceover + procedural BGM (`ambient`/`pulse` with auto voiceover
+    ducking) + restrained -16dB SFX auto-mixing.
     """
     res = api.render_motion_preview(
         html_path=html_path,
@@ -278,6 +280,7 @@ def render_motion_preview(
         srt_path=srt_path,
         audio_path=audio_path,
         mix_sfx=mix_sfx,
+        bgm=bgm,
         export_formats=export_formats,
         out_dir=out_dir,
     )

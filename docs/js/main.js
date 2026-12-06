@@ -16,7 +16,7 @@ import {
   toggleSafeGuides,
 } from './stage.js';
 import { handleAutoFix, handleDownloadHtml, handleExport, handleRunAudit, renderAuditPanel } from './audit_panel.js';
-import { applySrtSync, registerMotionAuditRenderer, seekMotion, stopMotionPlayback, toggleMotionPlayback } from './motion_panel.js';
+import { applySrtSync, handleSynthesizeVoice, registerMotionAuditRenderer, seekMotion, stopMotionPlayback, toggleMotionPlayback } from './motion_panel.js';
 import { handleAssetUpload, loadAssetsCatalog, registerAssetsTabSwitcher } from './assets_vault.js';
 import { handleSynthesizeBrand, registerTokensTabSwitcher, renderTokenViewer } from './tokens_panel.js';
 import { wireCopilotBar } from './copilot_bar.js';
@@ -276,7 +276,8 @@ function wireEvents() {
       seekMotion(btn.dataset.t);
     };
   });
-  $('#applySrtBtn').onclick = applySrtSync;
+  if ($('#applySrtBtn')) $('#applySrtBtn').onclick = applySrtSync;
+  if ($('#synthVoiceBtn')) $('#synthVoiceBtn').onclick = handleSynthesizeVoice;
 
   // Asset vault controls
   ['#assetSearchInput', '#assetTypeFilter', '#assetBriFilter', '#assetZoneFilter', '#assetColorFilter', '#useColorSort'].forEach((sel) => {
@@ -328,7 +329,7 @@ function wireEvents() {
       e.preventDefault();
       if (e.shiftKey) performRedo();
       else performUndo();
-    } else if (!isTyping && e.key === ' ' && state.template === 'motion_showreel_master.html') {
+    } else if (!isTyping && e.key === ' ' && getActiveTemplateMeta()?.is_motion) {
       e.preventDefault();
       toggleMotionPlayback();
     } else if (!isTyping && e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey) {

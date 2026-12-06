@@ -498,6 +498,41 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 self._send_json({"error": str(exc)}, status=400)
             return
 
+        if path == "/api/voice":
+            try:
+                body = self._read_json_body()
+                text = str(body.get("text", "")).strip()
+                if not text:
+                    self._send_json({"error": "Voice script text cannot be empty"}, status=400)
+                    return
+                EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
+                stamp = time.strftime("%Y%m%d_%H%M%S")
+                res = api.build_voice_package(
+                    text=text,
+                    out_dir=str(EXPORTS_DIR),
+                    voice=body.get("voice") or None,
+                    rate=str(body.get("rate") or "+0%"),
+                    shots=int(body.get("shots", 3)),
+                    prefix=f"studio_voice_{stamp}",
+                )
+                mp3_name = Path(res["mp3_path"]).name
+                srt_text = Path(res["srt_path"]).read_text(encoding="utf-8")
+                timeline_spec = json.loads(Path(res["timeline_json_path"]).read_text(encoding="utf-8"))
+                self._send_json(
+                    {
+                        "status": "ok",
+                        "provider": res.get("provider"),
+                        "duration_sec": res.get("duration_sec"),
+                        "audio_filename": mp3_name,
+                        "audio_url": f"/api/download/{mp3_name}",
+                        "srt_text": srt_text,
+                        "timeline_spec": timeline_spec,
+                    }
+                )
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=400)
+            return
+
         if path == "/api/sync-srt":
             try:
                 body = self._read_json_body()
@@ -521,6 +556,9 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 is_motion = bool(body.get("is_motion", False))
                 fmt = str(body.get("format", "png")).lower()
                 srt_text = body.get("srt")
+                bgm_style = str(body.get("bgm") or "none").lower().strip()
+                mix_sfx = bool(body.get("mix_sfx", True))
+                audio_filename = body.get("audio_filename")
                 auto_fix = bool(body.get("auto_fix", False))
                 max_fix_rounds = int(body.get("max_fix_rounds", 3))
                 brand = body.get("brand")
@@ -541,12 +579,25 @@ class StudioHandler(SimpleHTTPRequestHandler):
                             with tempfile.NamedTemporaryFile(mode="w", suffix=".srt", encoding="utf-8", delete=False) as sf:
                                 sf.write(str(srt_text))
                                 tmp_srt = Path(sf.name)
+                        audio_p: Optional[str] = None
+                        if audio_filename:
+                            cand_a = (EXPORTS_DIR / Path(str(audio_filename)).name).resolve()
+                            if str(cand_a).startswith(str(EXPORTS_DIR.resolve())) and cand_a.exists():
+                                audio_p = str(cand_a)
+                        target_size = (
+                            f"{min(width, 1280)}x{min(height, 720)}"
+                            if width >= height
+                            else f"{min(width, 720)}x{min(height, 1280)}"
+                        )
                         report = api.render_motion_preview(
                             html_path=str(tmp_html),
-                            size=f"{min(width, 1280)}x{min(height, 720)}" if width >= height else f"{width}x{height}",
+                            size=target_size,
                             fps=24,
                             brand=brand,
                             srt_path=str(tmp_srt) if tmp_srt else None,
+                            audio_path=audio_p,
+                            mix_sfx=mix_sfx,
+                            bgm=bgm_style if bgm_style in ("ambient", "pulse") else "none",
                             export_formats=(fmt if fmt in ("mp4", "gif") else "mp4") if path == "/api/export" else None,
                             out_dir=str(EXPORTS_DIR),
                         )

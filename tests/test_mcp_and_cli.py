@@ -259,6 +259,43 @@ body { width: 1280px; height: 720px; background: #070B14; font-family: sans-seri
             self.assertTrue(data["determinism"]["passed"])
             self.assertTrue(Path(data["contact_sheet"]).exists())
 
+            # Also verify new 9:16 vertical shorts & 16:9 CLI typewriter demo + procedural BGM MP4 export
+            raw_v = asyncio.run(
+                mcp.call_tool(
+                    "render_motion_preview",
+                    {
+                        "html_path": str(TEMPLATES_DIR / "motion_vertical_shorts.html"),
+                        "size": "720x1280",
+                        "fps": 12,
+                        "bgm": "pulse",
+                        "out_dir": tmp,
+                    },
+                )
+            )
+            data_v = _extract_json(raw_v)
+            self.assertEqual(data_v["overall_status"], "PASS")
+            self.assertEqual(data_v["total_errors"], 0)
+            self.assertTrue(data_v["determinism"]["passed"])
+
+            raw_cli = asyncio.run(
+                mcp.call_tool(
+                    "render_motion_preview",
+                    {
+                        "html_path": str(TEMPLATES_DIR / "motion_cli_product_demo.html"),
+                        "size": "1280x720",
+                        "fps": 12,
+                        "bgm": "ambient",
+                        "export_formats": "mp4",
+                        "out_dir": tmp,
+                    },
+                )
+            )
+            data_cli = _extract_json(raw_cli)
+            self.assertEqual(data_cli["overall_status"], "PASS")
+            self.assertEqual(data_cli["total_errors"], 0)
+            self.assertTrue(data_cli["determinism"]["passed"])
+            self.assertTrue(any(e["format"] == "mp4" and Path(e["path"]).exists() for e in data_cli["exports"]))
+
     def test_mcp_resources_templates_and_brands(self) -> None:
         resources = asyncio.run(mcp.list_resources())
         uris = {str(r.uri) for r in resources}

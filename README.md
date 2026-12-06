@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](./LICENSE)
 [![Version: 2.2.0](https://img.shields.io/badge/Version-2.2.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
 
-面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**一键项目发布会物料工厂（`ads launch-kit`）**、**全网联邦素材检索底座（14 个开源仓库 + 6 大外部设计 API）**、**16 套离线母版 + 16 个原子拼装区块 + 5 大远程分包**、**零构建 Visual Web Studio** 与 **Antigravity SEP-1865 MCP App 侧边栏交互画布**。
+面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**一键项目发布会物料工厂（`ads launch-kit`）**、**全网联邦素材检索底座（14 个开源仓库 + 6 大外部设计 API）**、**18 套离线母版（15 静态 + 3 动效）+ 16 个原子拼装区块 + 5 大远程分包**、**零构建 Visual Web Studio** 与 **Antigravity SEP-1865 MCP App 侧边栏交互画布**。
 
 - 🚀 **一键项目发布会物料工厂（v2.2 `ads launch-kit`）**：指向任意本地仓库、`README.md` 或 GitHub URL，一条命令全自动提取项目简介、核心特性与安装命令，批量生成 **96 变量 WCAG 品牌 Token + 1200×630 OG 封面 + 1920×1080 系统架构图 + 5 页原生可编辑 `.pptx` / 矢量 `.pdf` + 4 张 3:4 小红书/IG 社媒套图 + 交互总览审片页**（支持 `--with-video` 追加有声宣传 MP4），全程 Auto-Fix 零报错审校；同步暴露 MCP 工具 `generate_launch_kit` 与 Web Studio API `POST /api/launch-kit`。
 - 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 16 套母版换肤与分类检索、93 个离线精选素材、**AI 一句话改图副驾驶**、动态 `[data-slot]` 画布直改、6% 安全线、浏览器端 Auto-Fix 自愈、品牌合成器与动效时间轴）
@@ -63,9 +63,9 @@
    - **全网联邦素材底座（1,078+ 资产可扩展）**：内置 93 个零版权本地/缓存资产（含 20 个 LobeHub AI 品牌 Logo、19 个 Fluent Emoji 矢量插画、28 张高清底图含 12 张 Openverse CC0 摄影图），挂载 14 个开源 GitHub 仓库（支持 `--repo` 定向同步与限流自动降级 jsDelivr 树索引）及 6 大外部 API（`--fetch-remote` 一键触发）；
    - **百套级远程 Template Packs (`ads template search/pull/packs`)**：定义 `pack-saas` / `pack-ecommerce` / `pack-academic` / `pack-social-cn` / `pack-motion` 五大分包协议（20 套远程索引），拉取时校验 SHA256 与 96 变量零 CDN 契约，并配套 `.github/workflows/template-pr-check.yml` 社区 PR 自动 3 品牌质检评论；
    - **像素级阻断质检 + `--auto-fix` 自动自愈闭环** 与 **HTML → 原生可编辑 `.pptx` 导出**。
-2. **Track B · 代码级确定性动效视频（MP4 / GIF）**
-   - 基于 `motion_showreel_master.html` 暴露的确定性 `window.renderAt(t)` 与单一真相源 `window.TIMELINE_SPEC`；
-   - 支持 **纯文案一键生成口播 MP3 + 精确 SRT + TIMELINE_SPEC**（`ads voice`，支持 `edge-tts` / macOS `say` / 自定义命令行引擎）、`--srt` 呼吸停顿自动切镜（含 60ms 视觉提前量）、位级确定性双渲校验、9 格 Contact Sheet 预览先行，以及 `--mix-sfx` 自动合成并按 `-16dB` 柔和混入 `amix + alimiter` 防削波音轨导出 MP4 / GIF。
+2. **Track B · 代码级确定性动效与有声视频工厂（MP4 / GIF）**
+   - 内置 **3 套确定性动效母版**：`16:9` 品牌宣传片（`motion_showreel_master.html`）、**`9:16` 竖屏短视频**（`motion_vertical_shorts.html`，抖音/视频号/小红书防遮挡安全区 + 大字字幕）与 **`16:9` 终端打字机产品演示片**（`motion_cli_product_demo.html`，开源/SaaS 命令行打字机 + 实时日志），统一基于纯函数 `window.renderAt(t)` 与 `window.TIMELINE_SPEC`；
+   - 支持 **纯文案一键生成口播 MP3 + 精确 SRT + TIMELINE_SPEC**（`ads voice` & Web Studio 一键合成带声预览）、`--srt` 呼吸停顿自动切镜（含 60ms 视觉提前量）、位级确定性双渲校验、9 格 Contact Sheet 审片，以及 **无版权程序化氛围 BGM（`--bgm ambient|pulse` + `sidechaincompress` 人声自动闪避）** 与 `--mix-sfx` `-16dB` 录音室级克制音效自动混音导出 MP4 / GIF。
 
 ### 2. `anime-2d-seedance` 独立 2D 动画制片流
 - 与静态/代码动效解耦，聚焦日式 TV 二维动画作画规范（1 拍 2 / 1 拍 3 律表、芳文社 / MAPPA / 复古 OVA 风格锚点、6 段式 Seedance 分镜提示词、白膜运镜流与声音/摄影后期）；如同时安装了 `asset-driven-designer`，可直接复用其本地资产库索引沉淀三视图与场景设定图。

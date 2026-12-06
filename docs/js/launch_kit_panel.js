@@ -327,6 +327,7 @@ function renderLocalResults(res) {
       <div class="lk-action-row">
         ${u.deck_pptx ? `<a class="btn-primary" href="${escHtml(u.deck_pptx)}" download>📊 下载 5 页可编辑 PPTX</a>` : ''}
         ${u.deck_pdf ? `<a class="btn-secondary" href="${escHtml(u.deck_pdf)}" target="_blank">📄 矢量 PDF</a>` : ''}
+        ${u.promo_video_mp4 ? `<a class="btn-secondary" href="${escHtml(u.promo_video_mp4)}" download>🎬 下载有声宣传片 MP4</a>` : ''}
         ${u.preview_board_html ? `<a class="btn-secondary" href="${escHtml(u.preview_board_html)}" target="_blank">🌐 独立审片看板 ↗</a>` : ''}
       </div>
     </div>
@@ -368,9 +369,25 @@ function renderLocalResults(res) {
       <div class="lk-grid-4">${carouselCards}</div>
     </div>
 
+    ${
+      u.promo_video_mp4
+        ? `<div class="lk-section">
+      <div class="lk-section-head">
+        <h3>3. 有声宣传短片（终端打字机 + 口播配音 + 氛围 BGM 人声闪避 + -16dB SFX）</h3>
+        <a class="btn-secondary" href="${escHtml(u.promo_video_mp4)}" download>⬇ 下载 MP4</a>
+      </div>
+      <div class="lk-card" style="padding:12px;">
+        <video controls style="width:100%;max-height:540px;border-radius:10px;background:#000;">
+          <source src="${escHtml(u.promo_video_mp4)}" type="video/mp4" />
+        </video>
+      </div>
+    </div>`
+        : ''
+    }
+
     <div class="lk-section">
       <div class="lk-section-head">
-        <h3>3. 即发即用首发文案（X / 掘金 / V2EX / 小红书）</h3>
+        <h3>${u.promo_video_mp4 ? '4' : '3'}. 即发即用首发文案（X / 掘金 / V2EX / 小红书）</h3>
         <button class="btn-secondary" id="lkCopyPostBtn">📋 一键复制文案</button>
       </div>
       <pre class="lk-post-box" id="lkSocialPostPre">${escHtml(res.social_post || '')}</pre>
@@ -432,9 +449,25 @@ function renderStaticResults(clientRes, brandTokens, cliCmd) {
       <pre class="lk-post-box" id="lkCliPre">${escHtml(cliCmd)}</pre>
     </div>
 
+    ${
+      u.promo_video_mp4
+        ? `<div class="lk-section">
+      <div class="lk-section-head">
+        <h3>3. 有声宣传短片（终端打字机 + 口播配音 + 氛围 BGM 人声闪避 + -16dB SFX）</h3>
+        <a class="btn-secondary" href="${escHtml(u.promo_video_mp4)}" download>⬇ 下载 MP4</a>
+      </div>
+      <div class="lk-card" style="padding:12px;">
+        <video controls style="width:100%;max-height:540px;border-radius:10px;background:#000;">
+          <source src="${escHtml(u.promo_video_mp4)}" type="video/mp4" />
+        </video>
+      </div>
+    </div>`
+        : ''
+    }
+
     <div class="lk-section">
       <div class="lk-section-head">
-        <h3>3. 即发即用首发文案（X / 掘金 / V2EX / 小红书）</h3>
+        <h3>${u.promo_video_mp4 ? '4' : '3'}. 即发即用首发文案（X / 掘金 / V2EX / 小红书）</h3>
         <button class="btn-secondary" id="lkCopyPostBtn">📋 一键复制文案</button>
       </div>
       <pre class="lk-post-box">${escHtml(clientRes.social_post)}</pre>
@@ -501,13 +534,16 @@ async function handleGenerateLaunchKit() {
   const mode = $('#lkModeSelect')?.value || 'dark';
   const providerChoice = $('#lkProviderSelect')?.value || 'smart-local';
   const scaleVal = Number($('#lkScaleSelect')?.value || '2');
+  const withVideo = Boolean($('#lkWithVideoCheck')?.checked);
   const btn = $('#lkGenerateBtn');
   const statusEl = $('#lkStatusText');
 
   if (btn) btn.disabled = true;
   if (statusEl) {
     statusEl.textContent = state.isLocalStudio
-      ? '正在提取项目信息 → 合成 WCAG 品牌色 → 渲染 OG / 9 节点架构图 / 5 页 PPTX & PDF / 4 张社媒套图（约 8~12 秒）...'
+      ? withVideo
+        ? '正在生成全套静态物料 + 合成口播配音 + 渲染有声终端宣传片 MP4（含氛围 BGM 闪避与 SFX，约 20~35 秒）...'
+        : '正在提取项目信息 → 合成 WCAG 品牌色 → 渲染 OG / 9 节点架构图 / 5 页 PPTX & PDF / 4 张社媒套图（约 8~12 秒）...'
       : '正在拉取 GitHub README → 浏览器实时合成 WCAG 品牌色并装配预览...';
   }
 
@@ -524,6 +560,7 @@ async function handleGenerateLaunchKit() {
           hex_color: hexColor,
           mode,
           scale: scaleVal,
+          with_video: withVideo,
           provider: useCopilot ? copilotCfg.provider || 'auto' : 'smart-local',
           api_key: useCopilot ? copilotCfg.api_key || null : null,
           base_url: useCopilot ? copilotCfg.base_url || null : null,

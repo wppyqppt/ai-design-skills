@@ -143,11 +143,29 @@
               </div>
               <div class="seg-row" id="shotJumpBtns">
                 <button class="seg-btn" data-t="1.6">Shot 1 开场</button>
-                <button class="seg-btn" data-t="4.8">Shot 2 指标</button>
+                <button class="seg-btn" data-t="4.8">Shot 2 主体</button>
                 <button class="seg-btn" data-t="7.8">Shot 3 落版</button>
               </div>
               <div class="field">
-                <label for="srtInput">粘贴口播 .SRT 字幕（自动踩呼吸停顿切镜）</label>
+                <label for="voiceScriptInput">🎙️ 纯文案一键配音（每行一句，自动生成 MP3 + SRT）</label>
+                <textarea id="voiceScriptInput" style="font-size:11.5px;min-height:66px;" placeholder="第一句开场钩子...&#10;第二句核心亮点或终端演示...&#10;第三句行动号召落版...">AI Design Skills v2.3 正式发布。
+一行命令自动生成海报、可编辑 PPT 与有声宣传短片。
+像素级质检全面护航，立即开源免费体验。</textarea>
+              </div>
+              <button class="btn-accent-soft" id="synthVoiceBtn" style="width:100%;justify-content:center;">🎙️ 合成语音并自动对齐节拍</button>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
+                <select id="motionBgmSelect" style="padding:6px 8px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-primary);font-size:11.5px;">
+                  <option value="ambient" selected>🎵 BGM：科技氛围 Ambient（人声闪避）</option>
+                  <option value="pulse">🎵 BGM：现代脉冲 Pulse（人声闪避）</option>
+                  <option value="none">🔇 BGM：无配乐</option>
+                </select>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">
+                  <input type="checkbox" id="motionSfxToggle" checked />
+                  -16dB SFX
+                </label>
+              </div>
+              <div class="field">
+                <label for="srtInput">或手动编辑 .SRT 字幕（自动踩呼吸停顿切镜）</label>
                 <textarea id="srtInput" style="font-family:var(--font-mono);font-size:11px;min-height:92px;">1
 00:00:00,200 --> 00:00:02,200
 传统 AI 动效为什么总像换页 PPT？
@@ -355,6 +373,10 @@
                   <option value="1">@1x 极速预览</option>
                 </select>
               </div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);cursor:pointer;padding:6px 2px;">
+                <input type="checkbox" id="lkWithVideoCheck" />
+                <span>🎬 附带生成有声宣传短片 MP4（终端打字机 + 配音 + 氛围 BGM）</span>
+              </label>
             </div>
             <button class="btn-primary lk-generate-btn" id="lkGenerateBtn">🚀 一键生成全套发布会物料</button>
             <div class="lk-status-text" id="lkStatusText">就绪 · 本地 Studio 模式全套生成仅需 ~9 秒，GitHub Pages 静态模式支持零后端实时预览。</div>

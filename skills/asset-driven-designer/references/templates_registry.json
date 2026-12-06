@@ -1,6 +1,6 @@
 {
   "schema_version": "2.1",
-  "total_templates": 16,
+  "total_templates": 18,
   "categories": [
     "diagram",
     "infographic",
@@ -792,6 +792,123 @@
       "media_requirement": "single_hero",
       "thumbnail": "docs/showcase/thumbs/ecommerce_product_card.png",
       "sha256": "a7eb4017df8bad76498c0b1ab84b5c44d3ec2e3bfe1d37956f5a20e32eb709d9"
+    },
+    {
+      "id": "motion_cli_product_demo",
+      "filename": "motion_cli_product_demo.html",
+      "title": "CLI &amp; Product Demo 16:9 Motion — Asset-Driven Designer",
+      "subtitle": "",
+      "tag": "MP4",
+      "category": "motion",
+      "default_width": 1920,
+      "default_height": 1080,
+      "ratio_label": "16:9",
+      "supported_ratios": [
+        "16:9"
+      ],
+      "supports_slides": false,
+      "slide_count": 1,
+      "supports_safe_zone": false,
+      "is_motion": true,
+      "supports_pptx": false,
+      "slots": [
+        "install-cmd",
+        "hero-image",
+        "brand-header",
+        "eyebrow",
+        "headline-1",
+        "headline-2",
+        "subheadline",
+        "tech-stack",
+        "version",
+        "terminal-title",
+        "log-1",
+        "log-2",
+        "log-3",
+        "outro-eyebrow",
+        "feat-1-title",
+        "feat-1-desc",
+        "feat-2-title",
+        "feat-2-desc",
+        "feat-3-title",
+        "feat-3-desc",
+        "outro-headline",
+        "repo-url",
+        "cta",
+        "narration-caption"
+      ],
+      "tags": [
+        "motion",
+        "cli",
+        "product",
+        "demo",
+        "motion",
+        "16:9"
+      ],
+      "style_anchors": [
+        "linear-precision"
+      ],
+      "media_requirement": "single_hero",
+      "thumbnail": "docs/showcase/thumbs/motion_cli_product_demo.png",
+      "sha256": "2dc3710753a1d9d358d13ef51fce372c9c704d8e46570bd045c31305859a3583"
+    },
+    {
+      "id": "motion_vertical_shorts",
+      "filename": "motion_vertical_shorts.html",
+      "title": "Vertical Shorts 9:16 Motion — Asset-Driven Designer",
+      "subtitle": "",
+      "tag": "MP4",
+      "category": "motion",
+      "default_width": 1920,
+      "default_height": 1080,
+      "ratio_label": "16:9",
+      "supported_ratios": [
+        "16:9"
+      ],
+      "supports_slides": false,
+      "slide_count": 1,
+      "supports_safe_zone": false,
+      "is_motion": true,
+      "supports_pptx": false,
+      "slots": [
+        "hero-image",
+        "brand-header",
+        "eyebrow",
+        "headline-1",
+        "headline-2",
+        "subheadline",
+        "tag-1",
+        "tag-2",
+        "tag-3",
+        "s2-eyebrow",
+        "s2-headline",
+        "feat-1-title",
+        "feat-1-desc",
+        "feat-2-title",
+        "feat-2-desc",
+        "feat-3-title",
+        "feat-3-desc",
+        "outro-eyebrow",
+        "kpi-value",
+        "outro-headline",
+        "outro-subheadline",
+        "cta",
+        "repo-url",
+        "narration-caption"
+      ],
+      "tags": [
+        "motion",
+        "vertical",
+        "shorts",
+        "motion",
+        "16:9"
+      ],
+      "style_anchors": [
+        "linear-precision"
+      ],
+      "media_requirement": "single_hero",
+      "thumbnail": "docs/showcase/thumbs/motion_vertical_shorts.png",
+      "sha256": "5275cd327eed3baf03c7dd12cccf2a4bc272dcc384f5794bfd2439bf9921f9a0"
     },
     {
       "id": "pricing_comparison_grid",

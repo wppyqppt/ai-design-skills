@@ -257,8 +257,10 @@ def render_motion_preview(
     srt_path: Optional[str] = None,
     audio_path: Optional[str] = None,
     mix_sfx: bool = False,
+    bgm: str = "none",
     export_formats: Optional[str] = None,
     out_dir: Optional[str] = None,
+    prefix: Optional[str] = None,
 ) -> Dict[str, Any]:
     args: List[str] = [html_path, "--size", size, "--fps", str(fps)]
     if brand:
@@ -269,11 +271,30 @@ def render_motion_preview(
         args += ["--audio", audio_path]
     if mix_sfx:
         args.append("--mix-sfx")
+    if bgm and bgm != "none":
+        args += ["--bgm", bgm]
     if export_formats:
         args += ["--export", export_formats]
     if out_dir:
         args += ["--out-dir", out_dir]
+    if prefix:
+        args += ["--prefix", prefix]
     return _run_script_json("render_motion.py", args, timeout=240)
+
+
+def build_voice_package(
+    text: str,
+    out_dir: str,
+    voice: Optional[str] = None,
+    rate: str = "+0%",
+    shots: int = 3,
+    prefix: str = "voice",
+) -> Dict[str, Any]:
+    """Synthesize narrated MP3 + exact SRT + breath-aligned TIMELINE_SPEC from plain text."""
+    args: List[str] = ["--text", text, "--out-dir", out_dir, "--shots", str(shots), "--prefix", prefix, "--rate", rate]
+    if voice:
+        args += ["--voice", voice]
+    return _run_script_json("build_voice_package.py", args, timeout=120)
 
 
 def sync_srt_timeline(

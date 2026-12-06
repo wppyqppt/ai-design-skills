@@ -129,32 +129,141 @@ def synthesize_sfx_wav(sfx_type: str, out_wav: Path, sr: int = 48000) -> None:
         wf.writeframes(stereo.tobytes())
 
 
+def synthesize_bgm_wav(style: str, duration: float, out_wav: Path, sr: int = 48000) -> None:
+    """Synthesize royalty-free, non-fatiguing studio BGM beds (`ambient` or `pulse`) purely in NumPy."""
+    dur = max(1.0, float(duration))
+    n = int(sr * dur)
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float64)
+
+    # Warm Cmaj9 -> Am9 -> Fmaj7 -> G6 chord progression (Hz)
+    chords = [
+        (130.81, 196.00, 246.94, 293.66),  # Cmaj9
+        (110.00, 164.81, 196.00, 246.94),  # Am9
+        (87.31, 130.81, 164.81, 220.00),   # Fmaj7
+        (98.00, 146.83, 196.00, 246.94),   # G6
+    ]
+    seg_dur = max(2.2, dur / len(chords))
+    left = np.zeros(n, dtype=np.float64)
+    right = np.zeros(n, dtype=np.float64)
+
+    for idx, freqs in enumerate(chords):
+        start_s = idx * seg_dur
+        if start_s >= dur:
+            break
+        end_s = min(dur, (idx + 1) * seg_dur + 0.65)
+        i0 = int(start_s * sr)
+        i1 = min(n, int(end_s * sr))
+        if i1 <= i0:
+            continue
+        lt = t[i0:i1] - start_s
+        local_len = max(0.2, end_s - start_s)
+        env = np.minimum(1.0, lt / 0.55) * np.minimum(1.0, np.maximum(0.0, (local_len - lt) / 0.75))
+        pad_l = np.zeros_like(lt)
+        pad_r = np.zeros_like(lt)
+        for fi, f in enumerate(freqs):
+            weight = 0.34 if fi == 0 else (0.22 if fi == 1 else 0.14)
+            # Gentle stereo detune for wide warm studio pad
+            pad_l += weight * np.sin(2.0 * np.pi * (f * 0.9985) * lt)
+            pad_r += weight * np.sin(2.0 * np.pi * (f * 1.0015) * lt)
+            # Soft second harmonic warmth
+            pad_l += (weight * 0.18) * np.sin(2.0 * np.pi * (f * 2.0) * lt)
+            pad_r += (weight * 0.18) * np.sin(2.0 * np.pi * (f * 2.0) * lt)
+        left[i0:i1] += pad_l * env
+        right[i0:i1] += pad_r * env
+
+    if style == "pulse":
+        # Subtle 108 BPM warm rhythmic pulse modulation (no harsh high-hat noise)
+        bpm_hz = 108.0 / 60.0
+        pulse_mod = 0.72 + 0.28 * (0.5 + 0.5 * np.sin(2.0 * np.pi * bpm_hz * t - np.pi / 2.0)) ** 2
+        # Soft sub-kick thump on quarter notes
+        beat_phase = (t * bpm_hz) % 1.0
+        sub_kick = 0.22 * np.sin(2.0 * np.pi * (62.0 + 48.0 * np.exp(-beat_phase * 28.0)) * beat_phase) * np.exp(-beat_phase * 14.0)
+        left = left * pulse_mod + sub_kick
+        right = right * pulse_mod + sub_kick
+    else:
+        # Gentle atmospheric breathing LFO
+        lfo = 0.85 + 0.15 * np.sin(2.0 * np.pi * 0.18 * t)
+        left *= lfo
+        right *= lfo
+
+    # Global smooth fade-in (0.7s) & fade-out (1.1s)
+    fade_in = np.minimum(1.0, t / 0.7)
+    fade_out = np.minimum(1.0, np.maximum(0.0, (dur - t) / 1.1))
+    master_env = fade_in * fade_out
+    left *= master_env
+    right *= master_env
+
+    peak = float(max(np.max(np.abs(left)), np.max(np.abs(right)), 1e-6))
+    left = (left / peak) * 0.62
+    right = (right / peak) * 0.62
+    pcm_l = np.clip(left * 32767.0, -32768, 32767).astype(np.int16)
+    pcm_r = np.clip(right * 32767.0, -32768, 32767).astype(np.int16)
+    stereo = np.column_stack([pcm_l, pcm_r]).ravel()
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(stereo.tobytes())
+
+
 def build_mixed_audio_track(
     duration: float,
     sfx_cues: List[Dict[str, Any]],
     voice_audio: Optional[Path],
     sfx_volume_db: float,
     out_audio_path: Path,
+    bgm_style: str = "none",
+    bgm_volume_db: float = -21.0,
 ) -> Path:
-    """Mix optional voiceover MP3/WAV with restrained SFX cues (-16dB) via FFmpeg amix + alimiter."""
+    """Mix optional voiceover MP3/WAV, procedural BGM (with sidechain ducking under voice), and restrained SFX (-16dB)."""
     with tempfile.TemporaryDirectory(prefix="ads_sfxmix_") as tmp_s:
         tmp = Path(tmp_s)
         inputs: List[str] = []
         filter_parts: List[str] = []
         mix_labels: List[str] = []
         in_idx = 0
+        has_voice = bool(voice_audio and voice_audio.exists())
+        has_bgm = bgm_style in ("ambient", "pulse")
 
-        if voice_audio and voice_audio.exists():
+        if has_voice:
             inputs += ["-i", str(voice_audio)]
-            filter_parts.append(
-                f"[{in_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,apad=whole_dur={duration:.3f}[voice]"
-            )
-            mix_labels.append("[voice]")
+            if has_bgm:
+                filter_parts.append(
+                    f"[{in_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+                    f"apad=whole_dur={duration:.3f},asplit=2[voice_mix][voice_sc]"
+                )
+                mix_labels.append("[voice_mix]")
+            else:
+                filter_parts.append(
+                    f"[{in_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+                    f"apad=whole_dur={duration:.3f}[voice]"
+                )
+                mix_labels.append("[voice]")
             in_idx += 1
-        else:
+        elif not has_bgm:
             inputs += ["-f", "lavfi", "-t", f"{duration:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
             filter_parts.append(f"[{in_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[bed]")
             mix_labels.append("[bed]")
+            in_idx += 1
+
+        if has_bgm:
+            bgm_wav = tmp / f"bgm_{bgm_style}.wav"
+            synthesize_bgm_wav(bgm_style, duration, bgm_wav)
+            inputs += ["-i", str(bgm_wav)]
+            bgm_gain = bgm_volume_db if has_voice else max(bgm_volume_db, -14.0)
+            if has_voice:
+                filter_parts.append(
+                    f"[{in_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+                    f"volume={bgm_gain:.1f}dB[bgm_pre];"
+                    f"[bgm_pre][voice_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=45:release=320:makeup=1[bgm_duck]"
+                )
+                mix_labels.append("[bgm_duck]")
+            else:
+                filter_parts.append(
+                    f"[{in_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+                    f"volume={bgm_gain:.1f}dB[bgm_bed]"
+                )
+                mix_labels.append("[bgm_bed]")
             in_idx += 1
 
         safe_cues: List[Dict[str, Any]] = []
@@ -178,10 +287,13 @@ def build_mixed_audio_track(
             in_idx += 1
 
         amix_in = "".join(mix_labels)
-        filter_parts.append(
-            f"{amix_in}amix=inputs={len(mix_labels)}:duration=first:dropout_transition=0:normalize=0,"
-            f"alimiter=limit=0.92:attack=5:release=50[aout]"
-        )
+        if len(mix_labels) == 1:
+            filter_parts.append(f"{amix_in}alimiter=limit=0.92:attack=5:release=50[aout]")
+        else:
+            filter_parts.append(
+                f"{amix_in}amix=inputs={len(mix_labels)}:duration=first:dropout_transition=0:normalize=0,"
+                f"alimiter=limit=0.92:attack=5:release=50[aout]"
+            )
         cmd = [
             "ffmpeg", "-y", "-v", "error",
             *inputs,
@@ -309,6 +421,8 @@ def main() -> int:
     parser.add_argument("--audio", type=Path, default=None, help="Optional audio track (mp3/wav) to mux into MP4")
     parser.add_argument("--mix-sfx", action="store_true", help="Automatically synthesize & mix restrained SFX cues (-16dB) with voiceover via FFmpeg amix")
     parser.add_argument("--sfx-volume-db", type=float, default=-16.0, help="SFX mix attenuation in dB (default: -16.0)")
+    parser.add_argument("--bgm", choices=["none", "ambient", "pulse"], default="none", help="Optional procedural royalty-free BGM bed with auto voiceover ducking")
+    parser.add_argument("--bgm-volume-db", type=float, default=-21.0, help="BGM bed volume in dB when voiceover is present (default: -21.0)")
     parser.add_argument("--out-dir", type=Path, default=None, help="Output directory")
     parser.add_argument("--prefix", type=str, default=None, help="Output filename prefix")
     parser.add_argument("--safe-margin-pct", type=float, default=6.0, help="Short-edge safe margin pct (default: 6.0)")
@@ -494,15 +608,17 @@ def main() -> int:
         if export_formats:
             final_audio = audio_resolved
             spec_sfx_cues = list(spec.get("sfx_cues", []))
-            if args.mix_sfx and spec_sfx_cues:
+            if (args.mix_sfx and spec_sfx_cues) or args.bgm in ("ambient", "pulse"):
                 out_dir.mkdir(parents=True, exist_ok=True)
                 mixed_audio_path = out_dir / f"{prefix}_mixed_audio.m4a"
                 build_mixed_audio_track(
                     duration=duration,
-                    sfx_cues=spec_sfx_cues,
+                    sfx_cues=spec_sfx_cues if args.mix_sfx else [],
                     voice_audio=final_audio,
                     sfx_volume_db=args.sfx_volume_db,
                     out_audio_path=mixed_audio_path,
+                    bgm_style=args.bgm,
+                    bgm_volume_db=args.bgm_volume_db,
                 )
                 final_audio = mixed_audio_path
 

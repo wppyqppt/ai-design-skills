@@ -5,6 +5,7 @@
 import { $, $$, showToast, state } from './state.js';
 
 let _renderAuditCallback = null;
+let _voiceAudioEl = null;
 export function registerMotionAuditRenderer(fn) {
   _renderAuditCallback = fn;
 }
@@ -17,6 +18,11 @@ export function seekMotion(t) {
   if (win && typeof win.renderAt === 'function') {
     win.renderAt(state.motionTime);
   }
+  if (_voiceAudioEl && !state.motionPlaying && Number.isFinite(_voiceAudioEl.duration)) {
+    try {
+      _voiceAudioEl.currentTime = Math.min(_voiceAudioEl.duration, state.motionTime);
+    } catch (_) {}
+  }
 }
 
 export function stopMotionPlayback() {
@@ -24,6 +30,9 @@ export function stopMotionPlayback() {
   if (state.motionRafId) cancelAnimationFrame(state.motionRafId);
   state.motionRafId = null;
   state.motionLastTs = null;
+  if (_voiceAudioEl) {
+    try { _voiceAudioEl.pause(); } catch (_) {}
+  }
   if ($('#playPauseBtn')) $('#playPauseBtn').textContent = '▶ 播放';
 }
 
@@ -34,17 +43,65 @@ export function toggleMotionPlayback() {
   }
   state.motionPlaying = true;
   if ($('#playPauseBtn')) $('#playPauseBtn').textContent = '⏸ 暂停';
+  if (_voiceAudioEl) {
+    try {
+      _voiceAudioEl.currentTime = state.motionTime >= state.motionDuration - 0.15 ? 0 : state.motionTime;
+      _voiceAudioEl.play().catch(() => {});
+    } catch (_) {}
+  }
   state.motionLastTs = performance.now();
   const step = (now) => {
     if (!state.motionPlaying) return;
     const dt = (now - state.motionLastTs) / 1000;
     state.motionLastTs = now;
     let nextT = state.motionTime + dt;
-    if (nextT >= state.motionDuration) nextT = 0;
+    if (nextT >= state.motionDuration) {
+      nextT = 0;
+      if (_voiceAudioEl) {
+        try {
+          _voiceAudioEl.currentTime = 0;
+          _voiceAudioEl.play().catch(() => {});
+        } catch (_) {}
+      }
+    }
     seekMotion(nextT);
     state.motionRafId = requestAnimationFrame(step);
   };
   state.motionRafId = requestAnimationFrame(step);
+}
+
+export async function handleSynthesizeVoice() {
+  const script = ($('#voiceScriptInput')?.value || '').trim();
+  if (!script) return showToast('请先输入口播文案（每行一句）');
+  if (!state.isLocalStudio) {
+    const cmd = `ads voice --text "${script.replace(/\n+/g, ' ')}" --out-dir ./voice_pkg`;
+    navigator.clipboard?.writeText(cmd);
+    showToast('静态模式已复制 `ads voice` 本地配音命令');
+    return;
+  }
+  const btn = $('#synthVoiceBtn');
+  if (btn) btn.disabled = true;
+  showToast('🎙️ 正在合成语音并计算精确 SRT 节拍...');
+  try {
+    const resp = await fetch('/api/voice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: script, shots: 3 }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || data.error) throw new Error(data.error || `HTTP ${resp.status}`);
+    if ($('#srtInput')) $('#srtInput').value = data.srt_text || '';
+    state.motionAudioFilename = data.audio_filename;
+    state.motionAudioUrl = data.audio_url;
+    _voiceAudioEl = new Audio(data.audio_url);
+    _voiceAudioEl.preload = 'auto';
+    await applySrtSync();
+    showToast(`🎙️ 配音合成成功（${data.provider} · ${Number(data.duration_sec || 0).toFixed(1)}s），点「▶ 播放」可带声预览`);
+  } catch (err) {
+    showToast(`配音合成失败：${err.message}`);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 function parseSrtClientSide(rawText) {

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vertical Shorts 9:16 Motion — Asset-Driven Designer</title>
+  <style>
+    :root {
+      --bg-canvas: #070B14;
+      --bg-surface: #0F172A;
+      --bg-elevated: #162038;
+      --bg-glass: rgba(15, 23, 42, 0.78);
+      --bg-glass-strong: rgba(10, 16, 30, 0.90);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.42);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-on-accent: #030712;
+
+      --accent-primary: #38BDF8;
+      --accent-secondary: #818CF8;
+      --accent-tertiary: #2DD4BF;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+
+      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+      --radius-md: 18px;
+      --radius-lg: 26px;
+      --radius-pill: 9999px;
+      --elevation-4: 0 22px 48px rgba(2, 6, 23, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .stage-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .stage-bg-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .stage-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(7, 11, 20, 0.82) 0%, rgba(7, 11, 20, 0.68) 45%, rgba(7, 11, 20, 0.92) 100%);
+      pointer-events: none;
+    }
+
+    /* Top social-safe header + full-width thin progress bar */
+    .top-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.16);
+      z-index: 20;
+    }
+    .top-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 7.5%;
+      left: 7%;
+      right: 7%;
+      z-index: 12;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      padding: 15% 7% 22% 7%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .eyebrow-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* SHOT 1: Punchy Vertical Hook */
+    .hook-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hook-title {
+      font-family: var(--font-display);
+      font-size: clamp(54px, 7.2vw, 82px);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .hook-title.accent {
+      color: var(--accent-primary);
+    }
+
+    .hook-sub {
+      font-size: clamp(24px, 2.8vw, 32px);
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 30ch;
+    }
+
+    .hook-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .meta-pill {
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    /* SHOT 2: 3 Staggered Value Cards */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .section-kicker {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 4.5vw, 52px);
+      font-weight: 800;
+      line-height: 1.18;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .short-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-left: 5px solid var(--accent-primary);
+      border-radius: var(--radius-lg);
+      padding: 28px 30px;
+      box-shadow: var(--elevation-4);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .short-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .short-card-num {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-primary);
+      letter-spacing: 0.1em;
+    }
+
+    .short-card-title {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .short-card-desc {
+      font-size: clamp(20px, 2.2vw, 24px);
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .card-meter {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .card-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-primary);
+      border-radius: inherit;
+    }
+
+    /* SHOT 3: Outro Metric + CTA Lockup */
+    .outro-box {
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-top: 5px solid var(--accent-primary);
+      border-radius: var(--radius-lg);
+      padding: 46px 38px;
+      box-shadow: var(--elevation-4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+    }
+
+    .outro-metric {
+      font-family: var(--font-mono);
+      font-size: clamp(64px, 9vw, 96px);
+      font-weight: 900;
+      line-height: 1.0;
+      color: var(--accent-primary);
+      letter-spacing: -0.03em;
+    }
+
+    .outro-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 4.6vw, 52px);
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .outro-sub {
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 28ch;
+    }
+
+    .cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 34px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-primary);
+      color: var(--text-on-accent);
+      font-weight: 800;
+      font-size: 24px;
+    }
+
+    .handle-tag {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--text-muted);
+    }
+
+    /* Vertical Shorts High-Contrast Subtitle (Safely above bottom 15% platform bar) */
+    .narration-caption {
+      position: absolute;
+      left: 50%;
+      bottom: 12.5%;
+      transform: translateX(-50%);
+      z-index: 16;
+      width: 84%;
+      padding: 16px 26px;
+      border-radius: var(--radius-md);
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.42;
+      text-align: center;
+      display: none;
+    }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 6.5%;
+      left: 7%;
+      right: 7%;
+      z-index: 12;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body data-brand="default_tech" data-template="motion_vertical_shorts">
+  <script id="brand-tokens-override" type="application/json">{}</script>
+
+  <main class="stage">
+    <div class="top-progress"><div class="top-progress-fill" id="progressFill"></div></div>
+    <div class="stage-bg-layer">
+      <img id="bgImg" data-slot="hero-image" src="../assets/library/bg/apple_obsidian_orb_9x16.png" alt="Vertical shorts background" />
+    </div>
+    <div class="stage-scrim" aria-hidden="true"></div>
+
+    <header class="hud-top">
+      <span data-slot="brand-header">AI DESIGN SKILLS // 9:16 SHORTS</span>
+      <span id="shotReadout">01 // HOOK</span>
+    </header>
+
+    <!-- SHOT 1: Hook -->
+    <section class="scene" id="shot1" data-shot="1">
+      <div class="hook-stack">
+        <div class="eyebrow-chip" id="s1Eyebrow" data-slot="eyebrow">
+          <span>NEW RELEASE · 2026</span>
+        </div>
+        <h1 class="hook-title" id="s1Title1" data-slot="headline-1">一行命令生成</h1>
+        <h2 class="hook-title accent" id="s1Title2" data-slot="headline-2">整套发布会物料</h2>
+        <p class="hook-sub" id="s1Lead" data-slot="subheadline">
+          告别手工对齐排版：自动提炼项目亮点，输出 OG 封面、架构图、可编辑 PPTX 与有声短视频。
+        </p>
+        <div class="hook-meta-bar" id="s1Meta">
+          <span class="meta-pill" data-slot="tag-1">96-VAR WCAG</span>
+          <span class="meta-pill" data-slot="tag-2">AUTO-FIX 0 ERR</span>
+          <span class="meta-pill" data-slot="tag-3">9:16 SHORTS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOT 2: 3 Staggered Highlights -->
+    <section class="scene" id="shot2" data-shot="2" style="display: none;">
+      <div class="cards-stack">
+        <div class="eyebrow-chip" data-slot="s2-eyebrow"><span>CORE HIGHLIGHTS</span></div>
+        <h2 class="section-kicker" data-slot="s2-headline">三大硬核效率升级</h2>
+
+        <article class="short-card" id="s2Card1">
+          <div class="short-card-head">
+            <h3 class="short-card-title" data-slot="feat-1-title">多维资产安全区检索</h3>
+            <span class="short-card-num">01 / 03</span>
+          </div>
+          <p class="short-card-desc" data-slot="feat-1-desc">自动识别背景留白区与主色，告别文字压图看不清。</p>
+          <div class="card-meter"><div class="card-meter-fill" id="s2Meter1"></div></div>
+        </article>
+
+        <article class="short-card" id="s2Card2">
+          <div class="short-card-head">
+            <h3 class="short-card-title" data-slot="feat-2-title">像素级 Auto-Fix 自愈</h3>
+            <span class="short-card-num">02 / 03</span>
+          </div>
+          <p class="short-card-desc" data-slot="feat-2-desc">自动拦截溢出、低对比与穿帮，多轮微调直达 0 报错。</p>
+          <div class="card-meter"><div class="card-meter-fill" id="s2Meter2"></div></div>
+        </article>
+
+        <article class="short-card" id="s2Card3">
+          <div class="short-card-head">
+            <h3 class="short-card-title" data-slot="feat-3-title">多格式一键交付</h3>
+            <span class="short-card-num">03 / 03</span>
+          </div>
+          <p class="short-card-desc" data-slot="feat-3-desc">同步导出 @2x PNG、矢量 PDF、可编辑 PPTX 与有声 MP4。</p>
+          <div class="card-meter"><div class="card-meter-fill" id="s2Meter3"></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SHOT 3: Outro Metric + CTA -->
+    <section class="scene" id="shot3" data-shot="3" style="display: none;">
+      <article class="outro-box" id="s3Card">
+        <div class="eyebrow-chip" data-slot="outro-eyebrow"><span>OPEN SOURCE · MIT</span></div>
+        <div class="outro-metric" id="s3Metric" data-slot="kpi-value">10x</div>
+        <h2 class="outro-title" data-slot="outro-headline">立即开启自动化视觉工作流</h2>
+        <p class="outro-sub" data-slot="outro-subheadline">支持本地命令行、Web Studio 与 Claude Code / Antigravity MCP。</p>
+        <div class="cta-pill" id="s3Cta" data-slot="cta">立即开源免费体验 →</div>
+        <div class="handle-tag" data-slot="repo-url">github.com/wppyqppt/ai-design-skills</div>
+      </article>
+    </section>
+
+    <div class="narration-caption" id="narrationCaption" data-slot="narration-caption"></div>
+
+    <footer class="hud-bottom">
+      <span id="timecode">00:00.00 / 00:09.00</span>
+      <span>9:16 VERTICAL MOTION</span>
+    </footer>
+  </main>
+
+  <script>
+    window.TIMELINE_SPEC = {
+      duration: 9.0,
+      fps: 30,
+      shots: [
+        { id: 1, name: 'HOOK', start: 0.0, end: 3.0, peak_t: 1.5 },
+        { id: 2, name: 'HIGHLIGHTS', start: 3.0, end: 6.2, peak_t: 4.9 },
+        { id: 3, name: 'CTA_END', start: 6.2, end: 9.0, peak_t: 7.8 }
+      ],
+      holds: [
+        { start: 1.4, end: 2.5, reason: 'Hook readability beat' },
+        { start: 7.5, end: 9.0, reason: 'Outro CTA hold' }
+      ]
+    };
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp01(x)));
+    const easeOutBack = (x) => {
+      const t = clamp01(x);
+      const c1 = 1.25, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+    const seg = (t, a, b) => clamp01((t - a) / Math.max(0.0001, b - a));
+    const formatTimecode = (sec) => {
+      const safe = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(safe / 60);
+      const rem = safe - mins * 60;
+      return `${String(mins).padStart(2, '0')}:${rem.toFixed(2).padStart(5, '0')}`;
+    };
+
+    window.applyBrandTokens = function (tokenObj) {
+      if (!tokenObj) return;
+      const vars = tokenObj.css_variables || tokenObj;
+      const root = document.documentElement;
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) root.style.setProperty(k, String(v));
+      });
+    };
+
+    window.applyTimelineSpec = function (specObj) {
+      if (!specObj) return;
+      window.TIMELINE_SPEC = Object.assign({}, window.TIMELINE_SPEC, specObj);
+    };
+
+    window.renderAt = function (rawT) {
+      const spec = window.TIMELINE_SPEC;
+      const D = Math.max(0.1, Number(spec.duration) || 9.0);
+      const t = Math.max(0, Math.min(D, Number(rawT) || 0));
+      const shots = Array.isArray(spec.shots) && spec.shots.length >= 1
+        ? spec.shots
+        : [
+            { id: 1, name: 'HOOK', start: 0.0, end: D * 0.33 },
+            { id: 2, name: 'HIGHLIGHTS', start: D * 0.33, end: D * 0.69 },
+            { id: 3, name: 'CTA_END', start: D * 0.69, end: D }
+          ];
+
+      let activeIdx = shots.length - 1;
+      for (let i = 0; i < shots.length; i++) {
+        if (t < Number(shots[i].end) || i === shots.length - 1) {
+          activeIdx = i;
+          break;
+        }
+      }
+      const curShot = shots[activeIdx];
+      const shStart = Math.max(0, Number(curShot.start) || 0);
+      const shEnd = Math.max(shStart + 0.1, Number(curShot.end) || D);
+      const lt = Math.max(0, t - shStart);
+      const sDur = Math.max(0.4, shEnd - shStart);
+      const isLast = activeIdx === shots.length - 1;
+
+      // Subtle vertical Ken Burns zoom
+      const bgScale = 1.03 + 0.09 * (t / D);
+      document.getElementById('bgImg').style.transform = `scale(${bgScale.toFixed(4)}) translateY(${(-20 * (t / D)).toFixed(2)}px)`;
+      document.getElementById('progressFill').style.width = `${((t / D) * 100).toFixed(2)}%`;
+      document.getElementById('timecode').textContent = `${formatTimecode(t)} / ${formatTimecode(D)}`;
+      document.getElementById('shotReadout').textContent = `${String(curShot.id || activeIdx + 1).padStart(2, '0')} // ${curShot.name || 'BEAT'}`;
+
+      // Subtitle overlay
+      const capEl = document.getElementById('narrationCaption');
+      const subs = Array.isArray(spec.subtitles) ? spec.subtitles : [];
+      const activeSub = subs.find((sub) => {
+        const st = sub.visual_start !== undefined ? Number(sub.visual_start) : Number(sub.start);
+        return t >= st && t <= Number(sub.end);
+      });
+      if (activeSub) {
+        capEl.textContent = activeSub.text;
+        capEl.style.display = 'block';
+        const subStart = activeSub.visual_start !== undefined ? Number(activeSub.visual_start) : Number(activeSub.start);
+        const capIn = easeOutExpo(seg(t, subStart, subStart + 0.15));
+        capEl.style.opacity = String(capIn);
+        capEl.style.transform = `translate(-50%, ${(12 * (1 - capIn)).toFixed(1)}px)`;
+      } else {
+        capEl.style.display = 'none';
+      }
+
+      const shot1 = document.getElementById('shot1');
+      const shot2 = document.getElementById('shot2');
+      const shot3 = document.getElementById('shot3');
+      [shot1, shot2, shot3].forEach((s) => { s.style.display = 'none'; });
+
+      const arch = activeIdx === 0 ? 'shot1' : (isLast ? 'shot3' : 'shot2');
+      if (arch === 'shot1') {
+        shot1.style.display = 'flex';
+        const exitP = isLast ? 0 : easeOutExpo(seg(lt, Math.max(0, sDur - 0.38), sDur));
+        shot1.style.opacity = String(1 - exitP);
+        shot1.style.transform = `translateY(${(-32 * exitP).toFixed(2)}px)`;
+
+        const anim = (id, a, b, dy) => {
+          const p = easeOutExpo(seg(lt, a, b));
+          const el = document.getElementById(id);
+          el.style.opacity = String(p);
+          el.style.transform = `translateY(${(dy * (1 - p)).toFixed(2)}px)`;
+        };
+        anim('s1Eyebrow', 0.04, Math.min(0.45, sDur * 0.22), 20);
+        anim('s1Title1', 0.12, Math.min(0.70, sDur * 0.34), 48);
+        anim('s1Title2', 0.24, Math.min(0.88, sDur * 0.44), 48);
+        anim('s1Lead', 0.40, Math.min(1.08, sDur * 0.56), 28);
+        anim('s1Meta', 0.55, Math.min(1.25, sDur * 0.66), 22);
+      } else if (arch === 'shot2') {
+        shot2.style.display = 'flex';
+        const exitP = isLast ? 0 : easeOutExpo(seg(lt, Math.max(0, sDur - 0.38), sDur));
+        shot2.style.opacity = String(1 - exitP);
+        shot2.style.transform = `translateY(${(-28 * exitP).toFixed(2)}px)`;
+
+        [1, 2, 3].forEach((idx) => {
+          const startAt = 0.08 + (idx - 1) * 0.22;
+          const p = easeOutExpo(seg(lt, startAt, Math.min(sDur * 0.65, startAt + 0.55)));
+          const card = document.getElementById(`s2Card${idx}`);
+          card.style.opacity = String(p);
+          card.style.transform = `translateY(${(42 * (1 - p)).toFixed(2)}px)`;
+          const meter = document.getElementById(`s2Meter${idx}`);
+          const targetPct = idx === 1 ? 92 : (idx === 2 ? 100 : 96);
+          meter.style.width = `${(targetPct * p).toFixed(1)}%`;
+        });
+      } else {
+        shot3.style.display = 'flex';
+        const pCard = easeOutExpo(seg(lt, 0.0, Math.min(0.7, sDur * 0.35)));
+        const pCta = easeOutBack(seg(lt, Math.min(0.35, sDur * 0.18), Math.min(0.95, sDur * 0.48)));
+        const card = document.getElementById('s3Card');
+        card.style.opacity = String(pCard);
+        card.style.transform = `scale(${(0.93 + 0.07 * pCard).toFixed(4)}) translateY(${(28 * (1 - pCard)).toFixed(2)}px)`;
+        const cta = document.getElementById('s3Cta');
+        cta.style.opacity = String(clamp01(pCta));
+        cta.style.transform = `scale(${(0.90 + 0.10 * pCta).toFixed(4)})`;
+      }
+    };
+
+    (async function init() {
+      try {
+        const inlineRaw = document.getElementById('brand-tokens-override')?.textContent?.trim();
+        if (inlineRaw && inlineRaw !== '{}') window.applyBrandTokens(JSON.parse(inlineRaw));
+        const params = new URLSearchParams(window.location.search);
+        const brandParam = params.get('brand');
+        if (brandParam) {
+          const resp = await fetch(`../brands/${brandParam}.json`);
+          if (resp.ok) window.applyBrandTokens(await resp.json());
+        }
+        const tParam = params.get('t');
+        if (tParam !== null) {
+          window.renderAt(parseFloat(tParam));
+          return;
+        }
+        if (params.get('manual') === '1') {
+          window.renderAt(0);
+          return;
+        }
+        let startTs = null;
+        function tick(ts) {
+          if (startTs === null) startTs = ts;
+          window.renderAt(((ts - startTs) / 1000) % window.TIMELINE_SPEC.duration);
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      } catch (e) {
+        window.renderAt(0);
+      }
+    })();
+  </script>
+</body>
+</html>
