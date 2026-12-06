@@ -1,0 +1,156 @@
+"""High-level Python API facade delegating cleanly to the core skill scripts without duplication."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from .paths import DEFAULT_DB_PATH, SCRIPTS_DIR
+
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+
+def _run_script_json(script_name: str, args: List[str], timeout: int = 180) -> Dict[str, Any]:
+    cmd = [sys.executable, str(SCRIPTS_DIR / script_name), *args]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    if proc.returncode != 0:
+        raise RuntimeError(f"{script_name} failed (exit {proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}")
+    return json.loads(proc.stdout)
+
+
+def query_design_assets(
+    query: Optional[str] = None,
+    asset_type: str = "any",
+    ratio: Optional[str] = None,
+    prefer_zone: Optional[str] = None,
+    target_hex: Optional[str] = None,
+    brightness: Optional[str] = None,
+    current_color: bool = False,
+    fetch_iconify: bool = False,
+    top_k: int = 5,
+    db_path: Optional[str] = None,
+) -> Dict[str, Any]:
+    args: List[str] = ["--type", asset_type, "--top-k", str(top_k), "--auto-ingest"]
+    if db_path:
+        args += ["--db", db_path]
+    else:
+        args += ["--db", str(DEFAULT_DB_PATH)]
+    if query:
+        args += ["--query", query]
+    if ratio:
+        args += ["--ratio", ratio]
+    if prefer_zone:
+        args += ["--prefer-zone", prefer_zone]
+    if target_hex:
+        args += ["--target-hex", target_hex]
+    if brightness:
+        args += ["--brightness", brightness]
+    if current_color:
+        args.append("--current-color")
+    if fetch_iconify:
+        args.append("--fetch-iconify")
+    return _run_script_json("query_assets.py", args, timeout=45)
+
+
+def generate_brand_tokens(
+    name: str,
+    hex_color: Optional[str] = None,
+    from_image: Optional[str] = None,
+    mode: Optional[str] = None,
+    out_dir: Optional[str] = None,
+    no_preview: bool = False,
+) -> Dict[str, Any]:
+    args: List[str] = ["--name", name]
+    if from_image:
+        args += ["--from-image", from_image]
+    elif hex_color:
+        args += ["--hex", hex_color]
+    else:
+        raise ValueError("Provide either hex_color or from_image.")
+    if mode:
+        args += ["--mode", mode]
+    if out_dir:
+        args += ["--out-dir", out_dir]
+    if no_preview:
+        args.append("--no-preview")
+    return _run_script_json("generate_brand.py", args, timeout=30)
+
+
+def render_and_audit_static(
+    html_path: str,
+    size: str = "1920x1080",
+    scale: float = 2.0,
+    brand: Optional[str] = None,
+    query_string: Optional[str] = None,
+    export_formats: Optional[str] = None,
+    out_dir: Optional[str] = None,
+) -> Dict[str, Any]:
+    args: List[str] = [html_path, "--size", size, "--scale", str(scale)]
+    if brand:
+        args += ["--brand", brand]
+    if query_string:
+        args += ["--query-string", query_string]
+    if export_formats:
+        args += ["--export", export_formats]
+    if out_dir:
+        args += ["--out-dir", out_dir]
+    return _run_script_json("render_and_audit.py", args, timeout=120)
+
+
+def render_motion_preview(
+    html_path: str,
+    size: str = "1280x720",
+    fps: int = 30,
+    brand: Optional[str] = None,
+    srt_path: Optional[str] = None,
+    audio_path: Optional[str] = None,
+    mix_sfx: bool = False,
+    export_formats: Optional[str] = None,
+    out_dir: Optional[str] = None,
+) -> Dict[str, Any]:
+    args: List[str] = [html_path, "--size", size, "--fps", str(fps)]
+    if brand:
+        args += ["--brand", brand]
+    if srt_path:
+        args += ["--srt", srt_path]
+    if audio_path:
+        args += ["--audio", audio_path]
+    if mix_sfx:
+        args.append("--mix-sfx")
+    if export_formats:
+        args += ["--export", export_formats]
+    if out_dir:
+        args += ["--out-dir", out_dir]
+    return _run_script_json("render_motion.py", args, timeout=240)
+
+
+def sync_srt_timeline(
+    srt_input: str,
+    fps: int = 30,
+    shots: int = 3,
+    lead_ms: int = 60,
+    min_sfx_gap: float = 1.8,
+) -> Dict[str, Any]:
+    candidate = Path(srt_input).expanduser()
+    if candidate.exists() and candidate.is_file():
+        return _run_script_json(
+            "sync_timeline_srt.py",
+            [str(candidate.resolve()), "--fps", str(fps), "--shots", str(shots), "--lead-ms", str(lead_ms), "--min-sfx-gap", str(min_sfx_gap)],
+            timeout=30,
+        )
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".srt", encoding="utf-8", delete=False) as tf:
+        tf.write(srt_input)
+        tmp_srt = Path(tf.name)
+    try:
+        return _run_script_json(
+            "sync_timeline_srt.py",
+            [str(tmp_srt), "--fps", str(fps), "--shots", str(shots), "--lead-ms", str(lead_ms), "--min-sfx-gap", str(min_sfx_gap)],
+            timeout=30,
+        )
+    finally:
+        tmp_srt.unlink(missing_ok=True)
