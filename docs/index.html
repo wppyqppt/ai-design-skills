@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asset-Driven Designer — Visual Studio & Playground</title>
+  <title>Asset-Driven Designer — Visual Studio v2.0</title>
   <link rel="stylesheet" href="./studio.css" />
 </head>
 <body>
@@ -16,7 +16,7 @@
         </svg>
       </div>
       <span class="brand-name">Asset-Driven Designer</span>
-      <span class="brand-ver">STUDIO v1.0</span>
+      <span class="brand-ver">STUDIO v2.0</span>
     </div>
 
     <nav class="nav-tabs" role="tablist">
@@ -27,7 +27,7 @@
     </nav>
 
     <div class="topbar-right">
-      <div class="mode-pill" id="modePill" title="自动检测本地 server.py 状态">
+      <div class="mode-pill" id="modePill" title="自动检测本地 ads studio 状态">
         <span class="mode-dot"></span>
         <span id="modeLabel">PLAYGROUND · STATIC</span>
       </div>
@@ -43,92 +43,38 @@
       <div class="studio-layout">
         <!-- Left Inspector -->
         <aside class="inspector">
-          <!-- 1. Template Picker -->
+          <!-- 1. Template Picker (Dynamically loaded from templates_registry.json / manifest.json) -->
           <div class="inspector-group">
-            <div class="group-label"><span>01 / 母版骨架 TEMPLATE</span><span>8 套</span></div>
-            <div class="template-list" id="templateList">
-              <button class="tpl-btn active" data-tpl="poster_hero_composite.html" data-w="1920" data-h="1080" data-ratio="16:9">
-                <div>
-                  <div class="tpl-title">Hero Composite 海报</div>
-                  <div class="tpl-sub">全屏底图 + 安全区遮罩 + 毛玻璃舱</div>
-                </div>
-                <span class="tpl-tag">STATIC</span>
-              </button>
-              <button class="tpl-btn" data-tpl="poster_swiss_grid.html" data-w="1920" data-h="1080" data-ratio="16:9">
-                <div>
-                  <div class="tpl-title">Swiss Grid 瑞士网格</div>
-                  <div class="tpl-sub">12×6 基线网格 + 角标元数据栏</div>
-                </div>
-                <span class="tpl-tag">STATIC</span>
-              </button>
-              <button class="tpl-btn" data-tpl="ui_bento_showcase.html" data-w="1920" data-h="1080" data-ratio="16:9">
-                <div>
-                  <div class="tpl-title">Bento Grid 产品看板</div>
-                  <div class="tpl-sub">非对称 12 列特性与 KPI 卡片组</div>
-                </div>
-                <span class="tpl-tag">UI</span>
-              </button>
-              <button class="tpl-btn" data-tpl="slide_deck_master.html" data-w="1920" data-h="1080" data-ratio="16:9">
-                <div>
-                  <div class="tpl-title">16:9 Slide Deck 演示文稿</div>
-                  <div class="tpl-sub">封面页 / 双栏对比页 / 核心指标页</div>
-                </div>
-                <span class="tpl-tag">DECK</span>
-              </button>
-              <button class="tpl-btn" data-tpl="social_carousel_master.html" data-w="1200" data-h="1600" data-ratio="3:4">
-                <div>
-                  <div class="tpl-title">小红书 / IG 3:4 滑动套图</div>
-                  <div class="tpl-sub">4 页系列卡片（封面 / 拆解 / 清单 / CTA）</div>
-                </div>
-                <span class="tpl-tag">3:4</span>
-              </button>
-              <button class="tpl-btn" data-tpl="og_card_master.html" data-w="1200" data-h="630" data-ratio="OG">
-                <div>
-                  <div class="tpl-title">Open Graph 社交分享卡</div>
-                  <div class="tpl-sub">GitHub / 博客 1200×630 封面卡</div>
-                </div>
-                <span class="tpl-tag">OG</span>
-              </button>
-              <button class="tpl-btn" data-tpl="changelog_infographic.html" data-w="1080" data-h="1920" data-ratio="9:16">
-                <div>
-                  <div class="tpl-title">Changelog 版本更新长图</div>
-                  <div class="tpl-sub">NEW / IMPROVED / FIXED 清晰分组</div>
-                </div>
-                <span class="tpl-tag">9:16</span>
-              </button>
-              <button class="tpl-btn" data-tpl="data_chart_infographic.html" data-w="1920" data-h="1080" data-ratio="16:9">
-                <div>
-                  <div class="tpl-title">Data Chart 数据洞察看板</div>
-                  <div class="tpl-sub">矢量趋势折线面积图 + 对比柱状图 + KPI</div>
-                </div>
-                <span class="tpl-tag">DATA</span>
-              </button>
-              <button class="tpl-btn" data-tpl="architecture_diagram_master.html" data-w="1920" data-h="1080" data-ratio="16:9">
-                <div>
-                  <div class="tpl-title">Architecture 系统架构拓扑图</div>
-                  <div class="tpl-sub">三层泳道 + SVG 矢量箭头连线 + 遥测栏</div>
-                </div>
-                <span class="tpl-tag">ARCH</span>
-              </button>
-              <button class="tpl-btn" data-tpl="motion_showreel_master.html" data-w="1920" data-h="1080" data-ratio="16:9">
-                <div>
-                  <div class="tpl-title">Motion Showreel 代码动效</div>
-                  <div class="tpl-sub">确定性 renderAt(t) + SRT 口播同步</div>
-                </div>
-                <span class="tpl-tag">MP4</span>
-              </button>
+            <div class="group-label">
+              <span>01 / 母版骨架 TEMPLATE</span>
+              <span id="templateCountBadge">加载中...</span>
             </div>
+            <div class="tpl-filter-bar">
+              <input
+                type="search"
+                id="templateSearchInput"
+                class="tpl-search"
+                placeholder="检索模板（如：定价 / 海报 / PPT / 架构）..."
+                aria-label="检索模板"
+              />
+              <div class="tpl-cat-chips" id="templateCategoryChips" role="tablist">
+                <button class="tpl-cat-chip active" data-cat="all">全部</button>
+                <button class="tpl-cat-chip" data-cat="poster">海报</button>
+                <button class="tpl-cat-chip" data-cat="ui_bento">UI</button>
+                <button class="tpl-cat-chip" data-cat="slide_deck">PPT</button>
+                <button class="tpl-cat-chip" data-cat="social">社媒</button>
+                <button class="tpl-cat-chip" data-cat="infographic">信息图</button>
+                <button class="tpl-cat-chip" data-cat="diagram">架构</button>
+                <button class="tpl-cat-chip" data-cat="motion">动效</button>
+              </div>
+            </div>
+            <div class="template-list" id="templateList"></div>
           </div>
 
-          <!-- Slide Index Picker (visible for slide_deck_master & social_carousel_master) -->
+          <!-- Slide Index Picker (Dynamically rendered from template supports_slides / slide_count) -->
           <div class="inspector-group" id="slidePickerGroup" style="display:none;">
-            <div class="group-label"><span>分页切换 SLIDE / CARD</span></div>
-            <div class="seg-row" id="slideBtns">
-              <button class="seg-btn active" data-slide="1">01</button>
-              <button class="seg-btn" data-slide="2">02</button>
-              <button class="seg-btn" data-slide="3">03</button>
-              <button class="seg-btn" data-slide="4" id="slide4Btn" style="display:none;">04</button>
-            </div>
+            <div class="group-label"><span>分页切换 SLIDE / CARD</span><span id="slideCountBadge"></span></div>
+            <div class="seg-row" id="slideBtns"></div>
           </div>
 
           <!-- 2. Brand Tokens -->
@@ -166,14 +112,14 @@
 
           <!-- 3. Canvas Ratio & Safe Zone -->
           <div class="inspector-group">
-            <div class="group-label"><span>03 / 尺寸比例 & 安全区</span></div>
+            <div class="group-label"><span>03 / 尺寸比例 &amp; 安全区</span></div>
             <div class="seg-row" id="ratioBtns">
               <button class="seg-btn active" data-w="1920" data-h="1080" data-label="16:9">16:9</button>
               <button class="seg-btn" data-w="1080" data-h="1920" data-label="9:16">9:16</button>
               <button class="seg-btn" data-w="1200" data-h="1600" data-label="3:4">3:4</button>
             </div>
             <div class="field" id="zoneSelectWrap">
-              <label for="zoneSelect">落字安全区 Safe Zone & 渐变遮罩</label>
+              <label for="zoneSelect">落字安全区 Safe Zone &amp; 渐变遮罩</label>
               <select id="zoneSelect">
                 <option value="left-column|scrim-left">left-column（左栏落字 + 左侧遮罩）</option>
                 <option value="right-column|scrim-right">right-column（右栏落字 + 右侧遮罩）</option>
@@ -184,30 +130,19 @@
             </div>
           </div>
 
-          <!-- 4. Live Copy Slots -->
+          <!-- 4. Dynamic Live Copy Slots (Auto-scanned from [data-slot] + bidirectional canvas editing) -->
           <div class="inspector-group" id="copySlotsGroup">
-            <div class="group-label"><span>04 / 实时文案槽位 SLOTS</span></div>
-            <div class="field">
-              <label for="slotEyebrow">眉标 Eyebrow</label>
-              <input type="text" id="slotEyebrow" placeholder="输入顶部标签..." />
+            <div class="group-label">
+              <span>04 / 动态文案槽位 SLOTS</span>
+              <span id="slotCountBadge">0 项</span>
             </div>
-            <div class="field">
-              <label for="slotHeadline">主标题 Headline</label>
-              <input type="text" id="slotHeadline" placeholder="输入主标题..." />
-            </div>
-            <div class="field">
-              <label for="slotSubheadline">副标题 Subheadline</label>
-              <textarea id="slotSubheadline" placeholder="输入副标题说明..."></textarea>
-            </div>
-            <div class="field">
-              <label for="slotCta">主按钮 CTA</label>
-              <input type="text" id="slotCta" placeholder="输入主行动按钮文案..." />
-            </div>
+            <div class="slot-hint">支持下方表单编辑，或<strong>直接点击右侧画布文字</strong>双向同步修改</div>
+            <div class="dynamic-slots-host" id="dynamicSlotsHost"></div>
           </div>
 
           <!-- 5. Motion Controls & SRT Beat Sync (visible for motion_showreel_master) -->
           <div class="inspector-group" id="motionControlsGroup" style="display:none;">
-            <div class="group-label"><span>05 / 动效时间轴 & SRT 对齐</span><span id="motionDurLabel">9.0s</span></div>
+            <div class="group-label"><span>05 / 动效时间轴 &amp; SRT 对齐</span><span id="motionDurLabel">9.0s</span></div>
             <div class="motion-box">
               <div class="motion-transport">
                 <button class="btn-primary" id="playPauseBtn">▶ 播放</button>
@@ -237,7 +172,7 @@
 00:00:07,750 --> 00:00:09,600
 每一帧确定性校验，一键交付高清成片。</textarea>
               </div>
-              <button class="btn-secondary" id="applySrtBtn">⚡ 对齐 SRT 节拍 & 生成音效点</button>
+              <button class="btn-secondary" id="applySrtBtn">⚡ 对齐 SRT 节拍 &amp; 生成音效点</button>
             </div>
           </div>
         </aside>
@@ -246,33 +181,54 @@
         <main class="stage-column">
           <div class="stage-toolbar">
             <div class="stage-meta">
-              <span id="stageTplName">poster_hero_composite.html</span>
-              <span>·</span>
+              <button class="btn-icon" id="toggleSidebarBtn" title="收起/展开左侧属性栏">◧</button>
+              <span id="stageTplName" class="stage-tpl-name">poster_hero_composite.html</span>
+              <span class="meta-sep">·</span>
               <span id="stageResLabel">1920 × 1080 (16:9)</span>
-              <span>·</span>
-              <span id="stageScaleLabel">Scale 50%</span>
+
+              <div class="zoom-controls" id="zoomControls" title="画布缩放">
+                <button class="zoom-btn" data-zoom="out" aria-label="缩小">−</button>
+                <button class="zoom-btn active" data-zoom="fit">Fit</button>
+                <button class="zoom-btn" data-zoom="0.5">50%</button>
+                <button class="zoom-btn" data-zoom="1">100%</button>
+                <button class="zoom-btn" data-zoom="in" aria-label="放大">+</button>
+                <span id="stageScaleLabel" class="zoom-readout">50%</span>
+              </div>
+
+              <button class="btn-icon" id="toggleGuidesBtn" title="显示/隐藏 6% 短边安全边距参考线 (快捷键 G)">⊞ 安全线</button>
+              <button class="btn-icon" id="undoBtn" disabled title="撤销上一步画布修改 (⌘Z)">↩</button>
+              <button class="btn-icon" id="redoBtn" disabled title="重做画布修改 (⌘⇧Z)">↪</button>
             </div>
+
             <div class="stage-actions">
-              <button class="btn-secondary" id="runAuditBtn">🔍 运行 DOM 质检</button>
-              <button class="btn-secondary" id="downloadHtmlBtn">⬇ 下载 HTML</button>
+              <button class="btn-secondary" id="runAuditBtn">🔍 质检</button>
+              <button class="btn-accent-soft" id="autoFixBtn" title="针对溢出、越界、低对比度与穿帮执行自动自愈">✨ 自动自愈</button>
+              <button class="btn-secondary" id="downloadHtmlBtn">⬇ HTML</button>
               <button class="btn-primary" id="exportPrimaryBtn">✨ 导出 @2x PNG</button>
               <button class="btn-secondary" id="exportSecondaryBtn">PDF</button>
+              <button class="btn-secondary" id="exportPptxBtn" title="导出原生可编辑 PowerPoint (.pptx)">PPTX</button>
             </div>
           </div>
 
           <div class="stage-viewport-wrap" id="stageWrap">
             <div class="stage-frame-shell" id="stageShell">
               <iframe id="previewFrame" class="stage-iframe" title="Live Design Preview"></iframe>
+              <div id="safeGuideOverlay" class="safe-guide-overlay" style="display:none;" aria-hidden="true">
+                <div class="safe-guide-box">
+                  <span class="safe-guide-badge">6% SAFE MARGIN</span>
+                </div>
+              </div>
             </div>
           </div>
 
           <section class="audit-drawer">
             <div class="audit-head">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <strong style="font-size:12px;">自动化质检与节拍面板 (DOM + Refactoring UI Audit)</strong>
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <strong style="font-size:12px;white-space:nowrap;">自动化质检与自愈面板 (DOM + Pixel Audit)</strong>
                 <span class="status-badge idle" id="auditStatusBadge">READY</span>
-                <span id="auditStatsText" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">点击「运行 DOM 质检」检查破图、溢出、6%安全边距、对比度与图标缩放</span>
+                <span id="auditStatsText" class="audit-stats-text">点击「🔍 质检」检查破图/溢出/安全边距/对比度，点击诊断条目可在画布红框定位</span>
               </div>
+              <button class="btn-icon" id="toggleDrawerBtn" style="font-size:11px;">▾ 收起</button>
             </div>
             <div class="audit-list" id="auditList"></div>
           </section>
@@ -300,7 +256,7 @@
             <input type="text" id="assetSearchInput" placeholder="例如：tech hero / editorial / sparkle..." />
           </div>
           <div class="field">
-            <label for="assetTypeFilter">素材类型 & 明暗度</label>
+            <label for="assetTypeFilter">素材类型 &amp; 明暗度</label>
             <div style="display:flex;gap:8px;">
               <select id="assetTypeFilter">
                 <option value="any">全部类型</option>
@@ -319,7 +275,7 @@
             </div>
           </div>
           <div class="field">
-            <label for="assetZoneFilter">期望安全区 & 目标品牌色 (CIE Lab ΔE)</label>
+            <label for="assetZoneFilter">期望安全区 &amp; 目标品牌色 (CIE Lab ΔE)</label>
             <div style="display:flex;gap:8px;align-items:center;">
               <select id="assetZoneFilter" style="flex:1;">
                 <option value="">不限安全区</option>
@@ -342,18 +298,42 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: DESIGN TOKENS ==================== -->
+    <!-- ==================== TAB 3: DESIGN TOKENS & BRAND SYNTHESIZER ==================== -->
     <section class="view-pane" id="pane-tokens">
       <div class="scroll-pane">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Design Tokens 浏览器（98 变量体系）</h1>
+            <h1 class="page-title">Design Tokens 浏览器与实时合成器（96 变量体系）</h1>
             <p class="page-desc">遵循 Refactoring UI 规则：带色温 11 级灰阶（50–950）、HSL 色相微旋 9 级品牌色、整数像素字阶与 5 级双层海拔阴影。点击任意色块即可复制。</p>
           </div>
           <div class="seg-row" id="tokenViewBrandBtns" style="flex-wrap:nowrap;">
             <button class="seg-btn active" data-brand="default_tech" style="flex:0 0 auto;padding:7px 14px;white-space:nowrap;">default_tech</button>
             <button class="seg-btn" data-brand="editorial_minimal" style="flex:0 0 auto;padding:7px 14px;white-space:nowrap;">editorial_minimal</button>
             <button class="seg-btn" data-brand="vibrant_campaign" style="flex:0 0 auto;padding:7px 14px;white-space:nowrap;">vibrant_campaign</button>
+            <button class="seg-btn" id="tokenCustomBtn" data-brand="__custom__" style="display:none;flex:0 0 auto;padding:7px 14px;white-space:nowrap;">custom</button>
+          </div>
+        </div>
+
+        <!-- M04 / v2.0 Live Brand Token Synthesizer -->
+        <div class="token-section synth-card">
+          <div class="synth-head">
+            <div>
+              <h3 style="margin-bottom:4px;">🎨 一键合成 WCAG AA 品牌令牌（Brand Synthesizer）</h3>
+              <p style="font-size:12px;color:var(--text-muted);">任选锚点主色与明暗模式，即时推导完整 96 变量中性色/语义色阶并热应用到 Studio 画布。</p>
+            </div>
+          </div>
+          <div class="synth-controls">
+            <label class="synth-color-pick">
+              <input type="color" id="synthBrandHex" value="#0D9488" />
+              <code id="synthHexReadout">#0D9488</code>
+            </label>
+            <select id="synthBrandMode">
+              <option value="dark">Dark 暗黑模式</option>
+              <option value="light">Light 明亮模式</option>
+            </select>
+            <input type="text" id="synthBrandName" value="emerald_saas" placeholder="品牌标识名..." />
+            <button class="btn-secondary" id="synthBrandBtn">生成色板预览</button>
+            <button class="btn-primary" id="synthApplyBtn">✨ 生成并应用到画布</button>
           </div>
         </div>
 
@@ -379,50 +359,71 @@
       <div class="scroll-pane">
         <div class="page-header">
           <div>
-            <h1 class="page-title">三轨架构与本地全功能 Studio 启动指南</h1>
-            <p class="page-desc">GitHub Pages 静态模式即可在线换肤、改字、体验动效与 DOM 质检；本地运行一条命令即解锁 SQLite 素材上传、Playwright @2x PNG/PDF 与 FFmpeg MP4 导出。</p>
+            <h1 class="page-title">v2.0 核心架构、统一 CLI 与 MCP 接入指南</h1>
+            <p class="page-desc">GitHub Pages 静态模式即可在线换肤、画布直改文字、浏览器端 Auto-Fix 自愈与同源 DOM 质检；本地安装 <code>pip install -e .</code> 即解锁常驻 BrowserPool、原生可编辑 PPTX 与 FFmpeg 有声视频导出。</p>
           </div>
         </div>
 
         <div class="tracks-grid">
           <article class="track-card">
-            <span class="tpl-tag">TRACK A · STATIC</span>
-            <h3>静态高审美视觉设计</h3>
-            <p>瑞士网格海报、Hero 毛玻璃合成、12 列 Bento 看板与 16:9 演示文稿。自动绑定素材安全区与渐变遮罩，经 20 条红线与 Playwright 质检后输出 @2x PNG / 矢量 PDF。</p>
+            <span class="tpl-tag">TRACK A · STATIC + AUTO-FIX</span>
+            <h3>静态视觉母版与像素自愈闭环</h3>
+            <p>内置 9+ 套零外网依赖静态母版（海报 / Bento / PPT / 社媒套图 / OG / Changelog / SVG 数据图表 / 系统架构图），支持 <code>--auto-fix</code> 自动自愈与 <code>@2x PNG / PDF / 原生 PPTX</code> 导出。</p>
           </article>
           <article class="track-card">
-            <span class="tpl-tag">TRACK B · MOTION</span>
-            <h3>代码级确定性动效与 SRT 对齐</h3>
-            <p>基于 <code>window.renderAt(t)</code> 纯函数渲染，支持口播 SRT 呼吸停顿切镜、60ms 视觉提前量、位级确定性校验、9 格 Contact Sheet 预览、克制 SFX 节拍表与 FFmpeg MP4/GIF 导出。</p>
+            <span class="tpl-tag">TRACK B · MOTION + VOICE</span>
+            <h3>代码级确定性动效与有声交付</h3>
+            <p>基于 <code>window.renderAt(t)</code> 纯函数渲染，串联文本配音生成、SRT 呼吸停顿切镜、60ms 提前量、位级确定性校验与 <code>-16dB</code> 录音室级克制音效自动混音导出 MP4/GIF。</p>
           </article>
           <article class="track-card">
-            <span class="tpl-tag">TRACK C · ANIME 2D</span>
-            <h3>Seedance 日式 2D 动画制片</h3>
-            <p>内置 TV 动画平涂三视图规范、GPT Image 洗图 SOP、室内 Blender MCP 白膜锁空间、尾部 5 秒视频续接、3–5 秒角色音色锚定与 6 段式分镜提示词模板。</p>
+            <span class="tpl-tag">CORE v2.0 · MCP + PLUGINS</span>
+            <h3>统一 <code>ads</code> CLI &amp; FastMCP Server</h3>
+            <p>内置常驻 Chromium BrowserPool、声明式 <code>manifest.json</code> 真相源、<code>PluginRegistry</code> 扩展点，向 Claude Code / Cursor / Antigravity 暴露标准 MCP Tools 与 Resources。</p>
           </article>
         </div>
 
         <div class="token-section">
-          <h3>本地启动全功能 Web Studio（自动解锁真实上传、SQLite 检索与 PNG/PDF/MP4 导出）</h3>
+          <h3>1. 一键安装 v2.0 核心包并启动本地全功能 Studio</h3>
           <div class="code-block" id="localRunCode">git clone https://github.com/wppyqppt/ai-design-skills.git
 cd ai-design-skills
-pip install -r skills/asset-driven-designer/requirements.txt
+pip install -e .
 python3 -m playwright install chromium
+ads ingest
 
-# 启动本地全功能可视化工作台（默认 http://127.0.0.1:8765）
-python3 web_studio/server.py</div>
+# 启动本地全功能可视化工作台（常驻 BrowserPool，默认 http://127.0.0.1:8765）
+ads studio</div>
           <div style="margin-top:12px;">
             <button class="btn-secondary" data-copy-target="localRunCode">📋 复制启动命令</button>
           </div>
         </div>
 
         <div class="token-section">
-          <h3>作为 Agent Skill 安装到 Antigravity / Claude Code / Codex</h3>
-          <div class="code-block" id="installSkillCode">mkdir -p ~/.gemini/antigravity/skills
-cp -R ai-design-skills/skills/asset-driven-designer ~/.gemini/antigravity/skills/
-python3 ~/.gemini/antigravity/skills/asset-driven-designer/scripts/ingest_assets.py</div>
+          <h3>2. Claude Code / Cursor / Antigravity 即贴即用 MCP 配置</h3>
+          <div class="code-block" id="mcpConfigCode">{
+  "mcpServers": {
+    "ai-design-skills": {
+      "command": "ads-mcp",
+      "args": []
+    }
+  }
+}</div>
           <div style="margin-top:12px;">
-            <button class="btn-secondary" data-copy-target="installSkillCode">📋 复制安装命令</button>
+            <button class="btn-secondary" data-copy-target="mcpConfigCode">📋 复制 MCP JSON</button>
+          </div>
+        </div>
+
+        <div class="token-section">
+          <h3>3. 常用 v2.0 CLI 速查（自愈质检 / 原生 PPTX / 品牌合成）</h3>
+          <div class="code-block" id="installSkillCode"># 质检 + 多轮 Auto-Fix 自愈 + 导出 @2x PNG / 矢量 PDF
+ads audit ./poster.html --size 1920x1080 --scale 2 --auto-fix --export png,pdf
+
+# 将多页演示文稿或架构图导出为原生可编辑 PowerPoint (.pptx)
+ads pptx skills/asset-driven-designer/templates/slide_deck_master.html --brand editorial_minimal --out ./exports/deck.pptx
+
+# 基于主色一键合成 96 变量 WCAG AA 品牌 Token
+ads brand --hex "#0D9488" --mode dark --name emerald_saas</div>
+          <div style="margin-top:12px;">
+            <button class="btn-secondary" data-copy-target="installSkillCode">📋 复制 CLI 命令</button>
           </div>
         </div>
       </div>
@@ -430,6 +431,6 @@ python3 ~/.gemini/antigravity/skills/asset-driven-designer/scripts/ingest_assets
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="./studio.js"></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
