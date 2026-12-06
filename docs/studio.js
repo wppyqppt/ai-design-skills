@@ -124,7 +124,7 @@ function fitStageToContainer() {
 /* ---------- Load & Mutate Live Iframe Template ---------- */
 function getTemplateSrc() {
   const qs = new URLSearchParams();
-  if (state.template === 'slide_deck_master.html') {
+  if (state.template === 'slide_deck_master.html' || state.template === 'social_carousel_master.html') {
     qs.set('slide', state.slideIndex);
   }
   if (state.template === 'motion_showreel_master.html') {
@@ -221,10 +221,12 @@ function applySlotEditsToIframe() {
 
 function updateInspectorVisibility() {
   const isMotion = state.template === 'motion_showreel_master.html';
-  const isSlide = state.template === 'slide_deck_master.html';
+  const isSlide = state.template === 'slide_deck_master.html' || state.template === 'social_carousel_master.html';
+  const isCarousel = state.template === 'social_carousel_master.html';
   const supportsZones = state.template === 'poster_hero_composite.html' || state.template === 'poster_swiss_grid.html';
 
   $('#slidePickerGroup').style.display = isSlide ? 'flex' : 'none';
+  if ($('#slide4Btn')) $('#slide4Btn').style.display = isCarousel ? 'inline-block' : 'none';
   $('#motionControlsGroup').style.display = isMotion ? 'flex' : 'none';
   $('#zoneSelectWrap').style.display = supportsZones ? 'flex' : 'none';
   $('#stageTplName').textContent = state.template;
@@ -818,6 +820,14 @@ function wireEvents() {
       btn.classList.add('active');
       state.template = btn.dataset.tpl;
       state.selectedHeroUri = null;
+      state.slideIndex = '1';
+      $$('#slideBtns .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.slide === '1'));
+      if (btn.dataset.w && btn.dataset.h) {
+        state.width = Number(btn.dataset.w);
+        state.height = Number(btn.dataset.h);
+        state.ratioLabel = btn.dataset.ratio || `${state.width}x${state.height}`;
+        $$('#ratioBtns .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.label === state.ratioLabel));
+      }
       loadTemplateIntoStage();
     };
   });

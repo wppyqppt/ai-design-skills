@@ -45,37 +45,58 @@
         <aside class="inspector">
           <!-- 1. Template Picker -->
           <div class="inspector-group">
-            <div class="group-label"><span>01 / 母版骨架 TEMPLATE</span><span>5 套</span></div>
+            <div class="group-label"><span>01 / 母版骨架 TEMPLATE</span><span>8 套</span></div>
             <div class="template-list" id="templateList">
-              <button class="tpl-btn active" data-tpl="poster_hero_composite.html">
+              <button class="tpl-btn active" data-tpl="poster_hero_composite.html" data-w="1920" data-h="1080" data-ratio="16:9">
                 <div>
                   <div class="tpl-title">Hero Composite 海报</div>
                   <div class="tpl-sub">全屏底图 + 安全区遮罩 + 毛玻璃舱</div>
                 </div>
                 <span class="tpl-tag">STATIC</span>
               </button>
-              <button class="tpl-btn" data-tpl="poster_swiss_grid.html">
+              <button class="tpl-btn" data-tpl="poster_swiss_grid.html" data-w="1920" data-h="1080" data-ratio="16:9">
                 <div>
                   <div class="tpl-title">Swiss Grid 瑞士网格</div>
                   <div class="tpl-sub">12×6 基线网格 + 角标元数据栏</div>
                 </div>
                 <span class="tpl-tag">STATIC</span>
               </button>
-              <button class="tpl-btn" data-tpl="ui_bento_showcase.html">
+              <button class="tpl-btn" data-tpl="ui_bento_showcase.html" data-w="1920" data-h="1080" data-ratio="16:9">
                 <div>
                   <div class="tpl-title">Bento Grid 产品看板</div>
                   <div class="tpl-sub">非对称 12 列特性与 KPI 卡片组</div>
                 </div>
                 <span class="tpl-tag">UI</span>
               </button>
-              <button class="tpl-btn" data-tpl="slide_deck_master.html">
+              <button class="tpl-btn" data-tpl="slide_deck_master.html" data-w="1920" data-h="1080" data-ratio="16:9">
                 <div>
                   <div class="tpl-title">16:9 Slide Deck 演示文稿</div>
                   <div class="tpl-sub">封面页 / 双栏对比页 / 核心指标页</div>
                 </div>
                 <span class="tpl-tag">DECK</span>
               </button>
-              <button class="tpl-btn" data-tpl="motion_showreel_master.html">
+              <button class="tpl-btn" data-tpl="social_carousel_master.html" data-w="1200" data-h="1600" data-ratio="3:4">
+                <div>
+                  <div class="tpl-title">小红书 / IG 3:4 滑动套图</div>
+                  <div class="tpl-sub">4 页系列卡片（封面 / 拆解 / 清单 / CTA）</div>
+                </div>
+                <span class="tpl-tag">3:4</span>
+              </button>
+              <button class="tpl-btn" data-tpl="og_card_master.html" data-w="1200" data-h="630" data-ratio="OG">
+                <div>
+                  <div class="tpl-title">Open Graph 社交分享卡</div>
+                  <div class="tpl-sub">GitHub / 博客 1200×630 封面卡</div>
+                </div>
+                <span class="tpl-tag">OG</span>
+              </button>
+              <button class="tpl-btn" data-tpl="changelog_infographic.html" data-w="1080" data-h="1920" data-ratio="9:16">
+                <div>
+                  <div class="tpl-title">Changelog 版本更新长图</div>
+                  <div class="tpl-sub">NEW / IMPROVED / FIXED 清晰分组</div>
+                </div>
+                <span class="tpl-tag">9:16</span>
+              </button>
+              <button class="tpl-btn" data-tpl="motion_showreel_master.html" data-w="1920" data-h="1080" data-ratio="16:9">
                 <div>
                   <div class="tpl-title">Motion Showreel 代码动效</div>
                   <div class="tpl-sub">确定性 renderAt(t) + SRT 口播同步</div>
@@ -85,13 +106,14 @@
             </div>
           </div>
 
-          <!-- Slide Index Picker (visible only for slide_deck_master) -->
+          <!-- Slide Index Picker (visible for slide_deck_master & social_carousel_master) -->
           <div class="inspector-group" id="slidePickerGroup" style="display:none;">
-            <div class="group-label"><span>幻灯片页面 SLIDE</span></div>
+            <div class="group-label"><span>分页切换 SLIDE / CARD</span></div>
             <div class="seg-row" id="slideBtns">
-              <button class="seg-btn active" data-slide="1">01 封面页</button>
-              <button class="seg-btn" data-slide="2">02 双栏对比</button>
-              <button class="seg-btn" data-slide="3">03 核心指标</button>
+              <button class="seg-btn active" data-slide="1">01</button>
+              <button class="seg-btn" data-slide="2">02</button>
+              <button class="seg-btn" data-slide="3">03</button>
+              <button class="seg-btn" data-slide="4" id="slide4Btn" style="display:none;">04</button>
             </div>
           </div>
 

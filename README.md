@@ -42,7 +42,7 @@
 
 ### 1. `asset-driven-designer` 双轨生产架构
 1. **Track A · 静态视觉设计**
-   - 瑞士网格海报 (`poster_swiss_grid.html`)、全屏底图+自适应渐变遮罩毛玻璃舱 (`poster_hero_composite.html`)、12 列 Bento 看板 (`ui_bento_showcase.html`)、16:9 三版式演示文稿 (`slide_deck_master.html`)；
+   - 7 套静态生产母版：瑞士网格海报 (`poster_swiss_grid.html`)、全屏底图+自适应渐变遮罩毛玻璃舱 (`poster_hero_composite.html`)、12 列 Bento 看板 (`ui_bento_showcase.html`)、16:9 三版式演示文稿 (`slide_deck_master.html`)、小红书/IG 3:4 滑动套图 (`social_carousel_master.html`)、1200×630 Open Graph 分享卡 (`og_card_master.html`)、版本更新日志长图 (`changelog_infographic.html`)；
    - 一键切换 `default_tech` / `editorial_minimal` / `vibrant_campaign` 三套 Design Tokens，自动执行破图、拉伸、溢出、6% 安全边距、WCAG 阻断级对比度及 *Refactoring UI* 自动化 DOM 质检，导出 `@2x` PNG、矢量 PDF 与 16:9 / 9:16 / 3:4 多尺寸套图。
 2. **Track B · 代码级确定性动效视频（MP4 / GIF）**
    - 基于 `motion_showreel_master.html` 暴露的确定性 `window.renderAt(t)` 与单一真相源 `window.TIMELINE_SPEC`；

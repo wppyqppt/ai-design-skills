@@ -33,6 +33,9 @@ An end-to-end visual production hub uniting **multi-dimensional asset retrieval*
   - [poster_hero_composite.html](./templates/poster_hero_composite.html) — Full-bleed hero + adaptive directional scrim + glass capsule.
   - [ui_bento_showcase.html](./templates/ui_bento_showcase.html) — Asymmetric 12-col Bento Grid dashboard/feature board.
   - [slide_deck_master.html](./templates/slide_deck_master.html) — 16:9 deck (Cover / Two-Column Comparison / Core Metrics).
+  - [social_carousel_master.html](./templates/social_carousel_master.html) — 3:4 (`1200×1600`) Xiaohongshu / Instagram 4-card swipe carousel (`?slide=1..4`).
+  - [og_card_master.html](./templates/og_card_master.html) — `1200×630` Open Graph social sharing card for GitHub repos, blogs & articles.
+  - [changelog_infographic.html](./templates/changelog_infographic.html) — `1080×1920` product release changelog infographic (`NEW / IMPROVED / FIXED`).
   - [motion_showreel_master.html](./templates/motion_showreel_master.html) — Deterministic `window.renderAt(t)` + `window.TIMELINE_SPEC` code-animation showreel.
 - **CLI Toolchain (`scripts/`)**:
   - [generate_brand.py](./scripts/generate_brand.py) — Synthesize full WCAG-verified Brand Design Token JSON + HTML preview from `--hex` or `--from-image`.

@@ -157,21 +157,24 @@ def main() -> int:
         # 4. All 4 Static Templates Playwright DOM Audit
         # ------------------------------------------------------------------
         static_cases = [
-            ("poster_hero_composite.html", None),
-            ("poster_swiss_grid.html", None),
-            ("ui_bento_showcase.html", None),
-            ("slide_deck_master.html", "slide=1"),
-            ("slide_deck_master.html", "slide=2"),
-            ("slide_deck_master.html", "slide=3"),
+            ("poster_hero_composite.html", "1920x1080", None),
+            ("poster_swiss_grid.html", "1920x1080", None),
+            ("ui_bento_showcase.html", "1920x1080", None),
+            ("slide_deck_master.html", "1920x1080", "slide=1"),
+            ("slide_deck_master.html", "1920x1080", "slide=2"),
+            ("slide_deck_master.html", "1920x1080", "slide=3"),
+            ("social_carousel_master.html", "1200x1600", "slide=1"),
+            ("og_card_master.html", "1200x630", None),
+            ("changelog_infographic.html", "1080x1920", None),
         ]
 
         def check_static_templates() -> str:
             checked = 0
-            for tpl_name, qs in static_cases:
+            for tpl_name, sz, qs in static_cases:
                 cmd = [
                     sys.executable, str(SCRIPTS_DIR / "render_and_audit.py"),
                     str(TEMPLATES_DIR / tpl_name),
-                    "--size", "1920x1080",
+                    "--size", sz,
                     "--scale", "1",
                 ]
                 if qs:
@@ -185,7 +188,7 @@ def main() -> int:
                 checked += 1
             return f"{checked}/{len(static_cases)} static template views PASS (0 errors)"
 
-        results.append(run_check("4. Static Templates Audit (x6)", check_static_templates))
+        results.append(run_check("4. Static Templates Audit (x9)", check_static_templates))
 
         # ------------------------------------------------------------------
         # 5. Brand Switch + Multi-Size Export (16:9 & 9:16)
