@@ -1,4 +1,4 @@
-"""High-level Python API facade delegating cleanly to the core skill scripts without duplication."""
+"""High-level in-process Python API facade for `design_core` backed by BrowserPool."""
 
 from __future__ import annotations
 
@@ -9,7 +9,10 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .audit.runner import audit_and_render
+from .exporters.pptx import export_html_to_pptx
 from .paths import DEFAULT_DB_PATH, SCRIPTS_DIR
+from .tokens import parse_size
 
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
@@ -36,10 +39,7 @@ def query_design_assets(
     db_path: Optional[str] = None,
 ) -> Dict[str, Any]:
     args: List[str] = ["--type", asset_type, "--top-k", str(top_k), "--auto-ingest"]
-    if db_path:
-        args += ["--db", db_path]
-    else:
-        args += ["--db", str(DEFAULT_DB_PATH)]
+    args += ["--db", db_path or str(DEFAULT_DB_PATH)]
     if query:
         args += ["--query", query]
     if ratio:
@@ -92,21 +92,23 @@ def render_and_audit_static(
     auto_fix: bool = False,
     max_fix_rounds: int = 3,
     fixed_html_out: Optional[str] = None,
+    all_slides: bool = False,
 ) -> Dict[str, Any]:
-    args: List[str] = [html_path, "--size", size, "--scale", str(scale)]
-    if brand:
-        args += ["--brand", brand]
-    if query_string:
-        args += ["--query-string", query_string]
-    if export_formats:
-        args += ["--export", export_formats]
-    if out_dir:
-        args += ["--out-dir", out_dir]
-    if auto_fix:
-        args += ["--auto-fix", "--max-fix-rounds", str(max_fix_rounds)]
-    if fixed_html_out:
-        args += ["--fixed-html-out", fixed_html_out]
-    return _run_script_json("render_and_audit.py", args, timeout=120)
+    """In-process DOM + pixel audit, optional Auto-Fix, and PNG/PDF/PPTX export via persistent BrowserPool."""
+    return audit_and_render(
+        input_path=Path(html_path),
+        size=size,
+        scale=scale,
+        brand=brand,
+        query_string=query_string,
+        export_formats=export_formats,
+        out_dir=Path(out_dir) if out_dir else None,
+        all_slides=all_slides,
+        auto_fix=auto_fix,
+        max_fix_rounds=max_fix_rounds,
+        fixed_html_out=Path(fixed_html_out) if fixed_html_out else None,
+        use_pool=True,
+    )
 
 
 def export_editable_pptx(
@@ -117,14 +119,17 @@ def export_editable_pptx(
     query_string: Optional[str] = None,
     single_slide: bool = False,
 ) -> Dict[str, Any]:
-    args: List[str] = [html_path, "--out", out_path, "--size", size]
-    if brand:
-        args += ["--brand", brand]
-    if query_string:
-        args += ["--query-string", query_string]
-    if single_slide:
-        args.append("--single-slide")
-    return _run_script_json("export_pptx.py", args, timeout=120)
+    """In-process HTML-to-editable-PPTX export via persistent BrowserPool."""
+    w, h = parse_size(size)
+    return export_html_to_pptx(
+        input_path=Path(html_path),
+        output_path=Path(out_path),
+        width=w,
+        height=h,
+        brand=brand,
+        query_string=query_string,
+        all_slides=not single_slide,
+    )
 
 
 def render_motion_preview(
@@ -161,21 +166,24 @@ def sync_srt_timeline(
     lead_ms: int = 60,
     min_sfx_gap: float = 1.8,
 ) -> Dict[str, Any]:
+    """In-process SRT/VTT/JSON voiceover alignment."""
+    from sync_timeline_srt import build_timeline_spec, parse_srt_or_vtt
+
     candidate = Path(srt_input).expanduser()
     if candidate.exists() and candidate.is_file():
-        return _run_script_json(
-            "sync_timeline_srt.py",
-            [str(candidate.resolve()), "--fps", str(fps), "--shots", str(shots), "--lead-ms", str(lead_ms), "--min-sfx-gap", str(min_sfx_gap)],
-            timeout=30,
-        )
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".srt", encoding="utf-8", delete=False) as tf:
-        tf.write(srt_input)
-        tmp_srt = Path(tf.name)
-    try:
-        return _run_script_json(
-            "sync_timeline_srt.py",
-            [str(tmp_srt), "--fps", str(fps), "--shots", str(shots), "--lead-ms", str(lead_ms), "--min-sfx-gap", str(min_sfx_gap)],
-            timeout=30,
-        )
-    finally:
-        tmp_srt.unlink(missing_ok=True)
+        cues = parse_srt_or_vtt(candidate.resolve())
+    else:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".srt", encoding="utf-8", delete=False) as tf:
+            tf.write(srt_input)
+            tmp_srt = Path(tf.name)
+        try:
+            cues = parse_srt_or_vtt(tmp_srt)
+        finally:
+            tmp_srt.unlink(missing_ok=True)
+    return build_timeline_spec(
+        cues=cues,
+        fps=fps,
+        num_shots=shots,
+        lead_ms=lead_ms,
+        min_sfx_gap=min_sfx_gap,
+    )

@@ -1,26 +1,22 @@
-"""Shared core runtime for the ai-design-skills multi-skill suite."""
+"""Shared core engine for ai-design-skills v2.0."""
 
-from .paths import (
-    BRANDS_DIR,
-    DEFAULT_DB_PATH,
-    LIBRARY_DIR,
-    REFERENCES_DIR,
-    REPO_ROOT,
-    SCRIPTS_DIR,
-    SKILL_ROOT,
-    TEMPLATES_DIR,
-)
+from . import api, browser, color, paths, tokens
+from .audit import audit_and_render, run_pixel_level_audit
+from .browser import BrowserPool, get_browser_pool
+from .exporters import export_html_to_pptx
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 
 __all__ = [
     "__version__",
-    "REPO_ROOT",
-    "SKILL_ROOT",
-    "SCRIPTS_DIR",
-    "BRANDS_DIR",
-    "TEMPLATES_DIR",
-    "REFERENCES_DIR",
-    "LIBRARY_DIR",
-    "DEFAULT_DB_PATH",
+    "api",
+    "audit_and_render",
+    "browser",
+    "BrowserPool",
+    "color",
+    "export_html_to_pptx",
+    "get_browser_pool",
+    "paths",
+    "run_pixel_level_audit",
+    "tokens",
 ]
