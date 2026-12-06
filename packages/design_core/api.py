@@ -297,3 +297,26 @@ def sync_srt_timeline(
         lead_ms=lead_ms,
         min_sfx_gap=min_sfx_gap,
     )
+
+
+def generate_launch_kit(
+    source: str = ".",
+    out_dir: Optional[str] = None,
+    brand: str = "default_tech",
+    hex_color: Optional[str] = None,
+    mode: Optional[str] = None,
+    with_video: bool = False,
+    scale: float = 2.0,
+) -> Dict[str, Any]:
+    """One-command Project-to-Launch-Kit Factory (OG card, architecture diagram, 5-slide PPTX/PDF, 4-card carousel, review board)."""
+    from .launch_kit import generate_launch_kit as _generate_launch_kit
+
+    return _generate_launch_kit(
+        source=source,
+        out_dir=out_dir,
+        brand=brand,
+        hex_color=hex_color,
+        mode=mode,
+        with_video=with_video,
+        scale=scale,
+    )

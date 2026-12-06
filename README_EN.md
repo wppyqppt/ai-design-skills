@@ -1,13 +1,14 @@
-# AI Design Skills v2.1
+# AI Design Skills v2.2
 
 [中文文档](./README.md) · **English**
 
 [![Asset-Driven Designer CI](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](./LICENSE)
-[![Version: 2.1.0](https://img.shields.io/badge/Version-2.1.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
+[![Version: 2.2.0](https://img.shields.io/badge/Version-2.2.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
 
-Open-source **asset-driven visual design, federated open-source asset vault (14 GitHub repos + 6 external APIs), 16-block atomic deck assembler, deterministic code-motion, Auto-Fix visual auditing, and editable PPTX engine** built for AI Coding Agents (**Antigravity / Claude Code / Cursor / Codex**), featuring a **zero-build Visual Web Studio v2.1** and an **Antigravity SEP-1865 MCP App**.
+Open-source **one-command Launch Kit factory (`ads launch-kit`), asset-driven visual design, federated open-source asset vault (14 GitHub repos + 6 external APIs), 16-block atomic deck assembler, deterministic code-motion, Auto-Fix visual auditing, and editable PPTX engine** built for AI Coding Agents (**Antigravity / Claude Code / Cursor / Codex**), featuring a **zero-build Visual Web Studio** and an **Antigravity SEP-1865 MCP App**.
 
+- 🚀 **One-Command Launch Kit Factory (v2.2 `ads launch-kit`)**: Point at any local repository, `README.md`, or GitHub URL to generate an Auto-Fix-verified launch package in seconds: **96-var WCAG Brand Tokens + 1200×630 OG Card + 1920×1080 System Architecture Diagram + 5-Slide Native Editable `.pptx` / Vector `.pdf` + 4-Card 3:4 Social Carousel + Interactive Review Board** (plus optional `--with-video` narrated MP4). Available across CLI (`ads launch-kit`), MCP (`generate_launch_kit`), and Web Studio (`POST /api/launch-kit`).
 - 🌐 **Live Online Playground (GitHub Pages)**: https://wppyqppt.github.io/ai-design-skills/ — zero-install access to 16 offline templates with live search & category filters, 93 bundled zero-copyright assets, **AI One-Sentence Design Copilot Bar** (zero-key Smart Local + Gemini / OpenAI-compatible / local Ollama), dynamic `[data-slot]` live editing, 6% safe-margin guides, Auto-Fix, Brand Synthesizer, and motion timeline preview.
 - 🧩 **Antigravity MCP App (`Design Studio`)**: Opens an interactive side-pane / sidebar Design Studio right inside Antigravity (`ui://ai-design-skills/studio.html`, bundled with `@modelcontextprotocol/ext-apps`).
 - ⚡ **Unified `ads` CLI + Persistent `BrowserPool`**: In-process Playwright Chromium pooling cuts warm DOM + pixel audits to **~730ms** and editable `.pptx` exports to **~875ms**.
@@ -84,6 +85,7 @@ Restart or refresh MCP Servers in Antigravity to open **Design Studio** directly
 ## Unified `ads` CLI Cheat Sheet
 
 ```bash
+ads launch-kit . --hex "#0D9488" --mode dark        # One-command full Launch Kit (OG + Arch + 5-slide PPTX/PDF + 4-card Carousel)
 ads templates --query "SaaS pricing" --ratio 16:9   # Bilingual semantic search across 16 offline masters
 ads template search "SaaS"                          # Federated search across local + 5 remote template packs
 ads template pull pack-saas                         # Pull remote pack on demand with SHA256 + 96-var check

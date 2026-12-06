@@ -384,6 +384,31 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 self._send_json({"error": str(exc)}, status=400)
             return
 
+        if path == "/api/launch-kit":
+            try:
+                body = self._read_json_body()
+                source = str(body.get("source") or str(REPO_ROOT)).strip()
+                brand = str(body.get("brand") or "default_tech").strip()
+                hex_color = body.get("hex_color") or body.get("hex")
+                mode = body.get("mode")
+                with_video = bool(body.get("with_video", False))
+                scale = float(body.get("scale", 2.0))
+                stamp = time.strftime("%Y%m%d_%H%M%S")
+                out_dir = EXPORTS_DIR / f"launch_kit_{stamp}"
+                res = api.generate_launch_kit(
+                    source=source,
+                    out_dir=str(out_dir),
+                    brand=brand,
+                    hex_color=str(hex_color) if hex_color else None,
+                    mode=str(mode) if mode else None,
+                    with_video=with_video,
+                    scale=scale,
+                )
+                self._send_json(res)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=400)
+            return
+
         if path == "/api/copilot":
             try:
                 body = self._read_json_body()

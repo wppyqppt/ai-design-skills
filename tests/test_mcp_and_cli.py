@@ -27,6 +27,7 @@ EXPECTED_TOOLS = {
     "export_editable_pptx",
     "render_motion_preview",
     "sync_srt_timeline",
+    "generate_launch_kit",
     "open_design_studio",
     "app_load_template",
     "app_run_audit",
@@ -51,7 +52,7 @@ def _extract_json(raw) -> dict:
 class TestMcpAndCli(unittest.TestCase):
     def test_ads_cli_help(self) -> None:
         proc = subprocess.run(["ads", "--help"], capture_output=True, text=True, check=True)
-        for cmd in ("ingest", "query", "brand", "audit", "pptx", "motion", "voice", "srt", "mcp", "studio"):
+        for cmd in ("launch-kit", "ingest", "query", "brand", "audit", "pptx", "motion", "voice", "srt", "mcp", "studio"):
             self.assertIn(cmd, proc.stdout)
 
     def test_mcp_tool_registration_and_schemas(self) -> None:
@@ -285,6 +286,38 @@ body { width: 1280px; height: 720px; background: #070B14; font-family: sans-seri
         loaded = _extract_json(loaded_raw)
         self.assertIn("<html", loaded["html"].lower())
         self.assertIn("data:image/", loaded["html"])
+
+    def test_mcp_tool_generate_launch_kit(self) -> None:
+        from pptx import Presentation
+
+        with tempfile.TemporaryDirectory(prefix="ads_mcp_launch_kit_") as tmp:
+            raw = asyncio.run(
+                mcp.call_tool(
+                    "generate_launch_kit",
+                    {
+                        "source": str(REPO_ROOT),
+                        "out_dir": tmp,
+                        "hex_color": "#0D9488",
+                        "mode": "dark",
+                        "scale": 1.0,
+                    },
+                )
+            )
+            data = _extract_json(raw)
+            self.assertEqual(data["status"], "PASS")
+            self.assertEqual(data["total_audit_errors"], 0)
+            arts = data["artifacts"]
+            self.assertTrue(Path(arts["og_card_png"]).exists())
+            self.assertTrue(Path(arts["architecture_png"]).exists())
+            self.assertTrue(Path(arts["deck_html"]).exists())
+            self.assertTrue(Path(arts["deck_pptx"]).exists())
+            self.assertTrue(Path(arts["deck_pdf"]).exists())
+            self.assertEqual(len(arts["social_carousel_pngs"]), 4)
+            for p in arts["social_carousel_pngs"]:
+                self.assertTrue(Path(p).exists())
+            self.assertTrue(Path(arts["preview_board_html"]).exists())
+            prs = Presentation(arts["deck_pptx"])
+            self.assertEqual(len(prs.slides), 5)
 
     def test_plugin_audit_rule_end_to_end(self) -> None:
         from design_core import api, plugins

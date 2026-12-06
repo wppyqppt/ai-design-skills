@@ -110,6 +110,20 @@ class TestDesignCoreUnit(unittest.TestCase):
         self.assertEqual(res_keep["brand_hex"], "#D97706")
         self.assertEqual(res_keep["slot_count"], 0)
 
+    def test_launch_kit_brief_extraction(self) -> None:
+        from design_core import launch_kit
+
+        brief = launch_kit.extract_project_brief(str(REPO_ROOT))
+        self.assertEqual(brief["name"], "ai-design-skills")
+        self.assertTrue(brief["version"].startswith("v2."))
+        self.assertGreaterEqual(len(brief["features"]), 3)
+        self.assertIn("Python", brief["tech_stack"])
+        self.assertTrue(brief["install_cmd"])
+        self.assertTrue(brief["repo_url"].startswith("https://github.com/"))
+        # Ensure smart truncation never leaves an unclosed parenthesis in titles
+        for feat in brief["features"]:
+            self.assertEqual(feat["title"].count("（"), feat["title"].count("）"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

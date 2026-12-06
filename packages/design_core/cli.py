@@ -24,12 +24,13 @@ SCRIPT_COMMANDS: Dict[str, str] = {
 }
 
 HELP_TEXT = """\
-ads — Asset-Driven Designer Unified CLI (ai-design-skills v2.0.0)
+ads — Asset-Driven Designer Unified CLI (ai-design-skills v2.2.0)
 
 Usage:
   ads <command> [options...]
 
 Commands:
+  launch-kit  One-command Project-to-Launch-Kit Factory (OG + Arch + 5-slide PPTX/PDF + 4-card Carousel)
   ingest      Incrementally scan local/GitHub/video assets into SQLite + FTS5
   query       Multi-dimensional asset retrieval (FTS5 + CIE Lab ΔE + safe zones + Iconify)
   brand       Synthesize WCAG-verified 96-var Brand Design Tokens (--hex / --from-image)
@@ -48,6 +49,7 @@ Commands:
   test        Run full-pipeline automated regression test suite (self_test.py)
 
 Examples:
+  ads launch-kit . --hex "#0D9488" --mode dark
   ads templates --category static
   ads build-docs
   ads query --query "tech hero" --type bg --ratio 16:9 --prefer-zone left-column
@@ -67,6 +69,39 @@ def main(argv: List[str] | None = None) -> int:
 
     subcmd = args[0].lower()
     rest = args[1:]
+
+    if subcmd == "launch-kit":
+        import argparse
+        import json
+        from . import api
+
+        p = argparse.ArgumentParser(
+            prog="ads launch-kit",
+            description="Generate a complete, Auto-Fix-verified Launch Kit from any local repo, README, or GitHub URL.",
+        )
+        p.add_argument("source", nargs="?", default=".", help="Local project dir, README.md path, or GitHub repo URL (default: .)")
+        p.add_argument("--out-dir", "-o", default=None, help="Output directory for Launch Kit deliverables")
+        p.add_argument("--brand", default="default_tech", help="Built-in brand preset name or token JSON path")
+        p.add_argument("--hex", dest="hex_color", default=None, help="Optional anchor Hex color to synthesize 96-var WCAG brand tokens")
+        p.add_argument("--mode", choices=["dark", "light"], default=None, help="Theme mode when --hex is specified")
+        p.add_argument("--with-video", action="store_true", help="Also generate TTS + SRT + -16dB SFX narrated promo MP4")
+        p.add_argument("--scale", type=float, default=2.0, help="PNG HiDPI render scale (default: 2.0)")
+        ns = p.parse_args(rest)
+        try:
+            res = api.generate_launch_kit(
+                source=ns.source,
+                out_dir=ns.out_dir,
+                brand=ns.brand,
+                hex_color=ns.hex_color,
+                mode=ns.mode,
+                with_video=ns.with_video,
+                scale=ns.scale,
+            )
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        except Exception as exc:
+            print(json.dumps({"status": "FAIL", "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+            return 1
 
     if subcmd == "mcp":
         from .mcp_server import main as mcp_main

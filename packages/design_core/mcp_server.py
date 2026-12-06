@@ -306,6 +306,38 @@ def sync_srt_timeline(
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
+@mcp.tool()
+def generate_launch_kit(
+    source: str = ".",
+    out_dir: Optional[str] = None,
+    brand: str = "default_tech",
+    hex_color: Optional[str] = None,
+    mode: Optional[str] = None,
+    with_video: bool = False,
+    scale: float = 2.0,
+) -> str:
+    """
+    One-command Project-to-Launch-Kit Factory: reads any local repository, README file, or
+    GitHub URL and generates a complete Auto-Fix-verified launch package containing:
+      - GitHub / Blog Open Graph Card (1200x630 @2x PNG)
+      - System Architecture Topology Diagram (1920x1080 @2x PNG)
+      - 5-Slide Native Editable Pitch Deck (HTML + .pptx + multi-page vector .pdf)
+      - 4-Card Xiaohongshu / IG 3:4 Social Carousel (1200x1600 @2x PNG x 4)
+      - Optional Narrated Promo Video (--with-video: TTS + SRT + -16dB SFX MP4)
+      - Interactive Visual Review Board (`launch_kit_preview.html`) + manifest JSON
+    """
+    res = api.generate_launch_kit(
+        source=source,
+        out_dir=out_dir,
+        brand=brand,
+        hex_color=hex_color,
+        mode=mode,
+        with_video=with_video,
+        scale=scale,
+    )
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
 # ---------------------------------------------------------------------------
 # Antigravity / SEP-1865 MCP App — Interactive Design Studio Side Pane
 # ---------------------------------------------------------------------------

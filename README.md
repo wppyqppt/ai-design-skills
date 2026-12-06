@@ -1,18 +1,19 @@
-# AI Design Skills v2.1
+# AI Design Skills v2.2
 
 **中文** · [English](./README_EN.md)
 
 [![Asset-Driven Designer CI](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](./LICENSE)
-[![Version: 2.1.0](https://img.shields.io/badge/Version-2.1.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
+[![Version: 2.2.0](https://img.shields.io/badge/Version-2.2.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
 
-面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**全网联邦素材检索底座（14 个开源仓库 + 6 大外部设计 API）**、**16 套离线母版 + 16 个原子拼装区块 + 5 大远程分包**、**零构建 Visual Web Studio v2.1** 与 **Antigravity SEP-1865 MCP App 侧边栏交互画布**。
+面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**一键项目发布会物料工厂（`ads launch-kit`）**、**全网联邦素材检索底座（14 个开源仓库 + 6 大外部设计 API）**、**16 套离线母版 + 16 个原子拼装区块 + 5 大远程分包**、**零构建 Visual Web Studio** 与 **Antigravity SEP-1865 MCP App 侧边栏交互画布**。
 
+- 🚀 **一键项目发布会物料工厂（v2.2 `ads launch-kit`）**：指向任意本地仓库、`README.md` 或 GitHub URL，一条命令全自动提取项目简介、核心特性与安装命令，批量生成 **96 变量 WCAG 品牌 Token + 1200×630 OG 封面 + 1920×1080 系统架构图 + 5 页原生可编辑 `.pptx` / 矢量 `.pdf` + 4 张 3:4 小红书/IG 社媒套图 + 交互总览审片页**（支持 `--with-video` 追加有声宣传 MP4），全程 Auto-Fix 零报错审校；同步暴露 MCP 工具 `generate_launch_kit` 与 Web Studio API `POST /api/launch-kit`。
 - 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 16 套母版换肤与分类检索、93 个离线精选素材、**AI 一句话改图副驾驶**、动态 `[data-slot]` 画布直改、6% 安全线、浏览器端 Auto-Fix 自愈、品牌合成器与动效时间轴）
-- 🤖 **AI 副驾驶指令栏（Web Studio v2.1）**：输入一句话需求（如“帮我做一张 AI 代码评审工具的 3 档定价页，深祖母绿暗黑风”）→ 自动语义选母版、合成 96 变量 WCAG 品牌色、填充全套槽位并跑完 Auto-Fix；内置免 Key `Smart Local` 引擎，也支持一键接入 Gemini / OpenAI 兼容（DeepSeek/OpenRouter）/ 本地 Ollama。
+- 🤖 **AI 副驾驶指令栏（Web Studio）**：输入一句话需求（如“帮我做一张 AI 代码评审工具的 3 档定价页，深祖母绿暗黑风”）→ 自动语义选母版、合成 96 变量 WCAG 品牌色、填充全套槽位并跑完 Auto-Fix；内置免 Key `Smart Local` 引擎，也支持一键接入 Gemini / OpenAI 兼容（DeepSeek/OpenRouter）/ 本地 Ollama。
 - 🧩 **Antigravity MCP App 插件（`Design Studio`）**：复制 `plugin/ai-design-skills/` 至 `~/.gemini/config/plugins/`，即可在 Antigravity 侧边栏 `+` 菜单与左侧栏直接打开交互式设计画布（`open_design_studio`）
-- 🖥️ **本地全功能 Web Studio v2.1**：运行 `ads studio` 后访问 `http://127.0.0.1:8765`，常驻 `BrowserPool` 加持（热质检 ~730ms / 原生 PPTX 导出 ~875ms）
-- 🔌 **统一 CLI (`ads`) + FastMCP Server**：安装 `pip install -e .` 即可使用全套 `ads` 命令（含 `ads template search/pull/packs`、`ads assemble`、`ads build-templates`），并向任意 MCP 客户端暴露 8 个标准工具、4 个 App 内部工具与 3 个 MCP Resources。
+- 🖥️ **本地全功能 Web Studio**：运行 `ads studio` 后访问 `http://127.0.0.1:8765`，常驻 `BrowserPool` 加持（热质检 ~730ms / 原生 PPTX 导出 ~875ms）
+- 🔌 **统一 CLI (`ads`) + FastMCP Server**：安装 `pip install -e .` 即可使用全套 `ads` 命令（含 `ads launch-kit`、`ads template search/pull/packs`、`ads assemble`、`ads build-templates`），并向任意 MCP 客户端暴露 10 个标准工具、4 个 App 内部工具与 3 个 MCP Resources。
 
 ---
 
@@ -170,6 +171,11 @@ cp -R plugin/ai-design-skills/* ~/.gemini/config/plugins/ai-design-skills/
 # 查看所有子命令
 ads --help
 
+# 0. 一键项目发布会物料工厂（OG 封面 + 架构图 + 5 页可编辑 PPTX/PDF + 4 张 3:4 社媒套图 + 审片看板）
+ads launch-kit . --hex "#0D9488" --mode dark --out-dir ./exports/my_launch_kit
+# 也可直接输入任意 GitHub 仓库链接，或加 --with-video 追加配音+SFX宣传短片：
+# ads launch-kit https://github.com/owner/repo --brand editorial_minimal --with-video
+
 # 1. 多维资产检索（FTS5 + CIE Lab 色差 + 安全区 + Iconify 自动缓存）
 ads query --query "tech hero" --type bg --ratio 16:9 \
   --prefer-zone left-column --target-hex "#0F172A" --brightness dark
@@ -206,7 +212,7 @@ ads build-templates
 ads build-docs
 ads studio
 
-# 8. 运行分层自动化回归测试（纯 Python 单测 + 远程素材/分包测试 + 9/9 流水线自检 + 13/13 CLI/MCP/App/插件集成测试）
+# 8. 运行分层自动化回归测试（8/8 纯 Python 单测 + 远程素材/分包测试 + 9/9 流水线自检 + 15/15 CLI/MCP/App/插件集成测试）
 python3 tests/unit/test_core_unit.py
 python3 tests/test_remote_assets.py
 python3 tests/test_templates_and_packs.py
