@@ -8,7 +8,7 @@
 
 | Skill | 路径 | 定位与核心能力 |
 |---|---|---|
-| **asset-driven-designer** | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | **全链路资产驱动视觉与动画设计中枢**：SQLite+FTS5 多维视觉资产库（K-Means 主色 / 3×3 九宫格安全区 / CIE Lab ΔE 色差 / 视频抽帧）、Refactoring UI 98 变量 Design Tokens、5 套 HTML5/Tailwind 静态与确定性动效母版、Playwright DOM 几何质检、SRT 口播呼吸停顿对齐与克制音效节拍表、Seedance 日式 2D 动画制片指南。 |
+| **asset-driven-designer** | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | **全链路资产驱动视觉与动画设计中枢**：SQLite+FTS5 中英双语多维视觉资产库（K-Means 主色 / 3×3 九宫格安全区 / CIE Lab ΔE 色差 / 视频抽帧）、Refactoring UI 96 变量 Design Tokens、5 套零外网依赖 HTML5/CSS Variables 静态与确定性动效母版、Playwright DOM 几何与 WCAG 阻断级质检、SRT 口播呼吸停顿对齐与克制音效节拍表、Seedance 日式 2D 动画制片指南。 |
 
 ---
 
@@ -79,21 +79,28 @@ python3 "$SKILL/scripts/render_and_audit.py" \
   "$SKILL/templates/poster_hero_composite.html" \
   --size 1920x1080 --scale 2 --export png,pdf --out-dir ./exports
 
-# 3. 运行时一键换肤 + 16:9 / 9:16 / 3:4 多尺寸延展套图
+# 3. 运行时一键换肤 + 16:9 / 9:16 / 3:4 多尺寸延展套图（或 --all-slides 逐页质检 PPT）
 python3 "$SKILL/scripts/render_and_audit.py" \
   "$SKILL/templates/poster_swiss_grid.html" \
-  --brand editorial_minimal --multi-size 16:9,9:16,3:4 --scale 2 --export png --out-dir ./exports
+  --brand editorial_minimal --multi-size 16:9,9:16,3:4 --scale 2 --export png --strict --out-dir ./exports
+
+python3 "$SKILL/scripts/render_and_audit.py" \
+  "$SKILL/templates/slide_deck_master.html" \
+  --all-slides --size 1920x1080 --scale 2 --export png,pdf --strict --out-dir ./exports
 
 # 4. 代码动效预览（确定性校验 + 全镜头关键帧质检 + 9 格 Contact Sheet）
 python3 "$SKILL/scripts/render_motion.py" \
   "$SKILL/templates/motion_showreel_master.html" \
-  --size 1280x720 --fps 30 --out-dir ./motion_exports
+  --size 1280x720 --fps 30 --strict --out-dir ./motion_exports
 
 # 5. 口播 SRT 节拍自动对齐 + 音效节拍表 + MP4 导出
 python3 "$SKILL/scripts/render_motion.py" \
   "$SKILL/templates/motion_showreel_master.html" \
   --srt ./voiceover.srt --audio ./voiceover.mp3 \
-  --size 1920x1080 --fps 30 --export mp4 --out-dir ./motion_exports
+  --size 1920x1080 --fps 30 --export mp4 --strict --out-dir ./motion_exports
+
+# 6. 运行全量自动化回归测试（入库 / 双语检索 / 全模板×全品牌×多尺寸 / 动效 SRT）
+python3 "$SKILL/tests/smoke_test.py"
 ```
 
 ---
@@ -110,10 +117,11 @@ ai-design-skills/
         ├── SKILL.md
         ├── requirements.txt
         ├── assets/library/          # 内置示例底图、SVG 图标与插画
-        ├── brands/                  # 3 套 98 变量 Design Tokens JSON
+        ├── brands/                  # 3 套 96 变量 Design Tokens JSON
         ├── references/              # 源注册表、Refactoring UI 规则、风格锚点、红线、Seedance 指南
         ├── scripts/                 # 入库、检索、静态质检导出、SRT 节拍对齐、动态视频渲染 CLI
-        └── templates/               # 5 套 HTML5 + Tailwind + CSS Variables 母版骨架
+        ├── templates/               # 5 套零外网依赖 HTML5 + CSS Variables 母版骨架
+        └── tests/                   # 自动化回归测试套件（smoke_test.py）
 ```
 
 ---

@@ -138,45 +138,89 @@ AUDIT_JS = r"""
     return [h * 360, s, l];
   };
 
-  const extractFirstGradientRgba = (bgImage) => {
+  const extractGradientRgbaAt = (bgImage, elRect, scRect) => {
     if (!bgImage || bgImage === 'none') return null;
-    const matches = [...bgImage.matchAll(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)/g)];
-    if (!matches.length) return null;
-    // Use the strongest-alpha stop as the representative scrim color
-    let best = null;
-    for (const m of matches) {
-      const rgba = [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), m[4] !== undefined ? parseFloat(m[4]) : 1.0];
-      if (!best || rgba[3] > best[3]) best = rgba;
+    const stopMatches = [...bgImage.matchAll(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)(?:\s+([\d.]+)%)?/g)];
+    if (!stopMatches.length) return null;
+    const stops = stopMatches.map((m, idx) => ({
+      rgba: [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), m[4] !== undefined ? parseFloat(m[4]) : 1.0],
+      pct: m[5] !== undefined ? parseFloat(m[5]) : (stopMatches.length > 1 ? (idx / (stopMatches.length - 1)) * 100 : 0),
+    }));
+    if (stops.length === 1 || !elRect || !scRect || scRect.width <= 0 || scRect.height <= 0) {
+      return stops.reduce((best, cur) => (!best || cur.rgba[3] > best.rgba[3] ? cur : best), null).rgba;
     }
-    return best;
+
+    // Estimate element center position along directional linear-gradient axis
+    let frac = 0.0;
+    const degMatch = bgImage.match(/linear-gradient\(\s*([\d.]+)deg/i);
+    const cx = (elRect.left + elRect.right) / 2;
+    const cy = (elRect.top + elRect.bottom) / 2;
+    if (degMatch) {
+      const deg = ((parseFloat(degMatch[1]) % 360) + 360) % 360;
+      if (deg >= 45 && deg < 135) frac = (cx - scRect.left) / scRect.width;         // 90deg left->right
+      else if (deg >= 225 && deg < 315) frac = 1 - (cx - scRect.left) / scRect.width; // 270deg right->left
+      else if (deg >= 135 && deg < 225) frac = (cy - scRect.top) / scRect.height;     // 180deg top->bottom
+      else frac = 1 - (cy - scRect.top) / scRect.height;                              // 0deg bottom->top
+    } else if (/radial-gradient/i.test(bgImage)) {
+      const dx = (cx - (scRect.left + scRect.width / 2)) / (scRect.width / 2);
+      const dy = (cy - (scRect.top + scRect.height / 2)) / (scRect.height / 2);
+      frac = Math.sqrt(dx * dx + dy * dy);
+    } else {
+      return stops.reduce((best, cur) => (!best || cur.rgba[3] > best.rgba[3] ? cur : best), null).rgba;
+    }
+
+    const posPct = Math.max(0, Math.min(100, frac * 100));
+    stops.sort((a, b) => a.pct - b.pct);
+    if (posPct <= stops[0].pct) return stops[0].rgba;
+    if (posPct >= stops[stops.length - 1].pct) return stops[stops.length - 1].rgba;
+    for (let i = 0; i < stops.length - 1; i++) {
+      const a = stops[i], b = stops[i + 1];
+      if (posPct >= a.pct && posPct <= b.pct) {
+        const span = Math.max(0.001, b.pct - a.pct);
+        const t = (posPct - a.pct) / span;
+        return [
+          a.rgba[0] + (b.rgba[0] - a.rgba[0]) * t,
+          a.rgba[1] + (b.rgba[1] - a.rgba[1]) * t,
+          a.rgba[2] + (b.rgba[2] - a.rgba[2]) * t,
+          a.rgba[3] + (b.rgba[3] - a.rgba[3]) * t,
+        ];
+      }
+    }
+    return stops[0].rgba;
   };
 
-  const resolveEffectiveBackground = (el) => {
+  const rectsOverlap = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+
+  const resolveEffectiveBackground = (el, elRect) => {
     const chain = [];
     let cur = el;
     let hasScrimOrGlass = false;
     while (cur && cur.nodeType === 1) {
       const cs = window.getComputedStyle(cur);
+      const curRect = cur.getBoundingClientRect();
       const bg = parseRgba(cs.backgroundColor);
-      const gradRgba = extractFirstGradientRgba(cs.backgroundImage);
+      const gradRgba = extractGradientRgbaAt(cs.backgroundImage, elRect, curRect);
       const hasBlur = (cs.backdropFilter && cs.backdropFilter !== 'none') ||
                       (cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none');
-      if (hasBlur || (bg && bg[3] >= 0.45) || (gradRgba && gradRgba[3] >= 0.45)) {
+      if (hasBlur || (bg && bg[3] >= 0.45) || (gradRgba && gradRgba[3] >= 0.35)) {
         hasScrimOrGlass = true;
       }
       chain.push({ bg, gradRgba });
       cur = cur.parentElement;
     }
-    // Also inspect sibling scrim overlays (e.g. .hero-scrim / .slide-cover-scrim)
+    // Only consider sibling scrim/overlay layers that geometrically overlap this text element
     const scrimEls = Array.from(document.querySelectorAll('.hero-scrim, .slide-cover-scrim, [class*="scrim"], [class*="overlay"]'));
     let scrimColor = null;
     for (const sc of scrimEls) {
       if (!isVisible(sc)) continue;
+      if (el.contains(sc) || sc.contains(el)) continue;
+      const scRect = sc.getBoundingClientRect();
+      if (!rectsOverlap(elRect, scRect)) continue;
       const scCs = window.getComputedStyle(sc);
-      const g = extractFirstGradientRgba(scCs.backgroundImage) || parseRgba(scCs.backgroundColor);
-      if (g && g[3] >= 0.35) {
+      const g = extractGradientRgbaAt(scCs.backgroundImage, elRect, scRect) || parseRgba(scCs.backgroundColor);
+      if (g && g[3] >= 0.12) {
         scrimColor = g;
-        hasScrimOrGlass = true;
+        if (g[3] >= 0.25) hasScrimOrGlass = true;
         break;
       }
     }
@@ -267,6 +311,7 @@ AUDIT_JS = r"""
   // 3. Text Overflow, Safe-Margin Violation, Overlap & Contrast Check
   // =========================================================================
   const textBoxes = [];
+  const usedFontFamilies = new Set();
   let checkedTextElements = 0;
 
   // Limit margin check to elements inside the primary viewport page (0 .. viewportH)
@@ -343,10 +388,13 @@ AUDIT_JS = r"""
 
     textBoxes.push({ el, sel, text: directText.slice(0, 50), rect: box });
 
-    // 3d. WCAG Contrast estimation
+    // 3d. WCAG Contrast estimation (AP-02 is a blocking error)
+    const primaryFont = (cs.fontFamily || '').split(',')[0].replace(/['"]/g, '').trim();
+    if (primaryFont) usedFontFamilies.add(primaryFont);
+
     const fg = parseRgba(cs.color);
     if (fg) {
-      const { rgba: bg, hasScrimOrGlass } = resolveEffectiveBackground(el);
+      const { rgba: bg, hasScrimOrGlass } = resolveEffectiveBackground(el, box);
       const compositedFg = compositeOver(fg, bg);
       const ratio = contrastRatio(compositedFg, bg);
       const fontSize = parseFloat(cs.fontSize) || 16;
@@ -355,11 +403,11 @@ AUDIT_JS = r"""
       const minRatio = isLargeText ? 3.0 : 4.5;
 
       if (ratio < minRatio) {
-        warnings.push({
+        errors.push({
           code: 'LOW_CONTRAST',
           category: 'accessibility',
           selector: sel,
-          message: `Estimated contrast ratio ${ratio.toFixed(2)}:1 is below WCAG AA ${minRatio}:1 (${isLargeText ? 'large' : 'normal'} text).`,
+          message: `Estimated contrast ratio ${ratio.toFixed(2)}:1 is below WCAG AA ${minRatio}:1 (${isLargeText ? 'large' : 'normal'} text, AP-02).`,
           details: {
             text: directText.slice(0, 50),
             contrast_ratio: Number(ratio.toFixed(2)),
@@ -382,7 +430,7 @@ AUDIT_JS = r"""
             code: 'UNPROTECTED_TEXT_OVER_IMAGE',
             category: 'accessibility',
             selector: sel,
-            message: 'Text appears directly over an image without an obvious gradient scrim or glass surface.',
+            message: 'Text appears over an image region with low scrim opacity (< 0.25) and no glass capsule (AP-01).',
             details: { text: directText.slice(0, 50) },
           });
         }
@@ -401,7 +449,7 @@ AUDIT_JS = r"""
         });
       }
 
-      // 3e-2. Refactoring UI §2.2 & §4.5 (AP-17 / AP-20): Proportional line-height & minimum UI font weight
+      // 3e-2. Refactoring UI §2.2 & §4.5 (AP-17): Proportional line-height & minimum UI font weight
       const lineHeightPx = parseFloat(cs.lineHeight);
       if (!Number.isNaN(lineHeightPx) && fontSize > 0) {
         const lhRatio = lineHeightPx / fontSize;
@@ -410,7 +458,7 @@ AUDIT_JS = r"""
             code: 'HEADLINE_LOOSE_LEADING',
             category: 'refactoring-ui',
             selector: sel,
-            message: `Large display heading (${fontSize.toFixed(0)}px) has loose line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 recommends 1.0–1.25).`,
+            message: `Large display heading (${fontSize.toFixed(0)}px) has loose line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 / AP-17 recommends 1.0–1.25).`,
             details: { text: directText.slice(0, 50), fontSize, lineHeightRatio: Number(lhRatio.toFixed(2)) },
           });
         }
@@ -420,7 +468,7 @@ AUDIT_JS = r"""
             code: 'BODY_TIGHT_LEADING',
             category: 'refactoring-ui',
             selector: sel,
-            message: `Multi-line body text (${fontSize.toFixed(0)}px) has tight line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 recommends 1.45–1.75).`,
+            message: `Multi-line body text (${fontSize.toFixed(0)}px) has tight line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 / AP-17 recommends 1.45–1.75).`,
             details: { text: directText.slice(0, 50), fontSize, lineHeightRatio: Number(lhRatio.toFixed(2)) },
           });
         }
@@ -431,7 +479,7 @@ AUDIT_JS = r"""
           code: 'ULTRA_THIN_WEIGHT',
           category: 'refactoring-ui',
           selector: sel,
-          message: `UI text uses thin weight ${fontWeight} (< 400), harming legibility (Refactoring UI §2.2 / AP-20).`,
+          message: `UI text uses thin weight ${fontWeight} (< 400), harming legibility (Refactoring UI §2.2 / AP-17).`,
           details: { text: directText.slice(0, 50), fontSize, fontWeight },
         });
       }
@@ -479,8 +527,57 @@ AUDIT_JS = r"""
           details: { viewBox: vb, rendered: { width: Math.round(rect.width), height: Math.round(rect.height) } },
         });
       }
+      // AP-10: Small UI icons should inherit currentColor rather than hardcoding hex colors
+      if (intrinsicMax > 0 && intrinsicMax <= 32) {
+        const markup = svg.outerHTML || '';
+        const hasCurrentColor = /currentColor/i.test(markup);
+        const hasHardcodedHex = /(?:fill|stroke)\s*=\s*["']#[0-9a-fA-F]{3,6}["']/.test(markup);
+        if (!hasCurrentColor && hasHardcodedHex) {
+          warnings.push({
+            code: 'ICON_HARDCODED_COLOR',
+            category: 'refactoring-ui',
+            selector: getSelector(svg),
+            message: 'Inline UI icon uses hardcoded hex fill/stroke instead of currentColor (AP-10).',
+            details: { viewBox: vb },
+          });
+        }
+      }
     }
   }
+
+  // AP-06: Font family discipline (Display + Sans + optional Mono <= 3)
+  if (usedFontFamilies.size > 3) {
+    warnings.push({
+      code: 'TOO_MANY_FONT_FAMILIES',
+      category: 'typography',
+      selector: 'document',
+      message: `Detected ${usedFontFamilies.size} distinct primary font families (${Array.from(usedFontFamilies).join(', ')}). Keep to <= 2 display/body families + optional mono (AP-06).`,
+      details: { font_families: Array.from(usedFontFamilies) },
+    });
+  }
+
+  // AP-18: Single Primary CTA discipline per viewport frame
+  const primaryCtas = Array.from(document.querySelectorAll('[data-slot="cta"], .btn-primary, .cta-btn, .cta-pill')).filter((el) => {
+    if (!isVisible(el)) return false;
+    const r = el.getBoundingClientRect();
+    return r.top < viewportH + 4 && r.bottom > -4;
+  });
+  if (primaryCtas.length > 1) {
+    warnings.push({
+      code: 'MULTIPLE_PRIMARY_CTAS',
+      category: 'refactoring-ui',
+      selector: primaryCtas.map(getSelector).join(', '),
+      message: `Found ${primaryCtas.length} primary CTA elements in one frame (AP-18 allows at most 1 Primary CTA).`,
+      details: { count: primaryCtas.length },
+    });
+  }
+
+  // Multi-slide detection hint
+  const slidePages = Array.from(document.querySelectorAll('.slide-page[data-slide]'));
+  const hiddenSlidesCount = slidePages.filter((sp) => {
+    const r = sp.getBoundingClientRect();
+    return isVisible(sp) && (r.top >= viewportH + 4 || r.bottom <= -4);
+  }).length;
 
   // 3e. Text-to-Text Overlap Check
   for (let i = 0; i < textBoxes.length; i++) {
@@ -522,6 +619,9 @@ AUDIT_JS = r"""
       checked_svgs: checkedSvgs,
       checked_bg_urls: bgUrlsFound.size,
       checked_text_elements: checkedTextElements,
+      font_families_count: usedFontFamilies.size,
+      total_slides_in_doc: slidePages.length,
+      unaudited_slides_below_fold: hiddenSlidesCount,
     },
     bg_urls: Array.from(bgUrlsFound),
     errors,
@@ -541,6 +641,7 @@ def audit_and_render_single(
     brand_tokens: Optional[Dict[str, Any]],
     query_string: Optional[str],
     export_formats: List[str],
+    force_export: bool,
     out_dir: Path,
     file_prefix: str,
     ratio_tag: str,
@@ -651,9 +752,10 @@ def audit_and_render_single(
     report["summary"]["error_count"] = len(report["errors"])
     report["status"] = "PASS" if report["summary"]["error_count"] == 0 else "FAIL"
 
-    # Perform exports if requested (or when audit passed and exports are configured)
+    # Single-pass export: export immediately on the same loaded page if forced (--export) or audit passed (--auto-export)
     exports: List[Dict[str, Any]] = []
-    if export_formats:
+    should_export = bool(export_formats) and (force_export or report["status"] == "PASS")
+    if should_export:
         out_dir.mkdir(parents=True, exist_ok=True)
         safe_ratio = ratio_tag.replace(":", "x")
         stem = f"{file_prefix}_{safe_ratio}_{width}x{height}"
@@ -718,10 +820,12 @@ def main() -> int:
     parser.add_argument("--out-dir", type=Path, default=None, help="Directory for exported files (default: <input_dir>/exports)")
     parser.add_argument("--prefix", type=str, default=None, help="Filename prefix for exports")
     parser.add_argument("--safe-margin-pct", type=float, default=6.0, help="Short-edge safe margin percentage (default: 6.0)")
+    parser.add_argument("--all-slides", action="store_true", help="Auto-detect .slide-page[data-slide] elements and audit/export every slide individually")
     parser.add_argument("--full-page", action="store_true", help="Capture full scrollable page for PNG export")
     parser.add_argument("--timeout-ms", type=int, default=15000, help="Navigation timeout in ms")
     parser.add_argument("--report-out", type=Path, default=None, help="Optional path to save audit JSON report")
     parser.add_argument("--strict", action="store_true", help="Exit with code 2 if any audit run has errors")
+    parser.add_argument("--fail-on-warn", action="store_true", help="With --strict, also exit with code 2 if any warnings exist")
     args = parser.parse_args()
 
     input_path = args.input.expanduser().resolve()
@@ -753,6 +857,7 @@ def main() -> int:
         explicit_formats = [f.strip().lower() for f in args.export.split(",") if f.strip()]
     elif args.auto_export or args.multi_size:
         explicit_formats = ["png"]
+    force_export = bool(args.export)
 
     runs: List[Dict[str, Any]] = []
     with sync_playwright() as p:
@@ -761,27 +866,32 @@ def main() -> int:
         except Exception:
             browser = p.chromium.launch(channel="chromium", headless=True)
         try:
-            for ratio_tag, w, h in targets:
-                # If --export is not explicitly set, only export when audit passes (two-step guard handled inside)
-                run_formats = explicit_formats if args.export else []
-                report = audit_and_render_single(
-                    browser=browser,
-                    input_path=input_path,
-                    width=w,
-                    height=h,
-                    scale=args.scale,
-                    safe_margin_pct=args.safe_margin_pct,
-                    brand_tokens=brand_tokens,
-                    query_string=args.query_string,
-                    export_formats=run_formats,
-                    out_dir=out_dir,
-                    file_prefix=prefix,
-                    ratio_tag=ratio_tag,
-                    full_page=args.full_page,
-                    timeout_ms=args.timeout_ms,
+            # Optional --all-slides discovery for multi-slide decks
+            slide_ids: List[Optional[str]] = [None]
+            if args.all_slides:
+                probe_ctx = browser.new_context(viewport={"width": targets[0][1], "height": targets[0][2]})
+                probe_page = probe_ctx.new_page()
+                probe_page.goto(input_path.as_uri(), wait_until="domcontentloaded", timeout=args.timeout_ms)
+                found_slides = probe_page.evaluate(
+                    "() => Array.from(document.querySelectorAll('.slide-page[data-slide]')).map((el) => el.getAttribute('data-slide'))"
                 )
-                # Auto-export if requested and passed with 0 errors
-                if not args.export and explicit_formats and report["status"] == "PASS":
+                probe_ctx.close()
+                if found_slides:
+                    slide_ids = found_slides
+
+            for ratio_tag, w, h in targets:
+                for slide_id in slide_ids:
+                    qs = args.query_string
+                    run_prefix = prefix
+                    run_ratio = ratio_tag
+                    run_formats = list(explicit_formats)
+                    if slide_id is not None:
+                        qs = f"{qs}&slide={slide_id}" if qs else f"slide={slide_id}"
+                        run_prefix = f"{prefix}_slide{slide_id}"
+                        run_ratio = f"{ratio_tag}_slide{slide_id}"
+                        # Export full multi-page PDF once after individual slide PNGs
+                        run_formats = [f for f in explicit_formats if f != "pdf"]
+
                     report = audit_and_render_single(
                         browser=browser,
                         input_path=input_path,
@@ -790,15 +900,39 @@ def main() -> int:
                         scale=args.scale,
                         safe_margin_pct=args.safe_margin_pct,
                         brand_tokens=brand_tokens,
-                        query_string=args.query_string,
-                        export_formats=explicit_formats,
+                        query_string=qs,
+                        export_formats=run_formats,
+                        force_export=force_export,
                         out_dir=out_dir,
-                        file_prefix=prefix,
-                        ratio_tag=ratio_tag,
+                        file_prefix=run_prefix,
+                        ratio_tag=run_ratio,
                         full_page=args.full_page,
                         timeout_ms=args.timeout_ms,
                     )
-                runs.append(report)
+                    runs.append(report)
+
+                # If --all-slides + pdf requested, export combined multi-page vector PDF once
+                if args.all_slides and len(slide_ids) > 1 and "pdf" in explicit_formats:
+                    all_passed = all(r["status"] == "PASS" for r in runs)
+                    if force_export or all_passed:
+                        pdf_rep = audit_and_render_single(
+                            browser=browser,
+                            input_path=input_path,
+                            width=w,
+                            height=h,
+                            scale=args.scale,
+                            safe_margin_pct=args.safe_margin_pct,
+                            brand_tokens=brand_tokens,
+                            query_string=args.query_string,
+                            export_formats=["pdf"],
+                            force_export=True,
+                            out_dir=out_dir,
+                            file_prefix=prefix,
+                            ratio_tag=f"{ratio_tag}_deck_pdf",
+                            full_page=False,
+                            timeout_ms=args.timeout_ms,
+                        )
+                        runs.append(pdf_rep)
         finally:
             browser.close()
 
@@ -818,7 +952,7 @@ def main() -> int:
         args.report_out.write_text(json.dumps(final_output, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(json.dumps(final_output, ensure_ascii=False, indent=2))
-    if args.strict and overall_errors > 0:
+    if args.strict and (overall_errors > 0 or (args.fail_on_warn and overall_warnings > 0)):
         return 2
     return 0
 

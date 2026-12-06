@@ -4,18 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UI Bento Showcase — Asset-Driven Designer</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* =========================================================================
-       Default Token Fallback (Default Tech — Overridable via brands/*.json)
+       Default Token Fallback (Synced with brands/default_tech.json — 0 CDN deps)
        ========================================================================= */
     :root {
       --bg-canvas: #070B14;
       --bg-surface: #0F172A;
       --bg-elevated: #162038;
-      --bg-glass: rgba(15, 23, 42, 0.78);
-      --border-subtle: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.40);
+      --bg-glass: rgba(15, 23, 42, 0.74);
+      --bg-glass-strong: rgba(10, 16, 30, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.38);
 
       --text-primary: #F8FAFC;
       --text-secondary: #CBD5E1;
@@ -27,28 +27,44 @@
       --accent-tertiary: #2DD4BF;
       --accent-soft: rgba(56, 189, 248, 0.14);
 
-      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
-      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
 
-      --text-xs: 0.8rem;
-      --text-sm: 0.9rem;
-      --text-base: 1rem;
-      --text-md: 1.22rem;
-      --text-lg: 1.56rem;
-      --text-xl: 1.95rem;
-      --text-2xl: 2.55rem;
-      --text-hero: clamp(2.1rem, 3.2vw, 3.1rem);
+      --text-xs: 12px;
+      --text-sm: 14px;
+      --text-base: 16px;
+      --text-md: 18px;
+      --text-lg: 20px;
+      --text-xl: 24px;
+      --text-2xl: 30px;
+      --text-3xl: 36px;
+      --text-4xl: 48px;
+      --text-hero: clamp(36px, 3.2vw, 50px);
 
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 22px;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
       --radius-pill: 9999px;
 
-      --shadow-card: 0 12px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      --shadow-glow: 0 0 42px rgba(56, 189, 248, 0.22);
-      --safe-margin: 6.8%;
+      --elevation-3: 0 10px 24px rgba(2, 6, 23, 0.48), 0 4px 8px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --elevation-4: 0 18px 40px rgba(2, 6, 23, 0.56), 0 6px 14px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 10px 24px rgba(2, 6, 23, 0.48), 0 4px 8px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --shadow-glow: 0 0 40px rgba(56, 189, 248, 0.24);
+      --scrim-bottom: linear-gradient(0deg, rgba(7, 11, 20, 0.95) 0%, rgba(7, 11, 20, 0.72) 45%, rgba(7, 11, 20, 0.12) 100%);
+      --safe-margin: 7%;
     }
+
+    /* Local layout utilities (zero external Tailwind CDN dependency) */
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -184,7 +200,7 @@
     .hero-visual-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(0deg, rgba(7, 11, 20, 0.92) 0%, rgba(7, 11, 20, 0.35) 52%, transparent 100%);
+      background: var(--scrim-bottom);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -429,6 +445,8 @@
           window.applyBrandTokens(JSON.parse(inlineRaw));
         }
         const params = new URLSearchParams(window.location.search);
+        // Note: ?brand= fetch requires an HTTP server (file:// blocks cross-file fetch via CORS);
+        // for local file:// rendering, prefer render_and_audit.py --brand <preset>.
         const brandParam = params.get('brand');
         if (brandParam) {
           const resp = await fetch(`../brands/${brandParam}.json`);

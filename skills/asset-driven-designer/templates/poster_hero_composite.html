@@ -4,53 +4,63 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hero Composite Poster — Asset-Driven Designer</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* =========================================================================
-       Default Token Fallback (Default Tech — Overridable via brands/*.json)
+       Default Token Fallback (Synced with brands/default_tech.json — 0 CDN deps)
        ========================================================================= */
     :root {
       --bg-canvas: #070B14;
       --bg-surface: #0F172A;
       --bg-elevated: #162038;
-      --bg-glass: rgba(15, 23, 42, 0.72);
-      --bg-glass-strong: rgba(10, 16, 30, 0.86);
-      --border-subtle: rgba(148, 163, 184, 0.20);
-      --border-strong: rgba(56, 189, 248, 0.42);
+      --bg-glass: rgba(15, 23, 42, 0.74);
+      --bg-glass-strong: rgba(10, 16, 30, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.38);
 
       --text-primary: #F8FAFC;
       --text-secondary: #CBD5E1;
       --text-muted: #94A3B8;
       --text-on-accent: #030712;
+      --text-on-colored-primary: #F0F9FF;
+      --text-on-colored-secondary: #BAE6FD;
 
       --accent-primary: #38BDF8;
       --accent-secondary: #818CF8;
-      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-tertiary: #2DD4BF;
+      --accent-soft: rgba(56, 189, 248, 0.14);
 
-      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
-      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
 
-      --text-xs: 0.8rem;
-      --text-sm: 0.92rem;
-      --text-base: 1rem;
-      --text-md: 1.25rem;
-      --text-lg: 1.563rem;
-      --text-hero: clamp(2.75rem, 5.0vw, 4.75rem);
+      --text-xs: 12px;
+      --text-sm: 14px;
+      --text-base: 16px;
+      --text-md: 18px;
+      --text-lg: 20px;
+      --text-xl: 24px;
+      --text-2xl: 30px;
+      --text-3xl: 36px;
+      --text-4xl: 48px;
+      --text-5xl: 60px;
+      --text-hero: clamp(44px, 4.8vw, 72px);
 
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 22px;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
       --radius-pill: 9999px;
 
-      --shadow-elevated: 0 24px 64px rgba(2, 6, 23, 0.65);
-      --shadow-glow: 0 0 42px rgba(56, 189, 248, 0.26);
+      --elevation-4: 0 18px 40px rgba(2, 6, 23, 0.56), 0 6px 14px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --elevation-5: 0 28px 68px rgba(2, 6, 23, 0.70), 0 10px 22px rgba(2, 6, 23, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      --shadow-elevated: 0 24px 60px rgba(2, 6, 23, 0.68), 0 8px 18px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --shadow-glow: 0 0 40px rgba(56, 189, 248, 0.24);
 
-      --scrim-left: linear-gradient(90deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.78) 46%, rgba(7, 11, 20, 0.16) 100%);
-      --scrim-right: linear-gradient(270deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.78) 46%, rgba(7, 11, 20, 0.16) 100%);
-      --scrim-top: linear-gradient(180deg, rgba(7, 11, 20, 0.92) 0%, rgba(7, 11, 20, 0.68) 48%, rgba(7, 11, 20, 0.15) 100%);
-      --scrim-bottom: linear-gradient(0deg, rgba(7, 11, 20, 0.95) 0%, rgba(7, 11, 20, 0.74) 48%, rgba(7, 11, 20, 0.12) 100%);
-      --scrim-radial: radial-gradient(circle at 50% 50%, rgba(7, 11, 20, 0.84) 0%, rgba(7, 11, 20, 0.48) 65%, rgba(7, 11, 20, 0.24) 100%);
+      --scrim-left: linear-gradient(90deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.78) 44%, rgba(7, 11, 20, 0.18) 100%);
+      --scrim-right: linear-gradient(270deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.78) 44%, rgba(7, 11, 20, 0.18) 100%);
+      --scrim-top: linear-gradient(180deg, rgba(7, 11, 20, 0.92) 0%, rgba(7, 11, 20, 0.65) 45%, rgba(7, 11, 20, 0.15) 100%);
+      --scrim-bottom: linear-gradient(0deg, rgba(7, 11, 20, 0.95) 0%, rgba(7, 11, 20, 0.72) 45%, rgba(7, 11, 20, 0.12) 100%);
+      --scrim-radial: radial-gradient(circle at 50% 50%, rgba(7, 11, 20, 0.82) 0%, rgba(7, 11, 20, 0.45) 65%, rgba(7, 11, 20, 0.25) 100%);
       --safe-margin: 7%;
     }
 
@@ -141,7 +151,7 @@
 
     .brand-mark svg { color: var(--accent-primary); }
 
-    /* Safe-Zone Alignment Wrapper */
+    /* Safe-Zone Alignment Wrapper (supports all 12 zones from ingest_assets.py) */
     .capsule-stage {
       flex: 1;
       display: flex;
@@ -151,9 +161,16 @@
 
     .zone-left-column .capsule-stage  { justify-content: flex-start; align-items: center; }
     .zone-right-column .capsule-stage { justify-content: flex-end;   align-items: center; }
-    .zone-top-half .capsule-stage     { justify-content: flex-start; align-items: flex-start; }
-    .zone-bottom-bar .capsule-stage   { justify-content: flex-start; align-items: flex-end; }
-    .zone-center .capsule-stage       { justify-content: center;     align-items: center; text-align: center; }
+    .zone-top-left .capsule-stage     { justify-content: flex-start; align-items: flex-start; }
+    .zone-top-right .capsule-stage    { justify-content: flex-end;   align-items: flex-start; }
+    .zone-bottom-left .capsule-stage  { justify-content: flex-start; align-items: flex-end; }
+    .zone-bottom-right .capsule-stage { justify-content: flex-end;   align-items: flex-end; }
+    .zone-top-half .capsule-stage,
+    .zone-top-bar .capsule-stage      { justify-content: flex-start; align-items: flex-start; }
+    .zone-bottom-bar .capsule-stage,
+    .zone-bottom-half .capsule-stage  { justify-content: flex-start; align-items: flex-end; }
+    .zone-center .capsule-stage,
+    .zone-center-band .capsule-stage  { justify-content: center;     align-items: center; text-align: center; }
 
     /* Glassmorphism Information Capsule */
     .glass-capsule {
@@ -171,25 +188,32 @@
     }
 
     .zone-bottom-bar .glass-capsule,
-    .zone-top-half .glass-capsule {
+    .zone-bottom-half .glass-capsule,
+    .zone-top-half .glass-capsule,
+    .zone-top-bar .glass-capsule {
       width: min(860px, 82%);
     }
 
     @media (max-aspect-ratio: 1 / 1) {
       .glass-capsule,
       .zone-bottom-bar .glass-capsule,
-      .zone-top-half .glass-capsule {
+      .zone-bottom-half .glass-capsule,
+      .zone-top-half .glass-capsule,
+      .zone-top-bar .glass-capsule {
         width: 100%;
         padding: 32px 30px;
       }
       .zone-left-column .capsule-stage,
-      .zone-right-column .capsule-stage {
+      .zone-right-column .capsule-stage,
+      .zone-bottom-left .capsule-stage,
+      .zone-bottom-right .capsule-stage {
         justify-content: center;
         align-items: flex-end;
       }
     }
 
-    .zone-center .glass-capsule {
+    .zone-center .glass-capsule,
+    .zone-center-band .glass-capsule {
       align-items: center;
     }
 
@@ -389,6 +413,8 @@
           window.applyBrandTokens(JSON.parse(inlineRaw));
         }
         const params = new URLSearchParams(window.location.search);
+        // Note: ?brand= fetch requires an HTTP server (file:// blocks cross-file fetch via CORS);
+        // for local file:// rendering, prefer render_and_audit.py --brand <preset>.
         const brandParam = params.get('brand');
         if (brandParam) {
           const resp = await fetch(`../brands/${brandParam}.json`);

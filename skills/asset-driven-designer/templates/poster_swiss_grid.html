@@ -4,51 +4,68 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Swiss Grid Poster Master — Asset-Driven Designer</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* =========================================================================
-       Default Token Fallback (Editorial Minimal — Overridable via brands/*.json)
+       Default Token Fallback (Synced with brands/editorial_minimal.json — 0 CDN deps)
        ========================================================================= */
     :root {
       --bg-canvas: #F6F3EC;
       --bg-surface: #FFFFFF;
       --bg-elevated: #EFEAE0;
-      --bg-glass: rgba(246, 243, 236, 0.84);
-      --border-subtle: rgba(28, 25, 23, 0.14);
-      --border-strong: rgba(28, 25, 23, 0.36);
+      --bg-glass: rgba(246, 243, 236, 0.86);
+      --bg-glass-strong: rgba(255, 255, 255, 0.94);
+      --border-subtle: rgba(28, 25, 23, 0.11);
+      --border-strong: rgba(28, 25, 23, 0.34);
 
       --text-primary: #1C1917;
       --text-secondary: #44403C;
       --text-muted: #5E5854;
       --text-on-accent: #FAF8F5;
+      --text-on-colored-primary: #FFF7F4;
+      --text-on-colored-secondary: #FAD4C5;
 
       --accent-primary: #A62E0F;
       --accent-secondary: #292524;
+      --accent-tertiary: #5B6B52;
       --accent-soft: rgba(166, 46, 15, 0.08);
 
       --font-display: 'Playfair Display', 'Songti SC', 'Noto Serif SC', Georgia, serif;
       --font-sans: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
       --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, monospace;
 
-      --text-xs: 0.78rem;
-      --text-sm: 0.9rem;
-      --text-base: 1rem;
-      --text-md: 1.333rem;
-      --text-lg: 1.777rem;
-      --text-xl: 2.369rem;
-      --text-2xl: 3.157rem;
-      --text-hero: clamp(2.5rem, 4.3vw, 4.2rem);
+      --text-xs: 12px;
+      --text-sm: 14px;
+      --text-base: 16px;
+      --text-md: 18px;
+      --text-lg: 20px;
+      --text-xl: 24px;
+      --text-2xl: 30px;
+      --text-3xl: 36px;
+      --text-4xl: 48px;
+      --text-5xl: 60px;
+      --text-hero: clamp(40px, 4.3vw, 68px);
 
       --radius-sm: 2px;
       --radius-md: 4px;
       --radius-lg: 8px;
+      --radius-xl: 12px;
+      --radius-pill: 9999px;
       --img-bleed-ring: inset 0 0 0 1px rgba(28, 25, 23, 0.12);
       --elevation-3: 0 10px 22px rgba(28, 25, 23, 0.09), 0 3px 6px rgba(28, 25, 23, 0.05);
       --shadow-card: 0 8px 20px rgba(28, 25, 23, 0.07), 0 2px 5px rgba(28, 25, 23, 0.04);
       --grid-line: rgba(28, 25, 23, 0.10);
-      --safe-margin: 7.2%;
+      --safe-margin: 7.5%;
       --baseline-unit: 8px;
     }
+
+    /* Local layout utilities (zero external Tailwind CDN dependency) */
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 8px; }
+    .gap-5 { gap: 20px; }
+    .gap-6 { gap: 24px; }
+    .text-sm { font-size: var(--text-sm); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -180,25 +197,53 @@
       color: var(--text-primary);
     }
 
-    /* Variable Text Placement Zone Classes (driven by safe_zones_json) */
-    .zone-left-column .copy-block   { grid-column: 1 / span 6; grid-row: 1 / span 6; }
-    .zone-left-column .visual-frame { grid-column: 7 / span 6; grid-row: 1 / span 6; }
+    /* Variable Text Placement Zone Classes (supports all 12 zones from ingest_assets.py) */
+    .zone-left-column .copy-block,
+    .zone-top-left .copy-block,
+    .zone-bottom-left .copy-block,
+    .zone-center .copy-block,
+    .zone-center-band .copy-block     { grid-column: 1 / span 6; grid-row: 1 / span 6; }
+    .zone-left-column .visual-frame,
+    .zone-top-left .visual-frame,
+    .zone-bottom-left .visual-frame,
+    .zone-center .visual-frame,
+    .zone-center-band .visual-frame   { grid-column: 7 / span 6; grid-row: 1 / span 6; }
 
-    .zone-right-column .visual-frame { grid-column: 1 / span 6; grid-row: 1 / span 6; }
-    .zone-right-column .copy-block   { grid-column: 7 / span 6; grid-row: 1 / span 6; }
+    .zone-right-column .visual-frame,
+    .zone-top-right .visual-frame,
+    .zone-bottom-right .visual-frame  { grid-column: 1 / span 6; grid-row: 1 / span 6; }
+    .zone-right-column .copy-block,
+    .zone-top-right .copy-block,
+    .zone-bottom-right .copy-block    { grid-column: 7 / span 6; grid-row: 1 / span 6; }
 
-    .zone-top-half .copy-block      { grid-column: 1 / span 12; grid-row: 1 / span 3; }
-    .zone-top-half .visual-frame    { grid-column: 1 / span 12; grid-row: 4 / span 3; }
+    .zone-top-half .copy-block,
+    .zone-top-bar .copy-block         { grid-column: 1 / span 12; grid-row: 1 / span 3; }
+    .zone-top-half .visual-frame,
+    .zone-top-bar .visual-frame       { grid-column: 1 / span 12; grid-row: 4 / span 3; }
 
-    .zone-bottom-bar .visual-frame  { grid-column: 1 / span 12; grid-row: 1 / span 4; }
-    .zone-bottom-bar .copy-block    { grid-column: 1 / span 12; grid-row: 5 / span 2; flex-direction: row; align-items: flex-end; }
+    .zone-bottom-bar .visual-frame,
+    .zone-bottom-half .visual-frame   { grid-column: 1 / span 12; grid-row: 1 / span 4; }
+    .zone-bottom-bar .copy-block,
+    .zone-bottom-half .copy-block     { grid-column: 1 / span 12; grid-row: 5 / span 2; flex-direction: row; align-items: flex-end; }
 
     @media (max-aspect-ratio: 1 / 1) {
       .zone-left-column .copy-block,
-      .zone-right-column .copy-block   { grid-column: 1 / span 12; grid-row: 1 / span 3; }
+      .zone-right-column .copy-block,
+      .zone-top-left .copy-block,
+      .zone-top-right .copy-block,
+      .zone-bottom-left .copy-block,
+      .zone-bottom-right .copy-block,
+      .zone-center .copy-block,
+      .zone-center-band .copy-block     { grid-column: 1 / span 12; grid-row: 1 / span 3; }
       .zone-left-column .visual-frame,
-      .zone-right-column .visual-frame { grid-column: 1 / span 12; grid-row: 4 / span 3; }
-      .meta-rail { font-size: 0.7rem; gap: 12px; }
+      .zone-right-column .visual-frame,
+      .zone-top-left .visual-frame,
+      .zone-top-right .visual-frame,
+      .zone-bottom-left .visual-frame,
+      .zone-bottom-right .visual-frame,
+      .zone-center .visual-frame,
+      .zone-center-band .visual-frame   { grid-column: 1 / span 12; grid-row: 4 / span 3; }
+      .meta-rail { font-size: 11px; gap: 12px; }
       .meta-rail-bottom { grid-template-columns: 1fr 1fr; }
       .meta-rail-bottom .meta-center { display: none; }
     }
@@ -404,6 +449,8 @@
           window.applyBrandTokens(JSON.parse(inlineRaw));
         }
         const params = new URLSearchParams(window.location.search);
+        // Note: ?brand= fetch requires an HTTP server (file:// blocks cross-file fetch via CORS);
+        // for local file:// rendering, prefer render_and_audit.py --brand <preset>.
         const brandParam = params.get('brand');
         if (brandParam) {
           const resp = await fetch(`../brands/${brandParam}.json`);

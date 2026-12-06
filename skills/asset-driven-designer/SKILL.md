@@ -24,7 +24,7 @@ An end-to-end visual production hub uniting **multi-dimensional asset retrieval*
 - **Style Anchors & Anti-AI-Slop**: [style_anchors.md](./references/style_anchors.md) — Step 0 fact verification, smart clarification matrix, curated real-world style anchors, and static/motion AI-slop blacklists.
 - **Anti-Patterns (Hard Redlines)**: [anti_patterns.md](./references/anti_patterns.md) — Blocking rules AP-01 through AP-20.
 - **AI 2D Anime / Seedance Production Guide**: [anime_2d_seedance_guide.md](./references/anime_2d_seedance_guide.md) — TV character turnaround sheets, GPT Image wash SOP, Blender MCP indoor blocking, 5s tail continuation, 6-part Seedance prompt template, UVR5/SFX/MIDI+VST+Suno audio pipeline.
-- **Brand Design Tokens** (`brands/*.json` — 98 CSS variables each: tinted 9-shade neutrals, hue-rotated 9-shade primary ramp, non-linear spacing, integer px type scale, 5-level dual-part elevation, and motion tokens):
+- **Brand Design Tokens** (`brands/*.json` — 96 CSS variables each: tinted 9-shade neutrals, hue-rotated 9-shade primary ramp, non-linear spacing, integer px type scale, 5-level dual-part elevation, and motion tokens):
   - [default_tech.json](./brands/default_tech.json) · [editorial_minimal.json](./brands/editorial_minimal.json) · [vibrant_campaign.json](./brands/vibrant_campaign.json)
 - **Master Templates (`templates/`)**:
   - [poster_swiss_grid.html](./templates/poster_swiss_grid.html) — 12×6 Swiss baseline grid poster.
@@ -34,10 +34,10 @@ An end-to-end visual production hub uniting **multi-dimensional asset retrieval*
   - [motion_showreel_master.html](./templates/motion_showreel_master.html) — Deterministic `window.renderAt(t)` + `window.TIMELINE_SPEC` code-animation showreel.
 - **CLI Toolchain (`scripts/`)**:
   - [ingest_assets.py](./scripts/ingest_assets.py) — Incremental MD5 local + GitHub + FFmpeg video-frame ingestion & visual feature extraction.
-  - [query_assets.py](./scripts/query_assets.py) — FTS5 + CIE Lab ΔE + safe-zone retrieval CLI (`bg` / `icon` / `illustration` / `svg` / `video` / `character_sheet` / `scene_design`).
-  - [render_and_audit.py](./scripts/render_and_audit.py) — Static HTML/SVG Playwright renderer, DOM + Refactoring UI auditor, `@2x` PNG / vector PDF / multi-size exporter.
+  - [query_assets.py](./scripts/query_assets.py) — Bilingual FTS5 + CIE Lab ΔE + safe-zone retrieval CLI (`bg` / `icon` / `illustration` / `svg` / `video` / `character_sheet` / `scene_design`; auto-bootstraps default DB on first run and outputs `template_zone_class` & `recommended_tier`).
+  - [render_and_audit.py](./scripts/render_and_audit.py) — Single-pass static HTML/SVG Playwright renderer, DOM + blocking WCAG + Refactoring UI auditor, `--all-slides` multi-slide deck verifier, `@2x` PNG / vector PDF / multi-size exporter.
   - [sync_timeline_srt.py](./scripts/sync_timeline_srt.py) — Parses `.srt/.vtt/.json` voiceover timestamps into breath-pause-aligned `TIMELINE_SPEC` + restrained SFX cue sheet (`min_sfx_gap >= 1.8s`).
-  - [render_motion.py](./scripts/render_motion.py) — Deterministic virtual-clock motion renderer, `--srt` voiceover beat aligner, bit-level determinism checker, multi-keyframe DOM auditor, Contact Sheet previewer & FFmpeg MP4/GIF exporter.
+  - [render_motion.py](./scripts/render_motion.py) — Deterministic virtual-clock motion renderer, `--srt` voiceover beat aligner (`--shots`/`--lead-ms`/`--min-sfx-gap`), bit-level determinism checker, multi-keyframe DOM auditor, Contact Sheet previewer & FFmpeg MP4/GIF exporter.
 
 ---
 
@@ -83,7 +83,7 @@ Follow the 3-tier waterfall:
      - Prepare **3–5s voice reference audio** per character and **5s tail continuation clips** (`assets/library/video_ref/`) → ingest all via `ingest_assets.py`.
 
 ### State 3: Skeleton Selection & Assembly
-- **Track A (Static)**: Copy the matching template from `templates/` into the working directory; inject `brands/*.json`; align text zone class (`zone-left-column` etc.) to `best_safe_zone` and scrim class (`scrim-left` etc.) to `brightness_score`; inline `currentColor` SVGs (`16–24px` inside `.icon-badge` if larger weight needed); obey AP-01–AP-20.
+- **Track A (Static)**: Copy the matching template from `templates/` into the working directory; inject `brands/*.json`; align text zone class to `template_zone_class` (or `zone-<best_safe_zone>`) and scrim class (`scrim-left` etc.) to `brightness_score`; inline `currentColor` SVGs (`16–24px` inside `.icon-badge` if larger weight needed); obey AP-01–AP-20.
 - **Track B (Code Motion)**: Start from `templates/motion_showreel_master.html`:
   - Define `window.TIMELINE_SPEC` (`duration`, `fps`, `shots`, `holds`, optional `subtitles` & `sfx_cues`) as the **Single Source of Truth**;
   - When a voiceover `.srt/.vtt` transcript exists, run `sync_timeline_srt.py` (or pass `--srt voice.srt` directly to `render_motion.py`) so cuts snap to natural speaker breath pauses (`>= 0.35s`), visual beats anticipate speech by `60ms`, and SFX cues stay restrained (avoiding repetitive "ding-ding-ding" fatigue);
@@ -91,7 +91,7 @@ Follow the 3-tier waterfall:
 - **Track C (AI 2D Anime / Seedance)**:
   - Assemble the **6-Part Seedance Prompt** (`【美术风格】` with 1-on-2 / 1-on-3 timing, `【场景参考】` explicitly unlocking camera/composition, `【前情提要】`, `【人物指示】` binding turnaround sheets & voice refs, `【禁止事项】`, `【分镜】C1..Cn`);
   - For complex camera fly-throughs, block a white-model camera path in Blender MCP first;
-  - Submit via connected Seedance video generation tool/MCP (e.g., `chatcut-video-gen` with Seedance 2.5 / 2.0 Fast, or deliver copy-ready 6-part prompts when no video MCP is connected) and use localized re-rolls for flawed cuts (`C2/C4` only) instead of discarding working cuts.
+  - Submit via any connected Seedance-capable video generation tool/MCP (e.g., Seedance 2.5 / 2.0 Fast via an installed video MCP, or deliver copy-ready 6-part prompts when no video tool is connected) and use localized re-rolls for flawed cuts (`C2/C4` only) instead of discarding working cuts.
 
 ### State 4: Programmatic Hard Audit (Auto-Audit & Fix-Before-Report)
 **Iron Rule**: Never present raw audit failures to the user. Fix every `FAIL` item and re-run until `total_errors == 0`.
@@ -99,15 +99,16 @@ Follow the 3-tier waterfall:
 - **Track A (Static)**:
   ```bash
   python3 "<SKILL_DIR>/scripts/render_and_audit.py" \
-    "/path/to/design.html" --size 1920x1080 --scale 2 --auto-export --out-dir "/path/to/exports"
+    "/path/to/design.html" --size 1920x1080 --scale 2 --auto-export --strict --out-dir "/path/to/exports"
   ```
+  For multi-slide decks (`slide_deck_master.html`), add `--all-slides` so every slide is audited and exported.
 - **Track B (Code Motion — Preview-First Contact Sheet + Determinism + Keyframe & Rhythm Audit)**:
   ```bash
   python3 "<SKILL_DIR>/scripts/render_motion.py" \
-    "/path/to/motion.html" --size 1280x720 --fps 30 [--srt "/path/to/voice.srt"] --out-dir "/path/to/motion_exports"
+    "/path/to/motion.html" --size 1280x720 --fps 30 [--srt "/path/to/voice.srt"] --strict --out-dir "/path/to/motion_exports"
   ```
   Verifies bit-identical determinism, zero black frames, subtitle reading speed (`SUBTITLE_TOO_FAST`), SFX spacing (`SFX_OVER_DENSE`), and zero DOM/Refactoring UI errors across every shot's `peak_t`, generating `*_contact_sheet.png` and `*_sfx_cues.json` before full MP4 encoding.
-- **Track C (AI 2D Anime)**: Inspect generated clips with FFmpeg frame extraction (or `chatcut-visual-analysis` when available) for anatomy glitches, unintended 3D/cel-shading drift, audio noise (clean via UVR5 MDX or voice isolation), and natural dialogue pauses (`0.25–0.6s`).
+- **Track C (AI 2D Anime)**: Inspect generated clips with FFmpeg frame extraction (or any connected multimodal video-analysis tool) for anatomy glitches, unintended 3D/cel-shading drift, audio noise (clean via UVR5 MDX or an installed voice-isolation tool), and natural dialogue pauses (`0.25–0.6s`).
 
 ### State 5: Multimodal Visual Director Review (Fixed Causal Sweep)
 1. Inspect the exported `@2x` PNG (Track A), `*_contact_sheet.png` (Track B), or extracted storyboard/cut frames (Track C) using your multimodal file/image reader.

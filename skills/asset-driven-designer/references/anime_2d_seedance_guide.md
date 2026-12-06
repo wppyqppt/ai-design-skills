@@ -1,6 +1,6 @@
 # AI 日式 2D 动画制片指南 — 技篇 (Seedance / 资产驱动工作流)
 
-本指南提炼自《AI日式2D动画完全指北 - 技（Seedance）》，用于 **Track C：AI 2D 动画 / 剧情短片制片**，并与本 Skill 的本地资产库（`assets.db`）及 `chatcut_desktop` 音视频生成工具链无缝打通。
+本指南提炼自《AI日式2D动画完全指北 - 技（Seedance）》，用于 **Track C：AI 2D 动画 / 剧情短片制片**，并与本 Skill 的本地资产库（`assets.db`）及任意已接入的音视频生成 MCP / 本地工具链无缝打通（未接入生成工具时直接交付可复制的 6 段式提示词与资产清单）。
 
 ---
 
@@ -18,7 +18,7 @@
 ## 2. 资产筹备流水线（人设三视图 + 场景设定图 + 洗图）
 
 ### 2.1 人设三视图（Character Sheet）
-- **推荐模型**：`GPT Image 2.5 / 2.6`（`chatcut_desktop: submit_image` 可选 `GPT Image 2.6 Flare/Sunburst`）或 `Seedream 5.5`。
+- **推荐模型**：`GPT Image 2.5 / 2.6` 或 `Seedream 5.5`（通过已连接的生图工具/MCP 或官方 Web 端调用）。
 - **标准提示词模板**：
   ```text
   请你根据以上参考图片的画风（<目标番剧/工作室画风，如芳文社TV动画画风>），仅提取其线条特征、上色方式和阴影特征，
@@ -83,17 +83,17 @@ C3：【过肩/特写，固定镜头】……
 
 1. **抽卡拼装与摄影后期**：
    - 局部重抽策略：若 15s 成片中 `C1 / C3 / C5` 满意而 `C2 / C4` 肢体崩坏，只针对 `C2 / C4` 重抽替换，不整段推倒。
-   - 摄影后期管线：`原片 → 统一调色 → 胶片/赛璐璐微纹理叠加 → 柔光/摄影滤镜`（可通过 `chatcut_desktop` 或 AE/剪映完成）。
+   - 摄影后期管线：`原片 → 统一调色 → 胶片/赛璐璐微纹理叠加 → 柔光/摄影滤镜`（可通过已接入的桌面剪辑工具或 AE / DaVinci / 剪映完成）。
 2. **配音与声音精修**：
    - **情绪演技配音**：首选 **Seedance 2 / 2.0 Fast 直出配音**（绑定 3–5 秒高真人度参考音色；注意语料丰富度决定演技上限）。
-   - **旁白与紧急补录**：使用 `Seedaudio` / `chatcut_desktop: submit_voice` 或开源 `GPT-SoVITS`。
+   - **旁白与紧急补录**：使用 `Seedaudio`、已连接的 TTS 语音工具或开源 `GPT-SoVITS`。
    - **停顿与呼吸感**：剪辑拼接对白段落时，刻意留出自然停顿与反应间隙（0.25–0.6s），切忌字贴字无缝硬接。
-   - **人声去杂音**：好演技台词混入背景杂音时，用 **UVR5（MDX 模型）**或 `chatcut_desktop: isolate_voice` 提取纯净干声。
+   - **人声去杂音**：好演技台词混入背景杂音时，用 **UVR5（MDX 模型）**或已接入的 AI 人声隔离工具提取纯净干声。
 3. **音效与配乐**：
-   - **音效（SFX）**：避免让视频模型硬抽复杂音效；优先使用无版权音效库（如 Pixabay）或 `submit_sound`，重点掌握 **Rise 上升音、鼓点重音、高通/低通滤波、空间混响**。
+   - **音效（SFX）**：避免让视频模型硬抽复杂音效；优先使用无版权音效库（如 Pixabay）或已连接的音效生成工具，重点掌握 **Rise 上升音、鼓点重音、高通/低通滤波、空间混响**。
    - **配乐（BGM）三条路线**：
      - 二创作品：直接使用目标番剧原声 **OST**；
-     - 原创配乐：用提示词在 **Suno** 或 `submit_music` 抽卡；
+     - 原创配乐：用提示词在 **Suno** 或已连接的 AI 配乐工具抽卡；
      - **精准卡点配乐（音乐小白友好）**：`Agent 分析成片时间轴情绪与打斗/休止节点 → 代码生成基础 MIDI 旋律 → 本地 VST 插件选音色渲染 → 结合 Suno 精修合成`。
 
 ---
@@ -102,4 +102,4 @@ C3：【过肩/特写，固定镜头】……
 - 人设三视图 → 存至 `assets/library/character_sheet/` 并入库 `assets.db`；
 - 场景设定图 → 存至 `assets/library/scene_design/` 并入库 `assets.db`；
 - 5 秒续接参考视频 / 动态底图 → 存至 `assets/library/video_ref/`，由 `ingest_assets.py` 自动通过 `ffmpeg` 抽帧提取主色与 3×3 安全区；
-- 生成调用映射：生图用 `chatcut-image-gen` / `image-generator`，生视频用 `chatcut-video-gen`（Seedance 2.5 / 2.0 Fast），配音/降噪/配乐用 `chatcut-voice` / `chatcut-voice-isolation` / `chatcut-music`。
+- 生成能力映射（跨 Agent 通用）：生图调用已连接的生图工具/MCP（如 GPT Image / Seedream / 本地图像工具），生视频调用已连接的 Seedance 2.5 / 2.0 Fast 工具或直接交付 6 段式提示词，配音/降噪/配乐调用对应的语音、人声隔离与音乐生成工具（例如已安装 ChatCut、ElevenLabs、Suno 等生态插件时可直接调度）。

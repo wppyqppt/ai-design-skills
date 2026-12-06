@@ -96,13 +96,20 @@ def export_video_stream(
     mp4_path = out_dir / f"{prefix}_{width}x{height}_{fps}fps.mp4"
     gif_path = out_dir / f"{prefix}_{width}x{height}_{fps}fps.gif"
 
-    # Build FFmpeg pipeline writing MP4 from piped PNG frames
+    # Build FFmpeg pipeline writing MP4 from piped PNG frames (pads short audio instead of truncating video)
     cmd = [
         "ffmpeg", "-y", "-v", "error",
         "-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-",
     ]
-    if audio_path and audio_path.exists():
-        cmd += ["-i", str(audio_path), "-c:a", "aac", "-b:a", "192k", "-shortest"]
+    if audio_path:
+        cmd += [
+            "-i", str(audio_path),
+            "-filter_complex", "[1:a]apad[aout]",
+            "-map", "0:v:0",
+            "-map", "[aout]",
+            "-c:a", "aac", "-b:a", "192k",
+            "-t", f"{duration:.3f}",
+        ]
     cmd += [
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "medium",
         "-movflags", "+faststart",
@@ -175,7 +182,10 @@ def main() -> int:
     parser.add_argument("--brand", type=str, default=None, help="Optional brands/*.json preset or path")
     parser.add_argument("--srt", type=Path, default=None, help="Optional .srt/.vtt/.json voiceover transcript to auto-align shots, captions & SFX cues")
     parser.add_argument("--timeline-json", type=Path, default=None, help="Optional prebuilt timeline_spec.json to inject into window.TIMELINE_SPEC")
+    parser.add_argument("--shots", type=int, default=3, help="Number of visual shots when aligning from --srt (default: 3)")
     parser.add_argument("--lead-ms", type=int, default=60, help="Visual anticipation ahead of SRT speech onset in ms (default: 60)")
+    parser.add_argument("--outro-pad", type=float, default=0.8, help="Extra hold time after final SRT cue in seconds (default: 0.8)")
+    parser.add_argument("--min-sfx-gap", type=float, default=1.8, help="Minimum gap between SFX cues in seconds when aligning from --srt (default: 1.8)")
     parser.add_argument("--samples", type=int, default=9, help="Number of frames on the preview contact sheet (default: 9)")
     parser.add_argument("--export", type=str, default=None, help="Optional video export formats: mp4, gif, or mp4,gif (omit for preview-first Contact Sheet + Audit only)")
     parser.add_argument("--audio", type=Path, default=None, help="Optional audio track (mp3/wav) to mux into MP4")
@@ -183,12 +193,21 @@ def main() -> int:
     parser.add_argument("--prefix", type=str, default=None, help="Output filename prefix")
     parser.add_argument("--safe-margin-pct", type=float, default=6.0, help="Short-edge safe margin pct (default: 6.0)")
     parser.add_argument("--skip-determinism", action="store_true", help="Skip bit-level determinism double-render check")
+    parser.add_argument("--strict", action="store_true", help="Exit with code 2 if overall_status is FAIL")
+    parser.add_argument("--fail-on-warn", action="store_true", help="With --strict, also exit with code 2 if any warnings exist")
     args = parser.parse_args()
 
     input_path = args.input.expanduser().resolve()
     if not input_path.exists():
         print(json.dumps({"status": "ERROR", "message": f"File not found: {input_path}"}, ensure_ascii=False), file=sys.stderr)
         return 1
+
+    audio_resolved: Optional[Path] = None
+    if args.audio is not None:
+        audio_resolved = args.audio.expanduser().resolve()
+        if not audio_resolved.exists():
+            print(json.dumps({"status": "ERROR", "message": f"Audio file not found: {audio_resolved}"}, ensure_ascii=False), file=sys.stderr)
+            return 1
 
     width, height = parse_size(args.size)
     brand_tokens = load_brand_tokens(args.brand)
@@ -204,7 +223,10 @@ def main() -> int:
         external_timeline = build_timeline_spec(
             cues=cues,
             fps=args.fps or 30,
+            num_shots=args.shots,
             lead_ms=args.lead_ms,
+            outro_pad=args.outro_pad,
+            min_sfx_gap=args.min_sfx_gap,
         )
 
     with sync_playwright() as p:
@@ -229,7 +251,16 @@ def main() -> int:
 
         if brand_tokens is not None:
             page.evaluate(
-                "(tokens) => typeof window.applyBrandTokens === 'function' && window.applyBrandTokens(tokens)",
+                """(tokens) => {
+                    if (typeof window.applyBrandTokens === 'function') {
+                        window.applyBrandTokens(tokens);
+                    } else {
+                        const vars = tokens.css_variables || tokens;
+                        Object.entries(vars).forEach(([k, v]) => {
+                            if (k.startsWith('--')) document.documentElement.style.setProperty(k, String(v));
+                        });
+                    }
+                }""",
                 brand_tokens,
             )
         if external_timeline is not None:
@@ -350,7 +381,7 @@ def main() -> int:
                 width=width,
                 height=height,
                 export_formats=export_formats,
-                audio_path=args.audio.expanduser().resolve() if args.audio else None,
+                audio_path=audio_resolved,
             )
 
         context.close()
@@ -400,6 +431,8 @@ def main() -> int:
         "exports": exports,
     }
     print(json.dumps(output, ensure_ascii=False, indent=2))
+    if args.strict and (output["overall_status"] != "PASS" or (args.fail_on_warn and total_warnings > 0)):
+        return 2
     return 0
 
 

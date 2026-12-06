@@ -11,6 +11,7 @@ edge variance safe zones, and SVG viewBox / currentColor metadata into SQLite + 
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import io
 import json
@@ -238,16 +239,59 @@ def rgb_to_color_name(rgb: Tuple[int, int, int]) -> str:
     return "pink"
 
 
+BILINGUAL_TAG_SYNONYMS: Dict[str, List[str]] = {
+    "tech": ["科技", "技术", "数字", "智能"],
+    "neural": ["神经网络", "人工智能", "ai"],
+    "dark": ["暗黑", "深色", "夜间"],
+    "light": ["浅色", "明亮", "亮色"],
+    "midtone": ["中性", "中间调"],
+    "warm": ["暖色", "温暖"],
+    "editorial": ["编辑", "画册", "杂志", "出版"],
+    "minimal": ["极简", "简约"],
+    "paper": ["纸张", "质感", "纸纹"],
+    "poster": ["海报", "招贴"],
+    "hero": ["主视觉", "头图", "封面"],
+    "vibrant": ["活力", "高饱和", "撞色", "鲜艳"],
+    "summer": ["夏日", "夏季"],
+    "campaign": ["大促", "活动", "营销", "促销"],
+    "story": ["竖屏", "快拍", "信息流"],
+    "sparkle": ["星光", "闪耀", "智能"],
+    "cloud": ["云端", "云计算", "节点"],
+    "isometric": ["等距", "轴测"],
+    "icon": ["图标"],
+    "illustration": ["插画", "矢量"],
+    "bg": ["背景", "底图"],
+    "landscape": ["横屏", "横版"],
+    "portrait": ["竖屏", "竖版"],
+    "square": ["方形"],
+    "blue": ["蓝色", "深蓝"],
+    "red": ["红色", "珊瑚红"],
+    "orange": ["橙色", "暖橙"],
+    "purple": ["紫色", "靛紫"],
+    "green": ["绿色"],
+    "white": ["白色", "米白"],
+    "black": ["黑色"],
+}
+
+
 def tokenize_name(text: str) -> List[str]:
-    # Split camelCase, underscores, hyphens, slashes, and punctuation
+    # Split camelCase, underscores, hyphens, slashes, and punctuation;
+    # emit CJK bigrams alongside full runs so FTS5 unicode61 supports Chinese substring matching.
     spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
-    tokens = re.findall(r"[A-Za-z0-9\u4e00-\u9fff]+", spaced.lower())
+    raw_tokens = re.findall(r"[a-z0-9]+|[\u4e00-\u9fff]+", spaced.lower())
     seen: set[str] = set()
     ordered: List[str] = []
-    for tok in tokens:
-        if len(tok) >= 1 and tok not in seen:
-            seen.add(tok)
-            ordered.append(tok)
+
+    def push(t: str) -> None:
+        if t and t not in seen:
+            seen.add(t)
+            ordered.append(t)
+
+    for tok in raw_tokens:
+        push(tok)
+        if re.fullmatch(r"[\u4e00-\u9fff]{3,}", tok):
+            for i in range(len(tok) - 1):
+                push(tok[i : i + 2])
     return ordered
 
 
@@ -761,6 +805,11 @@ def build_tags(
         add("currentcolor")
         add("recolorable")
 
+    # Append bilingual Chinese/English design synonyms for improved cross-language FTS5 recall
+    for existing in list(tags):
+        for syn in BILINGUAL_TAG_SYNONYMS.get(existing, []):
+            add(syn)
+
     return " ".join(tags)
 
 
@@ -957,8 +1006,10 @@ def ingest_github_repo(
     }
 
     mappings = repo_cfg.get("directory_mappings", [])
-    processed = 0
+    priority_patterns = [p.lower() for p in repo_cfg.get("priority_names", [])]
 
+    # Collect matching blobs first so curated/priority icons are indexed ahead of alphabetical truncation
+    matched_items: List[Tuple[int, Dict[str, Any], Dict[str, Any]]] = []
     for item in tree:
         if item.get("type") != "blob":
             continue
@@ -973,18 +1024,61 @@ def ingest_github_repo(
                 break
         if matched_map is None:
             continue
+        stem_low = Path(item_path).stem.lower()
+        prio = 1
+        for pat in priority_patterns:
+            if stem_low == pat or stem_low.startswith(pat + "-") or pat in stem_low:
+                prio = 0
+                break
+        matched_items.append((prio, item, matched_map))
 
-        if processed >= max_files:
-            break
-        processed += 1
+    matched_items.sort(key=lambda tup: (tup[0], tup[1].get("path", "")))
+    selected_items = matched_items[:max_files]
+
+    # Prepare work queue (skip unchanged blobs before issuing network requests)
+    pending_jobs: List[Dict[str, Any]] = []
+    for _, item, matched_map in selected_items:
         stats["scanned"] += 1
-
+        item_path = item.get("path", "")
         raw_uri = f"https://raw.githubusercontent.com/{repo}/{branch}/{item_path}"
         blob_sha = item.get("sha", "")
         if not force and existing_hashes.get(raw_uri) == blob_sha and blob_sha:
             stats["skipped_unchanged"] += 1
             continue
+        pending_jobs.append({
+            "item_path": item_path,
+            "raw_uri": raw_uri,
+            "blob_sha": blob_sha,
+            "matched_map": matched_map,
+        })
 
+    def _fetch_job(job: Dict[str, Any]) -> Tuple[Dict[str, Any], Optional[bytes], Optional[str]]:
+        if not fetch_content:
+            return job, None, None
+        last_err: Optional[str] = None
+        for _ in range(2):
+            try:
+                raw_resp = requests.get(job["raw_uri"], headers={"User-Agent": "asset-driven-designer/1.0"}, timeout=15)
+                raw_resp.raise_for_status()
+                return job, raw_resp.content, None
+            except Exception as exc:
+                last_err = str(exc)
+        return job, None, last_err
+
+    fetched_results: List[Tuple[Dict[str, Any], Optional[bytes], Optional[str]]] = []
+    if pending_jobs and fetch_content:
+        with ThreadPoolExecutor(max_workers=min(8, len(pending_jobs))) as pool:
+            futures = [pool.submit(_fetch_job, job) for job in pending_jobs]
+            for fut in as_completed(futures):
+                fetched_results.append(fut.result())
+    else:
+        fetched_results = [(job, None, None) for job in pending_jobs]
+
+    for job, content, fetch_err in fetched_results:
+        item_path = job["item_path"]
+        raw_uri = job["raw_uri"]
+        blob_sha = job["blob_sha"]
+        matched_map = job["matched_map"]
         ext = Path(item_path).suffix.lower()
         fmt = ext.lstrip(".")
         folder_category = matched_map.get("folder_category", Path(item_path).parent.name or "github")
@@ -1003,19 +1097,15 @@ def ingest_github_repo(
         }
         file_hash = blob_sha or md5_bytes(raw_uri.encode("utf-8"))
 
-        if fetch_content:
-            try:
-                raw_resp = requests.get(raw_uri, headers={"User-Agent": "asset-driven-designer/1.0"}, timeout=15)
-                raw_resp.raise_for_status()
-                content = raw_resp.content
-                if not blob_sha:
-                    file_hash = md5_bytes(content)
-                if ext in VECTOR_EXTENSIONS:
-                    features = analyze_svg_bytes(content)
-                elif ext in RASTER_EXTENSIONS:
-                    features = analyze_raster_bytes(content)
-            except Exception as exc:
-                print(f"[WARN] Raw fetch failed for {raw_uri}, indexing metadata only: {exc}", file=sys.stderr)
+        if fetch_err:
+            print(f"[WARN] Raw fetch failed for {raw_uri}, indexing metadata only: {fetch_err}", file=sys.stderr)
+        elif content is not None:
+            if not blob_sha:
+                file_hash = md5_bytes(content)
+            if ext in VECTOR_EXTENSIONS:
+                features = analyze_svg_bytes(content)
+            elif ext in RASTER_EXTENSIONS:
+                features = analyze_raster_bytes(content)
 
         tags = build_tags(
             base_tags=base_tags,
@@ -1076,12 +1166,12 @@ def main() -> int:
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY, help="Path to source_registry.yaml")
     parser.add_argument("--db", type=Path, default=None, help="Override path to SQLite database")
     parser.add_argument("--local-dir", type=Path, default=None, help="Ad-hoc local directory to ingest")
-    parser.add_argument("--source-type", default="local", choices=["local", "generated"], help="Source type label for --local-dir")
+    parser.add_argument("--source-type", default="local", choices=["local", "generated"], help="Source type label assigned to newly ingested local assets")
     parser.add_argument("--include-github", action="store_true", help="Also sync enabled GitHub repos from registry")
     parser.add_argument("--github-only", action="store_true", help="Only sync enabled GitHub repos")
     parser.add_argument("--force", action="store_true", help="Re-analyze files even if MD5 hash is unchanged")
     parser.add_argument("--prune-missing", action="store_true", help="Remove DB entries whose local files no longer exist")
-    parser.add_argument("--json", action="store_true", help="Output summary strictly as JSON")
+    parser.add_argument("--compact", "--json", dest="compact", action="store_true", help="Output single-line compact JSON")
     args = parser.parse_args()
 
     registry: Dict[str, Any] = {}
@@ -1124,7 +1214,7 @@ def main() -> int:
                     base_tags=root_cfg.get("tags", []),
                     folder_type_map=root_cfg.get("folder_type_map"),
                     recursive=bool(root_cfg.get("recursive", True)),
-                    source_type="local",
+                    source_type=args.source_type,
                     force=args.force,
                     stats=summary["local"],
                 )
@@ -1142,7 +1232,10 @@ def main() -> int:
     summary["total_assets_in_db"] = total_rows
     conn.close()
 
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if args.compact:
+        print(json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
+    else:
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
 
 

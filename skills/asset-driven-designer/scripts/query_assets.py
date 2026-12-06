@@ -24,6 +24,66 @@ DEFAULT_DB = SKILL_ROOT / "references" / "assets.db"
 LANDSCAPE_RATIOS = {"21:9", "16:9", "3:2", "4:3", "5:4"}
 PORTRAIT_RATIOS = {"9:16", "2:3", "3:4", "4:5"}
 
+# Maps all 12 fine-grained safe zones to canonical 5-bucket template layout classes
+TEMPLATE_ZONE_MAP: Dict[str, str] = {
+    "left-column": "zone-left-column",
+    "top-left": "zone-left-column",
+    "bottom-left": "zone-left-column",
+    "right-column": "zone-right-column",
+    "top-right": "zone-right-column",
+    "bottom-right": "zone-right-column",
+    "top-half": "zone-top-half",
+    "top-bar": "zone-top-half",
+    "bottom-bar": "zone-bottom-bar",
+    "bottom-half": "zone-bottom-bar",
+    "center": "zone-center",
+    "center-band": "zone-center",
+}
+
+ZH_TO_EN_SYNONYMS: Dict[str, List[str]] = {
+    "科技": ["tech", "neural", "ai"],
+    "技术": ["tech"],
+    "智能": ["tech", "ai", "sparkle"],
+    "暗黑": ["dark"],
+    "深色": ["dark"],
+    "深蓝": ["dark", "blue"],
+    "蓝色": ["blue"],
+    "浅色": ["light"],
+    "明亮": ["light"],
+    "暖色": ["warm", "orange"],
+    "极简": ["minimal", "editorial"],
+    "简约": ["minimal"],
+    "编辑": ["editorial"],
+    "画册": ["editorial", "paper"],
+    "纸张": ["paper"],
+    "海报": ["poster"],
+    "主视觉": ["hero"],
+    "头图": ["hero"],
+    "封面": ["hero", "poster"],
+    "活力": ["vibrant"],
+    "高饱和": ["vibrant"],
+    "大促": ["campaign", "vibrant"],
+    "促销": ["campaign", "vibrant"],
+    "活动": ["campaign"],
+    "夏日": ["summer"],
+    "星光": ["sparkle"],
+    "闪耀": ["sparkle"],
+    "云端": ["cloud"],
+    "插画": ["illustration"],
+    "图标": ["icon"],
+    "背景": ["bg"],
+    "底图": ["bg"],
+    "横屏": ["landscape"],
+    "竖屏": ["portrait"],
+    "方形": ["square"],
+    "红色": ["red"],
+    "橙色": ["orange"],
+    "紫色": ["purple"],
+    "绿色": ["green"],
+    "白色": ["white"],
+    "黑色": ["black"],
+}
+
 
 # ---------------------------------------------------------------------------
 # Color Math: sRGB -> CIE L*a*b* (D65) & Perceptual Delta-E
@@ -86,18 +146,47 @@ def color_similarity_score(target_hex: str, dominant_hex_list: List[str]) -> Tup
 # ---------------------------------------------------------------------------
 # Multi-Dimensional Scoring
 # ---------------------------------------------------------------------------
+def expand_query_tokens(raw_query: str) -> List[str]:
+    """Tokenize mixed English/Chinese queries, emit CJK bigrams, and expand design synonyms."""
+    raw_tokens = re.findall(r"[a-z0-9]+|[\u4e00-\u9fff]+", raw_query.strip().lower())
+    seen: set[str] = set()
+    tokens: List[str] = []
+
+    def push(t: str) -> None:
+        if t and t not in seen:
+            seen.add(t)
+            tokens.append(t)
+
+    for tok in raw_tokens:
+        push(tok)
+        if re.fullmatch(r"[\u4e00-\u9fff]+", tok):
+            # Exact Chinese phrase synonym match
+            for syn in ZH_TO_EN_SYNONYMS.get(tok, []):
+                push(syn)
+            # Substring synonym & bigram expansion for compound Chinese queries (e.g. "科技深蓝背景")
+            if len(tok) >= 3:
+                for zh_key, en_list in ZH_TO_EN_SYNONYMS.items():
+                    if zh_key in tok:
+                        push(zh_key)
+                        for syn in en_list:
+                            push(syn)
+                for i in range(len(tok) - 1):
+                    push(tok[i : i + 2])
+    return tokens
+
+
 def build_fts_query(raw_query: str) -> str:
-    tokens = re.findall(r"[A-Za-z0-9\u4e00-\u9fff]+", raw_query.strip())
+    tokens = expand_query_tokens(raw_query)
     if not tokens:
         return ""
-    # Use OR between prefix tokens so multi-word queries gracefully rank partial matches
+    # Use OR between prefix tokens so multi-word and bilingual queries gracefully rank partial matches
     parts = [f'"{tok}"*' for tok in tokens]
     return " OR ".join(parts)
 
 
 def compute_lexical_fallback_score(query: str, row: sqlite3.Row) -> float:
-    tokens = re.findall(r"[A-Za-z0-9\u4e00-\u9fff]+", query.lower())
-    if not tokens:
+    raw_tokens = re.findall(r"[a-z0-9]+|[\u4e00-\u9fff]+", query.lower())
+    if not raw_tokens:
         return 0.0
     haystack = " ".join(
         [
@@ -108,8 +197,12 @@ def compute_lexical_fallback_score(query: str, row: sqlite3.Row) -> float:
             str(row["format"] or ""),
         ]
     ).lower()
-    hits = sum(1 for tok in tokens if tok in haystack)
-    return hits / float(len(tokens))
+    matched_groups = 0
+    for tok in raw_tokens:
+        variants = expand_query_tokens(tok)
+        if any(v in haystack for v in variants):
+            matched_groups += 1
+    return matched_groups / float(len(raw_tokens))
 
 
 def ratio_match_score(target_ratio: str, asset_ratio: str, width: int, height: int) -> float:
@@ -197,12 +290,45 @@ def query_assets(
     category: Optional[str] = None,
     require_current_color: bool = False,
     top_k: int = 5,
+    auto_ingest: bool = False,
 ) -> Dict[str, Any]:
+    auto_ingested = False
     if not db_path.exists():
-        return {
-            "error": f"Asset database not found at {db_path}. Run scripts/ingest_assets.py first.",
-            "results": [],
-        }
+        if auto_ingest or db_path.resolve() == DEFAULT_DB.resolve():
+            # Seamless first-run cold-start bootstrap from built-in local library
+            script_dir = Path(__file__).resolve().parent
+            if str(script_dir) not in sys.path:
+                sys.path.insert(0, str(script_dir))
+            import ingest_assets as _ingest  # noqa: E402
+
+            reg_path = _ingest.DEFAULT_REGISTRY
+            reg = {}
+            if reg_path.exists():
+                import yaml
+
+                reg = yaml.safe_load(reg_path.read_text(encoding="utf-8")) or {}
+            boot_conn = _ingest.init_db(db_path)
+            for root_cfg in reg.get("local_roots", []):
+                if not root_cfg.get("enabled", True):
+                    continue
+                target = _ingest.resolve_local_path(root_cfg["path"])
+                _ingest.ingest_local_directory(
+                    conn=boot_conn,
+                    root_dir=target,
+                    default_category=root_cfg.get("default_category", "general"),
+                    base_tags=root_cfg.get("tags", []),
+                    folder_type_map=root_cfg.get("folder_type_map"),
+                    recursive=bool(root_cfg.get("recursive", True)),
+                    source_type="local",
+                )
+            boot_conn.close()
+            auto_ingested = True
+        else:
+            return {
+                "error": f"Asset database not found at {db_path}. Run scripts/ingest_assets.py first (or pass --auto-ingest).",
+                "recommended_tier": "tier2_or_tier3",
+                "results": [],
+            }
 
     if target_hex:
         parse_hex(target_hex)  # Validate early
@@ -286,10 +412,12 @@ def query_assets(
         breakdown: Dict[str, Any] = {}
         weighted_sum = 0.0
 
+        text_matched = True
         if "text" in weights:
             fts_s = fts_scores.get(row_id, 0.0)
             lex_s = compute_lexical_fallback_score(query or "", row)
             text_s = max(fts_s, lex_s * 0.92)
+            text_matched = text_s > 0.0
             breakdown["text_match"] = round(text_s, 4)
             weighted_sum += weights["text"] * text_s
 
@@ -319,12 +447,21 @@ def query_assets(
         # If no scoring dimensions were supplied, score neutrally by recency/id
         final_score = round(weighted_sum / total_weight, 4) if weights else 1.0
 
-        # If a text query was explicitly provided and there is zero lexical/FTS signal AND no color/zone match,
-        # keep it low-ranked (or filter out completely empty matches when strong matches exist)
+        # When an explicit text query yields zero lexical/FTS signal, penalize so unrelated assets
+        # never falsely clear the >= 0.65 Tier-1 threshold, and drop 0.0 pure-text misses.
+        if "text" in weights and not text_matched:
+            if len(weights) == 1:
+                continue
+            final_score = round(final_score * 0.45, 4)
+
+        best_zone = safe_zones.get("best_zone")
+        template_zone_cls = TEMPLATE_ZONE_MAP.get(str(best_zone or "").lower(), "zone-left-column")
+
         scored.append(
             {
                 "id": row_id,
                 "score": final_score,
+                "text_matched": text_matched,
                 "score_breakdown": breakdown,
                 "source_type": row["source_type"],
                 "asset_type": row["asset_type"],
@@ -336,7 +473,8 @@ def query_assets(
                 "dominant_hex_list": dominant_hex_list,
                 "brightness_score": bri,
                 "recommended_text_tone": recommended_text_tone_for_brightness(bri),
-                "best_safe_zone": safe_zones.get("best_zone"),
+                "best_safe_zone": best_zone,
+                "template_zone_class": template_zone_cls,
                 "recommended_safe_zones": safe_zones.get("recommended_zones", []),
                 "safe_zones_summary": {
                     "zone_scores": safe_zones.get("zone_scores", {}),
@@ -355,6 +493,7 @@ def query_assets(
 
     scored.sort(key=lambda item: (-item["score"], item["id"]))
     top_results = scored[: max(1, top_k)]
+    max_score = top_results[0]["score"] if top_results else 0.0
 
     return {
         "query_params": {
@@ -367,9 +506,11 @@ def query_assets(
             "category": category,
             "top_k": top_k,
         },
+        "auto_ingested": auto_ingested,
         "total_candidates": len(candidates),
         "returned": len(top_results),
-        "max_score": top_results[0]["score"] if top_results else 0.0,
+        "max_score": max_score,
+        "recommended_tier": "tier1_local" if max_score >= 0.65 else "tier2_or_tier3",
         "results": top_results,
     }
 
@@ -388,6 +529,7 @@ def main() -> int:
     parser.add_argument("--current-color", action="store_true", help="Require SVGs that support currentColor dynamic recoloring")
     parser.add_argument("--top-k", "-k", type=int, default=5, help="Maximum number of results to return (default: 5)")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB, help="Override path to SQLite assets.db")
+    parser.add_argument("--auto-ingest", action="store_true", help="Automatically initialize & ingest local library if DB does not exist")
     parser.add_argument("--compact", action="store_true", help="Print single-line compact JSON")
     args = parser.parse_args()
 
@@ -403,6 +545,7 @@ def main() -> int:
             category=args.category,
             require_current_color=args.current_color,
             top_k=args.top_k,
+            auto_ingest=args.auto_ingest,
         )
     except ValueError as exc:
         print(json.dumps({"error": str(exc), "results": []}, ensure_ascii=False), file=sys.stderr)
