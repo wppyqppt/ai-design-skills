@@ -1,9 +1,31 @@
 # AI Design Skills
 
+[![Asset-Driven Designer CI](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](./LICENSE)
+
 面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**双模式可视化 Web Studio**。
 
 - 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 5 套母版换肤、改字、9 秒动效时间轴、SRT 口播对齐、98 变量色阶浏览与实时 DOM 质检）
 - 🖥️ **本地全功能 Web Studio**：运行 `python3 web_studio/server.py` 后访问 `http://127.0.0.1:8765`，自动解锁本地 SQLite 资产上传入库、3×3 安全区热力图检索、Playwright 完整质检与 `@2x PNG / 矢量 PDF / MP4 / GIF` 一键导出。
+
+---
+
+## 效果预览 / Showcase
+
+> 以下所有成图与动效均由 `skills/asset-driven-designer` 自身工具链真实渲染，并通过 `render_and_audit.py` / `render_motion.py` **零报错质检**生成。
+
+### 1. 一键 Brand Token 换肤三联对比（`default_tech` / `editorial_minimal` / `vibrant_campaign`）
+![Brand Token Switch Comparison](./docs/showcase/brand_switch_comparison.png)
+
+### 2. Bento Grid 产品发布看板 & 全屏主视觉安全区合成（`@2x` 超采样）
+| Bento Grid 产品看板 (`ui_bento_showcase.html`) | 全屏主视觉 + 自适应渐变遮罩 (`poster_hero_composite.html`) |
+|---|---|
+| ![Bento Showcase](./docs/showcase/bento_showcase.png) | ![Hero Composite](./docs/showcase/hero_composite.png) |
+
+### 3. 代码级确定性动效预览（GIF + 9 格 Contact Sheet）
+| 9 秒确定性动效预览 (`motion_preview.gif`) | 多关键帧审片 Contact Sheet (`motion_contact_sheet.png`) |
+|---|---|
+| ![Motion Preview GIF](./docs/showcase/motion_preview.gif) | ![Motion Contact Sheet](./docs/showcase/motion_contact_sheet.png) |
 
 ---
 
