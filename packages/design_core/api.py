@@ -125,8 +125,15 @@ def assemble_design_deck(
     from assemble_blocks import assemble_deck
 
     if isinstance(spec, str):
-        cand = Path(spec).expanduser()
-        if cand.exists() and cand.is_file():
+        raw_s = spec.strip()
+        is_file = False
+        if raw_s and not raw_s.startswith("{") and "\n" not in raw_s and len(raw_s) < 512:
+            cand = Path(raw_s).expanduser()
+            try:
+                is_file = cand.exists() and cand.is_file()
+            except OSError:
+                is_file = False
+        if is_file:
             parsed_spec = json.loads(cand.read_text(encoding="utf-8"))
         else:
             parsed_spec = json.loads(spec)
@@ -279,8 +286,14 @@ def sync_srt_timeline(
     """In-process SRT/VTT/JSON voiceover alignment."""
     from sync_timeline_srt import build_timeline_spec, parse_srt_or_vtt
 
-    candidate = Path(srt_input).expanduser()
-    if candidate.exists() and candidate.is_file():
+    is_srt_file = False
+    if srt_input and "\n" not in srt_input and len(srt_input) < 512:
+        candidate = Path(srt_input).expanduser()
+        try:
+            is_srt_file = candidate.exists() and candidate.is_file()
+        except OSError:
+            is_srt_file = False
+    if is_srt_file:
         cues = parse_srt_or_vtt(candidate.resolve())
     else:
         with tempfile.NamedTemporaryFile(mode="w", suffix=".srt", encoding="utf-8", delete=False) as tf:
