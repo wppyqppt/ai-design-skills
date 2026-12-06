@@ -46,7 +46,11 @@
 
 ## 模块架构
 
-### 1. 共享核心与双轨生产架构（`packages/design_core/` + `skills/asset-driven-designer/`）
+### 1. v2.0 共享核心架构（`packages/design_core/` + 常驻 BrowserPool + 插件注册表）
+- **内核收口与零重复基础设施**：色彩数学（`color.py`）、Brand Token 加载（`tokens.py`）、Playwright 常驻浏览器池（`browser.py`）、共享 JS 审计/自愈/PPTX 提取引擎（`js/*.js`）、像素级质检与 Auto-Fix（`audit/`）、原生 PPTX 导出器（`exporters/`）与声明式模板清单（`registry.py`）全部统一收口至 `packages/design_core/`，原 `skills/*/scripts/*.py` 作为轻量 CLI 兼容层零破坏保留；
+- **统一真相源（SSOT）**：所有 10 套母版由 `templates/manifest.json` 声明，通过 `ads build-docs` 一键同步模板、品牌、Manifest 与共享 `audit.js` 至 `docs/`，Web Studio 前端、Playwright CLI、CI 巡检与 MCP Resources（`design://templates`、`design://brands`）共享同一份契约；
+- **插件化扩展点（`design_core.plugins`）**：支持通过装饰器或 Python `entry_points("ai_design_skills.plugins")` 零入侵注册自定义 `audit_rules` / `fix_strategies` / `exporters` / `tts_providers`。
+
 1. **Track A · 静态视觉设计**
    - **9 套静态生产母版**：瑞士网格海报 (`poster_swiss_grid.html`)、全屏底图+自适应渐变遮罩毛玻璃舱 (`poster_hero_composite.html`)、12 列 Bento 看板 (`ui_bento_showcase.html`)、16:9 三版式演示文稿 (`slide_deck_master.html`)、小红书/IG 3:4 滑动套图 (`social_carousel_master.html`)、1200×630 Open Graph 分享卡 (`og_card_master.html`)、版本更新日志长图 (`changelog_infographic.html`)、**SVG 数据洞察趋势与对比看板 (`data_chart_infographic.html`)**、**三层系统架构拓扑图 (`architecture_diagram_master.html`)**；
    - **40 套内置零版权资产 + Iconify 自动按需缓存**：14 张多主题几何底图、25 枚 `currentColor` SVG 图标、1 张矢量插画，且检索不到图标时支持 `--fetch-iconify` 自动拉取并落盘入库；
@@ -179,10 +183,13 @@ ads motion skills/asset-driven-designer/templates/motion_showreel_master.html \
   --srt ./voice_pkg/voiceover.srt --audio ./voice_pkg/voiceover.mp3 --mix-sfx \
   --size 1920x1080 --fps 30 --export mp4 --strict --out-dir ./motion_exports
 
-# 7. 启动本地可视化 Web Studio（http://127.0.0.1:8765）
+# 7. 查看声明式模板清单 / 一键同步 SSOT 到 docs/ / 启动本地 Web Studio
+ads templates --category static
+ads build-docs
 ads studio
 
-# 8. 运行全量自动化回归测试（9/9 流水线自检 + 9/9 CLI & MCP 单元测试）
+# 8. 运行分层自动化回归测试（秒级纯 Python 单测 + 9/9 流水线自检 + 11/11 CLI/MCP/插件集成测试）
+python3 tests/unit/test_core_unit.py
 ads test
 python3 tests/test_mcp_and_cli.py
 ```
@@ -199,12 +206,13 @@ ai-design-skills/
 ├── mcp_server.py                    # FastMCP stdio Server 根目录直接启动入口
 ├── .github/workflows/ci.yml         # GitHub Actions 自动化全链路回归 + MCP 单元测试
 ├── packages/
-│   └── design_core/                 # 共享核心引擎（路径解析 / 结构化 API / `ads` CLI / FastMCP Server）
+│   └── design_core/                 # v2.0 共享核心包（color / tokens / browser pool / registry / plugins / audit / exporters / js / cli / mcp）
 ├── web_studio/
-│   └── server.py                    # 本地全功能 Visual Web Studio 后端服务
-├── docs/                            # GitHub Pages 零安装在线交互游乐场 + Showcase 真机渲染集
+│   └── server.py                    # 本地全功能 Visual Web Studio 后端（进程内直调 design_core + BrowserPool）
+├── docs/                            # GitHub Pages 在线游乐场（`ads build-docs` 自动同步模板/品牌/manifest/共享 audit.js）
 ├── tests/
-│   └── test_mcp_and_cli.py          # M09 `ads` CLI 与 FastMCP Server 端到端单元测试
+│   ├── unit/test_core_unit.py       # <1s 纯 Python 算法/Registry/插件单元测试
+│   └── test_mcp_and_cli.py          # CLI / MCP Tools & Resources / Auto-Fix / PPTX / 插件集成测试
 └── skills/
     ├── asset-driven-designer/       # 旗舰全能 Skill（40 内置资产 / 3 品牌 / 8 母版 / 9 核心脚本）
     ├── design-token-architect/      # 轻量专精 Skill：品牌色阶与 WCAG Token 架构师

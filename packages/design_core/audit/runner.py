@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlparse
 
 from ..browser import get_browser_pool
 from ..js import load_js
+from ..plugins import plugins
 from ..tokens import APPLY_BRAND_TOKENS_JS, MULTI_SIZE_PRESETS, load_brand_tokens, parse_size
 from .pixel import run_pixel_level_audit
 
@@ -100,6 +101,7 @@ def _run_audit_pass(
         logical_h=height,
         report=report,
     )
+    plugins.run_audit_rules(report, viewport_png_bytes, width, height)
     return report, viewport_png_bytes
 
 

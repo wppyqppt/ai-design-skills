@@ -185,6 +185,33 @@ body { width: 1280px; height: 720px; background: #070B14; font-family: sans-seri
             self.assertTrue(data["determinism"]["passed"])
             self.assertTrue(Path(data["contact_sheet"]).exists())
 
+    def test_mcp_resources_templates_and_brands(self) -> None:
+        resources = asyncio.run(mcp.list_resources())
+        uris = {str(r.uri) for r in resources}
+        self.assertIn("design://templates", uris)
+        self.assertIn("design://brands", uris)
+
+    def test_plugin_audit_rule_end_to_end(self) -> None:
+        from design_core import api, plugins
+
+        @plugins.register_audit_rule("e2e_check_og")
+        def _rule(report, png_bytes, width, height):
+            if width == 1200 and height == 630 and len(png_bytes) > 1000:
+                return [{"code": "PLUGIN_OG_TAG", "severity": "warning", "message": "OG verified by plugin"}]
+            return []
+
+        try:
+            rep = api.render_and_audit_static(
+                html_path=str(TEMPLATES_DIR / "og_card_master.html"),
+                size="1200x630",
+                scale=1.0,
+            )
+            self.assertEqual(rep["overall_status"], "PASS")
+            warn_codes = [w["code"] for w in rep["runs"][0]["warnings"]]
+            self.assertIn("PLUGIN_OG_TAG", warn_codes)
+        finally:
+            plugins.unregister_audit_rule("e2e_check_og")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

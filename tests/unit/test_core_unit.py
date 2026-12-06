@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Fast (<1s) pure-Python unit tests for `design_core` v2.0 (zero Chromium/FFmpeg required)."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(REPO_ROOT / "packages"))
+
+from design_core import api, color, plugins, registry, tokens  # noqa: E402
+from design_core.js import load_js  # noqa: E402
+
+
+class TestDesignCoreUnit(unittest.TestCase):
+    def test_color_math_and_wcag(self) -> None:
+        self.assertEqual(color.parse_hex("#0F172A"), (15, 23, 42))
+        self.assertEqual(color.parse_hex("#fff"), (255, 255, 255))
+        self.assertEqual(color.rgb_to_hex((56, 189, 248)), "#38BDF8")
+        self.assertAlmostEqual(color.wcag_contrast_ratio((255, 255, 255), (0, 0, 0)), 21.0, places=1)
+        self.assertAlmostEqual(color.wcag_contrast_ratio((100, 100, 100), (100, 100, 100)), 1.0, places=3)
+        self.assertAlmostEqual(color.delta_e_lab((56, 189, 248), (56, 189, 248)), 0.0, places=4)
+        self.assertGreater(color.delta_e_lab((255, 0, 0), (0, 255, 0)), 60.0)
+        h, s, l = color.rgb_to_hsl((56, 189, 248))
+        self.assertTrue(190 <= h <= 205 and s > 0.8 and 0.5 <= l <= 0.7)
+
+    def test_tokens_and_size_parsing(self) -> None:
+        self.assertEqual(tokens.parse_size("1920x1080"), (1920, 1080))
+        self.assertEqual(tokens.parse_size("1200×630"), (1200, 630))
+        with self.assertRaises(ValueError):
+            tokens.parse_size("invalid")
+
+        brands = tokens.list_brands()
+        self.assertGreaterEqual(len(brands), 3)
+        for b in brands:
+            self.assertEqual(b["variable_count"], 96)
+            loaded = tokens.load_brand_tokens(b["id"])
+            self.assertIn("--bg-canvas", loaded["css_variables"])
+
+    def test_template_manifest_ssot(self) -> None:
+        manifest = registry.load_template_manifest()
+        all_tpls = manifest["templates"]
+        self.assertGreaterEqual(len(all_tpls), 10)
+        for t in all_tpls:
+            self.assertTrue(Path(t["path"]).exists(), f"Missing template on disk: {t['path']}")
+        static_tpls = registry.list_templates(category="static")
+        motion_tpls = registry.list_templates(category="motion")
+        self.assertGreaterEqual(len(static_tpls), 9)
+        self.assertGreaterEqual(len(motion_tpls), 1)
+        self.assertEqual(registry.get_template("og_card_master")["width"], 1200)
+
+    def test_bundled_js_engines_loaded(self) -> None:
+        for fname in ("audit.js", "autofix.js", "extract_pptx.js"):
+            src = load_js(fname)
+            self.assertGreater(len(src), 500)
+
+    def test_plugin_registry_lifecycle(self) -> None:
+        @plugins.register_audit_rule("unit_dummy_rule")
+        def _dummy_rule(report, png_bytes, width, height):
+            return [{"code": "CUSTOM_WARN", "severity": "warning", "message": "hello plugin"}]
+
+        try:
+            self.assertIn("unit_dummy_rule", plugins.summary()["audit_rules"])
+            fake_report = {"status": "PASS", "errors": [], "warnings": [], "summary": {"error_count": 0, "warning_count": 0}}
+            plugins.run_audit_rules(fake_report, b"", 1280, 720)
+            self.assertEqual(fake_report["summary"]["warning_count"], 1)
+            self.assertEqual(fake_report["warnings"][0]["code"], "CUSTOM_WARN")
+            self.assertEqual(fake_report["status"], "PASS")
+        finally:
+            plugins.unregister_audit_rule("unit_dummy_rule")
+        self.assertNotIn("unit_dummy_rule", plugins.summary()["audit_rules"])
+
+    def test_in_process_srt_sync(self) -> None:
+        srt = (
+            "1\n00:00:00,100 --> 00:00:01,800\n第一镜开场。\n\n"
+            "2\n00:00:02,300 --> 00:00:04,000\n第二镜数据。\n\n"
+            "3\n00:00:04,500 --> 00:00:06,200\n第三镜总结。\n"
+        )
+        spec = api.sync_srt_timeline(srt, fps=30, shots=3)
+        self.assertEqual(len(spec["shots"]), 3)
+        self.assertGreaterEqual(len(spec["sfx_cues"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

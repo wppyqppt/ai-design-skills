@@ -40,8 +40,11 @@ jobs:
       - name: Install Playwright Chromium
         run: python3 -m playwright install --with-deps chromium
 
+      - name: Run fast pure-Python unit tests (<1s)
+        run: python3 tests/unit/test_core_unit.py
+
       - name: Run full pipeline self_test.py
         run: python3 skills/asset-driven-designer/scripts/self_test.py
 
-      - name: Run CLI & FastMCP server tests
+      - name: Run CLI, MCP & Plugin integration tests
         run: python3 tests/test_mcp_and_cli.py
