@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16:9 Slide Deck Master — Asset-Driven Designer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================================
+       Default Token Fallback (Default Tech — Overridable via brands/*.json)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #070B14;
+      --bg-surface: #0F172A;
+      --bg-elevated: #162038;
+      --bg-glass: rgba(15, 23, 42, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.44);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-on-accent: #030712;
+
+      --accent-primary: #38BDF8;
+      --accent-secondary: #818CF8;
+      --accent-tertiary: #2DD4BF;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+
+      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+      --text-xs: 0.85rem;
+      --text-sm: 1rem;
+      --text-base: 1.125rem;
+      --text-md: 1.35rem;
+      --text-lg: 1.75rem;
+      --text-xl: 2.25rem;
+      --text-2xl: 3rem;
+      --text-hero: 4.25rem;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-pill: 9999px;
+
+      --shadow-card: 0 14px 36px rgba(2, 6, 23, 0.45);
+      --scrim-left: linear-gradient(90deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.76) 50%, rgba(7, 11, 20, 0.22) 100%);
+      --safe-margin-x: 7%;
+      --safe-margin-y: 7.5%;
+    }
+
+    @page {
+      size: 1920px 1080px;
+      margin: 0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: #02050B;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .slide-page {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      padding: var(--safe-margin-y) var(--safe-margin-x);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 28px;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    body.single-slide-mode .slide-page { display: none; }
+    body.single-slide-mode .slide-page.is-active { display: grid; }
+
+    /* Shared Slide Chrome */
+    .slide-topbar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* -------------------------------------------------------------------------
+       SLIDE 1: Cover Slide (封面页)
+       ------------------------------------------------------------------------- */
+    .slide-cover-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .slide-cover-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slide-cover-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: var(--scrim-left);
+    }
+
+    .cover-body {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      max-width: 62%;
+    }
+
+    .cover-title {
+      font-family: var(--font-display);
+      font-size: var(--text-hero);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.028em;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .cover-subtitle {
+      font-size: var(--text-md);
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 54ch;
+      text-wrap: pretty;
+    }
+
+    .cover-meta-row {
+      display: flex;
+      gap: 36px;
+      padding-top: 12px;
+    }
+
+    .cover-meta-label {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .cover-meta-val {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 4px;
+    }
+
+    /* -------------------------------------------------------------------------
+       SLIDE 2: Two-Column Comparison Slide (双栏对比页)
+       ------------------------------------------------------------------------- */
+    .slide-heading-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slide-h2 {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .compare-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      min-height: 0;
+    }
+
+    .compare-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      min-height: 0;
+    }
+
+    .compare-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .compare-card.highlighted {
+      background: linear-gradient(155deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
+      border-color: var(--border-subtle);
+      border-top: 3px solid var(--accent-primary);
+      box-shadow: var(--elevation-4, var(--shadow-card));
+    }
+
+    .compare-card-title {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .compare-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .compare-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: var(--text-base);
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 52ch;
+      text-wrap: pretty;
+    }
+
+    .list-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--accent-primary);
+    }
+
+    .list-icon.muted { color: var(--text-muted); }
+
+    /* -------------------------------------------------------------------------
+       SLIDE 3: Core Metrics Slide (核心指标页)
+       ------------------------------------------------------------------------- */
+    .metrics-stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+      min-height: 0;
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .kpi-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 34px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-tile.primary-tile {
+      border-color: var(--border-subtle);
+      border-top: 3px solid var(--accent-primary);
+      background: linear-gradient(160deg, var(--bg-elevated), var(--bg-surface));
+      box-shadow: var(--elevation-4, var(--shadow-card));
+    }
+
+    .kpi-big-num {
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 5vw, 4.8rem);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--accent-primary);
+    }
+
+    .kpi-title {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 12px;
+    }
+
+    .kpi-note {
+      font-size: var(--text-sm);
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 40ch;
+      margin-top: 8px;
+      text-wrap: pretty;
+    }
+
+    .summary-callout {
+      padding: 20px 28px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border-left: 4px solid var(--accent-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+  </style>
+</head>
+<body data-brand="default_tech" data-template="slide_deck_master">
+  <script id="brand-tokens-override" type="application/json">{}</script>
+
+  <div class="deck-wrapper">
+    <!-- ==================== SLIDE 1: COVER PAGE ==================== -->
+    <section class="slide-page" data-slide="1" data-layout="cover">
+      <div class="slide-cover-bg">
+        <img
+          data-slot="cover-hero-image"
+          src="../assets/library/bg/tech_neural_dark_hero.png"
+          alt="Presentation Cover Background"
+        />
+      </div>
+      <div class="slide-cover-scrim" aria-hidden="true"></div>
+
+      <header class="slide-topbar">
+        <span data-slot="deck-brand">ASSET-DRIVEN DESIGNER // DECK MASTER</span>
+        <span data-slot="deck-date">Q4 2026 KEYNOTE</span>
+      </header>
+
+      <div class="cover-body">
+        <div class="pill-tag" data-slot="cover-eyebrow">
+          <span>STRATEGIC DESIGN INFRASTRUCTURE</span>
+        </div>
+        <h1 class="cover-title" data-slot="cover-headline">
+          资产驱动的下一代<br />智能视觉设计工作流
+        </h1>
+        <p class="cover-subtitle" data-slot="cover-subtitle">
+          从多通道素材检索、安全区感知排版到程序化 DOM 质检，打造高审美、零破图、可复用的工业级内容交付闭环。
+        </p>
+        <div class="cover-meta-row">
+          <div>
+            <div class="cover-meta-label">PRESENTER</div>
+            <div class="cover-meta-val" data-slot="cover-presenter">视觉工程与设计系统团队</div>
+          </div>
+          <div>
+            <div class="cover-meta-label">EDITION</div>
+            <div class="cover-meta-val" data-slot="cover-edition">v1.0 Production Release</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span data-slot="deck-footer-left">CONFIDENTIAL · DESIGN ARCHITECTURE</span>
+        <span>01 / 03</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 2: TWO-COLUMN COMPARISON ==================== -->
+    <section class="slide-page" data-slide="2" data-layout="two-column-compare">
+      <header class="slide-topbar">
+        <span>02 // ARCHITECTURE COMPARISON</span>
+        <span data-slot="deck-brand-2">ASSET-DRIVEN DESIGNER</span>
+      </header>
+
+      <div class="compare-stage">
+        <div class="slide-heading-block">
+          <span class="pill-tag" data-slot="s2-eyebrow">WORKFLOW EVOLUTION</span>
+          <h2 class="slide-h2" data-slot="s2-headline">传统盲绘模式 vs. 资产驱动状态机</h2>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card" data-slot="s2-col-left">
+            <div class="flex flex-col gap-5">
+              <span class="cover-meta-label">LEGACY APPROACH</span>
+              <h3 class="compare-card-title" data-slot="s2-left-title">纯 Prompt 随机生成</h3>
+              <ul class="compare-list">
+                <li>
+                  <svg class="list-icon muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+                  <span>品牌色与字阶缺乏约束，跨物料视觉一致性难以维持。</span>
+                </li>
+                <li>
+                  <svg class="list-icon muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+                  <span>文字直接压在复杂背景纹理上，对比度与安全边距不可控。</span>
+                </li>
+                <li>
+                  <svg class="list-icon muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+                  <span>历史优质素材无法复用，多尺寸延展需重复返工。</span>
+                </li>
+              </ul>
+            </div>
+            <div class="cover-meta-label" data-slot="s2-left-foot">AVG REWORK RATE: 62%</div>
+          </article>
+
+          <article class="compare-card highlighted" data-slot="s2-col-right">
+            <div class="flex flex-col gap-5">
+              <span class="cover-meta-label" style="color: var(--accent-primary);">ASSET-DRIVEN PIPELINE</span>
+              <h3 class="compare-card-title" data-slot="s2-right-title">检索 + 令牌 + 质检六步闭环</h3>
+              <ul class="compare-list">
+                <li>
+                  <svg class="list-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5.3"/></svg>
+                  <span>通过 FTS5 + CIE Lab 色差精准检索本地与云端资产，并沉淀新增素材。</span>
+                </li>
+                <li>
+                  <svg class="list-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5.3"/></svg>
+                  <span>依据九宫格边缘方差自动选定落字区并挂载深浅渐变遮罩 Token。</span>
+                </li>
+                <li>
+                  <svg class="list-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5.3"/></svg>
+                  <span>Playwright 自动拦截破图、文字溢出与边距违规，@2x 高清交付。</span>
+                </li>
+              </ul>
+            </div>
+            <div class="cover-meta-label" style="color: var(--accent-primary);" data-slot="s2-right-foot">FIRST-PASS AUDIT RATE: 99.4%</div>
+          </article>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>ASSET-DRIVEN DESIGNER // COMPARISON</span>
+        <span>02 / 03</span>
+      </footer>
+    </section>
+
+    <!-- ==================== SLIDE 3: CORE METRICS PAGE ==================== -->
+    <section class="slide-page" data-slide="3" data-layout="core-metrics">
+      <header class="slide-topbar">
+        <span>03 // PRODUCTION IMPACT</span>
+        <span data-slot="deck-brand-3">ASSET-DRIVEN DESIGNER</span>
+      </header>
+
+      <div class="metrics-stage">
+        <div class="slide-heading-block">
+          <span class="pill-tag" data-slot="s3-eyebrow">MEASURED BENCHMARKS</span>
+          <h2 class="slide-h2" data-slot="s3-headline">核心指标与交付效能提升</h2>
+        </div>
+
+        <div class="kpi-grid-3">
+          <article class="kpi-tile primary-tile" data-slot="s3-kpi-1">
+            <span class="cover-meta-label">SPEED TO DELIVERY</span>
+            <div>
+              <div class="kpi-big-num" data-slot="s3-num-1">4.2×</div>
+              <div class="kpi-title" data-slot="s3-title-1">多尺寸套图交付提速</div>
+              <p class="kpi-note" data-slot="s3-note-1">
+                单次装配自动输出 16:9、9:16 与 3:4 全渠道视觉成品，零手工二次排版。
+              </p>
+            </div>
+          </article>
+
+          <article class="kpi-tile" data-slot="s3-kpi-2">
+            <span class="cover-meta-label">VISUAL COMPLIANCE</span>
+            <div>
+              <div class="kpi-big-num" data-slot="s3-num-2">0</div>
+              <div class="kpi-title" data-slot="s3-title-2">破图与文字溢出缺陷</div>
+              <p class="kpi-note" data-slot="s3-note-2">
+                Playwright DOM 几何质检门禁拦截所有自然宽高异常、超界元素与低对比警告。
+              </p>
+            </div>
+          </article>
+
+          <article class="kpi-tile" data-slot="s3-kpi-3">
+            <span class="cover-meta-label">ASSET COMPOUNDING</span>
+            <div>
+              <div class="kpi-big-num" data-slot="s3-num-3">100%</div>
+              <div class="kpi-title" data-slot="s3-title-3">素材自动入库复用</div>
+              <p class="kpi-note" data-slot="s3-note-3">
+                每次混合生图补全的纯净底图自动经 MD5 增量回写至 SQLite 资产中枢。
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div class="summary-callout" data-slot="s3-callout">
+          <span style="font-size: var(--text-base); color: var(--text-primary); font-weight: 600;">
+            结语：用可验证的工程约束托底设计审美，让每一次交付都具备稳定上限。
+          </span>
+          <span class="pill-tag">READY FOR PRODUCTION</span>
+        </div>
+      </div>
+
+      <footer class="slide-footer">
+        <span>ASSET-DRIVEN DESIGNER // KEY METRICS</span>
+        <span>03 / 03</span>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    window.applyBrandTokens = function (tokenObj) {
+      if (!tokenObj) return;
+      const vars = tokenObj.css_variables || tokenObj;
+      const root = document.documentElement;
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) root.style.setProperty(k, String(v));
+      });
+    };
+
+    (async function initDeck() {
+      try {
+        const inlineRaw = document.getElementById('brand-tokens-override')?.textContent?.trim();
+        if (inlineRaw && inlineRaw !== '{}') {
+          window.applyBrandTokens(JSON.parse(inlineRaw));
+        }
+        const params = new URLSearchParams(window.location.search);
+        const brandParam = params.get('brand');
+        if (brandParam) {
+          const resp = await fetch(`../brands/${brandParam}.json`);
+          if (resp.ok) window.applyBrandTokens(await resp.json());
+        }
+        const slideParam = params.get('slide');
+        if (slideParam) {
+          document.body.classList.add('single-slide-mode');
+          document.querySelectorAll('.slide-page').forEach((el) => {
+            if (el.getAttribute('data-slide') === slideParam) {
+              el.classList.add('is-active');
+            }
+          });
+        }
+      } catch (e) {
+        console.warn('Deck initialization notice:', e);
+      }
+    })();
+  </script>
+</body>
+</html>

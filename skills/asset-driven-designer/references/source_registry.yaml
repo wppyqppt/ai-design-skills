@@ -1,0 +1,150 @@
+# Asset-Driven Designer - Federated Source Registry
+# Defines local asset repositories, GitHub asset trees, and external stock/icon APIs.
+version: "1.0"
+
+database:
+  path: "references/assets.db"
+  supported_extensions:
+    raster: [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tiff"]
+    vector: [".svg"]
+    video: [".mp4", ".mov", ".webm", ".mkv"]
+
+# ---------------------------------------------------------------------------
+# 1. Local Asset Directories (Scanned incrementally via MD5 file hash)
+# ---------------------------------------------------------------------------
+local_roots:
+  - name: "skill-built-in-library"
+    path: "assets/library"
+    enabled: true
+    recursive: true
+    default_category: "general"
+    tags: ["local", "curated"]
+    folder_type_map:
+      bg: "bg"
+      background: "bg"
+      backgrounds: "bg"
+      hero: "bg"
+      texture: "bg"
+      textures: "bg"
+      photo: "bg"
+      photos: "bg"
+      icon: "icon"
+      icons: "icon"
+      logo: "icon"
+      logos: "icon"
+      svg: "svg"
+      illustration: "illustration"
+      illustrations: "illustration"
+      vector: "illustration"
+      generated: "bg"
+      character_sheet: "character_sheet"
+      scene_design: "scene_design"
+      video_ref: "video"
+
+  - name: "user-design-assets"
+    path: "~/DesignAssets"
+    enabled: true
+    recursive: true
+    default_category: "user-library"
+    tags: ["local", "user-vault"]
+    folder_type_map:
+      bg: "bg"
+      backgrounds: "bg"
+      icons: "icon"
+      illustrations: "illustration"
+      brand: "icon"
+      photos: "bg"
+
+# ---------------------------------------------------------------------------
+# 2. GitHub Asset Repositories (Fetched via Git Trees API + raw content)
+# ---------------------------------------------------------------------------
+github_repos:
+  - name: "lucide-icons"
+    repo: "lucide-icons/lucide"
+    branch: "main"
+    enabled: true
+    token_env: "GITHUB_TOKEN"
+    max_files: 120
+    fetch_content: true
+    directory_mappings:
+      - path_prefix: "icons"
+        folder_category: "ui-icons"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["lucide", "outline", "minimal", "ui", "icon", "svg"]
+
+  - name: "heroicons-outline"
+    repo: "tailwindlabs/heroicons"
+    branch: "master"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 100
+    fetch_content: true
+    directory_mappings:
+      - path_prefix: "src/24/outline"
+        folder_category: "heroicons-outline"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["heroicons", "outline", "tailwind", "ui", "icon", "svg"]
+      - path_prefix: "src/24/solid"
+        folder_category: "heroicons-solid"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["heroicons", "solid", "tailwind", "ui", "icon", "svg"]
+
+  - name: "tabler-icons"
+    repo: "tabler/tabler-icons"
+    branch: "main"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 100
+    fetch_content: true
+    directory_mappings:
+      - path_prefix: "icons/outline"
+        folder_category: "tabler-icons"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["tabler", "outline", "clean", "ui", "icon", "svg"]
+
+# ---------------------------------------------------------------------------
+# 3. External API Stock & Icon Sources (Used during Federated Retrieval)
+# ---------------------------------------------------------------------------
+external_apis:
+  iconify:
+    name: "Iconify Public API"
+    enabled: true
+    requires_auth: false
+    base_url: "https://api.iconify.design"
+    search_endpoint: "https://api.iconify.design/search"
+    collections_endpoint: "https://api.iconify.design/collections"
+    svg_download_template: "https://api.iconify.design/{prefix}/{name}.svg"
+    default_params:
+      limit: 20
+    recommended_prefixes:
+      - "lucide"
+      - "tabler"
+      - "ph"
+      - "solar"
+      - "heroicons"
+      - "ri"
+    notes: "Returns clean SVG markup directly; supports currentColor injection via ?color=currentColor."
+
+  unsplash:
+    name: "Unsplash Photography API"
+    enabled: true
+    requires_auth: true
+    api_key_env: "UNSPLASH_ACCESS_KEY"
+    base_url: "https://api.unsplash.com"
+    search_endpoint: "https://api.unsplash.com/search/photos"
+    random_endpoint: "https://api.unsplash.com/photos/random"
+    auth_header: "Authorization: Client-ID ${UNSPLASH_ACCESS_KEY}"
+    default_params:
+      per_page: 10
+      content_filter: "high"
+    orientation_map:
+      "16:9": "landscape"
+      "4:3": "landscape"
+      "9:16": "portrait"
+      "3:4": "portrait"
+      "1:1": "squarish"
+    notes: "High-res editorial photography. Always download into local library and run ingest_assets.py to compute safe zones before layout."

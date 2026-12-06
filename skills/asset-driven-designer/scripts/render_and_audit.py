@@ -1,0 +1,827 @@
+#!/usr/bin/env python3
+"""
+Asset-Driven Designer — Stage 3: Automated Rendering, DOM Geometric Audit & Multi-Format Export.
+
+Powered by Python Playwright (Chromium).
+Capabilities:
+  1. Renders HTML/SVG at configurable viewport WxH and device_scale_factor (default 2x).
+  2. Waits for networkidle + document.fonts.ready, optionally injects brands/*.json tokens.
+  3. Runs automated DOM visual audit:
+     - Broken <img> detection (complete && naturalWidth > 0) + aspect-ratio distortion check
+     - CSS background-image URL HTTP status & local-path check
+     - Text overflow (scrollWidth > clientWidth / scrollHeight > clientHeight), overlap,
+       and short-edge 6% safe-margin boundary violation check
+     - WCAG contrast estimation between computed text color & composited background/scrim
+  4. Exports @2x PNG, vector-preserving PDF, and/or multi-size extension sets (16:9 / 9:16 / 3:4).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import unquote, urlparse
+
+from playwright.sync_api import sync_playwright
+
+SKILL_ROOT = Path(__file__).resolve().parent.parent
+
+MULTI_SIZE_PRESETS: Dict[str, Tuple[int, int]] = {
+    "16:9": (1920, 1080),
+    "9:16": (1080, 1920),
+    "3:4": (1200, 1600),
+    "4:3": (1600, 1200),
+    "1:1": (1440, 1440),
+}
+
+
+def parse_size(size_str: str) -> Tuple[int, int]:
+    m = re.fullmatch(r"\s*(\d+)\s*[xX×]\s*(\d+)\s*", size_str)
+    if not m:
+        raise ValueError(f"Invalid size '{size_str}'. Expected WxH (e.g. 1920x1080).")
+    return int(m.group(1)), int(m.group(2))
+
+
+def load_brand_tokens(brand_arg: Optional[str]) -> Optional[Dict[str, Any]]:
+    if not brand_arg:
+        return None
+    candidate = Path(brand_arg).expanduser()
+    if not candidate.exists():
+        # Try brands/<name>.json under skill root
+        name = brand_arg if brand_arg.endswith(".json") else f"{brand_arg}.json"
+        candidate = SKILL_ROOT / "brands" / name
+    if not candidate.exists():
+        raise FileNotFoundError(f"Brand token file not found: {brand_arg}")
+    return json.loads(candidate.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# In-Page Automated Visual Audit JavaScript
+# ---------------------------------------------------------------------------
+AUDIT_JS = r"""
+({ safeMarginPct, viewportW, viewportH, networkStatusMap }) => {
+  const safeMarginPx = Math.min(viewportW, viewportH) * (safeMarginPct / 100.0);
+  const errors = [];
+  const warnings = [];
+
+  const getSelector = (el) => {
+    if (!el || el.nodeType !== 1) return 'unknown';
+    const slot = el.getAttribute('data-slot');
+    if (slot) return `${el.tagName.toLowerCase()}[data-slot="${slot}"]`;
+    if (el.id) return `${el.tagName.toLowerCase()}#${el.id}`;
+    const cls = typeof el.className === 'string'
+      ? el.className.trim().split(/\s+/).slice(0, 2).join('.')
+      : '';
+    return cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
+  };
+
+  const isVisible = (el) => {
+    if (!el || el.nodeType !== 1) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) {
+      return false;
+    }
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0.5 && rect.height > 0.5;
+  };
+
+  // --- Color parsing & WCAG contrast math ---
+  const parseRgba = (str) => {
+    if (!str || str === 'transparent') return [0, 0, 0, 0];
+    const m = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)/);
+    if (!m) return null;
+    return [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), m[4] !== undefined ? parseFloat(m[4]) : 1.0];
+  };
+
+  const compositeOver = (fg, bg) => {
+    const a = fg[3];
+    const outA = a + bg[3] * (1 - a);
+    if (outA <= 0) return [0, 0, 0, 0];
+    return [
+      (fg[0] * a + bg[0] * bg[3] * (1 - a)) / outA,
+      (fg[1] * a + bg[1] * bg[3] * (1 - a)) / outA,
+      (fg[2] * a + bg[2] * bg[3] * (1 - a)) / outA,
+      outA,
+    ];
+  };
+
+  const relLuminance = ([r, g, b]) => {
+    const lin = [r, g, b].map((c) => {
+      const v = c / 255.0;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  };
+
+  const contrastRatio = (rgb1, rgb2) => {
+    const l1 = relLuminance(rgb1);
+    const l2 = relLuminance(rgb2);
+    const bright = Math.max(l1, l2);
+    const dark = Math.min(l1, l2);
+    return (bright + 0.05) / (dark + 0.05);
+  };
+
+  const rgbToHsl = ([r, g, b]) => {
+    const rn = r / 255, gn = g / 255, bn = b / 255;
+    const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+    const l = (max + min) / 2;
+    const d = max - min;
+    if (d === 0) return [0, 0, l];
+    const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    let h = 0;
+    if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+    else if (max === gn) h = ((bn - rn) / d + 2) / 6;
+    else h = ((rn - gn) / d + 4) / 6;
+    return [h * 360, s, l];
+  };
+
+  const extractFirstGradientRgba = (bgImage) => {
+    if (!bgImage || bgImage === 'none') return null;
+    const matches = [...bgImage.matchAll(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)/g)];
+    if (!matches.length) return null;
+    // Use the strongest-alpha stop as the representative scrim color
+    let best = null;
+    for (const m of matches) {
+      const rgba = [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), m[4] !== undefined ? parseFloat(m[4]) : 1.0];
+      if (!best || rgba[3] > best[3]) best = rgba;
+    }
+    return best;
+  };
+
+  const resolveEffectiveBackground = (el) => {
+    const chain = [];
+    let cur = el;
+    let hasScrimOrGlass = false;
+    while (cur && cur.nodeType === 1) {
+      const cs = window.getComputedStyle(cur);
+      const bg = parseRgba(cs.backgroundColor);
+      const gradRgba = extractFirstGradientRgba(cs.backgroundImage);
+      const hasBlur = (cs.backdropFilter && cs.backdropFilter !== 'none') ||
+                      (cs.webkitBackdropFilter && cs.webkitBackdropFilter !== 'none');
+      if (hasBlur || (bg && bg[3] >= 0.45) || (gradRgba && gradRgba[3] >= 0.45)) {
+        hasScrimOrGlass = true;
+      }
+      chain.push({ bg, gradRgba });
+      cur = cur.parentElement;
+    }
+    // Also inspect sibling scrim overlays (e.g. .hero-scrim / .slide-cover-scrim)
+    const scrimEls = Array.from(document.querySelectorAll('.hero-scrim, .slide-cover-scrim, [class*="scrim"], [class*="overlay"]'));
+    let scrimColor = null;
+    for (const sc of scrimEls) {
+      if (!isVisible(sc)) continue;
+      const scCs = window.getComputedStyle(sc);
+      const g = extractFirstGradientRgba(scCs.backgroundImage) || parseRgba(scCs.backgroundColor);
+      if (g && g[3] >= 0.35) {
+        scrimColor = g;
+        hasScrimOrGlass = true;
+        break;
+      }
+    }
+
+    // Composite from root down to element
+    let accum = [15, 23, 42, 1.0];
+    const rootBg = parseRgba(window.getComputedStyle(document.body).backgroundColor);
+    if (rootBg && rootBg[3] > 0.05) accum = [rootBg[0], rootBg[1], rootBg[2], 1.0];
+
+    if (scrimColor) {
+      accum = compositeOver(scrimColor, accum);
+    }
+    for (let i = chain.length - 1; i >= 0; i--) {
+      if (chain[i].gradRgba && chain[i].gradRgba[3] > 0.02) {
+        accum = compositeOver(chain[i].gradRgba, accum);
+      }
+      if (chain[i].bg && chain[i].bg[3] > 0.02) {
+        accum = compositeOver(chain[i].bg, accum);
+      }
+    }
+    return { rgba: accum, hasScrimOrGlass };
+  };
+
+  // =========================================================================
+  // 1. Broken Image & Aspect Ratio Distortion Check
+  // =========================================================================
+  const imgs = Array.from(document.querySelectorAll('img'));
+  let checkedImages = 0;
+  for (const img of imgs) {
+    if (!isVisible(img)) continue;
+    checkedImages++;
+    const sel = getSelector(img);
+    const src = img.currentSrc || img.getAttribute('src') || '';
+    if (!img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) {
+      errors.push({
+        code: 'BROKEN_IMAGE',
+        category: 'media',
+        selector: sel,
+        message: `Image failed to load or has zero natural dimensions: ${src}`,
+        details: { src, complete: img.complete, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight },
+      });
+    } else {
+      const rect = img.getBoundingClientRect();
+      const cs = window.getComputedStyle(img);
+      const natRatio = img.naturalWidth / img.naturalHeight;
+      const renRatio = rect.width / Math.max(rect.height, 1);
+      const distortion = Math.abs(renRatio - natRatio) / Math.max(natRatio, 0.01);
+      if (cs.objectFit === 'fill' && distortion > 0.12) {
+        errors.push({
+          code: 'IMAGE_STRETCHED',
+          category: 'media',
+          selector: sel,
+          message: `Raster image appears stretched (object-fit: fill, distortion ${(distortion * 100).toFixed(1)}%). Set object-fit: cover or contain.`,
+          details: { naturalRatio: Number(natRatio.toFixed(3)), renderedRatio: Number(renRatio.toFixed(3)) },
+        });
+      }
+    }
+  }
+
+  // =========================================================================
+  // 2. CSS background-image URL Check
+  // =========================================================================
+  const bgUrlsFound = new Set();
+  const allEls = Array.from(document.querySelectorAll('*'));
+  for (const el of allEls) {
+    if (!isVisible(el)) continue;
+    const bgImg = window.getComputedStyle(el).backgroundImage;
+    if (!bgImg || bgImg === 'none' || !bgImg.includes('url(')) continue;
+    const matches = [...bgImg.matchAll(/url\(["']?([^"')]+)["']?\)/g)];
+    for (const m of matches) {
+      const url = m[1];
+      if (!url || url.startsWith('data:')) continue;
+      bgUrlsFound.add(url);
+      const status = networkStatusMap[url];
+      if (status !== undefined && (status === 0 || status >= 400)) {
+        errors.push({
+          code: 'BROKEN_BG_IMAGE',
+          category: 'media',
+          selector: getSelector(el),
+          message: `CSS background-image failed with status ${status}: ${url}`,
+          details: { url, status },
+        });
+      }
+    }
+  }
+
+  // =========================================================================
+  // 3. Text Overflow, Safe-Margin Violation, Overlap & Contrast Check
+  // =========================================================================
+  const textBoxes = [];
+  let checkedTextElements = 0;
+
+  // Limit margin check to elements inside the primary viewport page (0 .. viewportH)
+  for (const el of allEls) {
+    if (!isVisible(el)) continue;
+    if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'PATH', 'META', 'LINK'].includes(el.tagName)) continue;
+    if (el.closest('[aria-hidden="true"]')) continue;
+
+    // Check whether element owns direct non-empty text
+    const directText = Array.from(el.childNodes)
+      .filter((n) => n.nodeType === 3)
+      .map((n) => n.textContent.trim())
+      .join(' ')
+      .trim();
+    if (!directText) continue;
+
+    const rect = el.getBoundingClientRect();
+    // Skip slides below the first viewport fold when auditing multi-slide HTML in single-viewport mode
+    if (rect.top >= viewportH + 4 || rect.bottom <= -4) continue;
+
+    checkedTextElements++;
+    const sel = getSelector(el);
+    const cs = window.getComputedStyle(el);
+
+    // 3a. Horizontal overflow check
+    const isBlockLike = cs.display !== 'inline';
+    if (isBlockLike && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2) {
+      errors.push({
+        code: 'TEXT_HORIZONTAL_OVERFLOW',
+        category: 'layout',
+        selector: sel,
+        message: `Text overflows container width (scrollWidth=${el.scrollWidth}px > clientWidth=${el.clientWidth}px).`,
+        details: { text: directText.slice(0, 60), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth },
+      });
+    }
+
+    // 3b. Vertical clipped overflow check
+    const clipsY = ['hidden', 'clip', 'auto', 'scroll'].includes(cs.overflowY);
+    if (isBlockLike && clipsY && el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 3) {
+      errors.push({
+        code: 'TEXT_VERTICAL_OVERFLOW',
+        category: 'layout',
+        selector: sel,
+        message: `Text clipped vertically (scrollHeight=${el.scrollHeight}px > clientHeight=${el.clientHeight}px).`,
+        details: { text: directText.slice(0, 60), scrollHeight: el.scrollHeight, clientHeight: el.clientHeight },
+      });
+    }
+
+    // 3c. Canvas safe-margin check (6% of short edge)
+    // Measure tight text range bounds so container padding doesn't falsely trigger
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const tRect = range.getBoundingClientRect();
+    const box = (tRect.width > 0 && tRect.height > 0) ? tRect : rect;
+
+    const marginViolations = [];
+    if (box.left < safeMarginPx - 1.5) marginViolations.push(`left=${box.left.toFixed(1)}px < ${safeMarginPx.toFixed(1)}px`);
+    if (box.right > viewportW - safeMarginPx + 1.5) marginViolations.push(`right=${box.right.toFixed(1)}px > ${(viewportW - safeMarginPx).toFixed(1)}px`);
+    if (box.top < safeMarginPx - 1.5) marginViolations.push(`top=${box.top.toFixed(1)}px < ${safeMarginPx.toFixed(1)}px`);
+    if (box.bottom > viewportH - safeMarginPx + 1.5) marginViolations.push(`bottom=${box.bottom.toFixed(1)}px > ${(viewportH - safeMarginPx).toFixed(1)}px`);
+
+    if (marginViolations.length > 0) {
+      errors.push({
+        code: 'SAFE_MARGIN_VIOLATION',
+        category: 'layout',
+        selector: sel,
+        message: `Text bounding box breaches ${safeMarginPct}% short-edge safe margin (${safeMarginPx.toFixed(1)}px): ${marginViolations.join(', ')}`,
+        details: {
+          text: directText.slice(0, 60),
+          rect: { left: Number(box.left.toFixed(1)), top: Number(box.top.toFixed(1)), right: Number(box.right.toFixed(1)), bottom: Number(box.bottom.toFixed(1)) },
+        },
+      });
+    }
+
+    textBoxes.push({ el, sel, text: directText.slice(0, 50), rect: box });
+
+    // 3d. WCAG Contrast estimation
+    const fg = parseRgba(cs.color);
+    if (fg) {
+      const { rgba: bg, hasScrimOrGlass } = resolveEffectiveBackground(el);
+      const compositedFg = compositeOver(fg, bg);
+      const ratio = contrastRatio(compositedFg, bg);
+      const fontSize = parseFloat(cs.fontSize) || 16;
+      const fontWeight = parseInt(cs.fontWeight, 10) || 400;
+      const isLargeText = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
+      const minRatio = isLargeText ? 3.0 : 4.5;
+
+      if (ratio < minRatio) {
+        warnings.push({
+          code: 'LOW_CONTRAST',
+          category: 'accessibility',
+          selector: sel,
+          message: `Estimated contrast ratio ${ratio.toFixed(2)}:1 is below WCAG AA ${minRatio}:1 (${isLargeText ? 'large' : 'normal'} text).`,
+          details: {
+            text: directText.slice(0, 50),
+            contrast_ratio: Number(ratio.toFixed(2)),
+            required_ratio: minRatio,
+            fg_color: cs.color,
+            est_bg_rgb: bg.slice(0, 3).map((v) => Math.round(v)),
+          },
+        });
+      }
+
+      if (!hasScrimOrGlass && imgs.length > 0) {
+        // Check if text sits over a visible raster image without scrim/glass protection
+        const overlapsImg = imgs.some((im) => {
+          if (!isVisible(im)) return false;
+          const ir = im.getBoundingClientRect();
+          return !(box.right < ir.left || box.left > ir.right || box.bottom < ir.top || box.top > ir.bottom);
+        });
+        if (overlapsImg) {
+          warnings.push({
+            code: 'UNPROTECTED_TEXT_OVER_IMAGE',
+            category: 'accessibility',
+            selector: sel,
+            message: 'Text appears directly over an image without an obvious gradient scrim or glass surface.',
+            details: { text: directText.slice(0, 50) },
+          });
+        }
+      }
+
+      // 3e-1. Refactoring UI §2.3 (AP-13): Grey text on saturated colored background
+      const [, bgSat, bgLight] = rgbToHsl(bg);
+      const [, fgSat, fgLight] = rgbToHsl(compositedFg);
+      if (bgSat >= 0.30 && bgLight >= 0.18 && bgLight <= 0.82 && fgSat < 0.08 && fgLight >= 0.25 && fgLight <= 0.78) {
+        warnings.push({
+          code: 'GREY_ON_COLORED_BG',
+          category: 'refactoring-ui',
+          selector: sel,
+          message: 'Neutral grey text detected on a colored background (Refactoring UI §2.3 / AP-13). Use a background-hue-tinted color instead.',
+          details: { text: directText.slice(0, 50), fg_color: cs.color, est_bg_rgb: bg.slice(0, 3).map((v) => Math.round(v)) },
+        });
+      }
+
+      // 3e-2. Refactoring UI §2.2 & §4.5 (AP-17 / AP-20): Proportional line-height & minimum UI font weight
+      const lineHeightPx = parseFloat(cs.lineHeight);
+      if (!Number.isNaN(lineHeightPx) && fontSize > 0) {
+        const lhRatio = lineHeightPx / fontSize;
+        if (fontSize >= 36 && lhRatio > 1.45) {
+          warnings.push({
+            code: 'HEADLINE_LOOSE_LEADING',
+            category: 'refactoring-ui',
+            selector: sel,
+            message: `Large display heading (${fontSize.toFixed(0)}px) has loose line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 recommends 1.0–1.25).`,
+            details: { text: directText.slice(0, 50), fontSize, lineHeightRatio: Number(lhRatio.toFixed(2)) },
+          });
+        }
+        const isMultiline = box.height > lineHeightPx * 1.6;
+        if (fontSize <= 18 && isMultiline && lhRatio < 1.35) {
+          warnings.push({
+            code: 'BODY_TIGHT_LEADING',
+            category: 'refactoring-ui',
+            selector: sel,
+            message: `Multi-line body text (${fontSize.toFixed(0)}px) has tight line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 recommends 1.45–1.75).`,
+            details: { text: directText.slice(0, 50), fontSize, lineHeightRatio: Number(lhRatio.toFixed(2)) },
+          });
+        }
+      }
+
+      if (fontSize <= 20 && fontWeight < 400) {
+        warnings.push({
+          code: 'ULTRA_THIN_WEIGHT',
+          category: 'refactoring-ui',
+          selector: sel,
+          message: `UI text uses thin weight ${fontWeight} (< 400), harming legibility (Refactoring UI §2.2 / AP-20).`,
+          details: { text: directText.slice(0, 50), fontSize, fontWeight },
+        });
+      }
+
+      // 3e-3. Refactoring UI §4.3 (AP-04): Line measure check on multi-line paragraphs
+      if (el.tagName === 'P' && directText.length >= 40 && fontSize <= 22) {
+        const cjkCount = (directText.match(/[\u4e00-\u9fff]/g) || []).length;
+        const isMostlyCjk = cjkCount / Math.max(directText.length, 1) > 0.45;
+        const estCharsPerLine = isMostlyCjk ? (box.width / fontSize) : (box.width / (fontSize * 0.52));
+        const maxChars = isMostlyCjk ? 44 : 78;
+        if (estCharsPerLine > maxChars) {
+          warnings.push({
+            code: 'LINE_MEASURE_TOO_WIDE',
+            category: 'refactoring-ui',
+            selector: sel,
+            message: `Paragraph line width (~${Math.round(estCharsPerLine)} chars) exceeds readable measure (Refactoring UI §4.3 / AP-04). Cap max-width <= 65ch.`,
+            details: { text: directText.slice(0, 50), est_chars_per_line: Math.round(estCharsPerLine), max_recommended: maxChars },
+          });
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // 4. Refactoring UI §7.3 (AP-14): Icon Over-Scaling Detection
+  // =========================================================================
+  const svgs = Array.from(document.querySelectorAll('svg'));
+  let checkedSvgs = 0;
+  for (const svg of svgs) {
+    if (!isVisible(svg)) continue;
+    const rect = svg.getBoundingClientRect();
+    if (rect.top >= viewportH + 4 || rect.bottom <= -4) continue;
+    checkedSvgs++;
+    const vb = svg.getAttribute('viewBox') || '';
+    const nums = vb.trim().split(/[\s,]+/).map(Number).filter((n) => !Number.isNaN(n));
+    if (nums.length === 4) {
+      const intrinsicMax = Math.max(nums[2], nums[3]);
+      const renderedMax = Math.max(rect.width, rect.height);
+      if (intrinsicMax > 0 && intrinsicMax <= 32 && renderedMax > 56) {
+        warnings.push({
+          code: 'ICON_OVERSCALED',
+          category: 'refactoring-ui',
+          selector: getSelector(svg),
+          message: `Small UI icon (viewBox ${nums[2]}x${nums[3]}) scaled to ${Math.round(rect.width)}x${Math.round(rect.height)}px (Refactoring UI §7.3 / AP-14). Keep icon 18–24px inside a tinted badge container.`,
+          details: { viewBox: vb, rendered: { width: Math.round(rect.width), height: Math.round(rect.height) } },
+        });
+      }
+    }
+  }
+
+  // 3e. Text-to-Text Overlap Check
+  for (let i = 0; i < textBoxes.length; i++) {
+    for (let j = i + 1; j < textBoxes.length; j++) {
+      const a = textBoxes[i];
+      const b = textBoxes[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const xOverlap = Math.max(0, Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left));
+      const yOverlap = Math.max(0, Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top));
+      const interArea = xOverlap * yOverlap;
+      if (interArea <= 0) continue;
+      const areaA = Math.max(1, a.rect.width * a.rect.height);
+      const areaB = Math.max(1, b.rect.width * b.rect.height);
+      const overlapRatio = interArea / Math.min(areaA, areaB);
+      if (overlapRatio > 0.15) {
+        errors.push({
+          code: 'TEXT_OVERLAP',
+          category: 'layout',
+          selector: `${a.sel} <-> ${b.sel}`,
+          message: `Text elements overlap by ${(overlapRatio * 100).toFixed(1)}%.`,
+          details: { a: a.text, b: b.text, overlap_ratio: Number(overlapRatio.toFixed(3)) },
+        });
+      }
+    }
+  }
+
+  return {
+    status: errors.length === 0 ? 'PASS' : 'FAIL',
+    viewport: {
+      width: viewportW,
+      height: viewportH,
+      safe_margin_pct: safeMarginPct,
+      safe_margin_px: Number(safeMarginPx.toFixed(1)),
+    },
+    summary: {
+      error_count: errors.length,
+      warning_count: warnings.length,
+      checked_images: checkedImages,
+      checked_svgs: checkedSvgs,
+      checked_bg_urls: bgUrlsFound.size,
+      checked_text_elements: checkedTextElements,
+    },
+    bg_urls: Array.from(bgUrlsFound),
+    errors,
+    warnings,
+  };
+}
+"""
+
+
+def audit_and_render_single(
+    browser,
+    input_path: Path,
+    width: int,
+    height: int,
+    scale: float,
+    safe_margin_pct: float,
+    brand_tokens: Optional[Dict[str, Any]],
+    query_string: Optional[str],
+    export_formats: List[str],
+    out_dir: Path,
+    file_prefix: str,
+    ratio_tag: str,
+    full_page: bool,
+    timeout_ms: int,
+) -> Dict[str, Any]:
+    context = browser.new_context(
+        viewport={"width": width, "height": height},
+        device_scale_factor=scale,
+    )
+    page = context.new_page()
+
+    network_status: Dict[str, int] = {}
+    failed_requests: List[Dict[str, Any]] = []
+
+    def on_response(resp) -> None:
+        network_status[resp.url] = resp.status
+
+    def on_request_failed(req) -> None:
+        network_status[req.url] = 0
+        failed_requests.append({"url": req.url, "resource_type": req.resource_type, "failure": req.failure})
+
+    page.on("response", on_response)
+    page.on("requestfailed", on_request_failed)
+
+    file_url = input_path.resolve().as_uri()
+    if query_string:
+        qs = query_string.lstrip("?")
+        file_url = f"{file_url}?{qs}"
+
+    # Navigate and wait gracefully for networkidle + fonts
+    page.goto(file_url, wait_until="domcontentloaded", timeout=timeout_ms)
+    try:
+        page.wait_for_load_state("networkidle", timeout=min(timeout_ms, 5000))
+    except Exception:
+        # Offline/external CDN timeouts shouldn't block local deterministic templates
+        pass
+
+    # Optional Brand Token runtime injection
+    if brand_tokens is not None:
+        page.evaluate(
+            """(tokens) => {
+                if (typeof window.applyBrandTokens === 'function') {
+                    window.applyBrandTokens(tokens);
+                } else {
+                    const vars = tokens.css_variables || tokens;
+                    Object.entries(vars).forEach(([k, v]) => {
+                        if (k.startsWith('--')) document.documentElement.style.setProperty(k, String(v));
+                    });
+                }
+            }""",
+            brand_tokens,
+        )
+
+    # Wait for webfonts and layout settle
+    page.evaluate("() => (document.fonts ? document.fonts.ready : Promise.resolve())")
+    page.wait_for_timeout(150)
+
+    # Run automated DOM visual audit
+    report: Dict[str, Any] = page.evaluate(
+        AUDIT_JS,
+        {
+            "safeMarginPct": safe_margin_pct,
+            "viewportW": width,
+            "viewportH": height,
+            "networkStatusMap": network_status,
+        },
+    )
+
+    # Secondary Python-side verification for file:// CSS background-image URLs
+    for bg_url in report.get("bg_urls", []):
+        parsed = urlparse(bg_url)
+        if parsed.scheme == "file":
+            local_p = Path(unquote(parsed.path))
+            if not local_p.exists():
+                report["errors"].append(
+                    {
+                        "code": "BROKEN_LOCAL_BG_IMAGE",
+                        "category": "media",
+                        "selector": "css-background",
+                        "message": f"Local CSS background-image file does not exist: {local_p}",
+                        "details": {"url": bg_url},
+                    }
+                )
+    report["summary"]["error_count"] = len(report["errors"])
+    report["status"] = "PASS" if report["summary"]["error_count"] == 0 else "FAIL"
+    report["viewport"]["device_scale_factor"] = scale
+    report["ratio"] = ratio_tag
+
+    # Record non-image failed external requests (e.g. offline CDN) as diagnostic info
+    report["network_notes"] = [
+        fr for fr in failed_requests if fr.get("resource_type") not in ("image", "media")
+    ]
+    # Any failed image network request not caught by DOM gets escalated
+    for fr in failed_requests:
+        if fr.get("resource_type") == "image":
+            already = any(e.get("details", {}).get("src") == fr["url"] or e.get("details", {}).get("url") == fr["url"] for e in report["errors"])
+            if not already:
+                report["errors"].append(
+                    {
+                        "code": "IMAGE_REQUEST_FAILED",
+                        "category": "media",
+                        "selector": "network",
+                        "message": f"Image request failed: {fr['url']} ({fr.get('failure')})",
+                        "details": fr,
+                    }
+                )
+    report["summary"]["error_count"] = len(report["errors"])
+    report["status"] = "PASS" if report["summary"]["error_count"] == 0 else "FAIL"
+
+    # Perform exports if requested (or when audit passed and exports are configured)
+    exports: List[Dict[str, Any]] = []
+    if export_formats:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        safe_ratio = ratio_tag.replace(":", "x")
+        stem = f"{file_prefix}_{safe_ratio}_{width}x{height}"
+
+        if "png" in export_formats:
+            png_path = out_dir / f"{stem}_@{int(scale) if scale.is_integer() else scale}x.png"
+            page.screenshot(path=str(png_path), full_page=full_page, type="png")
+            exports.append(
+                {
+                    "format": "png",
+                    "ratio": ratio_tag,
+                    "logical_size": f"{width}x{height}",
+                    "pixel_size": f"{int(width * scale)}x{int(height * scale)}",
+                    "path": str(png_path.resolve()),
+                }
+            )
+
+        if "pdf" in export_formats:
+            pdf_path = out_dir / f"{stem}.pdf"
+            page.emulate_media(media="screen")
+            page.pdf(
+                path=str(pdf_path),
+                width=f"{width}px",
+                height=f"{height}px",
+                print_background=True,
+                margin={"top": "0px", "right": "0px", "bottom": "0px", "left": "0px"},
+                prefer_css_page_size=False,
+            )
+            exports.append(
+                {
+                    "format": "pdf",
+                    "ratio": ratio_tag,
+                    "logical_size": f"{width}x{height}",
+                    "vector_preserved": True,
+                    "path": str(pdf_path.resolve()),
+                }
+            )
+
+    report["exports"] = exports
+    context.close()
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Render HTML/SVG designs via Playwright, execute DOM visual audit, and export @2x PNG / vector PDF."
+    )
+    parser.add_argument("input", type=Path, help="Path to HTML or SVG design file")
+    parser.add_argument("--size", type=str, default="1920x1080", help="Target viewport WxH (default: 1920x1080)")
+    parser.add_argument("--scale", "--dpr", dest="scale", type=float, default=2.0, help="Device scale factor for HiDPI export (default: 2.0)")
+    parser.add_argument("--brand", type=str, default=None, help="Optional brand token preset name or JSON file path")
+    parser.add_argument("--query-string", type=str, default=None, help="Optional URL query string (e.g. 'slide=1')")
+    parser.add_argument("--export", type=str, default=None, help="Export formats comma-separated: png, pdf, or png,pdf (forces export even on audit warnings/errors)")
+    parser.add_argument("--auto-export", action="store_true", help="Automatically export PNG if audit passes with 0 errors")
+    parser.add_argument(
+        "--multi-size",
+        nargs="?",
+        const="16:9,9:16,3:4",
+        default=None,
+        help="Batch render multi-size extension set (default: 16:9,9:16,3:4)",
+    )
+    parser.add_argument("--out-dir", type=Path, default=None, help="Directory for exported files (default: <input_dir>/exports)")
+    parser.add_argument("--prefix", type=str, default=None, help="Filename prefix for exports")
+    parser.add_argument("--safe-margin-pct", type=float, default=6.0, help="Short-edge safe margin percentage (default: 6.0)")
+    parser.add_argument("--full-page", action="store_true", help="Capture full scrollable page for PNG export")
+    parser.add_argument("--timeout-ms", type=int, default=15000, help="Navigation timeout in ms")
+    parser.add_argument("--report-out", type=Path, default=None, help="Optional path to save audit JSON report")
+    parser.add_argument("--strict", action="store_true", help="Exit with code 2 if any audit run has errors")
+    args = parser.parse_args()
+
+    input_path = args.input.expanduser().resolve()
+    if not input_path.exists():
+        print(json.dumps({"status": "ERROR", "message": f"Input file not found: {input_path}"}, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    brand_tokens = load_brand_tokens(args.brand)
+    out_dir = (args.out_dir.expanduser().resolve() if args.out_dir else input_path.parent / "exports")
+    prefix = args.prefix or input_path.stem
+
+    # Determine target viewports
+    targets: List[Tuple[str, int, int]] = []
+    if args.multi_size:
+        for item in [s.strip() for s in args.multi_size.split(",") if s.strip()]:
+            if item in MULTI_SIZE_PRESETS:
+                w, h = MULTI_SIZE_PRESETS[item]
+                targets.append((item, w, h))
+            else:
+                w, h = parse_size(item)
+                targets.append((item, w, h))
+    else:
+        w, h = parse_size(args.size)
+        targets.append((args.size, w, h))
+
+    # Determine export behavior
+    explicit_formats: List[str] = []
+    if args.export:
+        explicit_formats = [f.strip().lower() for f in args.export.split(",") if f.strip()]
+    elif args.auto_export or args.multi_size:
+        explicit_formats = ["png"]
+
+    runs: List[Dict[str, Any]] = []
+    with sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(headless=True)
+        except Exception:
+            browser = p.chromium.launch(channel="chromium", headless=True)
+        try:
+            for ratio_tag, w, h in targets:
+                # If --export is not explicitly set, only export when audit passes (two-step guard handled inside)
+                run_formats = explicit_formats if args.export else []
+                report = audit_and_render_single(
+                    browser=browser,
+                    input_path=input_path,
+                    width=w,
+                    height=h,
+                    scale=args.scale,
+                    safe_margin_pct=args.safe_margin_pct,
+                    brand_tokens=brand_tokens,
+                    query_string=args.query_string,
+                    export_formats=run_formats,
+                    out_dir=out_dir,
+                    file_prefix=prefix,
+                    ratio_tag=ratio_tag,
+                    full_page=args.full_page,
+                    timeout_ms=args.timeout_ms,
+                )
+                # Auto-export if requested and passed with 0 errors
+                if not args.export and explicit_formats and report["status"] == "PASS":
+                    report = audit_and_render_single(
+                        browser=browser,
+                        input_path=input_path,
+                        width=w,
+                        height=h,
+                        scale=args.scale,
+                        safe_margin_pct=args.safe_margin_pct,
+                        brand_tokens=brand_tokens,
+                        query_string=args.query_string,
+                        export_formats=explicit_formats,
+                        out_dir=out_dir,
+                        file_prefix=prefix,
+                        ratio_tag=ratio_tag,
+                        full_page=args.full_page,
+                        timeout_ms=args.timeout_ms,
+                    )
+                runs.append(report)
+        finally:
+            browser.close()
+
+    overall_errors = sum(r["summary"]["error_count"] for r in runs)
+    overall_warnings = sum(r["summary"]["warning_count"] for r in runs)
+    final_output: Dict[str, Any] = {
+        "input": str(input_path),
+        "brand_override": args.brand,
+        "overall_status": "PASS" if overall_errors == 0 else "FAIL",
+        "total_errors": overall_errors,
+        "total_warnings": overall_warnings,
+        "runs": runs,
+    }
+
+    if args.report_out:
+        args.report_out.parent.mkdir(parents=True, exist_ok=True)
+        args.report_out.write_text(json.dumps(final_output, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(json.dumps(final_output, ensure_ascii=False, indent=2))
+    if args.strict and overall_errors > 0:
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

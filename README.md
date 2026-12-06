@@ -1,0 +1,115 @@
+# AI Design Skills
+
+面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合。
+
+---
+
+## 收录 Skills
+
+| Skill | 路径 | 定位与核心能力 |
+|---|---|---|
+| **asset-driven-designer** | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | **全链路资产驱动视觉与动画设计中枢**：SQLite+FTS5 多维视觉资产库（K-Means 主色 / 3×3 九宫格安全区 / CIE Lab ΔE 色差 / 视频抽帧）、Refactoring UI 98 变量 Design Tokens、5 套 HTML5/Tailwind 静态与确定性动效母版、Playwright DOM 几何质检、SRT 口播呼吸停顿对齐与克制音效节拍表、Seedance 日式 2D 动画制片指南。 |
+
+---
+
+## `asset-driven-designer` 三轨生产架构
+
+1. **Track A · 静态视觉设计**
+   - 瑞士网格海报 (`poster_swiss_grid.html`)、全屏底图+自适应渐变遮罩毛玻璃舱 (`poster_hero_composite.html`)、12 列 Bento 看板 (`ui_bento_showcase.html`)、16:9 三版式演示文稿 (`slide_deck_master.html`)；
+   - 一键切换 `default_tech` / `editorial_minimal` / `vibrant_campaign` 三套 Design Tokens，自动执行破图、拉伸、溢出、6% 安全边距、WCAG 对比度及 6 项 *Refactoring UI* 自动化 DOM 质检，导出 `@2x` PNG、矢量 PDF 与 16:9 / 9:16 / 3:4 多尺寸套图。
+2. **Track B · 代码级确定性动效视频（MP4 / GIF）**
+   - 基于 `motion_showreel_master.html` 暴露的确定性 `window.renderAt(t)` 与单一真相源 `window.TIMELINE_SPEC`；
+   - 支持 `--srt` 口播字幕呼吸停顿自动切镜（含 60ms 视觉提前量与克制 SFX 节拍表导出）、位级确定性双渲校验、多关键帧 DOM 质检、9 格 Contact Sheet 预览先行，以及 FFmpeg 无损管道合成 MP4 / GIF。
+3. **Track C · AI 日式 2D 动画制片（Seedance）**
+   - 内置 `references/anime_2d_seedance_guide.md`：TV 动画平涂三视图模板、GPT Image 去鱼鳞纹洗图、室外设定图解放构图 / 室内 Blender MCP 锁空间、尾部 5 秒视频续接、3–5 秒角色音色锚定、Seedance 6 段式分镜提示词与 UVR5 / 音效 / MIDI+VST+Suno 后期流程。
+
+---
+
+## 快速安装与初始化
+
+### 1. 克隆并安装到全局 Skill 目录
+
+```bash
+git clone https://github.com/wppyqppt/ai-design-skills.git
+
+# 安装到 Antigravity 全局目录（也可复制到 ~/.agents/skills/ 或项目 .agents/skills/）
+mkdir -p ~/.gemini/antigravity/skills
+cp -R ai-design-skills/skills/asset-driven-designer ~/.gemini/antigravity/skills/
+```
+
+### 2. 安装 Python 依赖与 Playwright Chromium 驱动
+
+```bash
+pip install -r ~/.gemini/antigravity/skills/asset-driven-designer/requirements.txt
+python3 -m playwright install chromium
+```
+*(如需导出 MP4 / GIF 或入库 `.mp4` 视频素材，请确保本机已安装 `ffmpeg`。)*
+
+### 3. 初始化本地素材库索引
+
+```bash
+SKILL="$HOME/.gemini/antigravity/skills/asset-driven-designer"
+
+# 增量扫描内置样本库并建立 references/assets.db（SQLite + FTS5）
+python3 "$SKILL/scripts/ingest_assets.py"
+```
+
+---
+
+## 常用 CLI 速查
+
+```bash
+SKILL="$HOME/.gemini/antigravity/skills/asset-driven-designer"
+
+# 1. 多维资产检索（FTS5 + CIE Lab 色差 + 安全区 + 明暗度）
+python3 "$SKILL/scripts/query_assets.py" \
+  --query "tech hero" --type bg --ratio 16:9 \
+  --prefer-zone left-column --target-hex "#0F172A" --brightness dark
+
+# 2. 静态模板 DOM 几何质检 + @2x PNG / 矢量 PDF 导出
+python3 "$SKILL/scripts/render_and_audit.py" \
+  "$SKILL/templates/poster_hero_composite.html" \
+  --size 1920x1080 --scale 2 --export png,pdf --out-dir ./exports
+
+# 3. 运行时一键换肤 + 16:9 / 9:16 / 3:4 多尺寸延展套图
+python3 "$SKILL/scripts/render_and_audit.py" \
+  "$SKILL/templates/poster_swiss_grid.html" \
+  --brand editorial_minimal --multi-size 16:9,9:16,3:4 --scale 2 --export png --out-dir ./exports
+
+# 4. 代码动效预览（确定性校验 + 全镜头关键帧质检 + 9 格 Contact Sheet）
+python3 "$SKILL/scripts/render_motion.py" \
+  "$SKILL/templates/motion_showreel_master.html" \
+  --size 1280x720 --fps 30 --out-dir ./motion_exports
+
+# 5. 口播 SRT 节拍自动对齐 + 音效节拍表 + MP4 导出
+python3 "$SKILL/scripts/render_motion.py" \
+  "$SKILL/templates/motion_showreel_master.html" \
+  --srt ./voiceover.srt --audio ./voiceover.mp3 \
+  --size 1920x1080 --fps 30 --export mp4 --out-dir ./motion_exports
+```
+
+---
+
+## 目录结构
+
+```text
+ai-design-skills/
+├── README.md
+├── LICENSE
+├── .gitignore
+└── skills/
+    └── asset-driven-designer/
+        ├── SKILL.md
+        ├── requirements.txt
+        ├── assets/library/          # 内置示例底图、SVG 图标与插画
+        ├── brands/                  # 3 套 98 变量 Design Tokens JSON
+        ├── references/              # 源注册表、Refactoring UI 规则、风格锚点、红线、Seedance 指南
+        ├── scripts/                 # 入库、检索、静态质检导出、SRT 节拍对齐、动态视频渲染 CLI
+        └── templates/               # 5 套 HTML5 + Tailwind + CSS Variables 母版骨架
+```
+
+---
+
+## License
+
+[MIT](./LICENSE)

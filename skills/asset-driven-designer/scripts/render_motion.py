@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""
+Asset-Driven Designer — Deterministic Code Motion Renderer, Keyframe Auditor & Video Exporter.
+
+Absorbs battle-tested patterns from ConardLi/garden-skills (`motion-showreel`):
+  1. Deterministic virtual-clock stepping via `window.renderAt(t)` and `window.TIMELINE_SPEC`.
+  2. Bit-level determinism verification (`--check-determinism`) at midpoint timestamp.
+  3. Multi-keyframe DOM geometric + Refactoring UI audit across every shot peak frame.
+  4. Timestamped Contact Sheet (`contact_sheet.png`) preview generation before heavy MP4 export.
+  5. Black-frame detection & FFmpeg piped export to H.264 MP4 and/or palette-optimized GIF (+ optional audio mux).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+from PIL import Image, ImageDraw
+from playwright.sync_api import sync_playwright
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(SCRIPT_DIR))
+from render_and_audit import AUDIT_JS, load_brand_tokens, parse_size  # noqa: E402
+from sync_timeline_srt import build_timeline_spec, load_subtitles  # noqa: E402
+
+
+def build_contact_sheet(
+    frames: List[Tuple[float, str, bytes]],
+    out_path: Path,
+    cols: int = 3,
+    thumb_w: int = 480,
+) -> str:
+    if not frames:
+        return ""
+    imgs: List[Tuple[float, str, Image.Image]] = []
+    for t_val, label, png_bytes in frames:
+        im = Image.open(io.BytesIO(png_bytes)).convert("RGB")
+        ratio = im.height / max(im.width, 1)
+        thumb_h = int(round(thumb_w * ratio))
+        im = im.resize((thumb_w, thumb_h), Image.Resampling.LANCZOS)
+        imgs.append((t_val, label, im))
+
+    tw, th = imgs[0][2].size
+    rows = math.ceil(len(imgs) / cols)
+    pad = 16
+    header_h = 28
+    sheet_w = cols * tw + (cols + 1) * pad
+    sheet_h = rows * (th + header_h) + (rows + 1) * pad
+    sheet = Image.new("RGB", (sheet_w, sheet_h), (12, 16, 28))
+    draw = ImageDraw.Draw(sheet)
+
+    for idx, (t_val, label, im) in enumerate(imgs):
+        r = idx // cols
+        c = idx % cols
+        x = pad + c * (tw + pad)
+        y = pad + r * (th + header_h + pad)
+        draw.text((x + 4, y + 6), f"t={t_val:.2f}s  |  {label}", fill=(203, 213, 225))
+        sheet.paste(im, (x, y + header_h))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path)
+    return str(out_path.resolve())
+
+
+def is_black_frame(png_bytes: bytes, threshold: float = 3.5) -> Tuple[bool, float]:
+    im = Image.open(io.BytesIO(png_bytes)).convert("L")
+    arr = np.asarray(im, dtype=np.float32)
+    mean_luma = float(np.mean(arr))
+    return mean_luma < threshold, round(mean_luma, 2)
+
+
+def export_video_stream(
+    page,
+    duration: float,
+    fps: int,
+    out_dir: Path,
+    prefix: str,
+    width: int,
+    height: int,
+    export_formats: List[str],
+    audio_path: Optional[Path],
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    total_frames = max(1, int(round(duration * fps)))
+    exports: List[Dict[str, Any]] = []
+    qa_flags: List[Dict[str, Any]] = []
+
+    mp4_path = out_dir / f"{prefix}_{width}x{height}_{fps}fps.mp4"
+    gif_path = out_dir / f"{prefix}_{width}x{height}_{fps}fps.gif"
+
+    # Build FFmpeg pipeline writing MP4 from piped PNG frames
+    cmd = [
+        "ffmpeg", "-y", "-v", "error",
+        "-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-",
+    ]
+    if audio_path and audio_path.exists():
+        cmd += ["-i", str(audio_path), "-c:a", "aac", "-b:a", "192k", "-shortest"]
+    cmd += [
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "medium",
+        "-movflags", "+faststart",
+        str(mp4_path),
+    ]
+
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert proc.stdin is not None
+
+    black_frames = 0
+    for f_idx in range(total_frames):
+        t = f_idx / float(fps)
+        page.evaluate("(tVal) => window.renderAt(tVal)", t)
+        frame_bytes = page.screenshot(type="png")
+        if f_idx % max(1, fps // 2) == 0:
+            is_blk, luma = is_black_frame(frame_bytes)
+            if is_blk:
+                black_frames += 1
+                qa_flags.append({"code": "BLACK_FRAME", "t": round(t, 2), "mean_luma": luma})
+        proc.stdin.write(frame_bytes)
+
+    proc.stdin.close()
+    stderr_out = proc.stderr.read().decode("utf-8", errors="ignore") if proc.stderr else ""
+    ret = proc.wait()
+    if ret != 0:
+        raise RuntimeError(f"FFmpeg MP4 encoding failed (code {ret}): {stderr_out}")
+
+    if "mp4" in export_formats:
+        exports.append({
+            "format": "mp4",
+            "size": f"{width}x{height}",
+            "fps": fps,
+            "duration_sec": duration,
+            "frames": total_frames,
+            "path": str(mp4_path.resolve()),
+        })
+
+    if "gif" in export_formats:
+        # High-quality palettegen/paletteuse GIF from the encoded MP4
+        gif_fps = min(fps, 20)
+        gif_w = min(width, 960)
+        gif_cmd = [
+            "ffmpeg", "-y", "-v", "error",
+            "-i", str(mp4_path),
+            "-vf", f"fps={gif_fps},scale={gif_w}:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=256[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3",
+            str(gif_path),
+        ]
+        subprocess.run(gif_cmd, check=True)
+        exports.append({
+            "format": "gif",
+            "width": gif_w,
+            "fps": gif_fps,
+            "duration_sec": duration,
+            "path": str(gif_path.resolve()),
+        })
+        if "mp4" not in export_formats and mp4_path.exists():
+            mp4_path.unlink(missing_ok=True)
+
+    return exports, qa_flags
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Deterministic HTML5/SVG motion renderer, keyframe DOM auditor, Contact Sheet generator, and MP4/GIF exporter."
+    )
+    parser.add_argument("input", type=Path, help="Path to motion HTML file exposing window.renderAt(t)")
+    parser.add_argument("--size", type=str, default="1280x720", help="Video resolution WxH (default: 1280x720; use 1920x1080 for 1080p)")
+    parser.add_argument("--fps", type=int, default=None, help="Override FPS (defaults to TIMELINE_SPEC.fps or 30)")
+    parser.add_argument("--duration", type=float, default=None, help="Override duration in seconds (defaults to TIMELINE_SPEC.duration)")
+    parser.add_argument("--brand", type=str, default=None, help="Optional brands/*.json preset or path")
+    parser.add_argument("--srt", type=Path, default=None, help="Optional .srt/.vtt/.json voiceover transcript to auto-align shots, captions & SFX cues")
+    parser.add_argument("--timeline-json", type=Path, default=None, help="Optional prebuilt timeline_spec.json to inject into window.TIMELINE_SPEC")
+    parser.add_argument("--lead-ms", type=int, default=60, help="Visual anticipation ahead of SRT speech onset in ms (default: 60)")
+    parser.add_argument("--samples", type=int, default=9, help="Number of frames on the preview contact sheet (default: 9)")
+    parser.add_argument("--export", type=str, default=None, help="Optional video export formats: mp4, gif, or mp4,gif (omit for preview-first Contact Sheet + Audit only)")
+    parser.add_argument("--audio", type=Path, default=None, help="Optional audio track (mp3/wav) to mux into MP4")
+    parser.add_argument("--out-dir", type=Path, default=None, help="Output directory")
+    parser.add_argument("--prefix", type=str, default=None, help="Output filename prefix")
+    parser.add_argument("--safe-margin-pct", type=float, default=6.0, help="Short-edge safe margin pct (default: 6.0)")
+    parser.add_argument("--skip-determinism", action="store_true", help="Skip bit-level determinism double-render check")
+    args = parser.parse_args()
+
+    input_path = args.input.expanduser().resolve()
+    if not input_path.exists():
+        print(json.dumps({"status": "ERROR", "message": f"File not found: {input_path}"}, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    width, height = parse_size(args.size)
+    brand_tokens = load_brand_tokens(args.brand)
+    out_dir = (args.out_dir.expanduser().resolve() if args.out_dir else input_path.parent / "motion_exports")
+    prefix = args.prefix or input_path.stem
+    export_formats = [f.strip().lower() for f in args.export.split(",") if f.strip()] if args.export else []
+
+    external_timeline: Optional[Dict[str, Any]] = None
+    if args.timeline_json:
+        external_timeline = json.loads(args.timeline_json.expanduser().resolve().read_text(encoding="utf-8"))
+    elif args.srt:
+        cues = load_subtitles(args.srt.expanduser().resolve())
+        external_timeline = build_timeline_spec(
+            cues=cues,
+            fps=args.fps or 30,
+            lead_ms=args.lead_ms,
+        )
+
+    with sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(headless=True)
+        except Exception:
+            browser = p.chromium.launch(channel="chromium", headless=True)
+
+        context = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1.0)
+        page = context.new_page()
+
+        network_status: Dict[str, int] = {}
+        page.on("response", lambda r: network_status.__setitem__(r.url, r.status))
+        page.on("requestfailed", lambda r: network_status.__setitem__(r.url, 0))
+
+        file_url = f"{input_path.as_uri()}?manual=1"
+        page.goto(file_url, wait_until="domcontentloaded", timeout=15000)
+        try:
+            page.wait_for_load_state("networkidle", timeout=4000)
+        except Exception:
+            pass
+
+        if brand_tokens is not None:
+            page.evaluate(
+                "(tokens) => typeof window.applyBrandTokens === 'function' && window.applyBrandTokens(tokens)",
+                brand_tokens,
+            )
+        if external_timeline is not None:
+            page.evaluate(
+                """(spec) => {
+                    if (typeof window.applyTimelineSpec === 'function') {
+                        window.applyTimelineSpec(spec);
+                    } else {
+                        window.TIMELINE_SPEC = Object.assign({}, window.TIMELINE_SPEC || {}, spec);
+                    }
+                }""",
+                external_timeline,
+            )
+        page.evaluate("() => (document.fonts ? document.fonts.ready : Promise.resolve())")
+        page.evaluate(
+            "() => Promise.all(Array.from(document.images).map((img) => img.decode ? img.decode().catch(() => {}) : Promise.resolve()))"
+        )
+
+        has_render = page.evaluate("() => typeof window.renderAt === 'function'")
+        if not has_render:
+            browser.close()
+            print(json.dumps({"status": "ERROR", "message": "Page does not expose window.renderAt(t)."}, ensure_ascii=False), file=sys.stderr)
+            return 1
+
+        spec = page.evaluate("() => window.TIMELINE_SPEC || { duration: 6.0, fps: 30, shots: [] }")
+        duration = float(args.duration if args.duration is not None else spec.get("duration", 6.0))
+        fps = int(args.fps if args.fps is not None else spec.get("fps", 30))
+        shots = spec.get("shots", [])
+
+        # 1. Determinism Check (flush paint via rAF and render midpoint twice after seeking away)
+        determinism_report: Dict[str, Any] = {"checked": not args.skip_determinism, "passed": True}
+        if not args.skip_determinism:
+            mid_t = round(duration * 0.5, 3)
+            page.evaluate("(t) => new Promise(r => { window.renderAt(t); requestAnimationFrame(() => requestAnimationFrame(r)); })", mid_t)
+            b1 = page.screenshot(type="png")
+            page.evaluate("(t) => new Promise(r => { window.renderAt(t); requestAnimationFrame(() => requestAnimationFrame(r)); })", 0.1)
+            page.evaluate("(t) => new Promise(r => { window.renderAt(t); requestAnimationFrame(() => requestAnimationFrame(r)); })", mid_t)
+            b2 = page.screenshot(type="png")
+            h1 = hashlib.sha256(b1).hexdigest()
+            h2 = hashlib.sha256(b2).hexdigest()
+            arr1 = np.asarray(Image.open(io.BytesIO(b1)).convert("RGB"), dtype=np.float32)
+            arr2 = np.asarray(Image.open(io.BytesIO(b2)).convert("RGB"), dtype=np.float32)
+            mean_abs_diff = float(np.mean(np.abs(arr1 - arr2)))
+            determinism_report = {
+                "checked": True,
+                "t": mid_t,
+                "passed": (h1 == h2) or (mean_abs_diff < 0.05),
+                "exact_sha256_match": h1 == h2,
+                "mean_abs_pixel_diff": round(mean_abs_diff, 5),
+                "sha256": h1[:16],
+            }
+
+        # 2. Multi-Keyframe DOM & Refactoring UI Audit (at every shot peak_t)
+        audit_points: List[Tuple[str, float]] = []
+        if shots:
+            for sh in shots:
+                pt = float(sh.get("peak_t", (float(sh.get("start", 0)) + float(sh.get("end", duration))) / 2.0))
+                audit_points.append((f"shot_{sh.get('id', '?')}_{sh.get('name', '')}", pt))
+        else:
+            audit_points = [("early", duration * 0.2), ("mid", duration * 0.5), ("late", duration * 0.85)]
+
+        keyframe_audits: List[Dict[str, Any]] = []
+        total_errors = 0 if determinism_report["passed"] else 1
+        total_warnings = 0
+        for label, t_pt in audit_points:
+            page.evaluate("(t) => window.renderAt(t)", t_pt)
+            rep = page.evaluate(
+                AUDIT_JS,
+                {
+                    "safeMarginPct": args.safe_margin_pct,
+                    "viewportW": width,
+                    "viewportH": height,
+                    "networkStatusMap": network_status,
+                },
+            )
+            total_errors += rep["summary"]["error_count"]
+            total_warnings += rep["summary"]["warning_count"]
+            keyframe_audits.append({
+                "keyframe": label,
+                "t": round(t_pt, 2),
+                "status": rep["status"],
+                "error_count": rep["summary"]["error_count"],
+                "warning_count": rep["summary"]["warning_count"],
+                "errors": rep["errors"],
+                "warnings": rep["warnings"],
+            })
+
+        # 3. Preview Contact Sheet (always generated for Visual Director Review)
+        sample_count = max(3, args.samples)
+        sheet_frames: List[Tuple[float, str, bytes]] = []
+        black_sample_flags: List[Dict[str, Any]] = []
+        for idx in range(sample_count):
+            t_s = round((idx / max(1, sample_count - 1)) * max(0.0, duration - 0.05), 2)
+            page.evaluate("(t) => window.renderAt(t)", t_s)
+            png_b = page.screenshot(type="png")
+            blk, luma = is_black_frame(png_b)
+            if blk:
+                black_sample_flags.append({"t": t_s, "mean_luma": luma})
+            shot_lbl = next((sh.get("name", f"S{sh.get('id')}") for sh in shots if sh["start"] <= t_s <= sh["end"]), f"F{idx+1}")
+            sheet_frames.append((t_s, shot_lbl, png_b))
+
+        sheet_path = build_contact_sheet(
+            sheet_frames,
+            out_dir / f"{prefix}_contact_sheet.png",
+            cols=3,
+        )
+
+        # 4. Optional Video Export (MP4 / GIF) via FFmpeg
+        exports: List[Dict[str, Any]] = []
+        video_qa_flags: List[Dict[str, Any]] = []
+        if export_formats:
+            exports, video_qa_flags = export_video_stream(
+                page=page,
+                duration=duration,
+                fps=fps,
+                out_dir=out_dir,
+                prefix=prefix,
+                width=width,
+                height=height,
+                export_formats=export_formats,
+                audio_path=args.audio.expanduser().resolve() if args.audio else None,
+            )
+
+        context.close()
+        browser.close()
+
+    # 5. Voiceover Rhythm & Restrained SFX Cue QA + Cue Sheet Export
+    rhythm_warnings: List[Dict[str, Any]] = list(spec.get("rhythm_warnings", []))
+    sfx_cues: List[Dict[str, Any]] = list(spec.get("sfx_cues", []))
+    for i in range(1, len(sfx_cues)):
+        gap = float(sfx_cues[i]["t"]) - float(sfx_cues[i - 1]["t"])
+        if gap < 1.2:
+            rhythm_warnings.append({
+                "code": "SFX_OVER_DENSE",
+                "t": sfx_cues[i]["t"],
+                "gap_sec": round(gap, 2),
+                "message": f"SFX cues at {sfx_cues[i-1]['t']}s and {sfx_cues[i]['t']}s are only {gap:.2f}s apart; trim repetitive transition dings.",
+            })
+    total_warnings += len(rhythm_warnings)
+
+    sfx_cue_sheet_path: Optional[str] = None
+    if sfx_cues:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        cue_p = out_dir / f"{prefix}_sfx_cues.json"
+        cue_p.write_text(
+            json.dumps({"duration": duration, "fps": fps, "sfx_cues": sfx_cues, "shots": shots}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        sfx_cue_sheet_path = str(cue_p.resolve())
+
+    output = {
+        "input": str(input_path),
+        "resolution": f"{width}x{height}",
+        "fps": fps,
+        "duration_sec": duration,
+        "brand_override": args.brand,
+        "srt_source": str(args.srt.expanduser().resolve()) if args.srt else None,
+        "determinism": determinism_report,
+        "overall_status": "PASS" if (total_errors == 0 and len(black_sample_flags) == 0 and len(video_qa_flags) == 0) else "FAIL",
+        "total_errors": total_errors,
+        "total_warnings": total_warnings,
+        "contact_sheet": sheet_path,
+        "sfx_cue_sheet": sfx_cue_sheet_path,
+        "sfx_cue_count": len(sfx_cues),
+        "rhythm_warnings": rhythm_warnings,
+        "black_frame_flags": black_sample_flags + video_qa_flags,
+        "keyframe_audits": keyframe_audits,
+        "exports": exports,
+    }
+    print(json.dumps(output, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

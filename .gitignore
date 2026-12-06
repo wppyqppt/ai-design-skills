@@ -1,0 +1,26 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Machine-specific SQLite asset index (rebuilt via scripts/ingest_assets.py)
+**/references/assets.db
+**/references/assets.db-shm
+**/references/assets.db-wal
+
+# Generated exports & temporary outputs
+**/exports/
+**/motion_exports/
+*.mp4
+*.mov
+*.webm
+*.pdf
+!docs/**/*.pdf
