@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if command -v ads-mcp >/dev/null 2>&1; then
+  exec ads-mcp "$@"
+fi
+
+# Fallback to python3 module if ads-mcp is not on default PATH
+exec python3 -m design_core.mcp_server "$@"

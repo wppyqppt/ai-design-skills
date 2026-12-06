@@ -39,4 +39,4 @@ where = ["packages"]
 include = ["design_core*"]
 
 [tool.setuptools.package-data]
-"design_core" = ["js/*.js"]
+"design_core" = ["js/*.js", "ui/*.html"]

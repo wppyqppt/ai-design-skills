@@ -10,6 +10,11 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+dist/
+build/
+
+# Node (MCP App build deps)
+mcp_app/node_modules/
 
 # Machine-specific SQLite asset index (rebuilt via scripts/ingest_assets.py)
 **/references/assets.db

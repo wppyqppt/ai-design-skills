@@ -12,7 +12,14 @@ Exposes 5 structured design & motion tools to any MCP-compatible coding agent
 
 from __future__ import annotations
 
+import base64
 import json
+import mimetypes
+import os
+import re
+import tempfile
+import time
+from pathlib import Path
 from typing import Optional
 
 try:
@@ -20,9 +27,27 @@ try:
 except ModuleNotFoundError:  # pragma: no cover - compatibility with mcp 1.x
     from mcp.server.fastmcp import FastMCP as MCPServer  # type: ignore[assignment]
 
+from mcp.types import CallToolResult, TextContent
+
 from . import api
+from .paths import REPO_ROOT, SKILL_ROOT, TEMPLATES_DIR
 from .registry import load_template_manifest
-from .tokens import list_brands
+from .tokens import list_brands, load_brand_tokens
+
+STUDIO_APP_URI = "ui://ai-design-skills/studio.html"
+STUDIO_APP_HTML_PATH = Path(__file__).resolve().parent / "ui" / "studio_app.html"
+
+STUDIO_PANE_META = {
+    "ui": {"resourceUri": STUDIO_APP_URI},
+    "com.google.antigravity/ui": {
+        "entrypoints": [
+            {"type": "aux_pane", "title": "Design Studio"},
+            {"type": "global", "title": "Design Studio"},
+        ]
+    },
+}
+
+APP_ONLY_META = {"ui": {"visibility": ["app"]}}
 
 mcp = MCPServer("ai-design-skills")
 
@@ -239,6 +264,228 @@ def sync_srt_timeline(
         min_sfx_gap=min_sfx_gap,
     )
     return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+# ---------------------------------------------------------------------------
+# Antigravity / SEP-1865 MCP App — Interactive Design Studio Side Pane
+# ---------------------------------------------------------------------------
+def _inline_local_assets_for_csp(html: str, base_dir: Path) -> str:
+    """Convert relative ../assets/... image URIs to inline data: URIs for strict MCP App CSP."""
+
+    def _repl(match: re.Match) -> str:
+        prefix, rel_path, suffix = match.group(1), match.group(2), match.group(3)
+        if rel_path.startswith(("data:", "http://", "https://", "#")):
+            return match.group(0)
+        resolved = (base_dir / rel_path).resolve()
+        if not resolved.exists() or not resolved.is_file():
+            return match.group(0)
+        if resolved.stat().st_size > 2_500_000:
+            return match.group(0)
+        mime = mimetypes.guess_type(str(resolved))[0] or "application/octet-stream"
+        b64 = base64.b64encode(resolved.read_bytes()).decode("ascii")
+        return f"{prefix}data:{mime};base64,{b64}{suffix}"
+
+    html = re.sub(r"""(src=["'])(\.\./assets/[^"']+)(["'])""", _repl, html)
+    html = re.sub(r"""(url\(["']?)(\.\./assets/[^"')]+)(["']?\))""", _repl, html)
+    return html
+
+
+@mcp.resource(
+    STUDIO_APP_URI,
+    name="Design Studio App",
+    mime_type="text/html;profile=mcp-app",
+    meta={"ui": {"prefersBorder": False}},
+)
+def studio_app_html() -> str:
+    """Self-contained single-file MCP App UI for the interactive Design Studio."""
+    override = os.environ.get("ADS_APP_HTML")
+    target = Path(override).expanduser() if override else STUDIO_APP_HTML_PATH
+    if not target.exists():
+        return "<!DOCTYPE html><html><body><p>Studio MCP App bundle not built yet. Run `npm --prefix mcp_app run build`.</p></body></html>"
+    return target.read_text(encoding="utf-8")
+
+
+@mcp.tool(name="open_design_studio", title="Design Studio", meta=STUDIO_PANE_META)
+def open_design_studio(
+    template: Optional[str] = None,
+    brand: Optional[str] = None,
+    slide: int = 1,
+) -> CallToolResult:
+    """
+    Open the interactive Asset-Driven Designer Visual Studio inside Antigravity's side pane
+    or sidebar. Supports live template switching, dynamic [data-slot] editing, 6% safe guides,
+    WCAG brand synthesis, Playwright pixel audit + Auto-Fix, and PNG/PDF/PPTX export.
+    """
+    manifest = load_template_manifest()
+    templates = [
+        {
+            "id": t.get("id", ""),
+            "file": t.get("file", ""),
+            "title": t.get("title", t.get("file", "")),
+            "width": int(t.get("width", 1920)),
+            "height": int(t.get("height", 1080)),
+            "ratio": t.get("ratio", "16:9"),
+            "slides": t.get("slides"),
+        }
+        for t in manifest.get("templates", [])
+    ]
+    brands = [{"id": b["id"], "name": b["name"], "mode": b["mode"]} for b in list_brands()]
+    selected_tpl = template or (templates[0]["file"] if templates else "poster_hero_composite.html")
+    if not selected_tpl.endswith(".html"):
+        selected_tpl = f"{selected_tpl}.html"
+    selected_brand = brand or "default_tech"
+
+    payload = {
+        "template": selected_tpl,
+        "brand": selected_brand,
+        "slide": max(1, int(slide or 1)),
+        "templates": templates,
+        "brands": brands,
+    }
+    summary_text = (
+        f"Opened interactive Design Studio ({selected_tpl}, brand={selected_brand}, "
+        f"{len(templates)} templates & {len(brands)} brands available)."
+    )
+    return CallToolResult(
+        content=[TextContent(type="text", text=summary_text)],
+        structured_content=payload,
+    )
+
+
+@mcp.tool(meta=APP_ONLY_META)
+def app_load_template(
+    template: str = "poster_hero_composite.html",
+    brand: str = "default_tech",
+    slide: int = 1,
+) -> str:
+    """App-only: load a template HTML with CSP-safe inline data: URIs and brand tokens."""
+    fname = template if template.endswith(".html") else f"{template}.html"
+    tpl_path = (TEMPLATES_DIR / Path(fname).name).resolve()
+    if not tpl_path.exists():
+        return json.dumps({"error": f"Template not found: {fname}"}, ensure_ascii=False)
+
+    raw_html = tpl_path.read_text(encoding="utf-8")
+    inlined = _inline_local_assets_for_csp(raw_html, tpl_path.parent)
+    if slide and ".slide-page" in inlined:
+        slide_script = (
+            f"<script>window.addEventListener('DOMContentLoaded',()=>{{const s=document.querySelectorAll('.slide-page[data-slide]');"
+            f"if(s.length){{document.body.classList.add('single-slide-mode');s.forEach(el=>el.classList.toggle('is-active',el.getAttribute('data-slide')==='{int(slide)}'));}}}});</script>"
+        )
+        inlined = inlined.replace("</body>", f"{slide_script}</body>")
+
+    manifest = load_template_manifest()
+    meta = next((t for t in manifest.get("templates", []) if t.get("file") == tpl_path.name), {})
+    tokens = load_brand_tokens(brand)
+    return json.dumps(
+        {
+            "template": tpl_path.name,
+            "width": int(meta.get("width", 1920)),
+            "height": int(meta.get("height", 1080)),
+            "brand_tokens": tokens,
+            "html": inlined,
+        },
+        ensure_ascii=False,
+    )
+
+
+@mcp.tool(meta=APP_ONLY_META)
+def app_run_audit(
+    html: str,
+    width: int = 1920,
+    height: int = 1080,
+    auto_fix: bool = False,
+) -> str:
+    """App-only: execute in-process BrowserPool DOM + pixel audit and optional Auto-Fix."""
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".html", encoding="utf-8", delete=False) as tf:
+        tf.write(html)
+        tmp_html = Path(tf.name)
+    tmp_healed: Optional[Path] = Path(tempfile.mkstemp(suffix="_healed.html")[1]) if auto_fix else None
+    try:
+        rep = api.render_and_audit_static(
+            html_path=str(tmp_html),
+            size=f"{int(width)}x{int(height)}",
+            scale=1.0,
+            auto_fix=auto_fix,
+            max_fix_rounds=4,
+            fixed_html_out=str(tmp_healed) if tmp_healed else None,
+        )
+        run0 = rep.get("runs", [{}])[0]
+        out = {
+            "overall_status": rep["overall_status"],
+            "total_errors": rep["total_errors"],
+            "total_warnings": rep["total_warnings"],
+            "errors": run0.get("errors", []),
+            "warnings": run0.get("warnings", []),
+            "auto_fix": run0.get("auto_fix"),
+        }
+        if tmp_healed and tmp_healed.exists():
+            out["healed_html"] = tmp_healed.read_text(encoding="utf-8")
+        return json.dumps(out, ensure_ascii=False)
+    finally:
+        tmp_html.unlink(missing_ok=True)
+        if tmp_healed:
+            tmp_healed.unlink(missing_ok=True)
+
+
+@mcp.tool(meta=APP_ONLY_META)
+def app_synthesize_brand(
+    name: str = "custom_brand",
+    hex_color: str = "#0D9488",
+    mode: str = "dark",
+) -> str:
+    """App-only: synthesize 96-var WCAG AA Brand Design Tokens from an anchor hex color."""
+    with tempfile.TemporaryDirectory(prefix="ads_app_brand_") as tmp:
+        res = api.generate_brand_tokens(
+            name=name,
+            hex_color=hex_color,
+            mode=mode,
+            out_dir=tmp,
+            no_preview=True,
+        )
+        res["tokens"] = json.loads(Path(res["json_path"]).read_text(encoding="utf-8"))
+        return json.dumps(res, ensure_ascii=False)
+
+
+@mcp.tool(meta=APP_ONLY_META)
+def app_export_artifact(
+    html: str,
+    template: str = "design.html",
+    width: int = 1920,
+    height: int = 1080,
+    format: str = "png",
+) -> str:
+    """App-only: export PNG, vector PDF, or natively editable PPTX to workspace exports dir."""
+    exports_dir = REPO_ROOT / "web_studio" / "exports"
+    exports_dir.mkdir(parents=True, exist_ok=True)
+    stem = f"mcp_{Path(template).stem}_{int(time.time())}"
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".html", encoding="utf-8", delete=False) as tf:
+        tf.write(html)
+        tmp_html = Path(tf.name)
+    try:
+        fmt = format.lower().strip()
+        if fmt == "pptx":
+            out_pptx = exports_dir / f"{stem}.pptx"
+            res = api.export_editable_pptx(
+                html_path=str(tmp_html),
+                out_path=str(out_pptx),
+                size=f"{int(width)}x{int(height)}",
+            )
+            p = Path(res["pptx_path"])
+            return json.dumps({"status": "PASS", "format": "pptx", "filename": p.name, "path": str(p), "uri": p.as_uri()}, ensure_ascii=False)
+        rep = api.render_and_audit_static(
+            html_path=str(tmp_html),
+            size=f"{int(width)}x{int(height)}",
+            scale=2.0,
+            export_formats=fmt if fmt in ("png", "pdf") else "png",
+            out_dir=str(exports_dir),
+        )
+        exps = rep.get("runs", [{}])[0].get("exports", [])
+        if not exps:
+            return json.dumps({"error": "No export artifact generated"}, ensure_ascii=False)
+        p = Path(exps[0]["path"])
+        return json.dumps({"status": "PASS", "format": fmt, "filename": p.name, "path": str(p), "uri": p.as_uri()}, ensure_ascii=False)
+    finally:
+        tmp_html.unlink(missing_ok=True)
 
 
 def main() -> int:

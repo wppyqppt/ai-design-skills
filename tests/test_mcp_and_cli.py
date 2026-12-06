@@ -25,6 +25,11 @@ EXPECTED_TOOLS = {
     "export_editable_pptx",
     "render_motion_preview",
     "sync_srt_timeline",
+    "open_design_studio",
+    "app_load_template",
+    "app_run_audit",
+    "app_synthesize_brand",
+    "app_export_artifact",
 }
 
 
@@ -203,6 +208,28 @@ body { width: 1280px; height: 720px; background: #070B14; font-family: sans-seri
         uris = {str(r.uri) for r in resources}
         self.assertIn("design://templates", uris)
         self.assertIn("design://brands", uris)
+        self.assertIn("ui://ai-design-skills/studio.html", uris)
+
+    def test_mcp_app_ui_resource_and_entrypoint(self) -> None:
+        resources = asyncio.run(mcp.list_resources())
+        ui_res = next(r for r in resources if str(r.uri) == "ui://ai-design-skills/studio.html")
+        mime = getattr(ui_res, "mime_type", None) or getattr(ui_res, "mimeType", None)
+        self.assertEqual(mime, "text/html;profile=mcp-app")
+
+        # Entrypoint launch must work with empty {} arguments
+        raw = asyncio.run(mcp.call_tool("open_design_studio", {}))
+        sc = getattr(raw, "structured_content", None) or getattr(raw, "structuredContent", None)
+        self.assertIsInstance(sc, dict)
+        self.assertGreaterEqual(len(sc["templates"]), 10)
+        self.assertGreaterEqual(len(sc["brands"]), 3)
+
+        # App-only template loader returns CSP-safe HTML with inlined assets
+        loaded_raw = asyncio.run(
+            mcp.call_tool("app_load_template", {"template": "poster_hero_composite.html", "brand": "default_tech"})
+        )
+        loaded = _extract_json(loaded_raw)
+        self.assertIn("<html", loaded["html"].lower())
+        self.assertIn("data:image/", loaded["html"])
 
     def test_plugin_audit_rule_end_to_end(self) -> None:
         from design_core import api, plugins
