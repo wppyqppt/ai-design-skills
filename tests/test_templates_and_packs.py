@@ -131,11 +131,12 @@ class TestTemplatesAndPacks(unittest.TestCase):
         self.assertFalse(bad_check["valid"])
         self.assertTrue(any("CDN" in e for e in bad_check["errors"]))
 
-        # Pull single template mocked into isolated cache dir and confirm subsequent search marks it `cached`
+        # Pull real pack template bytes mocked with strict SHA256 verification enabled
+        real_saas_bytes = (REPO_ROOT / "packs" / "pack-saas" / "saas_feature_matrix.html").read_bytes()
         with tempfile.TemporaryDirectory(prefix="ads_pull_") as tmp:
             cache_dir = Path(tmp)
-            with mock.patch("design_core.packs.requests.get", return_value=_FakeResp(valid_html)):
-                pulled = packs.pull_template_or_pack("saas_feature_matrix", cache_dir=cache_dir)
+            with mock.patch("design_core.packs.requests.get", return_value=_FakeResp(real_saas_bytes)):
+                pulled = packs.pull_template_or_pack("saas_feature_matrix", cache_dir=cache_dir, verify_sha256=True)
             self.assertEqual(pulled["status"], "PASS")
             self.assertEqual(pulled["pulled_count"], 1)
             self.assertTrue((cache_dir / "saas_feature_matrix.html").exists())

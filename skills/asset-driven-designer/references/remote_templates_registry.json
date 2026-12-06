@@ -14,18 +14,38 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9"],
+      "supported_ratios": [
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "none",
-      "slots": ["eyebrow", "headline", "subheadline", "matrix-table", "cta"],
-      "style_anchors": ["linear-precision", "swiss-editorial"],
-      "tags": ["saas", "matrix", "comparison", "feature", "table", "竞品对比", "功能矩阵", "版本对比"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-saas/saas_feature_matrix.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-saas/thumbs/saas_feature_matrix.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "subheadline",
+        "matrix-table",
+        "cta"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "swiss-editorial"
+      ],
+      "tags": [
+        "saas",
+        "matrix",
+        "comparison",
+        "feature",
+        "table",
+        "竞品对比",
+        "功能矩阵",
+        "版本对比"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-saas/saas_feature_matrix.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-saas/thumbs/saas_feature_matrix.png",
+      "sha256": "856268b67425690063a81fdaa04acb53e5f742ad1257ac8c8a67df9acdc7b1ce"
     },
     {
       "id": "saas_customer_case_study",
@@ -38,18 +58,40 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9"],
+      "supported_ratios": [
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "none",
-      "slots": ["eyebrow", "headline", "quote", "customer-name", "kpi-1", "kpi-2", "kpi-3"],
-      "style_anchors": ["linear-precision", "apple-keynote"],
-      "tags": ["saas", "case study", "testimonial", "customer", "b2b", "客户案例", "成功故事", "客户证言"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-saas/saas_customer_case_study.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-saas/thumbs/saas_customer_case_study.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "quote",
+        "customer-name",
+        "kpi-1",
+        "kpi-2",
+        "kpi-3"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "apple-keynote"
+      ],
+      "tags": [
+        "saas",
+        "case study",
+        "testimonial",
+        "customer",
+        "b2b",
+        "客户案例",
+        "成功故事",
+        "客户证言"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-saas/saas_customer_case_study.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-saas/thumbs/saas_customer_case_study.png",
+      "sha256": "6aeda43f0963089ffec0dd263c32f335775945c052f736bf9426e9ab7f9ec2a9"
     },
     {
       "id": "saas_integration_ecosystem",
@@ -62,18 +104,36 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9"],
+      "supported_ratios": [
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "multi_media",
-      "slots": ["eyebrow", "headline", "hub-label", "connectors-grid"],
-      "style_anchors": ["linear-precision"],
-      "tags": ["saas", "integration", "ecosystem", "connectors", "mcp", "api", "生态集成", "插件矩阵"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-saas/saas_integration_ecosystem.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-saas/thumbs/saas_integration_ecosystem.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "hub-label",
+        "connectors-grid"
+      ],
+      "style_anchors": [
+        "linear-precision"
+      ],
+      "tags": [
+        "saas",
+        "integration",
+        "ecosystem",
+        "connectors",
+        "mcp",
+        "api",
+        "生态集成",
+        "插件矩阵"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-saas/saas_integration_ecosystem.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-saas/thumbs/saas_integration_ecosystem.png",
+      "sha256": "6be332b9a45616192de5e8150dbfa660a961a3b1f907318deafc2b228a927351"
     },
     {
       "id": "saas_security_compliance_card",
@@ -86,18 +146,36 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9"],
+      "supported_ratios": [
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "none",
-      "slots": ["eyebrow", "headline", "badges", "security-pillars"],
-      "style_anchors": ["linear-precision", "dieter-rams-braun"],
-      "tags": ["security", "compliance", "soc2", "enterprise", "trust", "安全合规", "企业信任"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-saas/saas_security_compliance_card.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-saas/thumbs/saas_security_compliance_card.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "badges",
+        "security-pillars"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "dieter-rams-braun"
+      ],
+      "tags": [
+        "security",
+        "compliance",
+        "soc2",
+        "enterprise",
+        "trust",
+        "安全合规",
+        "企业信任"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-saas/saas_security_compliance_card.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-saas/thumbs/saas_security_compliance_card.png",
+      "sha256": "95d75a9443b60113a295069f28ce155eab4535def9b7d6ba56ae938fa9dcfb21"
     },
     {
       "id": "ecom_flash_sale_poster",
@@ -110,18 +188,39 @@
       "default_width": 1080,
       "default_height": 1920,
       "ratio_label": "9:16",
-      "supported_ratios": ["9:16", "3:4"],
+      "supported_ratios": [
+        "9:16",
+        "3:4"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": true,
       "is_motion": false,
       "media_requirement": "single_hero",
-      "slots": ["eyebrow", "headline", "discount", "hero-image", "cta"],
-      "style_anchors": ["kinetic-campaign"],
-      "tags": ["ecommerce", "sale", "campaign", "promo", "discount", "大促", "限时折扣", "电商海报", "活动推广"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-ecommerce/ecom_flash_sale_poster.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-ecommerce/thumbs/ecom_flash_sale_poster.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "discount",
+        "hero-image",
+        "cta"
+      ],
+      "style_anchors": [
+        "kinetic-campaign"
+      ],
+      "tags": [
+        "ecommerce",
+        "sale",
+        "campaign",
+        "promo",
+        "discount",
+        "大促",
+        "限时折扣",
+        "电商海报",
+        "活动推广"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-ecommerce/ecom_flash_sale_poster.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-ecommerce/thumbs/ecom_flash_sale_poster.png",
+      "sha256": "209484aa1cea838568b512786d4af731d6cba531c1f115ed6062a099e4bdf95b"
     },
     {
       "id": "ecom_hardware_spec_sheet",
@@ -134,18 +233,37 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9"],
+      "supported_ratios": [
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "single_hero",
-      "slots": ["eyebrow", "headline", "hero-image", "specs-table"],
-      "style_anchors": ["dieter-rams-braun", "apple-keynote"],
-      "tags": ["hardware", "specs", "industrial", "product", "braun", "参数表", "硬件规格", "工业设计"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-ecommerce/ecom_hardware_spec_sheet.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-ecommerce/thumbs/ecom_hardware_spec_sheet.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "hero-image",
+        "specs-table"
+      ],
+      "style_anchors": [
+        "dieter-rams-braun",
+        "apple-keynote"
+      ],
+      "tags": [
+        "hardware",
+        "specs",
+        "industrial",
+        "product",
+        "braun",
+        "参数表",
+        "硬件规格",
+        "工业设计"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-ecommerce/ecom_hardware_spec_sheet.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-ecommerce/thumbs/ecom_hardware_spec_sheet.png",
+      "sha256": "7bbad05ce10958fcdbcba289b2e1324f0ad3bdf9804cb607a77600c1e3eea361"
     },
     {
       "id": "ecom_lookbook_grid",
@@ -158,18 +276,40 @@
       "default_width": 1200,
       "default_height": 1600,
       "ratio_label": "3:4",
-      "supported_ratios": ["3:4", "4:5"],
+      "supported_ratios": [
+        "3:4",
+        "4:5"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "multi_media",
-      "slots": ["eyebrow", "headline", "photo-primary", "photo-detail", "story"],
-      "style_anchors": ["muji-aesop-quiet", "swiss-editorial"],
-      "tags": ["lookbook", "editorial", "brand", "lifestyle", "aesop", "muji", "画册", "品牌故事", "静奢风"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-ecommerce/ecom_lookbook_grid.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-ecommerce/thumbs/ecom_lookbook_grid.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "photo-primary",
+        "photo-detail",
+        "story"
+      ],
+      "style_anchors": [
+        "muji-aesop-quiet",
+        "swiss-editorial"
+      ],
+      "tags": [
+        "lookbook",
+        "editorial",
+        "brand",
+        "lifestyle",
+        "aesop",
+        "muji",
+        "画册",
+        "品牌故事",
+        "静奢风"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-ecommerce/ecom_lookbook_grid.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-ecommerce/thumbs/ecom_lookbook_grid.png",
+      "sha256": "7f33dafbcabcb29d221bf09c55a48554332ba753c388e9f8cb0ed8acfe401ffc"
     },
     {
       "id": "ecom_buyer_review_card",
@@ -182,18 +322,38 @@
       "default_width": 1200,
       "default_height": 1200,
       "ratio_label": "1:1",
-      "supported_ratios": ["1:1", "3:4"],
+      "supported_ratios": [
+        "1:1",
+        "3:4"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "single_hero",
-      "slots": ["eyebrow", "rating", "review-quote", "buyer-name", "hero-image"],
-      "style_anchors": ["muji-aesop-quiet", "swiss-editorial"],
-      "tags": ["review", "social proof", "ecommerce", "testimonial", "口碑晒单", "好评卡", "买家评价"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-ecommerce/ecom_buyer_review_card.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-ecommerce/thumbs/ecom_buyer_review_card.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "rating",
+        "review-quote",
+        "buyer-name",
+        "hero-image"
+      ],
+      "style_anchors": [
+        "muji-aesop-quiet",
+        "swiss-editorial"
+      ],
+      "tags": [
+        "review",
+        "social proof",
+        "ecommerce",
+        "testimonial",
+        "口碑晒单",
+        "好评卡",
+        "买家评价"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-ecommerce/ecom_buyer_review_card.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-ecommerce/thumbs/ecom_buyer_review_card.png",
+      "sha256": "d37ad3a3f2f0c9b626f76c7434841b846a6233356733542d48559a351e877832"
     },
     {
       "id": "academic_paper_abstract_card",
@@ -206,18 +366,39 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9"],
+      "supported_ratios": [
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "none",
-      "slots": ["venue", "headline", "authors", "contributions", "benchmark-table"],
-      "style_anchors": ["swiss-editorial", "linear-precision"],
-      "tags": ["paper", "arxiv", "neurips", "icml", "cvpr", "academic", "research", "论文速览", "学术卡片"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-academic/academic_paper_abstract_card.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-academic/thumbs/academic_paper_abstract_card.png",
-      "sha256": null
+      "slots": [
+        "venue",
+        "headline",
+        "authors",
+        "contributions",
+        "benchmark-table"
+      ],
+      "style_anchors": [
+        "swiss-editorial",
+        "linear-precision"
+      ],
+      "tags": [
+        "paper",
+        "arxiv",
+        "neurips",
+        "icml",
+        "cvpr",
+        "academic",
+        "research",
+        "论文速览",
+        "学术卡片"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-academic/academic_paper_abstract_card.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-academic/thumbs/academic_paper_abstract_card.png",
+      "sha256": "040db4abbe7b27e2bb7089dc8e65ef8dfea5cb41a0dbb9e287c6ea183d74cfcc"
     },
     {
       "id": "academic_conference_poster",
@@ -230,18 +411,38 @@
       "default_width": 1200,
       "default_height": 1600,
       "ratio_label": "3:4",
-      "supported_ratios": ["3:4", "16:9"],
+      "supported_ratios": [
+        "3:4",
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "none",
-      "slots": ["eyebrow", "headline", "authors", "motivation", "method", "experiments"],
-      "style_anchors": ["swiss-editorial"],
-      "tags": ["academic", "conference", "poster", "science", "学术海报", "科研墙报", "会议海报"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-academic/academic_conference_poster.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-academic/thumbs/academic_conference_poster.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "authors",
+        "motivation",
+        "method",
+        "experiments"
+      ],
+      "style_anchors": [
+        "swiss-editorial"
+      ],
+      "tags": [
+        "academic",
+        "conference",
+        "poster",
+        "science",
+        "学术海报",
+        "科研墙报",
+        "会议海报"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-academic/academic_conference_poster.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-academic/thumbs/academic_conference_poster.png",
+      "sha256": "7cc2b23edd9b3a5fedf3c69eaa8c43a63073e6ec1f86b27f0daeaa1c77e60bf9"
     },
     {
       "id": "academic_ablation_benchmark",
@@ -254,18 +455,37 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9"],
+      "supported_ratios": [
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "none",
-      "slots": ["eyebrow", "headline", "benchmark-bars", "ablation-table"],
-      "style_anchors": ["linear-precision", "dieter-rams-braun"],
-      "tags": ["benchmark", "ablation", "llm", "eval", "sota", "模型评测", "消融实验", "跑分对比"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-academic/academic_ablation_benchmark.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-academic/thumbs/academic_ablation_benchmark.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "benchmark-bars",
+        "ablation-table"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "dieter-rams-braun"
+      ],
+      "tags": [
+        "benchmark",
+        "ablation",
+        "llm",
+        "eval",
+        "sota",
+        "模型评测",
+        "消融实验",
+        "跑分对比"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-academic/academic_ablation_benchmark.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-academic/thumbs/academic_ablation_benchmark.png",
+      "sha256": "8faf3a5f080f72bed63e2da64027c760e32d0905a2025abf899613a4a2b6e6a9"
     },
     {
       "id": "academic_seminar_flyer",
@@ -278,18 +498,39 @@
       "default_width": 1200,
       "default_height": 1600,
       "ratio_label": "3:4",
-      "supported_ratios": ["3:4"],
+      "supported_ratios": [
+        "3:4"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "none",
-      "slots": ["eyebrow", "headline", "speaker", "abstract", "time", "venue"],
-      "style_anchors": ["swiss-editorial", "muji-aesop-quiet"],
-      "tags": ["seminar", "talk", "lecture", "university", "lab", "学术讲座", "研讨会", "报告预告"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-academic/academic_seminar_flyer.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-academic/thumbs/academic_seminar_flyer.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "speaker",
+        "abstract",
+        "time",
+        "venue"
+      ],
+      "style_anchors": [
+        "swiss-editorial",
+        "muji-aesop-quiet"
+      ],
+      "tags": [
+        "seminar",
+        "talk",
+        "lecture",
+        "university",
+        "lab",
+        "学术讲座",
+        "研讨会",
+        "报告预告"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-academic/academic_seminar_flyer.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-academic/thumbs/academic_seminar_flyer.png",
+      "sha256": "3a0ab87482c1ded945a1e454dc4323345af44b2786afb21da29640cf35ff6ea2"
     },
     {
       "id": "social_cn_wechat_header",
@@ -302,18 +543,37 @@
       "default_width": 1800,
       "default_height": 766,
       "ratio_label": "21:9",
-      "supported_ratios": ["21:9", "16:9"],
+      "supported_ratios": [
+        "21:9",
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": true,
       "is_motion": false,
       "media_requirement": "single_hero",
-      "slots": ["eyebrow", "headline", "subheadline", "hero-image"],
-      "style_anchors": ["swiss-editorial", "linear-precision"],
-      "tags": ["wechat", "article", "cover", "banner", "公众号", "微信首图", "推文封面"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-social-cn/social_cn_wechat_header.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-social-cn/thumbs/social_cn_wechat_header.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "subheadline",
+        "hero-image"
+      ],
+      "style_anchors": [
+        "swiss-editorial",
+        "linear-precision"
+      ],
+      "tags": [
+        "wechat",
+        "article",
+        "cover",
+        "banner",
+        "公众号",
+        "微信首图",
+        "推文封面"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-social-cn/social_cn_wechat_header.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-social-cn/thumbs/social_cn_wechat_header.png",
+      "sha256": "e13def2cc3f608f2079d9be3e17058519ea088e9a07084f4559609595bf7a3c3"
     },
     {
       "id": "social_cn_bilibili_cover",
@@ -326,18 +586,36 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9"],
+      "supported_ratios": [
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": true,
       "is_motion": false,
       "media_requirement": "single_hero",
-      "slots": ["eyebrow", "headline", "badge", "hero-image"],
-      "style_anchors": ["kinetic-campaign", "apple-keynote"],
-      "tags": ["bilibili", "youtube", "thumbnail", "video cover", "B站封面", "视频封面", "高点击"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-social-cn/social_cn_bilibili_cover.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-social-cn/thumbs/social_cn_bilibili_cover.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "badge",
+        "hero-image"
+      ],
+      "style_anchors": [
+        "kinetic-campaign",
+        "apple-keynote"
+      ],
+      "tags": [
+        "bilibili",
+        "youtube",
+        "thumbnail",
+        "video cover",
+        "B站封面",
+        "视频封面",
+        "高点击"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-social-cn/social_cn_bilibili_cover.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-social-cn/thumbs/social_cn_bilibili_cover.png",
+      "sha256": "f5acb0d7211f1c16b95972417995db83f2e7898efd187a2db68cbf11bf815f30"
     },
     {
       "id": "social_cn_xhs_magazine_cover",
@@ -350,18 +628,38 @@
       "default_width": 1200,
       "default_height": 1600,
       "ratio_label": "3:4",
-      "supported_ratios": ["3:4", "4:5"],
+      "supported_ratios": [
+        "3:4",
+        "4:5"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "none",
-      "slots": ["eyebrow", "headline", "subheadline", "highlights", "author"],
-      "style_anchors": ["swiss-editorial", "muji-aesop-quiet"],
-      "tags": ["xiaohongshu", "xhs", "magazine", "cover", "小红书封面", "大字报", "爆款首图"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-social-cn/social_cn_xhs_magazine_cover.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-social-cn/thumbs/social_cn_xhs_magazine_cover.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "subheadline",
+        "highlights",
+        "author"
+      ],
+      "style_anchors": [
+        "swiss-editorial",
+        "muji-aesop-quiet"
+      ],
+      "tags": [
+        "xiaohongshu",
+        "xhs",
+        "magazine",
+        "cover",
+        "小红书封面",
+        "大字报",
+        "爆款首图"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-social-cn/social_cn_xhs_magazine_cover.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-social-cn/thumbs/social_cn_xhs_magazine_cover.png",
+      "sha256": "e839513e1ad05b15d3e48ad5bfec571452007da775ae8b60ac5b64c950cb1dc9"
     },
     {
       "id": "social_cn_podcast_episode",
@@ -374,18 +672,37 @@
       "default_width": 1200,
       "default_height": 1200,
       "ratio_label": "1:1",
-      "supported_ratios": ["1:1"],
+      "supported_ratios": [
+        "1:1"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": false,
       "media_requirement": "none",
-      "slots": ["show-name", "episode-num", "headline", "guest", "duration"],
-      "style_anchors": ["dieter-rams-braun", "swiss-editorial"],
-      "tags": ["podcast", "xiaoyuzhou", "audio", "cover", "播客封面", "小宇宙", "对谈"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-social-cn/social_cn_podcast_episode.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-social-cn/thumbs/social_cn_podcast_episode.png",
-      "sha256": null
+      "slots": [
+        "show-name",
+        "episode-num",
+        "headline",
+        "guest",
+        "duration"
+      ],
+      "style_anchors": [
+        "dieter-rams-braun",
+        "swiss-editorial"
+      ],
+      "tags": [
+        "podcast",
+        "xiaoyuzhou",
+        "audio",
+        "cover",
+        "播客封面",
+        "小宇宙",
+        "对谈"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-social-cn/social_cn_podcast_episode.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-social-cn/thumbs/social_cn_podcast_episode.png",
+      "sha256": "f7c4a59073c776311bdbc96a559dafe76b7be8b21ae39a97aaee33139dda3409"
     },
     {
       "id": "motion_logo_sting",
@@ -398,18 +715,36 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9", "1:1"],
+      "supported_ratios": [
+        "16:9",
+        "1:1"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": true,
       "media_requirement": "none",
-      "slots": ["brand-name", "tagline", "logo-svg"],
-      "style_anchors": ["apple-keynote", "linear-precision"],
-      "tags": ["motion", "logo", "intro", "sting", "mp4", "片头动效", "Logo演绎"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-motion/motion_logo_sting.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-motion/thumbs/motion_logo_sting.png",
-      "sha256": null
+      "slots": [
+        "brand-name",
+        "tagline",
+        "logo-svg"
+      ],
+      "style_anchors": [
+        "apple-keynote",
+        "linear-precision"
+      ],
+      "tags": [
+        "motion",
+        "logo",
+        "intro",
+        "sting",
+        "mp4",
+        "片头动效",
+        "Logo演绎"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-motion/motion_logo_sting.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-motion/thumbs/motion_logo_sting.png",
+      "sha256": "d4f611710f024a9d5e2385d4439ae390579cc6ac4a3d95a877d50b97ee885a1c"
     },
     {
       "id": "motion_kpi_counter_reel",
@@ -422,18 +757,39 @@
       "default_width": 1080,
       "default_height": 1920,
       "ratio_label": "9:16",
-      "supported_ratios": ["9:16", "16:9"],
+      "supported_ratios": [
+        "9:16",
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": true,
       "media_requirement": "none",
-      "slots": ["eyebrow", "kpi-1", "kpi-2", "kpi-3", "cta"],
-      "style_anchors": ["kinetic-campaign", "linear-precision"],
-      "tags": ["motion", "kpi", "counter", "reel", "shorts", "战报视频", "数据跳动", "竖屏短视频"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-motion/motion_kpi_counter_reel.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-motion/thumbs/motion_kpi_counter_reel.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "kpi-1",
+        "kpi-2",
+        "kpi-3",
+        "cta"
+      ],
+      "style_anchors": [
+        "kinetic-campaign",
+        "linear-precision"
+      ],
+      "tags": [
+        "motion",
+        "kpi",
+        "counter",
+        "reel",
+        "shorts",
+        "战报视频",
+        "数据跳动",
+        "竖屏短视频"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-motion/motion_kpi_counter_reel.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-motion/thumbs/motion_kpi_counter_reel.png",
+      "sha256": "1b0b343517a4f8f897d332254833d4d575f4ff8fa2f7e734f31460c806bbac20"
     },
     {
       "id": "motion_kinetic_typography",
@@ -446,18 +802,36 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9", "9:16"],
+      "supported_ratios": [
+        "16:9",
+        "9:16"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": true,
       "media_requirement": "none",
-      "slots": ["headline", "subtitles", "cta"],
-      "style_anchors": ["apple-keynote", "kinetic-campaign"],
-      "tags": ["motion", "kinetic", "typography", "srt", "promo", "动态字体", "口播短片"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-motion/motion_kinetic_typography.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-motion/thumbs/motion_kinetic_typography.png",
-      "sha256": null
+      "slots": [
+        "headline",
+        "subtitles",
+        "cta"
+      ],
+      "style_anchors": [
+        "apple-keynote",
+        "kinetic-campaign"
+      ],
+      "tags": [
+        "motion",
+        "kinetic",
+        "typography",
+        "srt",
+        "promo",
+        "动态字体",
+        "口播短片"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-motion/motion_kinetic_typography.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-motion/thumbs/motion_kinetic_typography.png",
+      "sha256": "b1ba38d9b5d82d9bfe14e2072e6bbce8e33348c07caa3e120deaf496fb8199ac"
     },
     {
       "id": "motion_ui_product_demo",
@@ -470,18 +844,36 @@
       "default_width": 1920,
       "default_height": 1080,
       "ratio_label": "16:9",
-      "supported_ratios": ["16:9"],
+      "supported_ratios": [
+        "16:9"
+      ],
       "supports_slides": false,
       "slide_count": 1,
       "supports_safe_zone": false,
       "is_motion": true,
       "media_requirement": "single_hero",
-      "slots": ["eyebrow", "headline", "ui-mockup", "cta"],
-      "style_anchors": ["linear-precision", "apple-keynote"],
-      "tags": ["motion", "ui", "demo", "saas", "promo", "软件宣传片", "产品演示动画"],
-      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-motion/motion_ui_product_demo.html",
-      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-motion/thumbs/motion_ui_product_demo.png",
-      "sha256": null
+      "slots": [
+        "eyebrow",
+        "headline",
+        "ui-mockup",
+        "cta"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "apple-keynote"
+      ],
+      "tags": [
+        "motion",
+        "ui",
+        "demo",
+        "saas",
+        "promo",
+        "软件宣传片",
+        "产品演示动画"
+      ],
+      "raw_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-motion/motion_ui_product_demo.html",
+      "thumbnail_url": "https://raw.githubusercontent.com/wppyqppt/ai-design-skills/main/packs/pack-motion/thumbs/motion_ui_product_demo.png",
+      "sha256": "d40509566be274344a28d5734226310eb8dd38d319dd64ea4e685e42ea0b3f03"
     }
   ]
 }
