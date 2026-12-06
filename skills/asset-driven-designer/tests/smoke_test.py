@@ -14,6 +14,7 @@ Verifies:
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -21,6 +22,8 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Any, Dict, List
+
+import yaml
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = SKILL_ROOT / "scripts"
@@ -44,7 +47,7 @@ def run_cli(args: List[str], expect_code: int = 0) -> subprocess.CompletedProces
 
 
 def test_brands_and_templates_static_checks() -> None:
-    print("[1/5] Checking brand JSON parity & offline templates...")
+    print("[1/5] Checking brand JSON parity, offline templates & SKILL.md integrity...")
     brand_files = sorted(BRANDS.glob("*.json"))
     assert len(brand_files) == 3, f"Expected 3 brand files, found {len(brand_files)}"
     key_sets = []
@@ -58,7 +61,22 @@ def test_brands_and_templates_static_checks() -> None:
     for tpl in sorted(TEMPLATES.glob("*.html")):
         txt = tpl.read_text(encoding="utf-8")
         assert "cdn.tailwindcss.com" not in txt, f"{tpl.name} still references external Tailwind CDN"
-    print("  OK: 3 brands x 96 variables aligned, 0 external CDN scripts.")
+
+    # Validate frontmatter & relative markdown links for every skill in repo/skills/*
+    skills_dir = SKILL_ROOT.parent
+    skill_md_files = sorted(skills_dir.glob("*/SKILL.md"))
+    assert len(skill_md_files) >= 2, f"Expected >= 2 skills, found {len(skill_md_files)}"
+    for smd in skill_md_files:
+        raw = smd.read_text(encoding="utf-8")
+        m = re.match(r"^---\n(.*?)\n---\n", raw, flags=re.S)
+        assert m, f"Missing YAML frontmatter in {smd}"
+        fm = yaml.safe_load(m.group(1)) or {}
+        assert fm.get("name") == smd.parent.name, f"Frontmatter name mismatch in {smd}: {fm.get('name')}"
+        assert fm.get("description"), f"Empty description in {smd}"
+        for rel_target in re.findall(r"\]\((\./[^)#]+)\)", raw):
+            resolved = (smd.parent / rel_target).resolve()
+            assert resolved.exists(), f"Broken relative link in {smd}: {rel_target}"
+    print(f"  OK: 3 brands x 96 vars, 0 CDN scripts, {len(skill_md_files)} skills validated with 0 broken links.")
 
 
 def test_ingest_and_bilingual_query(tmp_dir: Path) -> None:

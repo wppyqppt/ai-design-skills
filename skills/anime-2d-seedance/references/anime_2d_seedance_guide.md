@@ -1,6 +1,6 @@
 # AI 日式 2D 动画制片指南 — 技篇 (Seedance / 资产驱动工作流)
 
-本指南提炼自《AI日式2D动画完全指北 - 技（Seedance）》，用于 **Track C：AI 2D 动画 / 剧情短片制片**，并与本 Skill 的本地资产库（`assets.db`）及任意已接入的音视频生成 MCP / 本地工具链无缝打通（未接入生成工具时直接交付可复制的 6 段式提示词与资产清单）。
+本指南提炼自《AI日式2D动画完全指北 - 技（Seedance）》，用于 **`anime-2d-seedance`** 技能的日式 2D 动画 / 剧情短片制片流程，可与任意已接入的音视频生成 MCP / 本地工具链无缝打通（未接入生成工具时直接交付可复制的 6 段式提示词与资产清单），并可选接入姊妹技能 `asset-driven-designer` 的本地资产库（`assets.db`）沉淀复用。
 
 ---
 
@@ -98,8 +98,9 @@ C3：【过肩/特写，固定镜头】……
 
 ---
 
-## 5. 与本 Skill 资产库及 MCP 的联动清单
-- 人设三视图 → 存至 `assets/library/character_sheet/` 并入库 `assets.db`；
-- 场景设定图 → 存至 `assets/library/scene_design/` 并入库 `assets.db`；
-- 5 秒续接参考视频 / 动态底图 → 存至 `assets/library/video_ref/`，由 `ingest_assets.py` 自动通过 `ffmpeg` 抽帧提取主色与 3×3 安全区；
+## 5. 可选资产库联动与跨 Agent 工具映射
+- 若同时安装了姊妹技能 `asset-driven-designer`，可将沉淀资产按目录归档并运行其 `scripts/ingest_assets.py` 写入 `assets.db`：
+  - 人设三视图 → `assets/library/character_sheet/`；
+  - 场景设定图 → `assets/library/scene_design/`；
+  - 5 秒续接参考视频 / 动态底图 → `assets/library/video_ref/`（自动通过 `ffmpeg` 抽帧提取主色与 3×3 安全区）。
 - 生成能力映射（跨 Agent 通用）：生图调用已连接的生图工具/MCP（如 GPT Image / Seedream / 本地图像工具），生视频调用已连接的 Seedance 2.5 / 2.0 Fast 工具或直接交付 6 段式提示词，配音/降噪/配乐调用对应的语音、人声隔离与音乐生成工具（例如已安装 ChatCut、ElevenLabs、Suno 等生态插件时可直接调度）。

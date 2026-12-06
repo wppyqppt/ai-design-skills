@@ -8,20 +8,23 @@
 
 | Skill | 路径 | 定位与核心能力 |
 |---|---|---|
-| **asset-driven-designer** | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | **全链路资产驱动视觉与动画设计中枢**：SQLite+FTS5 中英双语多维视觉资产库（K-Means 主色 / 3×3 九宫格安全区 / CIE Lab ΔE 色差 / 视频抽帧）、Refactoring UI 96 变量 Design Tokens、5 套零外网依赖 HTML5/CSS Variables 静态与确定性动效母版、Playwright DOM 几何与 WCAG 阻断级质检、SRT 口播呼吸停顿对齐与克制音效节拍表、Seedance 日式 2D 动画制片指南。 |
+| **asset-driven-designer** | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | **全链路资产驱动视觉与代码动效中枢**：SQLite+FTS5 中英双语多维视觉资产库（K-Means 主色 / 3×3 九宫格安全区 / CIE Lab ΔE 色差 / 视频抽帧）、Refactoring UI 96 变量 Design Tokens、5 套零外网依赖 HTML5/CSS Variables 静态与确定性动效母版、Playwright DOM 几何与 WCAG 阻断级质检、SRT 口播呼吸停顿对齐与克制音效节拍表。 |
+| **anime-2d-seedance** | [`skills/anime-2d-seedance/`](./skills/anime-2d-seedance/) | **日式 2D 动画制片技能（Seedance）**：TV 动画平涂三视图模板、GPT Image 去鱼鳞纹洗图 SOP、室外设定图解放构图 / 室内 Blender MCP 锁空间、尾部 5 秒视频续接、3–5 秒角色音色锚定、Seedance 6 段式分镜提示词、局部重抽与 UVR5 / SFX / MIDI+VST+Suno 后期流程。 |
 
 ---
 
-## `asset-driven-designer` 三轨生产架构
+## 模块架构
 
+### 1. `asset-driven-designer` 双轨生产架构
 1. **Track A · 静态视觉设计**
    - 瑞士网格海报 (`poster_swiss_grid.html`)、全屏底图+自适应渐变遮罩毛玻璃舱 (`poster_hero_composite.html`)、12 列 Bento 看板 (`ui_bento_showcase.html`)、16:9 三版式演示文稿 (`slide_deck_master.html`)；
-   - 一键切换 `default_tech` / `editorial_minimal` / `vibrant_campaign` 三套 Design Tokens，自动执行破图、拉伸、溢出、6% 安全边距、WCAG 对比度及 6 项 *Refactoring UI* 自动化 DOM 质检，导出 `@2x` PNG、矢量 PDF 与 16:9 / 9:16 / 3:4 多尺寸套图。
+   - 一键切换 `default_tech` / `editorial_minimal` / `vibrant_campaign` 三套 Design Tokens，自动执行破图、拉伸、溢出、6% 安全边距、WCAG 阻断级对比度及 *Refactoring UI* 自动化 DOM 质检，导出 `@2x` PNG、矢量 PDF 与 16:9 / 9:16 / 3:4 多尺寸套图。
 2. **Track B · 代码级确定性动效视频（MP4 / GIF）**
    - 基于 `motion_showreel_master.html` 暴露的确定性 `window.renderAt(t)` 与单一真相源 `window.TIMELINE_SPEC`；
-   - 支持 `--srt` 口播字幕呼吸停顿自动切镜（含 60ms 视觉提前量与克制 SFX 节拍表导出）、位级确定性双渲校验、多关键帧 DOM 质检、9 格 Contact Sheet 预览先行，以及 FFmpeg 无损管道合成 MP4 / GIF。
-3. **Track C · AI 日式 2D 动画制片（Seedance）**
-   - 内置 `references/anime_2d_seedance_guide.md`：TV 动画平涂三视图模板、GPT Image 去鱼鳞纹洗图、室外设定图解放构图 / 室内 Blender MCP 锁空间、尾部 5 秒视频续接、3–5 秒角色音色锚定、Seedance 6 段式分镜提示词与 UVR5 / 音效 / MIDI+VST+Suno 后期流程。
+   - 支持 `--srt` 口播字幕呼吸停顿自动切镜（含 60ms 视觉提前量与克制 SFX 节拍表导出）、任意分镜数与 `MM:SS.cc` 时间码、位级确定性双渲校验、多关键帧 DOM 质检、9 格 Contact Sheet 预览先行，以及 FFmpeg 无损管道合成 MP4 / GIF。
+
+### 2. `anime-2d-seedance` 独立 2D 动画制片流
+- 与静态/代码动效解耦，聚焦日式 TV 二维动画作画规范（1 拍 2 / 1 拍 3 律表、芳文社 / MAPPA / 复古 OVA 风格锚点、6 段式 Seedance 分镜提示词、白膜运镜流与声音/摄影后期）；如同时安装了 `asset-driven-designer`，可直接复用其本地资产库索引沉淀三视图与场景设定图。
 
 ---
 
@@ -37,13 +40,15 @@ npx skills add wppyqppt/ai-design-skills
 git clone https://github.com/wppyqppt/ai-design-skills.git
 
 # 按你使用的 Agent 任选目标目录（也可放到项目 .agents/skills/）
-SKILL_DIR="$HOME/.agents/skills/asset-driven-designer"        # 通用标准
-# SKILL_DIR="$HOME/.claude/skills/asset-driven-designer"      # Claude Code
-# SKILL_DIR="$HOME/.cursor/skills/asset-driven-designer"      # Cursor
-# SKILL_DIR="$HOME/.gemini/antigravity/skills/asset-driven-designer" # Antigravity
+SKILLS_ROOT="$HOME/.agents/skills"        # 通用标准
+# SKILLS_ROOT="$HOME/.claude/skills"      # Claude Code
+# SKILLS_ROOT="$HOME/.cursor/skills"      # Cursor
+# SKILLS_ROOT="$HOME/.gemini/antigravity/skills" # Antigravity
 
-mkdir -p "$(dirname "$SKILL_DIR")"
-cp -R ai-design-skills/skills/asset-driven-designer "$SKILL_DIR"
+mkdir -p "$SKILLS_ROOT"
+cp -R ai-design-skills/skills/asset-driven-designer "$SKILLS_ROOT/"
+cp -R ai-design-skills/skills/anime-2d-seedance "$SKILLS_ROOT/"
+SKILL_DIR="$SKILLS_ROOT/asset-driven-designer"
 ```
 
 ### 2. 安装 Python 依赖与 Playwright Chromium 驱动
@@ -113,15 +118,18 @@ ai-design-skills/
 ├── LICENSE
 ├── .gitignore
 └── skills/
-    └── asset-driven-designer/
+    ├── asset-driven-designer/
+    │   ├── SKILL.md
+    │   ├── requirements.txt
+    │   ├── assets/library/          # 内置示例底图、SVG 图标与插画
+    │   ├── brands/                  # 3 套 96 变量 Design Tokens JSON
+    │   ├── references/              # 源注册表、Refactoring UI 规则、风格锚点、红线
+    │   ├── scripts/                 # 入库、检索、静态质检导出、SRT 节拍对齐、动态视频渲染 CLI
+    │   ├── templates/               # 5 套零外网依赖 HTML5 + CSS Variables 母版骨架
+    │   └── tests/                   # 自动化回归测试套件（smoke_test.py）
+    └── anime-2d-seedance/
         ├── SKILL.md
-        ├── requirements.txt
-        ├── assets/library/          # 内置示例底图、SVG 图标与插画
-        ├── brands/                  # 3 套 96 变量 Design Tokens JSON
-        ├── references/              # 源注册表、Refactoring UI 规则、风格锚点、红线、Seedance 指南
-        ├── scripts/                 # 入库、检索、静态质检导出、SRT 节拍对齐、动态视频渲染 CLI
-        ├── templates/               # 5 套零外网依赖 HTML5 + CSS Variables 母版骨架
-        └── tests/                   # 自动化回归测试套件（smoke_test.py）
+        └── references/              # Seedance 日式 2D 动画制片指南与番剧风格锚点/红线
 ```
 
 ---

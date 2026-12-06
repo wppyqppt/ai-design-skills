@@ -12,7 +12,7 @@ Before writing copy, metrics, product specs, or timelines around a real brand, S
 ## 2. Smart Clarification Matrix (按信息密度决定是否追问)
 | User Input Density | Action |
 |---|---|
-| Vague ("帮我做张海报 / 做个动画") | Ask 3–4 focused questions once: 目标受众、核心信息/口播、风格锚点（可从下方选 1 个）、输出形态（静态 / 代码动效 / 2D 动画）与尺寸。 |
+| Vague ("帮我做张海报 / 做个动画") | Ask 3–4 focused questions once: 目标受众、核心信息/口播、风格锚点（可从下方选 1 个）、输出形态（静态 / 代码动效）与尺寸。 |
 | Clear brief with copy & goal | Skip redundant interviews — immediately select token + style anchor and enter Stage 1/2 execution. |
 | Visual reference / screenshot supplied | Match its grid, temperature, type weight, and spacing rhythm directly instead of inventing a conflicting theme. |
 
@@ -30,8 +30,8 @@ Pick **one** concrete anchor (or combine at most two compatible ones) rather tha
 | **dieter-rams-braun** | Braun / Teenage Engineering | `editorial_minimal` | Warm off-white / matte grey surfaces, strict functional geometry, tactile inset/raised light-from-above controls, one surgical orange/red indicator accent. |
 | **muji-aesop-quiet** | MUJI (Kenya Hara) / Aesop | `editorial_minimal` | Warm parchment stone ramp, abundant unhurried whitespace, restrained photography with soft inner ring, zero decorative clutter. |
 | **kinetic-campaign** | Nike / Spotify Wrapped / Risograph | `vibrant_campaign` | Bold compressed/grotesk display type, electric coral/amber contrast, punchy spring overshoot motion (`stagger 65ms`), strong directional scrim over energetic visuals. |
-| **anime-houbunsha** | 芳文社日常 TV 动画 | Track C (Seedance) | Clean thin lineart, flat cel-shaded colors, soft daylight shadows, 1-on-2 / 1-on-3 exposure timing; strictly no painterly Pixiv illustration drift. |
-| **anime-mappa-cinema** | MAPPA 电影实感作画 × CG | Track C (Seedance) | Cinematic camera depth, character integrated into environment (not always centered close-up), expressive squash-and-stretch with soft hand-drawn nuance. |
+
+*(Japanese 2D anime studio anchors — `anime-houbunsha`, `anime-mappa-cinema`, `anime-retro-ova` — live in sister skill `anime-2d-seedance`.)*
 
 ---
 
