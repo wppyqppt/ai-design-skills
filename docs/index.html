@@ -22,6 +22,7 @@
     <nav class="nav-tabs" role="tablist">
       <button class="nav-tab active" data-tab="studio">Studio 工作台</button>
       <button class="nav-tab nav-tab-highlight" data-tab="launchkit">🚀 Launch Kit</button>
+      <button class="nav-tab" data-tab="wechat">📝 公众号推文</button>
       <button class="nav-tab" data-tab="deck">Deck 拼装器</button>
       <button class="nav-tab" data-tab="assets">Asset 资产库</button>
       <button class="nav-tab" data-tab="tokens">Tokens 令牌</button>
@@ -398,6 +399,58 @@
             </div>
           </div>
         </main>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1C: WECHAT OFFICIAL ACCOUNT STUDIO (v2.3) ==================== -->
+    <section class="view-pane" id="pane-wechat">
+      <div class="wc-layout">
+        <div class="wc-editor-col">
+          <div class="wc-toolbar">
+            <div class="wc-toolbar-row">
+              <select id="wcThemeSelect" aria-label="公众号排版主题">
+                <option value="editorial_serif" selected>编辑杂志 · 暖纸赤陶</option>
+                <option value="tech_blueprint">科技蓝图 · 清爽专栏</option>
+                <option value="emerald_minimal">祖母绿极简 · 产品发布</option>
+                <option value="vibrant_coral">活力珊瑚 · 干货运营</option>
+              </select>
+              <label class="wc-hex-toggle" title="勾选后用自定义主色覆盖主题强调色">
+                <input type="checkbox" id="wcCustomHexToggle" />
+                <input type="color" id="wcHexInput" value="#0D9488" />
+                <span>自定义色</span>
+              </label>
+              <input type="text" id="wcAccountInput" value="AI Design Skills" placeholder="公众号名称" style="width:132px;" />
+              <input type="text" id="wcAuthorInput" value="编辑部" placeholder="作者" style="width:86px;" />
+            </div>
+            <div class="wc-toolbar-row">
+              <span class="copilot-quick-label">范文：</span>
+              <button class="copilot-chip wc-sample-chip" data-sample="launch">产品发布推文</button>
+              <button class="copilot-chip wc-sample-chip" data-sample="tech">深度技术专栏</button>
+              <button class="copilot-chip wc-sample-chip" data-sample="checklist">发布准备清单</button>
+              <span id="wcStatsBadge" style="margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--text-muted);"></span>
+            </div>
+          </div>
+          <textarea
+            id="wcMarkdownInput"
+            class="wc-markdown-area"
+            placeholder="# 输入推文标题&#10;&#10;支持二级编号标题、> [!TIP] 要点卡片、对比表格、代码块与 ==重点高亮==..."
+          ></textarea>
+        </div>
+
+        <div class="wc-preview-col">
+          <div class="wc-preview-actions">
+            <button class="btn-primary" id="wcCopyRichBtn">📋 一键复制到公众号后台（免失效行内样式）</button>
+            <button class="btn-accent-soft" id="wcExportKitBtn">🖼️ 导出 750px 手机长图 + 2.35:1 封面</button>
+            <button class="btn-secondary" id="wcEditCoverBtn">✏️ 2.35:1 封面载入画布</button>
+          </div>
+          <div class="wc-exports-bar" id="wcExportsBar" style="display:none;"></div>
+          <div class="wc-phone-stage">
+            <div class="wc-phone-bezel">
+              <div class="wc-phone-notch"><span>9:41</span><span>微信公众号实时预览</span><span>5G</span></div>
+              <div class="wc-phone-scroll" id="wcPhoneCanvas"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

@@ -364,3 +364,32 @@ def generate_launch_kit(
         base_url=base_url,
         model=model,
     )
+
+
+def render_wechat_article(
+    markdown_source: str,
+    theme: str = "editorial_serif",
+    hex_color: Optional[str] = None,
+    account_name: str = "AI Design Skills",
+    author: str = "编辑部",
+    issue_label: Optional[str] = None,
+    out_dir: Optional[str] = None,
+    export_long_img: bool = True,
+    export_cover: bool = True,
+    scale: float = 2.0,
+) -> Dict[str, Any]:
+    """Convert Markdown into WeChat-compatible inline-style HTML + optional 750px long-image PNG + paired 2.35:1 cover."""
+    from .wechat_article import render_wechat_article as _render_wechat_article
+
+    return _render_wechat_article(
+        markdown_source=markdown_source,
+        theme=theme,
+        hex_color=hex_color,
+        account_name=account_name,
+        author=author,
+        issue_label=issue_label,
+        out_dir=out_dir,
+        export_long_img=export_long_img,
+        export_cover=export_cover,
+        scale=scale,
+    )

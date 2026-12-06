@@ -1,14 +1,15 @@
-# AI Design Skills v2.2
+# AI Design Skills v2.3
 
 [中文文档](./README.md) · **English**
 
 [![Asset-Driven Designer CI](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](./LICENSE)
-[![Version: 2.2.0](https://img.shields.io/badge/Version-2.2.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
+[![Version: 2.3.0](https://img.shields.io/badge/Version-2.3.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
 
 Open-source **one-command Launch Kit factory (`ads launch-kit`), asset-driven visual design, federated open-source asset vault (14 GitHub repos + 6 external APIs), 16-block atomic deck assembler, deterministic code-motion, Auto-Fix visual auditing, and editable PPTX engine** built for AI Coding Agents (**Antigravity / Claude Code / Cursor / Codex**), featuring a **zero-build Visual Web Studio** and an **Antigravity SEP-1865 MCP App**.
 
-- 🚀 **One-Command Launch Kit Factory (v2.2 `ads launch-kit`)**: Point at any local repository, `README.md`, or GitHub URL to generate an Auto-Fix-verified launch package in seconds: **96-var WCAG Brand Tokens + 1200×630 OG Card + 1920×1080 System Architecture Diagram + 5-Slide Native Editable `.pptx` / Vector `.pdf` + 4-Card 3:4 Social Carousel + Interactive Review Board** (plus optional `--with-video` narrated MP4). Available across CLI (`ads launch-kit`), MCP (`generate_launch_kit`), and Web Studio (`POST /api/launch-kit`).
+- 📝 **WeChat Official Account Publishing Studio (`ads wechat` + MCP `render_wechat_article`)**: Converts Markdown into 100% WeChat-safe inline-style HTML (zero external `<style>` / CSS vars, one-click rich copy directly into `mp.weixin.qq.com`), plus `750px` full-page mobile long-image PNG and paired `2.35:1` (`900×383 @2x`) headline cover.
+- 🚀 **One-Command Launch Kit Factory (`ads launch-kit`)**: Point at any local repository, `README.md`, or GitHub URL to generate an Auto-Fix-verified launch package in seconds: **96-var WCAG Brand Tokens + 1200×630 OG Card + 1920×1080 9-Node System Architecture Diagram + 5-Slide Native Editable `.pptx` / Vector `.pdf` + 4-Card 3:4 Social Carousel + Interactive Review Board** (plus optional `--with-video` narrated CLI typewriter MP4 with procedural BGM ducking). Available across CLI (`ads launch-kit`), MCP (`generate_launch_kit`), and Web Studio (`POST /api/launch-kit`).
 - 🌐 **Live Online Playground (GitHub Pages)**: https://wppyqppt.github.io/ai-design-skills/ — zero-install access to 18 offline templates (15 static + 3 deterministic motion: 16:9 Showreel, 9:16 Vertical Shorts, 16:9 CLI Typewriter Demo) with live search & category filters, 93 bundled zero-copyright assets, **One-Command Launch Kit Panel**, **AI One-Sentence Design Copilot Bar**, dynamic `[data-slot]` live editing, 6% safe-margin guides, Auto-Fix, Brand Synthesizer, and narrated motion timeline with procedural BGM ducking.
 - 🧩 **Antigravity MCP App (`Design Studio`)**: Opens an interactive side-pane / sidebar Design Studio right inside Antigravity (`ui://ai-design-skills/studio.html`, bundled with `@modelcontextprotocol/ext-apps`).
 - ⚡ **Unified `ads` CLI + Persistent `BrowserPool`**: In-process Playwright Chromium pooling cuts warm DOM + pixel audits to **~730ms** and editable `.pptx` exports to **~875ms**.

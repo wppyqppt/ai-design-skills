@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeChat Official Account 2.35:1 Cover — Asset-Driven Designer</title>
+  <style>
+    :root {
+      --bg-canvas: #070B14;
+      --bg-surface: #0F172A;
+      --bg-elevated: #162038;
+      --bg-glass: rgba(15, 23, 42, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.44);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-on-accent: #030712;
+
+      --accent-primary: #38BDF8;
+      --accent-secondary: #818CF8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+
+      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 9999px;
+      --scrim-left: linear-gradient(90deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.82) 56%, rgba(7, 11, 20, 0.42) 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 2.35:1 WeChat Head Cover (900x383 logical, exported @2x 1800x766) */
+    .canvas {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6.5% 7%;
+      gap: 28px;
+      background: var(--bg-canvas);
+    }
+
+    .bg-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .bg-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bg-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: var(--scrim-left);
+    }
+
+    .accent-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      z-index: 4;
+      background: linear-gradient(180deg, var(--accent-primary), var(--accent-secondary));
+    }
+
+    /* Main editorial block sits comfortably inside center-left + 1:1 share safe window */
+    .content-col {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 66%;
+    }
+
+    .eyebrow-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .issue-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.8vw, 38px);
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .subheadline {
+      font-size: clamp(13px, 1.55vw, 15px);
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 44ch;
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .footer-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+    }
+
+    /* Right compact badge card (keeps 2.35:1 visual balance without crowding 1:1 center) */
+    .side-badge {
+      position: relative;
+      z-index: 5;
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent-primary);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .side-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+    }
+
+    .side-metric {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .side-desc {
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .side-foot {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body data-brand="default_tech" data-template="wechat_cover_master">
+  <main class="canvas">
+    <div class="bg-media">
+      <img data-slot="hero-image" src="../assets/library/bg/linear_indigo_grid_16x9.png" alt="WeChat cover backdrop" />
+    </div>
+    <div class="bg-scrim" aria-hidden="true"></div>
+    <div class="accent-bar" aria-hidden="true"></div>
+
+    <section class="content-col">
+      <div class="eyebrow-row">
+        <span class="eyebrow-pill" data-slot="eyebrow">深度长文 · DESIGN SYSTEMS</span>
+        <span class="issue-tag" data-slot="issue">VOL. 24</span>
+      </div>
+      <h1 class="headline" data-slot="headline">AI 时代如何用一套代码，自动产出整套发布会视觉？</h1>
+      <p class="subheadline" data-slot="subheadline">拆解 96 变量 WCAG 品牌令牌、安全区检索与像素级 Auto-Fix 闭环背后的工程实战。</p>
+      <div class="footer-meta">
+        <span data-slot="account">AI Design Skills 专栏</span>
+        <span class="footer-dot" aria-hidden="true"></span>
+        <span data-slot="read-time">约 5 分钟阅读</span>
+      </div>
+    </section>
+
+    <aside class="side-badge">
+      <span class="side-kicker" data-slot="badge-kicker">KEY TAKEAWAY</span>
+      <div class="side-metric" data-slot="badge-metric">0 报错</div>
+      <p class="side-desc" data-slot="badge-desc">覆盖公众号推文、小红书套图、可编辑 PPTX 与有声短视频。</p>
+      <div class="side-foot">
+        <span data-slot="badge-tag">2.35:1 HEAD</span>
+        <span>OPEN SOURCE</span>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    window.applyBrandTokens = function (tokenObj) {
+      if (!tokenObj) return;
+      const vars = tokenObj.css_variables || tokenObj;
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) document.documentElement.style.setProperty(k, String(v));
+      });
+    };
+  </script>
+</body>
+</html>

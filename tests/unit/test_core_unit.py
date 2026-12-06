@@ -149,6 +149,27 @@ class TestDesignCoreUnit(unittest.TestCase):
         self.assertNotEqual(heroes_dark["landscape"], heroes_light["landscape"])
         self.assertTrue(heroes_dark["portrait"].startswith("bg/"))
 
+    def test_wechat_inline_html_generation(self) -> None:
+        from design_core import wechat_article
+
+        md = (
+            "# 公众号测试文章\n\n"
+            "这是测试摘要段落，验证行内样式烘焙。\n\n"
+            "> [!TIP]\n> 重点提示：不含外部 style 标签。\n\n"
+            "## 核心功能\n\n"
+            "- **自动换行**：支持 `inline code` 与 ==高亮==。\n\n"
+            "| 列A | 列B |\n| --- | --- |\n| 值1 | 值2 |\n"
+        )
+        res = wechat_article.markdown_to_wechat_inline_html(md, theme="editorial_serif", hex_color="#0D9488")
+        html = res["inline_html"]
+        self.assertNotIn("<style", html.lower())
+        self.assertNotIn("var(--", html)
+        self.assertIn("style=", html)
+        self.assertIn("公众号测试文章", html)
+        self.assertIn("01", html)
+        self.assertIn("<table", html)
+        self.assertGreaterEqual(res["meta"]["char_count"], 20)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

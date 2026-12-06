@@ -24,13 +24,14 @@ SCRIPT_COMMANDS: Dict[str, str] = {
 }
 
 HELP_TEXT = """\
-ads — Asset-Driven Designer Unified CLI (ai-design-skills v2.2.0)
+ads — Asset-Driven Designer Unified CLI (ai-design-skills v2.3.0)
 
 Usage:
   ads <command> [options...]
 
 Commands:
   launch-kit  One-command Project-to-Launch-Kit Factory (OG + Arch + 5-slide PPTX/PDF + 4-card Carousel)
+  wechat      Format Markdown into WeChat inline-style HTML + 750px long-image PNG + 2.35:1 headline cover
   ingest      Incrementally scan local/GitHub/video assets into SQLite + FTS5
   query       Multi-dimensional asset retrieval (FTS5 + CIE Lab ΔE + safe zones + Iconify)
   brand       Synthesize WCAG-verified 96-var Brand Design Tokens (--hex / --from-image)
@@ -69,6 +70,51 @@ def main(argv: List[str] | None = None) -> int:
 
     subcmd = args[0].lower()
     rest = args[1:]
+
+    if subcmd == "wechat":
+        import argparse
+        import json
+        from . import api
+
+        p = argparse.ArgumentParser(
+            prog="ads wechat",
+            description="Format Markdown into WeChat-safe inline-style HTML + optional 750px long PNG + 2.35:1 cover.",
+        )
+        p.add_argument("source", help="Path to a Markdown file (or raw Markdown text)")
+        p.add_argument(
+            "--theme",
+            choices=["editorial_serif", "tech_blueprint", "emerald_minimal", "vibrant_coral"],
+            default="editorial_serif",
+            help="WeChat editorial reading theme (default: editorial_serif)",
+        )
+        p.add_argument("--hex", dest="hex_color", default=None, help="Optional custom brand accent hex color (WCAG auto-tuned)")
+        p.add_argument("--account", default="AI Design Skills", help="Official Account name")
+        p.add_argument("--author", default="编辑部", help="Author credit")
+        p.add_argument("--issue", default=None, help="Optional issue badge text")
+        p.add_argument("--out-dir", "-o", default=None, help="Output directory")
+        p.add_argument("--no-long-img", action="store_true", help="Skip 750px mobile long-image PNG export")
+        p.add_argument("--no-cover", action="store_true", help="Skip 2.35:1 WeChat headline cover PNG export")
+        p.add_argument("--scale", type=float, default=2.0, help="PNG HiDPI render scale (default: 2.0)")
+        ns = p.parse_args(rest)
+        try:
+            res = api.render_wechat_article(
+                markdown_source=ns.source,
+                theme=ns.theme,
+                hex_color=ns.hex_color,
+                account_name=ns.account,
+                author=ns.author,
+                issue_label=ns.issue,
+                out_dir=ns.out_dir,
+                export_long_img=not ns.no_long_img,
+                export_cover=not ns.no_cover,
+                scale=ns.scale,
+            )
+            res_summary = {k: v for k, v in res.items() if k != "inline_html"}
+            print(json.dumps(res_summary, ensure_ascii=False, indent=2))
+            return 0
+        except Exception as exc:
+            print(json.dumps({"status": "FAIL", "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+            return 1
 
     if subcmd == "launch-kit":
         import argparse

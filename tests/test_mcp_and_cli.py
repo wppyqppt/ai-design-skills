@@ -28,6 +28,7 @@ EXPECTED_TOOLS = {
     "render_motion_preview",
     "sync_srt_timeline",
     "generate_launch_kit",
+    "render_wechat_article",
     "open_design_studio",
     "app_load_template",
     "app_run_audit",
@@ -52,7 +53,7 @@ def _extract_json(raw) -> dict:
 class TestMcpAndCli(unittest.TestCase):
     def test_ads_cli_help(self) -> None:
         proc = subprocess.run(["ads", "--help"], capture_output=True, text=True, check=True)
-        for cmd in ("launch-kit", "ingest", "query", "brand", "audit", "pptx", "motion", "voice", "srt", "mcp", "studio"):
+        for cmd in ("launch-kit", "wechat", "ingest", "query", "brand", "audit", "pptx", "motion", "voice", "srt", "mcp", "studio"):
             self.assertIn(cmd, proc.stdout)
 
     def test_mcp_tool_registration_and_schemas(self) -> None:
@@ -355,6 +356,30 @@ body { width: 1280px; height: 720px; background: #070B14; font-family: sans-seri
             self.assertTrue(Path(arts["preview_board_html"]).exists())
             prs = Presentation(arts["deck_pptx"])
             self.assertEqual(len(prs.slides), 5)
+
+    def test_mcp_tool_render_wechat_article(self) -> None:
+        md = "# MCP 公众号测试\n\n一段用于验证 MCP 渲染公众号行内排版、长图与 2.35:1 封面的正文。\n\n## 核心特点\n\n- 纯行内 CSS 粘贴不失效。\n"
+        with tempfile.TemporaryDirectory(prefix="ads_mcp_wechat_") as tmp:
+            raw = asyncio.run(
+                mcp.call_tool(
+                    "render_wechat_article",
+                    {
+                        "markdown_source": md,
+                        "theme": "tech_blueprint",
+                        "out_dir": tmp,
+                        "export_long_img": True,
+                        "export_cover": True,
+                        "scale": 1.0,
+                    },
+                )
+            )
+            data = _extract_json(raw)
+            self.assertEqual(data["status"], "PASS")
+            self.assertGreater(data["inline_html_length"], 200)
+            arts = data["artifacts"]
+            self.assertTrue(Path(arts["inline_html_path"]).exists())
+            self.assertTrue(Path(arts["long_image_png"]).exists())
+            self.assertTrue(Path(arts["cover_235_png"]).exists())
 
     def test_plugin_audit_rule_end_to_end(self) -> None:
         from design_core import api, plugins

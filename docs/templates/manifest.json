@@ -1153,6 +1153,53 @@
           "query": null
         }
       ]
+    },
+    {
+      "id": "wechat_cover_master",
+      "file": "wechat_cover_master.html",
+      "title": "WeChat Official Account 2.35:1 Cover — Asset-Driven Designer",
+      "subtitle": "",
+      "tag": "STATIC",
+      "category": "static",
+      "semantic_category": "poster",
+      "width": 1920,
+      "height": 1080,
+      "ratio": "16:9",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": false,
+      "supports_pptx": true,
+      "slots": [
+        "hero-image",
+        "eyebrow",
+        "issue",
+        "headline",
+        "subheadline",
+        "account",
+        "read-time",
+        "badge-kicker",
+        "badge-metric",
+        "badge-desc",
+        "badge-tag"
+      ],
+      "tags": [
+        "wechat",
+        "cover",
+        "master",
+        "poster",
+        "16:9"
+      ],
+      "style_anchors": [
+        "linear-precision"
+      ],
+      "media_requirement": "single_hero",
+      "thumbnail": "docs/showcase/thumbs/wechat_cover_master.png",
+      "audit_views": [
+        {
+          "size": "1920x1080",
+          "query": null
+        }
+      ]
     }
   ]
 }

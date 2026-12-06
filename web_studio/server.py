@@ -259,6 +259,25 @@ class StudioHandler(SimpleHTTPRequestHandler):
             self.wfile.write(data)
             return
 
+        if path.startswith("/api/wechat-file/"):
+            rel_parts = [p for p in unquote(path[len("/api/wechat-file/"):]).split("/") if p and p not in (".", "..")]
+            if len(rel_parts) != 2 or not rel_parts[0].startswith("wechat_"):
+                self.send_error(HTTPStatus.BAD_REQUEST, "Invalid wechat artifact path")
+                return
+            fpath = (EXPORTS_DIR / rel_parts[0] / rel_parts[1]).resolve()
+            if not str(fpath).startswith(str(EXPORTS_DIR.resolve())) or not fpath.exists() or not fpath.is_file():
+                self.send_error(HTTPStatus.NOT_FOUND, "WeChat artifact not found")
+                return
+            ctype = mimetypes.guess_type(str(fpath))[0] or "application/octet-stream"
+            data = fpath.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if path.startswith("/api/launch-kit-file/"):
             rel_parts = [p for p in unquote(path[len("/api/launch-kit-file/"):]).split("/") if p and p not in (".", "..")]
             if len(rel_parts) != 2 or not rel_parts[0].startswith("launch_kit_"):
@@ -401,6 +420,46 @@ class StudioHandler(SimpleHTTPRequestHandler):
                         payload["filename"] = out_html.name
 
                 self._send_json(payload)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=400)
+            return
+
+        if path == "/api/wechat":
+            try:
+                body = self._read_json_body()
+                md_src = str(body.get("markdown") or "").strip()
+                if not md_src:
+                    self._send_json({"error": "Markdown content cannot be empty"}, status=400)
+                    return
+                job_id = f"wechat_{time.strftime('%Y%m%d_%H%M%S')}"
+                out_dir = EXPORTS_DIR / job_id
+                res = api.render_wechat_article(
+                    markdown_source=md_src,
+                    theme=str(body.get("theme") or "editorial_serif"),
+                    hex_color=str(body["hex_color"]) if body.get("hex_color") else None,
+                    account_name=str(body.get("account_name") or "AI Design Skills"),
+                    author=str(body.get("author") or "编辑部"),
+                    issue_label=str(body["issue_label"]) if body.get("issue_label") else None,
+                    out_dir=str(out_dir),
+                    export_long_img=bool(body.get("export_long_img", True)),
+                    export_cover=bool(body.get("export_cover", True)),
+                    scale=float(body.get("scale", 2.0)),
+                )
+
+                def _wc_url(abs_p: Optional[str]) -> Optional[str]:
+                    if not abs_p:
+                        return None
+                    return f"/api/wechat-file/{job_id}/{Path(abs_p).name}"
+
+                arts = res.get("artifacts", {})
+                res["job_id"] = job_id
+                res["urls"] = {
+                    "inline_html": _wc_url(arts.get("inline_html_path")),
+                    "preview_html": _wc_url(arts.get("preview_html_path")),
+                    "long_image_png": _wc_url(arts.get("long_image_png")),
+                    "cover_235_png": _wc_url(arts.get("cover_235_png")),
+                }
+                self._send_json(res)
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=400)
             return

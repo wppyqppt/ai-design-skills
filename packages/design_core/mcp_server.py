@@ -343,6 +343,42 @@ def generate_launch_kit(
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 
+@mcp.tool()
+def render_wechat_article(
+    markdown_source: str,
+    theme: str = "editorial_serif",
+    hex_color: Optional[str] = None,
+    account_name: str = "AI Design Skills",
+    author: str = "编辑部",
+    issue_label: Optional[str] = None,
+    out_dir: Optional[str] = None,
+    export_long_img: bool = True,
+    export_cover: bool = True,
+    scale: float = 2.0,
+) -> str:
+    """
+    Convert a Markdown file path or raw Markdown article into a WeChat Official Account
+    publishing kit: pure WeChat-compatible inline-style HTML (zero external CSS variables so
+    pasting into mp.weixin.qq.com keeps 100% styling), optional 750px full-page mobile long
+    image PNG, and optional paired 2.35:1 (900x383 @2x) headline cover PNG.
+    """
+    res = api.render_wechat_article(
+        markdown_source=markdown_source,
+        theme=theme,
+        hex_color=hex_color,
+        account_name=account_name,
+        author=author,
+        issue_label=issue_label,
+        out_dir=out_dir,
+        export_long_img=export_long_img,
+        export_cover=export_cover,
+        scale=scale,
+    )
+    compact = {k: v for k, v in res.items() if k != "inline_html"}
+    compact["inline_html_length"] = len(res.get("inline_html", ""))
+    return json.dumps(compact, ensure_ascii=False, indent=2)
+
+
 # ---------------------------------------------------------------------------
 # Antigravity / SEP-1865 MCP App — Interactive Design Studio Side Pane
 # ---------------------------------------------------------------------------
