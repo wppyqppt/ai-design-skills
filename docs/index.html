@@ -16,7 +16,7 @@
         </svg>
       </div>
       <span class="brand-name">Asset-Driven Designer</span>
-      <span class="brand-ver">STUDIO v2.0</span>
+      <span class="brand-ver">STUDIO v2.1</span>
     </div>
 
     <nav class="nav-tabs" role="tablist">
@@ -207,6 +207,67 @@
               <button class="btn-primary" id="exportPrimaryBtn">✨ 导出 @2x PNG</button>
               <button class="btn-secondary" id="exportSecondaryBtn">PDF</button>
               <button class="btn-secondary" id="exportPptxBtn" title="导出原生可编辑 PowerPoint (.pptx)">PPTX</button>
+            </div>
+          </div>
+
+          <!-- AI Design Copilot Prompt Bar (v2.1) -->
+          <div class="copilot-bar">
+            <div class="copilot-input-row">
+              <span class="copilot-badge">AI 副驾驶</span>
+              <input
+                type="text"
+                id="copilotPromptInput"
+                class="copilot-input"
+                placeholder="一句话改图或生成：例如「帮我做一张 AI 代码评审工具的 3 档定价页，深祖母绿暗黑风」..."
+                aria-label="AI 副驾驶一句话设计需求"
+              />
+              <button class="btn-icon copilot-cfg-btn" id="copilotSettingsBtn" title="配置大模型引擎（支持免 Key Smart Local / Gemini / OpenAI / Ollama）">
+                ⚙ <span id="copilotEnginePill">Smart Local</span>
+              </button>
+              <button class="btn-primary copilot-send-btn" id="copilotSendBtn">✨ 一键改图</button>
+            </div>
+            <div class="copilot-quick-row" id="copilotQuickChips">
+              <span class="copilot-quick-label">试试：</span>
+              <button class="copilot-chip" data-prompt="帮我做一张 AI 代码评审工具的 3 档定价页，深祖母绿暗黑风">💎 定价页 · 深祖母绿</button>
+              <button class="copilot-chip" data-prompt="设计一张多智能体分布式推理网关的系统架构图，赛博紫风格">⚡ 架构图 · 赛博紫</button>
+              <button class="copilot-chip" data-prompt="做一套个人效率提升方法论的小红书 3:4 滑动套图，极简米白纸感">📖 小红书 · 极简米白</button>
+              <button class="copilot-chip" data-prompt="把当前页改成黑金奢华主题，主色 #D97706">🎨 当前页换黑金</button>
+            </div>
+
+            <!-- Model Settings Popover (sessionStorage only) -->
+            <div class="copilot-popover" id="copilotSettingsPopover">
+              <div class="copilot-pop-title">AI 副驾驶模型设置（仅保存于当前会话）</div>
+              <div class="field">
+                <label for="copilotProvider">推理引擎 Provider</label>
+                <select id="copilotProvider">
+                  <option value="auto">Auto（填 Key 走大模型，免 Key 走 Smart Local）</option>
+                  <option value="smart-local">Smart Local（零 Key 秒级语义路由 + 96 变量合成）</option>
+                  <option value="gemini">Google Gemini API</option>
+                  <option value="openai">OpenAI 兼容（OpenAI / DeepSeek / OpenRouter）</option>
+                  <option value="ollama">本地 Ollama（http://127.0.0.1:11434/v1）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="copilotApiKey">API Key（可选，留空即用内置 Smart Local）</label>
+                <input type="password" id="copilotApiKey" placeholder="sk-... 或 AIza..." autocomplete="off" />
+              </div>
+              <div class="copilot-pop-grid">
+                <div class="field">
+                  <label for="copilotBaseUrl">Base URL（OpenAI/Ollama 可选）</label>
+                  <input type="text" id="copilotBaseUrl" placeholder="https://api.openai.com/v1" />
+                </div>
+                <div class="field">
+                  <label for="copilotModel">Model（可选）</label>
+                  <input type="text" id="copilotModel" placeholder="gemini-2.5-flash / gpt-4o-mini" />
+                </div>
+              </div>
+              <label class="copilot-check-row">
+                <input type="checkbox" id="copilotAutoFixToggle" checked />
+                <span>生成后自动运行 Auto-Fix 零报错自愈</span>
+              </label>
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="btn-primary" id="copilotSaveCfgBtn" style="padding:5px 12px;font-size:12px;">保存设置</button>
+              </div>
             </div>
           </div>
 

@@ -8,7 +8,7 @@
 
 Open-source **asset-driven visual design, deterministic code-motion, Auto-Fix visual auditing, and editable PPTX engine** built for AI Coding Agents (**Antigravity / Claude Code / Cursor / Codex**), featuring a **zero-build Visual Web Studio v2.0** and an **Antigravity SEP-1865 MCP App**.
 
-- 🌐 **Live Online Playground (GitHub Pages)**: https://wppyqppt.github.io/ai-design-skills/ — zero-install access to 16 offline templates, dynamic `[data-slot]` live editing, 6% safe-margin guides, client-side Auto-Fix, Brand Synthesizer, and motion timeline preview.
+- 🌐 **Live Online Playground (GitHub Pages)**: https://wppyqppt.github.io/ai-design-skills/ — zero-install access to 16 offline templates, **AI One-Sentence Design Copilot Bar** (zero-key Smart Local + Gemini / OpenAI-compatible / local Ollama), dynamic `[data-slot]` live editing, 6% safe-margin guides, Auto-Fix, Brand Synthesizer, and motion timeline preview.
 - 🧩 **Antigravity MCP App (`Design Studio`)**: Opens an interactive side-pane / sidebar Design Studio right inside Antigravity (`ui://ai-design-skills/studio.html`, bundled with `@modelcontextprotocol/ext-apps`).
 - ⚡ **Unified `ads` CLI + Persistent `BrowserPool`**: In-process Playwright Chromium pooling cuts warm DOM + pixel audits to **~730ms** and editable `.pptx` exports to **~875ms**.
 

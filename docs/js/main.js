@@ -19,6 +19,7 @@ import { handleAutoFix, handleDownloadHtml, handleExport, handleRunAudit, render
 import { applySrtSync, registerMotionAuditRenderer, seekMotion, stopMotionPlayback, toggleMotionPlayback } from './motion_panel.js';
 import { handleAssetUpload, loadAssetsCatalog, registerAssetsTabSwitcher } from './assets_vault.js';
 import { handleSynthesizeBrand, registerTokensTabSwitcher, renderTokenViewer } from './tokens_panel.js';
+import { wireCopilotBar } from './copilot_bar.js';
 
 export function switchTab(tabId) {
   $$('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
@@ -340,6 +341,7 @@ function wireEvents() {
 /* ---------- Boot ---------- */
 (async function boot() {
   wireEvents();
+  wireCopilotBar();
   await detectBackend();
   await hydrateTemplatesFromManifest();
   loadTemplateIntoStage();

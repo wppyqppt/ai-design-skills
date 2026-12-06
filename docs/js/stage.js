@@ -406,7 +406,38 @@ export function updateInspectorVisibility() {
   }
 }
 
-export function loadTemplateIntoStage() {
+export function readCurrentSlotsMap() {
+  const doc = $('#previewFrame')?.contentDocument;
+  if (!doc) return {};
+  const scope = doc.querySelector('.slide-page.is-active') || doc.body;
+  const out = {};
+  Array.from(scope.querySelectorAll('[data-slot]'))
+    .filter(isEditableTextSlot)
+    .forEach((el) => {
+      out[el.getAttribute('data-slot')] = readSlotText(el);
+    });
+  return out;
+}
+
+export function applySlotsPatchToIframe(slotMap) {
+  const doc = $('#previewFrame')?.contentDocument;
+  if (!doc || !slotMap) return 0;
+  const scope = doc.querySelector('.slide-page.is-active') || doc.body;
+  let updated = 0;
+  Object.entries(slotMap).forEach(([key, val]) => {
+    if (!val) return;
+    const target = scope.querySelector(`[data-slot="${key}"]`);
+    if (target) {
+      writeSlotText(target, String(val));
+      updated++;
+    }
+  });
+  buildDynamicSlotsPanel();
+  enableCanvasInlineEditing();
+  return updated;
+}
+
+export function loadTemplateIntoStage(onReady = null) {
   stopMotionPlayback();
   clearHistory();
   updateInspectorVisibility();
@@ -430,6 +461,9 @@ export function loadTemplateIntoStage() {
       $('#timeSlider').max = String(state.motionDuration);
       $('#motionDurLabel').textContent = `${state.motionDuration.toFixed(1)}s`;
       seekMotion(Math.min(state.motionTime, state.motionDuration));
+    }
+    if (typeof onReady === 'function') {
+      await onReady();
     }
     fitStageToContainer();
   };

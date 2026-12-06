@@ -48,7 +48,7 @@ PACKAGES_DIR = REPO_ROOT / "packages"
 if PACKAGES_DIR.exists() and str(PACKAGES_DIR) not in sys.path:
     sys.path.insert(0, str(PACKAGES_DIR))
 
-from design_core import __version__, api, get_browser_pool  # noqa: E402
+from design_core import __version__, api, copilot, get_browser_pool  # noqa: E402
 from design_core.paths import DEFAULT_DB_PATH, LIBRARY_DIR, SCRIPTS_DIR  # noqa: E402
 from design_core.registry import load_template_manifest  # noqa: E402
 from design_core.tokens import list_brands  # noqa: E402
@@ -278,6 +278,23 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 )
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=500)
+            return
+
+        if path == "/api/copilot":
+            try:
+                body = self._read_json_body()
+                res = copilot.run_design_copilot(
+                    prompt=str(body.get("prompt", "")),
+                    current_template=body.get("current_template"),
+                    current_slots=body.get("current_slots"),
+                    provider=str(body.get("provider", "auto")),
+                    api_key=body.get("api_key"),
+                    base_url=body.get("base_url"),
+                    model=body.get("model"),
+                )
+                self._send_json(res)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=400)
             return
 
         if path == "/api/brand/generate":

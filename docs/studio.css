@@ -1108,3 +1108,124 @@ button { cursor: pointer; border: none; background: transparent; }
   background: var(--bg-card);
   font-size: 12px;
 }
+
+
+/* ===================== v2.1 AI Design Copilot Prompt Bar ===================== */
+.copilot-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 14px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.08), rgba(129, 140, 248, 0.06), var(--bg-panel));
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.copilot-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copilot-badge {
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.copilot-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 13px;
+  transition: border-color 140ms, box-shadow 140ms;
+}
+.copilot-input:focus {
+  outline: none;
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+}
+
+.copilot-cfg-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.copilot-send-btn {
+  padding: 6px 14px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.copilot-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.copilot-quick-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.copilot-chip {
+  padding: 2px 9px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 11px;
+  transition: border-color 140ms, color 140ms, background 140ms;
+}
+.copilot-chip:hover {
+  border-color: var(--border-strong);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.copilot-popover {
+  display: none;
+  position: absolute;
+  top: 46px;
+  right: 14px;
+  width: 390px;
+  max-width: calc(100% - 28px);
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+  z-index: 60;
+  flex-direction: column;
+  gap: 10px;
+}
+.copilot-popover.open {
+  display: flex;
+}
+.copilot-pop-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.copilot-pop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.copilot-check-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}

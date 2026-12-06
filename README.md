@@ -8,7 +8,8 @@
 
 面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**零构建 Visual Web Studio v2.0** 与 **Antigravity SEP-1865 MCP App 侧边栏交互画布**。
 
-- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 16 套母版换肤、动态 `[data-slot]` 画布直改、6% 安全线、浏览器端 Auto-Fix 自愈、品牌合成器与动效时间轴）
+- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 16 套母版换肤、**AI 一句话改图副驾驶**、动态 `[data-slot]` 画布直改、6% 安全线、浏览器端 Auto-Fix 自愈、品牌合成器与动效时间轴）
+- 🤖 **AI 副驾驶指令栏（Web Studio v2.1）**：输入一句话需求（如“帮我做一张 AI 代码评审工具的 3 档定价页，深祖母绿暗黑风”）→ 自动语义选母版、合成 96 变量 WCAG 品牌色、填充全套槽位并跑完 Auto-Fix；内置免 Key `Smart Local` 引擎，也支持一键接入 Gemini / OpenAI 兼容（DeepSeek/OpenRouter）/ 本地 Ollama。
 - 🧩 **Antigravity MCP App 插件（`Design Studio`）**：复制 `plugin/ai-design-skills/` 至 `~/.gemini/config/plugins/`，即可在 Antigravity 侧边栏 `+` 菜单与左侧栏直接打开交互式设计画布（`open_design_studio`）
 - 🖥️ **本地全功能 Web Studio v2.0**：运行 `ads studio` 后访问 `http://127.0.0.1:8765`，常驻 `BrowserPool` 加持（热质检 ~730ms / 原生 PPTX 导出 ~875ms）
 - 🔌 **统一 CLI (`ads`) + FastMCP Server**：安装 `pip install -e .` 即可使用全套 `ads` 命令，并向任意 MCP 客户端暴露 8 个标准工具、4 个 App 内部工具与 3 个 MCP Resources。

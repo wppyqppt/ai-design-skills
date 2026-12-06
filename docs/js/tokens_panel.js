@@ -12,7 +12,7 @@ export function registerTokensTabSwitcher(fn) {
   _switchTab = fn;
 }
 
-function synthesizeTokensClientSide(anchorHex, mode, name) {
+export function synthesizeTokensClientSide(anchorHex, mode, name) {
   const [h, s] = rgbToHsl(hexToRgb(anchorHex));
   const isDark = mode !== 'light';
   const neutralS = Math.min(0.18, Math.max(0.06, s * 0.25));

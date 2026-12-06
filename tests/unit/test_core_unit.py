@@ -82,6 +82,34 @@ class TestDesignCoreUnit(unittest.TestCase):
         self.assertEqual(len(spec["shots"]), 3)
         self.assertGreaterEqual(len(spec["sfx_cues"]), 2)
 
+    def test_copilot_routing_brand_and_smart_local_slots(self) -> None:
+        from design_core import copilot
+
+        hx, mode, _ = copilot.infer_brand_intent("帮我做一张 AI 代码评审工具的 3 档定价页，深祖母绿暗黑风")
+        self.assertEqual(hx, "#0D9488")
+        self.assertEqual(mode, "dark")
+
+        res = copilot.run_design_copilot(
+            prompt="帮我做一张 AI 代码评审工具的 3 档定价页，深祖母绿暗黑风",
+            provider="smart-local",
+        )
+        self.assertEqual(res["status"], "PASS")
+        self.assertEqual(res["template"], "pricing_comparison_grid.html")
+        self.assertEqual(res["brand_hex"], "#0D9488")
+        self.assertEqual(len(res["brand_tokens"]["css_variables"]), 96)
+        self.assertGreaterEqual(res["slot_count"], 2)
+        self.assertNotIn("做一张", res["slots"].get("headline", ""))
+
+        # Style-only edit on current page preserves existing copy (empty slot overrides)
+        res_keep = copilot.run_design_copilot(
+            prompt="把当前页改成黑金奢华主题，主色 #D97706",
+            current_template="og_card_master.html",
+            provider="smart-local",
+        )
+        self.assertEqual(res_keep["template"], "og_card_master.html")
+        self.assertEqual(res_keep["brand_hex"], "#D97706")
+        self.assertEqual(res_keep["slot_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
