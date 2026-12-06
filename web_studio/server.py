@@ -1,11 +1,25 @@
 #!/usr/bin/env python3
 """
-Asset-Driven Designer — Local Dual-Mode Web Studio Server (Zero Extra Dependencies).
+Asset-Driven Designer v2.0 — Local Dual-Mode Web Studio Server.
 
-Serves the static frontend in `docs/` AND exposes live backend APIs backed by the real
-SQLite+FTS5 asset database, Playwright DOM/Refactoring UI auditor, and FFmpeg exporter.
+Powered directly by `design_core` in-process APIs and persistent `BrowserPool`
+(eliminating cold subprocess/Chromium launches on every audit or export request).
+
+Endpoints:
+  GET  /api/health          Server status, DB count & live BrowserPool telemetry
+  GET  /api/templates       Declarative template manifest (SSOT)
+  GET  /api/brands          Installed 96-var Brand Design Tokens catalog
+  GET  /api/assets          SQLite + FTS5 + CIE Lab + 3x3 safe-zone query
+  GET  /api/asset/<id>      Stream local asset binary
+  GET  /api/download/<file> Download exported PNG / PDF / PPTX / MP4 / GIF
+  POST /api/upload          Upload local asset and incrementally ingest into SQLite
+  POST /api/brand/generate  Synthesize WCAG-verified 96-var brand tokens from hex
+  POST /api/sync-srt        In-process SRT/VTT breath-pause timeline alignment
+  POST /api/audit           In-process Playwright DOM + pixel audit (+ optional auto_fix)
+  POST /api/export          Export @2x PNG, vector PDF, editable PPTX, MP4, or GIF
 
 Usage:
+    ads studio [--host 127.0.0.1] [--port 8765]
     python3 web_studio/server.py [--host 127.0.0.1] [--port 8765]
 """
 
@@ -30,15 +44,22 @@ from typing import Any, Dict, Optional
 from urllib.parse import parse_qs, unquote, urlparse
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+PACKAGES_DIR = REPO_ROOT / "packages"
+if PACKAGES_DIR.exists() and str(PACKAGES_DIR) not in sys.path:
+    sys.path.insert(0, str(PACKAGES_DIR))
+
+from design_core import __version__, api, get_browser_pool  # noqa: E402
+from design_core.paths import DEFAULT_DB_PATH, LIBRARY_DIR, SCRIPTS_DIR  # noqa: E402
+from design_core.registry import load_template_manifest  # noqa: E402
+from design_core.tokens import list_brands  # noqa: E402
+
 DOCS_DIR = REPO_ROOT / "docs"
-SKILL_DIR = REPO_ROOT / "skills" / "asset-driven-designer"
-SCRIPTS_DIR = SKILL_DIR / "scripts"
-DB_PATH = SKILL_DIR / "references" / "assets.db"
+DB_PATH = DEFAULT_DB_PATH
 EXPORTS_DIR = REPO_ROOT / "web_studio" / "exports"
 
-sys.path.insert(0, str(SCRIPTS_DIR))
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
 from query_assets import query_assets  # noqa: E402
-from sync_timeline_srt import build_timeline_spec, parse_srt_or_vtt  # noqa: E402
 
 
 def ensure_db_ready() -> int:
@@ -71,6 +92,7 @@ def lookup_asset_row(asset_id: int) -> Optional[Dict[str, Any]]:
 
 def rewrite_html_for_headless_render(html: str) -> str:
     """Resolve relative ../assets/... and /api/asset/<id> URLs to local file:// URIs for Playwright."""
+
     def repl_api_asset(match: re.Match) -> str:
         aid = int(match.group(1))
         row = lookup_asset_row(aid)
@@ -79,7 +101,6 @@ def rewrite_html_for_headless_render(html: str) -> str:
         return match.group(0)
 
     out = re.sub(r"/api/asset/(\d+)", repl_api_asset, html)
-    # Rewrite ../assets/ to docs/assets/ absolute file:// URI
     docs_assets_uri = (DOCS_DIR / "assets").resolve().as_uri().rstrip("/")
     out = out.replace("../assets/", f"{docs_assets_uri}/")
     out = out.replace("./assets/", f"{docs_assets_uri}/")
@@ -117,12 +138,24 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 __import__("playwright")
             except ImportError:
                 has_pw = False
-            self._send_json({
-                "mode": "studio",
-                "db_assets": ensure_db_ready(),
-                "playwright": has_pw,
-                "ffmpeg": shutil.which("ffmpeg") is not None,
-            })
+            self._send_json(
+                {
+                    "mode": "studio",
+                    "version": __version__,
+                    "db_assets": ensure_db_ready(),
+                    "playwright": has_pw,
+                    "ffmpeg": shutil.which("ffmpeg") is not None,
+                    "browser_pool": get_browser_pool().stats(),
+                }
+            )
+            return
+
+        if path == "/api/templates":
+            self._send_json(load_template_manifest())
+            return
+
+        if path == "/api/brands":
+            self._send_json({"brands": list_brands()})
             return
 
         if path == "/api/assets":
@@ -144,7 +177,6 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 brightness=bri,
                 top_k=top_k,
             )
-            # Attach web-accessible preview URL + 3x3 heatmap matrix
             conn = sqlite3.connect(str(DB_PATH))
             conn.row_factory = sqlite3.Row
             grid_map = {}
@@ -219,7 +251,7 @@ class StudioHandler(SimpleHTTPRequestHandler):
                     safe_name = re.sub(r"[^A-Za-z0-9._\-\u4e00-\u9fff]+", "_", Path(fname).name)
                     ext = Path(safe_name).suffix.lower()
                     sub = "icon" if ext == ".svg" else ("video_ref" if ext in (".mp4", ".mov", ".webm") else "bg")
-                    dest_dir = SKILL_DIR / "assets" / "library" / sub
+                    dest_dir = LIBRARY_DIR / sub
                     dest_dir.mkdir(parents=True, exist_ok=True)
                     saved_path = dest_dir / safe_name
                     saved_path.write_bytes(part.get_payload(decode=True) or b"")
@@ -235,30 +267,50 @@ class StudioHandler(SimpleHTTPRequestHandler):
                     text=True,
                     timeout=30,
                 )
-                self._send_json({
-                    "status": "ok",
-                    "saved_path": str(saved_path),
-                    "ingest_output": json.loads(proc.stdout) if proc.returncode == 0 and proc.stdout.strip() else proc.stderr,
-                })
+                self._send_json(
+                    {
+                        "status": "ok",
+                        "saved_path": str(saved_path),
+                        "ingest_output": json.loads(proc.stdout)
+                        if proc.returncode == 0 and proc.stdout.strip()
+                        else proc.stderr,
+                    }
+                )
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=500)
+            return
+
+        if path == "/api/brand/generate":
+            try:
+                body = self._read_json_body()
+                name = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(body.get("name", "custom_brand")).strip()) or "custom_brand"
+                hex_color = body.get("hex") or body.get("hex_color")
+                mode = body.get("mode")
+                with tempfile.TemporaryDirectory(prefix="studio_brand_") as tmp:
+                    res = api.generate_brand_tokens(
+                        name=name,
+                        hex_color=str(hex_color) if hex_color else None,
+                        mode=str(mode) if mode else None,
+                        out_dir=tmp,
+                        no_preview=True,
+                    )
+                    tokens_json = json.loads(Path(res["json_path"]).read_text(encoding="utf-8"))
+                    res["tokens"] = tokens_json
+                    self._send_json(res)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=400)
             return
 
         if path == "/api/sync-srt":
             try:
                 body = self._read_json_body()
-                srt_text = str(body.get("srt", "")).strip()
-                fps = int(body.get("fps", 30))
-                lead_ms = int(body.get("lead_ms", 60))
-                with tempfile.NamedTemporaryFile(mode="w", suffix=".srt", encoding="utf-8", delete=False) as tf:
-                    tf.write(srt_text)
-                    tmp_srt = Path(tf.name)
-                try:
-                    cues = parse_srt_or_vtt(tmp_srt)
-                    spec = build_timeline_spec(cues=cues, fps=fps, lead_ms=lead_ms)
-                    self._send_json(spec)
-                finally:
-                    tmp_srt.unlink(missing_ok=True)
+                spec = api.sync_srt_timeline(
+                    srt_input=str(body.get("srt", "")).strip(),
+                    fps=int(body.get("fps", 30)),
+                    shots=int(body.get("shots", 3)),
+                    lead_ms=int(body.get("lead_ms", 60)),
+                )
+                self._send_json(spec)
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=400)
             return
@@ -272,6 +324,9 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 is_motion = bool(body.get("is_motion", False))
                 fmt = str(body.get("format", "png")).lower()
                 srt_text = body.get("srt")
+                auto_fix = bool(body.get("auto_fix", False))
+                max_fix_rounds = int(body.get("max_fix_rounds", 3))
+                brand = body.get("brand")
 
                 EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
                 stamp = int(time.time())
@@ -282,59 +337,78 @@ class StudioHandler(SimpleHTTPRequestHandler):
                     tmp_html = Path(tf.name)
 
                 tmp_srt: Optional[Path] = None
+                tmp_fixed: Optional[Path] = None
                 try:
                     if is_motion:
-                        cmd = [
-                            sys.executable, str(SCRIPTS_DIR / "render_motion.py"),
-                            str(tmp_html),
-                            "--size", f"{min(width, 1280)}x{min(height, 720)}" if width >= height else f"{width}x{height}",
-                            "--fps", "24",
-                            "--out-dir", str(EXPORTS_DIR),
-                            "--prefix", prefix,
-                        ]
                         if srt_text and str(srt_text).strip():
                             with tempfile.NamedTemporaryFile(mode="w", suffix=".srt", encoding="utf-8", delete=False) as sf:
                                 sf.write(str(srt_text))
                                 tmp_srt = Path(sf.name)
-                            cmd += ["--srt", str(tmp_srt)]
-                        if path == "/api/export":
-                            cmd += ["--export", fmt if fmt in ("mp4", "gif") else "mp4"]
-                    else:
-                        cmd = [
-                            sys.executable, str(SCRIPTS_DIR / "render_and_audit.py"),
-                            str(tmp_html),
-                            "--size", f"{width}x{height}",
-                            "--scale", "2",
-                            "--out-dir", str(EXPORTS_DIR),
-                            "--prefix", prefix,
-                        ]
-                        if path == "/api/export":
-                            cmd += ["--export", fmt if fmt in ("png", "pdf") else "png"]
-
-                    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
-                    if proc.returncode != 0:
-                        self._send_json({"error": proc.stderr or proc.stdout}, status=500)
+                        report = api.render_motion_preview(
+                            html_path=str(tmp_html),
+                            size=f"{min(width, 1280)}x{min(height, 720)}" if width >= height else f"{width}x{height}",
+                            fps=24,
+                            brand=brand,
+                            srt_path=str(tmp_srt) if tmp_srt else None,
+                            export_formats=(fmt if fmt in ("mp4", "gif") else "mp4") if path == "/api/export" else None,
+                            out_dir=str(EXPORTS_DIR),
+                        )
+                    elif path == "/api/export" and fmt == "pptx":
+                        out_pptx = EXPORTS_DIR / f"{prefix}_{width}x{height}.pptx"
+                        report = api.export_editable_pptx(
+                            html_path=str(tmp_html),
+                            out_path=str(out_pptx),
+                            size=f"{width}x{height}",
+                            brand=brand,
+                        )
+                        self._send_json(
+                            {
+                                "status": "ok",
+                                "filename": out_pptx.name,
+                                "download_url": f"/api/download/{out_pptx.name}",
+                                "report": report,
+                            }
+                        )
                         return
+                    else:
+                        if auto_fix:
+                            tmp_fixed = Path(tempfile.mkstemp(suffix="_healed.html")[1])
+                        report = api.render_and_audit_static(
+                            html_path=str(tmp_html),
+                            size=f"{width}x{height}",
+                            scale=2.0 if path == "/api/export" else 1.0,
+                            brand=brand,
+                            export_formats=(fmt if fmt in ("png", "pdf", "pptx") else "png") if path == "/api/export" else None,
+                            out_dir=str(EXPORTS_DIR),
+                            auto_fix=auto_fix,
+                            max_fix_rounds=max_fix_rounds,
+                            fixed_html_out=str(tmp_fixed) if tmp_fixed else None,
+                        )
+                        if tmp_fixed and tmp_fixed.exists():
+                            report["healed_html"] = tmp_fixed.read_text(encoding="utf-8")
 
-                    report = json.loads(proc.stdout)
                     if path == "/api/export":
                         exports = report.get("exports") or (report.get("runs", [{}])[0].get("exports", []))
                         if not exports:
                             self._send_json({"error": "No export artifact generated", "report": report}, status=500)
                             return
                         exp_path = Path(exports[0]["path"])
-                        self._send_json({
-                            "status": "ok",
-                            "filename": exp_path.name,
-                            "download_url": f"/api/download/{exp_path.name}",
-                            "report": report,
-                        })
+                        self._send_json(
+                            {
+                                "status": "ok",
+                                "filename": exp_path.name,
+                                "download_url": f"/api/download/{exp_path.name}",
+                                "report": report,
+                            }
+                        )
                     else:
                         self._send_json(report)
                 finally:
                     tmp_html.unlink(missing_ok=True)
                     if tmp_srt:
                         tmp_srt.unlink(missing_ok=True)
+                    if tmp_fixed:
+                        tmp_fixed.unlink(missing_ok=True)
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=500)
             return
@@ -343,20 +417,21 @@ class StudioHandler(SimpleHTTPRequestHandler):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run Asset-Driven Designer Local Web Studio server.")
+    parser = argparse.ArgumentParser(description="Run Asset-Driven Designer v2.0 Local Web Studio server.")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
     args = parser.parse_args()
 
     asset_count = ensure_db_ready()
     server = ThreadingHTTPServer((args.host, args.port), StudioHandler)
-    print(f"Asset-Driven Designer Web Studio running at http://{args.host}:{args.port} (SQLite assets: {asset_count})")
+    print(f"Asset-Driven Designer Web Studio v{__version__} running at http://{args.host}:{args.port} (SQLite assets: {asset_count})")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nShutting down Web Studio.")
     finally:
         server.server_close()
+        get_browser_pool().close()
     return 0
 
 
