@@ -71,6 +71,17 @@ AUDIT_JS = r"""
   const errors = [];
   const warnings = [];
 
+  let _adsUidCounter = 0;
+  const ensureUid = (el) => {
+    if (!el || el.nodeType !== 1) return null;
+    let uid = el.getAttribute('data-ads-uid');
+    if (!uid) {
+      uid = `ads-${_adsUidCounter++}`;
+      el.setAttribute('data-ads-uid', uid);
+    }
+    return uid;
+  };
+
   const getSelector = (el) => {
     if (!el || el.nodeType !== 1) return 'unknown';
     const slot = el.getAttribute('data-slot');
@@ -278,6 +289,7 @@ AUDIT_JS = r"""
           code: 'IMAGE_STRETCHED',
           category: 'media',
           selector: sel,
+          _uid: ensureUid(img),
           message: `Raster image appears stretched (object-fit: fill, distortion ${(distortion * 100).toFixed(1)}%). Set object-fit: cover or contain.`,
           details: { naturalRatio: Number(natRatio.toFixed(3)), renderedRatio: Number(renRatio.toFixed(3)) },
         });
@@ -299,6 +311,7 @@ AUDIT_JS = r"""
         const hasProtection = hasVisibleEdgeStyle(cs) || hasVisibleEdgeStyle(pCs) || hasVisibleEdgeStyle(pAfter);
         pixelImgSamples.push({
           selector: sel,
+          _uid: ensureUid(img),
           src,
           rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
           has_protection: hasProtection,
@@ -362,6 +375,7 @@ AUDIT_JS = r"""
 
     checkedTextElements++;
     const sel = getSelector(el);
+    const uid = ensureUid(el);
     const cs = window.getComputedStyle(el);
 
     // 3a. Horizontal overflow check
@@ -371,6 +385,7 @@ AUDIT_JS = r"""
         code: 'TEXT_HORIZONTAL_OVERFLOW',
         category: 'layout',
         selector: sel,
+        _uid: uid,
         message: `Text overflows container width (scrollWidth=${el.scrollWidth}px > clientWidth=${el.clientWidth}px).`,
         details: { text: directText.slice(0, 60), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth },
       });
@@ -383,6 +398,7 @@ AUDIT_JS = r"""
         code: 'TEXT_VERTICAL_OVERFLOW',
         category: 'layout',
         selector: sel,
+        _uid: uid,
         message: `Text clipped vertically (scrollHeight=${el.scrollHeight}px > clientHeight=${el.clientHeight}px).`,
         details: { text: directText.slice(0, 60), scrollHeight: el.scrollHeight, clientHeight: el.clientHeight },
       });
@@ -406,6 +422,7 @@ AUDIT_JS = r"""
         code: 'SAFE_MARGIN_VIOLATION',
         category: 'layout',
         selector: sel,
+        _uid: uid,
         message: `Text bounding box breaches ${safeMarginPct}% short-edge safe margin (${safeMarginPx.toFixed(1)}px): ${marginViolations.join(', ')}`,
         details: {
           text: directText.slice(0, 60),
@@ -414,7 +431,7 @@ AUDIT_JS = r"""
       });
     }
 
-    textBoxes.push({ el, sel, text: directText.slice(0, 50), rect: box });
+    textBoxes.push({ el, sel, uid, text: directText.slice(0, 50), rect: box });
 
     // 3d. WCAG Contrast estimation (AP-02 is a blocking error)
     const primaryFont = (cs.fontFamily || '').split(',')[0].replace(/['"]/g, '').trim();
@@ -437,6 +454,7 @@ AUDIT_JS = r"""
           code: 'LOW_CONTRAST',
           category: 'accessibility',
           selector: sel,
+          _uid: uid,
           message: `Estimated contrast ratio ${ratio.toFixed(2)}:1 is below WCAG AA ${minRatio}:1 (${isLargeText ? 'large' : 'normal'} text, AP-02).`,
           details: {
             text: directText.slice(0, 50),
@@ -450,6 +468,7 @@ AUDIT_JS = r"""
 
       pixelTextSamples.push({
         selector: sel,
+        _uid: uid,
         text: directText.slice(0, 50),
         rect: { left: box.left, top: box.top, right: box.right, bottom: box.bottom },
         fg_rgb: [Math.round(compositedFg[0]), Math.round(compositedFg[1]), Math.round(compositedFg[2])],
@@ -470,6 +489,7 @@ AUDIT_JS = r"""
             code: 'UNPROTECTED_TEXT_OVER_IMAGE',
             category: 'accessibility',
             selector: sel,
+            _uid: uid,
             message: 'Text appears over an image region with low scrim opacity (< 0.25) and no glass capsule (AP-01).',
             details: { text: directText.slice(0, 50) },
           });
@@ -498,6 +518,7 @@ AUDIT_JS = r"""
             code: 'HEADLINE_LOOSE_LEADING',
             category: 'refactoring-ui',
             selector: sel,
+            _uid: uid,
             message: `Large display heading (${fontSize.toFixed(0)}px) has loose line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 / AP-17 recommends 1.0–1.25).`,
             details: { text: directText.slice(0, 50), fontSize, lineHeightRatio: Number(lhRatio.toFixed(2)) },
           });
@@ -508,6 +529,7 @@ AUDIT_JS = r"""
             code: 'BODY_TIGHT_LEADING',
             category: 'refactoring-ui',
             selector: sel,
+            _uid: uid,
             message: `Multi-line body text (${fontSize.toFixed(0)}px) has tight line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 / AP-17 recommends 1.45–1.75).`,
             details: { text: directText.slice(0, 50), fontSize, lineHeightRatio: Number(lhRatio.toFixed(2)) },
           });
@@ -519,6 +541,7 @@ AUDIT_JS = r"""
           code: 'ULTRA_THIN_WEIGHT',
           category: 'refactoring-ui',
           selector: sel,
+          _uid: uid,
           message: `UI text uses thin weight ${fontWeight} (< 400), harming legibility (Refactoring UI §2.2 / AP-17).`,
           details: { text: directText.slice(0, 50), fontSize, fontWeight },
         });
@@ -535,6 +558,7 @@ AUDIT_JS = r"""
             code: 'LINE_MEASURE_TOO_WIDE',
             category: 'refactoring-ui',
             selector: sel,
+            _uid: uid,
             message: `Paragraph line width (~${Math.round(estCharsPerLine)} chars) exceeds readable measure (Refactoring UI §4.3 / AP-04). Cap max-width <= 65ch.`,
             details: { text: directText.slice(0, 50), est_chars_per_line: Math.round(estCharsPerLine), max_recommended: maxChars },
           });
@@ -563,6 +587,7 @@ AUDIT_JS = r"""
           code: 'ICON_OVERSCALED',
           category: 'refactoring-ui',
           selector: getSelector(svg),
+          _uid: ensureUid(svg),
           message: `Small UI icon (viewBox ${nums[2]}x${nums[3]}) scaled to ${Math.round(rect.width)}x${Math.round(rect.height)}px (Refactoring UI §7.3 / AP-14). Keep icon 18–24px inside a tinted badge container.`,
           details: { viewBox: vb, rendered: { width: Math.round(rect.width), height: Math.round(rect.height) } },
         });
@@ -637,6 +662,8 @@ AUDIT_JS = r"""
           code: 'TEXT_OVERLAP',
           category: 'layout',
           selector: `${a.sel} <-> ${b.sel}`,
+          _uid: b.uid,
+          _uid_a: a.uid,
           message: `Text elements overlap by ${(overlapRatio * 100).toFixed(1)}%.`,
           details: { a: a.text, b: b.text, overlap_ratio: Number(overlapRatio.toFixed(3)) },
         });
@@ -778,6 +805,7 @@ def run_pixel_level_audit(
                 "code": "PIXEL_LOW_CONTRAST",
                 "category": "pixel-audit",
                 "selector": item["selector"],
+                "_uid": item.get("_uid"),
                 "message": f"Sampled rendered background contrast {med_ratio:.2f}:1 is below WCAG AA {min_ratio}:1 (AP-01 / AP-02).",
                 "details": {
                     "text": item["text"],
@@ -792,6 +820,7 @@ def run_pixel_level_audit(
                 "code": "PIXEL_HIGH_VARIANCE_BG",
                 "category": "pixel-audit",
                 "selector": item["selector"],
+                "_uid": item.get("_uid"),
                 "message": f"Text sits on high-variance background (std={luma_std:.1f}, hotspot contrast {extreme_ratio:.2f}:1). Strengthen directional scrim (AP-01).",
                 "details": {
                     "text": item["text"],
@@ -846,6 +875,7 @@ def run_pixel_level_audit(
                     "code": "AP19_IMAGE_BLEED",
                     "category": "pixel-audit",
                     "selector": img_item["selector"],
+                    "_uid": img_item.get("_uid"),
                     "message": f"Image edges blend into surrounding background (mean ΔE={mean_de:.1f}, {bleed_edges}/{len(edge_deltas)} bleeding edges) without inset shadow/border (AP-19). Apply var(--img-bleed-ring).",
                     "details": {
                         "src": img_item["src"],
@@ -857,6 +887,287 @@ def run_pixel_level_audit(
     report["summary"]["pixel_contrast_checked"] = pixel_contrast_checked
     report["summary"]["pixel_bleed_checked"] = pixel_bleed_checked
     report["summary"]["warning_count"] = len(report["warnings"])
+
+
+# ---------------------------------------------------------------------------
+# M10: Automated Self-Healing (Auto-Fix) Loop
+# ---------------------------------------------------------------------------
+HEALABLE_WARNING_CODES = {
+    "PIXEL_LOW_CONTRAST",
+    "PIXEL_HIGH_VARIANCE_BG",
+    "UNPROTECTED_TEXT_OVER_IMAGE",
+    "AP19_IMAGE_BLEED",
+    "HEADLINE_LOOSE_LEADING",
+    "BODY_TIGHT_LEADING",
+    "ULTRA_THIN_WEIGHT",
+    "LINE_MEASURE_TOO_WIDE",
+    "ICON_OVERSCALED",
+}
+
+AUTO_FIX_JS = r"""
+({ issues, safeMarginPct, viewportW, viewportH }) => {
+  const safeMarginPx = Math.min(viewportW, viewportH) * (safeMarginPct / 100.0);
+  const actions = [];
+  const touched = new Set();
+
+  const relLum = ([r, g, b]) => {
+    const lin = [r, g, b].map((c) => {
+      const v = Math.max(0, Math.min(255, c)) / 255.0;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  };
+
+  const findEl = (uid) => (uid ? document.querySelector(`[data-ads-uid="${uid}"]`) : null);
+
+  for (const issue of issues) {
+    const code = issue.code;
+    const uid = issue._uid;
+    const el = findEl(uid);
+    if (!el) continue;
+
+    const dedupKey = `${uid}:${code}`;
+    if (touched.has(dedupKey)) continue;
+    touched.add(dedupKey);
+
+    const cs = window.getComputedStyle(el);
+    const fs = parseFloat(cs.fontSize) || 16;
+
+    if (code === 'IMAGE_STRETCHED') {
+      el.style.objectFit = 'cover';
+      actions.push({ code, selector: issue.selector, action: 'set object-fit: cover' });
+    } else if (code === 'TEXT_HORIZONTAL_OVERFLOW') {
+      const nextFs = Math.max(12, Math.round(fs * 0.86 * 10) / 10);
+      el.style.fontSize = `${nextFs}px`;
+      el.style.overflowWrap = 'anywhere';
+      el.style.wordBreak = 'break-word';
+      el.style.minWidth = '0';
+      if (cs.whiteSpace === 'nowrap') el.style.whiteSpace = 'normal';
+      actions.push({ code, selector: issue.selector, action: `shrink font-size ${fs}px -> ${nextFs}px & wrap text` });
+    } else if (code === 'TEXT_VERTICAL_OVERFLOW') {
+      const nextFs = Math.max(12, Math.round(fs * 0.85 * 10) / 10);
+      el.style.fontSize = `${nextFs}px`;
+      const lhPx = parseFloat(cs.lineHeight);
+      if (!Number.isNaN(lhPx) && fs > 0) {
+        const nextLh = Math.max(1.15, Math.round((lhPx / fs) * 0.94 * 100) / 100);
+        el.style.lineHeight = String(nextLh);
+      }
+      if (cs.overflowY === 'hidden' || cs.overflowY === 'clip') {
+        el.style.maxHeight = 'none';
+        if (cs.height && cs.height !== 'auto') el.style.height = 'auto';
+      }
+      actions.push({ code, selector: issue.selector, action: `shrink font-size ${fs}px -> ${nextFs}px & relax clipped height` });
+    } else if (code === 'SAFE_MARGIN_VIOLATION') {
+      const rect = el.getBoundingClientRect();
+      const pad = Math.ceil(safeMarginPx + 4);
+      const pos = cs.position;
+      const changes = [];
+      if (pos === 'absolute' || pos === 'fixed') {
+        if (rect.left < safeMarginPx) {
+          el.style.left = `${pad}px`;
+          changes.push(`left=${pad}px`);
+        }
+        if (rect.top < safeMarginPx) {
+          el.style.top = `${pad}px`;
+          changes.push(`top=${pad}px`);
+        }
+        if (rect.right > viewportW - safeMarginPx) {
+          const maxW = Math.max(120, Math.floor(viewportW - 2 * pad));
+          el.style.right = `${pad}px`;
+          el.style.maxWidth = `${maxW}px`;
+          changes.push(`right=${pad}px, maxWidth=${maxW}px`);
+        }
+        if (rect.bottom > viewportH - safeMarginPx) {
+          el.style.bottom = `${pad}px`;
+          if (rect.top >= safeMarginPx) {
+            el.style.top = 'auto';
+          } else {
+            const nextFs = Math.max(12, Math.round(fs * 0.88 * 10) / 10);
+            el.style.fontSize = `${nextFs}px`;
+          }
+          changes.push(`bottom=${pad}px`);
+        }
+      } else {
+        el.style.boxSizing = 'border-box';
+        if (rect.left < safeMarginPx) {
+          const delta = Math.ceil(safeMarginPx - rect.left + 4);
+          const curMl = parseFloat(cs.marginLeft) || 0;
+          el.style.marginLeft = `${curMl + delta}px`;
+          changes.push(`marginLeft+=${delta}px`);
+        }
+        if (rect.right > viewportW - safeMarginPx) {
+          const maxW = Math.max(120, Math.floor(viewportW - 2 * pad));
+          el.style.maxWidth = `${maxW}px`;
+          const delta = Math.ceil(rect.right - (viewportW - safeMarginPx) + 4);
+          const curMr = parseFloat(cs.marginRight) || 0;
+          el.style.marginRight = `${curMr + delta}px`;
+          changes.push(`maxWidth=${maxW}px, marginRight+=${delta}px`);
+        }
+        if (rect.top < safeMarginPx) {
+          const delta = Math.ceil(safeMarginPx - rect.top + 4);
+          const curMt = parseFloat(cs.marginTop) || 0;
+          el.style.marginTop = `${curMt + delta}px`;
+          changes.push(`marginTop+=${delta}px`);
+        }
+        if (rect.bottom > viewportH - safeMarginPx) {
+          const nextFs = Math.max(12, Math.round(fs * 0.88 * 10) / 10);
+          el.style.fontSize = `${nextFs}px`;
+          const curMb = parseFloat(cs.marginBottom) || 0;
+          el.style.marginBottom = `${curMb + 8}px`;
+          changes.push(`fontSize->${nextFs}px`);
+        }
+      }
+      if (changes.length) {
+        actions.push({ code, selector: issue.selector, action: `nudge into safe margin (${changes.join(', ')})` });
+      }
+    } else if (code === 'LOW_CONTRAST') {
+      const estBg = (issue.details && issue.details.est_bg_rgb) || [15, 23, 42];
+      const bgLum = relLum(estBg);
+      if (bgLum < 0.35) {
+        el.style.color = '#F8FAFC';
+        actions.push({ code, selector: issue.selector, action: 'set high-contrast light text #F8FAFC' });
+      } else if (bgLum > 0.55) {
+        el.style.color = '#0F172A';
+        actions.push({ code, selector: issue.selector, action: 'set high-contrast dark text #0F172A' });
+      } else {
+        el.style.backgroundColor = 'rgba(7, 11, 20, 0.86)';
+        el.style.color = '#F8FAFC';
+        el.style.padding = '6px 12px';
+        el.style.borderRadius = '8px';
+        actions.push({ code, selector: issue.selector, action: 'apply dark frosted contrast pill + #F8FAFC' });
+      }
+    } else if (code === 'PIXEL_LOW_CONTRAST' || code === 'PIXEL_HIGH_VARIANCE_BG' || code === 'UNPROTECTED_TEXT_OVER_IMAGE') {
+      const fgRgb = (issue.details && issue.details.fg_rgb) || [248, 250, 252];
+      const fgLum = relLum(fgRgb);
+      if (cs.display === 'inline') el.style.display = 'inline-block';
+      if (fgLum < 0.30) {
+        el.style.backgroundColor = 'rgba(248, 250, 252, 0.92)';
+        el.style.color = '#0F172A';
+      } else {
+        el.style.backgroundColor = 'rgba(7, 11, 20, 0.86)';
+        el.style.color = '#F8FAFC';
+      }
+      el.style.backdropFilter = 'blur(8px)';
+      el.style.padding = '6px 14px';
+      el.style.borderRadius = '10px';
+      el.style.width = 'fit-content';
+      actions.push({ code, selector: issue.selector, action: 'apply frosted backdrop scrim capsule for pixel-level WCAG AA' });
+    } else if (code === 'TEXT_OVERLAP') {
+      const elA = findEl(issue._uid_a);
+      const rB = el.getBoundingClientRect();
+      const rA = elA ? elA.getBoundingClientRect() : null;
+      const yOverlap = rA ? Math.max(8, Math.ceil(Math.min(rA.bottom, rB.bottom) - Math.max(rA.top, rB.top)) + 12) : 20;
+      if (cs.position === 'absolute' || cs.position === 'fixed') {
+        const curTop = parseFloat(cs.top) || rB.top;
+        el.style.top = `${Math.round(curTop + yOverlap)}px`;
+      } else {
+        const curMt = parseFloat(cs.marginTop) || 0;
+        el.style.marginTop = `${Math.round(curMt + yOverlap)}px`;
+      }
+      const nextFs = Math.max(12, Math.round(fs * 0.92 * 10) / 10);
+      el.style.fontSize = `${nextFs}px`;
+      actions.push({ code, selector: issue.selector, action: `separate overlapping text by +${yOverlap}px & font-size -> ${nextFs}px` });
+    } else if (code === 'AP19_IMAGE_BLEED') {
+      el.style.border = '1px solid rgba(148, 163, 184, 0.34)';
+      el.style.boxShadow = 'inset 0 0 0 1px rgba(148, 163, 184, 0.30), 0 0 0 1px rgba(148, 163, 184, 0.24)';
+      actions.push({ code, selector: issue.selector, action: 'apply AP-19 1px subtle border & inset ring' });
+    } else if (code === 'HEADLINE_LOOSE_LEADING') {
+      el.style.lineHeight = '1.15';
+      actions.push({ code, selector: issue.selector, action: 'tighten headline line-height -> 1.15' });
+    } else if (code === 'BODY_TIGHT_LEADING') {
+      el.style.lineHeight = '1.55';
+      actions.push({ code, selector: issue.selector, action: 'relax body line-height -> 1.55' });
+    } else if (code === 'ULTRA_THIN_WEIGHT') {
+      el.style.fontWeight = '400';
+      actions.push({ code, selector: issue.selector, action: 'raise font-weight -> 400' });
+    } else if (code === 'LINE_MEASURE_TOO_WIDE') {
+      el.style.maxWidth = '60ch';
+      actions.push({ code, selector: issue.selector, action: 'cap paragraph max-width -> 60ch' });
+    } else if (code === 'ICON_OVERSCALED') {
+      el.style.width = '36px';
+      el.style.height = '36px';
+      actions.push({ code, selector: issue.selector, action: 'cap UI icon size -> 36x36px' });
+    }
+  }
+
+  return actions;
+}
+"""
+
+
+def _strip_internal_uids(report: Dict[str, Any]) -> None:
+    for bucket in ("errors", "warnings"):
+        for item in report.get(bucket, []):
+            item.pop("_uid", None)
+            item.pop("_uid_a", None)
+
+
+def _run_audit_pass(
+    page,
+    width: int,
+    height: int,
+    scale: float,
+    safe_margin_pct: float,
+    ratio_tag: str,
+    network_status: Dict[str, int],
+    failed_requests: List[Dict[str, Any]],
+) -> Tuple[Dict[str, Any], bytes]:
+    report: Dict[str, Any] = page.evaluate(
+        AUDIT_JS,
+        {
+            "safeMarginPct": safe_margin_pct,
+            "viewportW": width,
+            "viewportH": height,
+            "networkStatusMap": network_status,
+        },
+    )
+
+    for bg_url in report.get("bg_urls", []):
+        parsed = urlparse(bg_url)
+        if parsed.scheme == "file":
+            local_p = Path(unquote(parsed.path))
+            if not local_p.exists():
+                report["errors"].append(
+                    {
+                        "code": "BROKEN_LOCAL_BG_IMAGE",
+                        "category": "media",
+                        "selector": "css-background",
+                        "message": f"Local CSS background-image file does not exist: {local_p}",
+                        "details": {"url": bg_url},
+                    }
+                )
+    report["viewport"]["device_scale_factor"] = scale
+    report["ratio"] = ratio_tag
+    report["network_notes"] = [
+        fr for fr in failed_requests if fr.get("resource_type") not in ("image", "media")
+    ]
+    for fr in failed_requests:
+        if fr.get("resource_type") == "image":
+            already = any(
+                e.get("details", {}).get("src") == fr["url"] or e.get("details", {}).get("url") == fr["url"]
+                for e in report["errors"]
+            )
+            if not already:
+                report["errors"].append(
+                    {
+                        "code": "IMAGE_REQUEST_FAILED",
+                        "category": "media",
+                        "selector": "network",
+                        "message": f"Image request failed: {fr['url']} ({fr.get('failure')})",
+                        "details": fr,
+                    }
+                )
+    report["summary"]["error_count"] = len(report["errors"])
+    report["status"] = "PASS" if report["summary"]["error_count"] == 0 else "FAIL"
+
+    viewport_png_bytes = page.screenshot(type="png", full_page=False)
+    run_pixel_level_audit(
+        png_bytes=viewport_png_bytes,
+        logical_w=width,
+        logical_h=height,
+        report=report,
+    )
+    return report, viewport_png_bytes
 
 
 
@@ -876,6 +1187,9 @@ def audit_and_render_single(
     ratio_tag: str,
     full_page: bool,
     timeout_ms: int,
+    auto_fix: bool = False,
+    max_fix_rounds: int = 3,
+    fixed_html_out: Optional[Path] = None,
 ) -> Dict[str, Any]:
     context = browser.new_context(
         viewport={"width": width, "height": height},
@@ -929,66 +1243,97 @@ def audit_and_render_single(
     page.evaluate("() => (document.fonts ? document.fonts.ready : Promise.resolve())")
     page.wait_for_timeout(150)
 
-    # Run automated DOM visual audit
-    report: Dict[str, Any] = page.evaluate(
-        AUDIT_JS,
-        {
-            "safeMarginPct": safe_margin_pct,
-            "viewportW": width,
-            "viewportH": height,
-            "networkStatusMap": network_status,
-        },
+    # Run automated DOM + pixel-level visual audit
+    report, viewport_png_bytes = _run_audit_pass(
+        page=page,
+        width=width,
+        height=height,
+        scale=scale,
+        safe_margin_pct=safe_margin_pct,
+        ratio_tag=ratio_tag,
+        network_status=network_status,
+        failed_requests=failed_requests,
     )
 
-    # Secondary Python-side verification for file:// CSS background-image URLs
-    for bg_url in report.get("bg_urls", []):
-        parsed = urlparse(bg_url)
-        if parsed.scheme == "file":
-            local_p = Path(unquote(parsed.path))
-            if not local_p.exists():
-                report["errors"].append(
-                    {
-                        "code": "BROKEN_LOCAL_BG_IMAGE",
-                        "category": "media",
-                        "selector": "css-background",
-                        "message": f"Local CSS background-image file does not exist: {local_p}",
-                        "details": {"url": bg_url},
-                    }
-                )
-    report["summary"]["error_count"] = len(report["errors"])
-    report["status"] = "PASS" if report["summary"]["error_count"] == 0 else "FAIL"
-    report["viewport"]["device_scale_factor"] = scale
-    report["ratio"] = ratio_tag
+    # M10: Optional multi-round Auto-Fix self-healing loop
+    if auto_fix:
+        initial_errors = report["summary"]["error_count"]
+        initial_warnings = report["summary"]["warning_count"]
+        fix_trace: List[Dict[str, Any]] = []
 
-    # Record non-image failed external requests (e.g. offline CDN) as diagnostic info
-    report["network_notes"] = [
-        fr for fr in failed_requests if fr.get("resource_type") not in ("image", "media")
-    ]
-    # Any failed image network request not caught by DOM gets escalated
-    for fr in failed_requests:
-        if fr.get("resource_type") == "image":
-            already = any(e.get("details", {}).get("src") == fr["url"] or e.get("details", {}).get("url") == fr["url"] for e in report["errors"])
-            if not already:
-                report["errors"].append(
-                    {
-                        "code": "IMAGE_REQUEST_FAILED",
-                        "category": "media",
-                        "selector": "network",
-                        "message": f"Image request failed: {fr['url']} ({fr.get('failure')})",
-                        "details": fr,
-                    }
-                )
-    report["summary"]["error_count"] = len(report["errors"])
-    report["status"] = "PASS" if report["summary"]["error_count"] == 0 else "FAIL"
+        for round_idx in range(1, max(1, max_fix_rounds) + 1):
+            actionable = list(report["errors"]) + [
+                w for w in report["warnings"] if w.get("code") in HEALABLE_WARNING_CODES
+            ]
+            if not actionable:
+                break
 
-    # M06: Capture viewport PNG in memory for pixel-level contrast & AP-19 image-bleed audit
-    viewport_png_bytes = page.screenshot(type="png", full_page=False)
-    run_pixel_level_audit(
-        png_bytes=viewport_png_bytes,
-        logical_w=width,
-        logical_h=height,
-        report=report,
-    )
+            err_before = report["summary"]["error_count"]
+            warn_before = report["summary"]["warning_count"]
+            applied = page.evaluate(
+                AUTO_FIX_JS,
+                {
+                    "issues": actionable,
+                    "safeMarginPct": safe_margin_pct,
+                    "viewportW": width,
+                    "viewportH": height,
+                },
+            )
+            if not applied:
+                break
+
+            # Flush layout + paint before re-auditing
+            page.evaluate(
+                "() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))"
+            )
+            page.wait_for_timeout(60)
+
+            report, viewport_png_bytes = _run_audit_pass(
+                page=page,
+                width=width,
+                height=height,
+                scale=scale,
+                safe_margin_pct=safe_margin_pct,
+                ratio_tag=ratio_tag,
+                network_status=network_status,
+                failed_requests=failed_requests,
+            )
+            fix_trace.append(
+                {
+                    "round": round_idx,
+                    "actions_applied": applied,
+                    "errors_before": err_before,
+                    "errors_after": report["summary"]["error_count"],
+                    "warnings_before": warn_before,
+                    "warnings_after": report["summary"]["warning_count"],
+                }
+            )
+
+        healed_path_str: Optional[str] = None
+        if fixed_html_out is not None:
+            page.evaluate(
+                "() => document.querySelectorAll('[data-ads-uid]').forEach((el) => el.removeAttribute('data-ads-uid'))"
+            )
+            serialized = "<!DOCTYPE html>\n" + page.evaluate("() => document.documentElement.outerHTML")
+            fixed_html_out.parent.mkdir(parents=True, exist_ok=True)
+            fixed_html_out.write_text(serialized, encoding="utf-8")
+            healed_path_str = str(fixed_html_out.resolve())
+
+        report["auto_fix"] = {
+            "enabled": True,
+            "rounds_executed": len(fix_trace),
+            "initial_errors": initial_errors,
+            "final_errors": report["summary"]["error_count"],
+            "initial_warnings": initial_warnings,
+            "final_warnings": report["summary"]["warning_count"],
+            "healed": report["summary"]["error_count"] == 0 and (
+                initial_errors > 0 or report["summary"]["warning_count"] < initial_warnings
+            ),
+            "fixed_html_path": healed_path_str,
+            "trace": fix_trace,
+        }
+
+    _strip_internal_uids(report)
 
     # Single-pass export: export immediately on the same loaded page if forced (--export) or audit passed (--auto-export)
     exports: List[Dict[str, Any]] = []
@@ -1065,6 +1410,9 @@ def main() -> int:
     parser.add_argument("--full-page", action="store_true", help="Capture full scrollable page for PNG export")
     parser.add_argument("--timeout-ms", type=int, default=15000, help="Navigation timeout in ms")
     parser.add_argument("--report-out", type=Path, default=None, help="Optional path to save audit JSON report")
+    parser.add_argument("--auto-fix", action="store_true", help="Enable M10 multi-round self-healing Auto-Fix loop for overflow, safe margins, contrast, scrims & AP-19 bleed")
+    parser.add_argument("--max-fix-rounds", type=int, default=3, help="Max Auto-Fix iterations per view (default: 3)")
+    parser.add_argument("--fixed-html-out", type=Path, default=None, help="Optional path to save the self-healed HTML output when --auto-fix is enabled")
     parser.add_argument("--strict", action="store_true", help="Exit with code 2 if any audit run has errors")
     parser.add_argument("--fail-on-warn", action="store_true", help="With --strict, also exit with code 2 if any warnings exist")
     args = parser.parse_args()
@@ -1149,6 +1497,9 @@ def main() -> int:
                         ratio_tag=run_ratio,
                         full_page=args.full_page,
                         timeout_ms=args.timeout_ms,
+                        auto_fix=args.auto_fix,
+                        max_fix_rounds=args.max_fix_rounds,
+                        fixed_html_out=args.fixed_html_out.expanduser().resolve() if args.fixed_html_out else None,
                     )
                     runs.append(report)
 

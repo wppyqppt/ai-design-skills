@@ -89,10 +89,14 @@ def render_and_audit_static(
     query_string: Optional[str] = None,
     export_formats: Optional[str] = None,
     out_dir: Optional[str] = None,
+    auto_fix: bool = False,
+    max_fix_rounds: int = 3,
+    fixed_html_out: Optional[str] = None,
 ) -> str:
     """
     Render an HTML/SVG design in Playwright Chromium, run automated DOM + pixel-level contrast
-    + AP-19 image-bleed + Refactoring UI auditing, and optionally export @2x PNG and/or vector PDF.
+    + AP-19 image-bleed + Refactoring UI auditing, optionally self-heal layout/contrast/bleed
+    violations with `auto_fix=True`, and export @2x PNG and/or vector PDF.
     """
     res = api.render_and_audit_static(
         html_path=html_path,
@@ -102,6 +106,9 @@ def render_and_audit_static(
         query_string=query_string,
         export_formats=export_formats,
         out_dir=out_dir,
+        auto_fix=auto_fix,
+        max_fix_rounds=max_fix_rounds,
+        fixed_html_out=fixed_html_out,
     )
     return json.dumps(res, ensure_ascii=False, indent=2)
 

@@ -89,6 +89,9 @@ def render_and_audit_static(
     query_string: Optional[str] = None,
     export_formats: Optional[str] = None,
     out_dir: Optional[str] = None,
+    auto_fix: bool = False,
+    max_fix_rounds: int = 3,
+    fixed_html_out: Optional[str] = None,
 ) -> Dict[str, Any]:
     args: List[str] = [html_path, "--size", size, "--scale", str(scale)]
     if brand:
@@ -99,6 +102,10 @@ def render_and_audit_static(
         args += ["--export", export_formats]
     if out_dir:
         args += ["--out-dir", out_dir]
+    if auto_fix:
+        args += ["--auto-fix", "--max-fix-rounds", str(max_fix_rounds)]
+    if fixed_html_out:
+        args += ["--fixed-html-out", fixed_html_out]
     return _run_script_json("render_and_audit.py", args, timeout=120)
 
 
