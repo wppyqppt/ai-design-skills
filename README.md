@@ -5,8 +5,9 @@
 
 面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**双模式可视化 Web Studio**。
 
-- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 5 套母版换肤、改字、9 秒动效时间轴、SRT 口播对齐、98 变量色阶浏览与实时 DOM 质检）
-- 🖥️ **本地全功能 Web Studio**：运行 `python3 web_studio/server.py` 后访问 `http://127.0.0.1:8765`，自动解锁本地 SQLite 资产上传入库、3×3 安全区热力图检索、Playwright 完整质检与 `@2x PNG / 矢量 PDF / MP4 / GIF` 一键导出。
+- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 8 套母版换肤、改字、9 秒动效时间轴、SRT 口播对齐、96 变量色阶浏览与实时 DOM 质检）
+- 🖥️ **本地全功能 Web Studio**：运行 `ads studio`（或 `python3 web_studio/server.py`）后访问 `http://127.0.0.1:8765`，自动解锁本地 SQLite 资产上传入库、3×3 安全区热力图检索、Playwright 像素级质检与 `@2x PNG / 矢量 PDF / MP4 / GIF` 一键导出。
+- 🔌 **统一 CLI (`ads`) + FastMCP Server**：安装 `pip install -e .` 即可直接使用 `ads` 命令行工具，或在 Claude Code / Cursor / Antigravity 中以标准 MCP 工具方式零脚本调用资产检索、品牌色阶合成、像素质检与动效渲染。
 
 ---
 
@@ -29,24 +30,30 @@
 
 ---
 
-## 收录 Skills
+## 收录 Skills（模块化低上下文矩阵）
+
+> 所有专业子技能均复用同一份共享核心引擎 [`packages/design_core/`](./packages/design_core/)；你既可以安装旗舰全能版 `asset-driven-designer`，也可以按任务只安装单个轻量子技能以大幅节省 Agent 上下文窗口。
 
 | Skill | 路径 | 定位与核心能力 |
 |---|---|---|
-| **asset-driven-designer** | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | **全链路资产驱动视觉与代码动效中枢**：SQLite+FTS5 中英双语多维视觉资产库（K-Means 主色 / 3×3 九宫格安全区 / CIE Lab ΔE 色差 / 视频抽帧）、Refactoring UI 96 变量 Design Tokens、5 套零外网依赖 HTML5/CSS Variables 静态与确定性动效母版、Playwright DOM 几何与 WCAG 阻断级质检、SRT 口播呼吸停顿对齐与克制音效节拍表。 |
-| **anime-2d-seedance** | [`skills/anime-2d-seedance/`](./skills/anime-2d-seedance/) | **日式 2D 动画制片技能（Seedance）**：TV 动画平涂三视图模板、GPT Image 去鱼鳞纹洗图 SOP、室外设定图解放构图 / 室内 Blender MCP 锁空间、尾部 5 秒视频续接、3–5 秒角色音色锚定、Seedance 6 段式分镜提示词、局部重抽与 UVR5 / SFX / MIDI+VST+Suno 后期流程。 |
+| **asset-driven-designer** *(旗舰全能)* | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | **全链路资产驱动视觉与代码动效中枢**：SQLite+FTS5 中英双语视觉资产库（40 套零版权内置底图/图标/插画 + Iconify 自动缓存 / K-Means 主色 / 3×3 九宫格安全区 / CIE Lab ΔE 色差）、96 变量 Design Tokens 自动合成器、8 套零外网依赖 HTML5 母版、Playwright DOM + 像素级底图对比度 + AP-19 防穿帮阻断质检、TTS 配音 + SRT 节拍对齐 + `-16dB` 音效自动混音。 |
+| **design-token-architect** *(轻量专精)* | [`skills/design-token-architect/`](./skills/design-token-architect/) | **品牌基因与 Design Token 架构师**：基于任意十六进制主色（`--hex`）或品牌参考图（`--from-image`）自动反推 Refactoring UI 96 变量中性色/语义色阶，执行 WCAG AA 自动微调并生成交互式色板预览。 |
+| **static-visual-studio** *(轻量专精)* | [`skills/static-visual-studio/`](./skills/static-visual-studio/) | **静态视觉与信息图工作台**：聚焦 7 套静态生产母版（海报 / 全屏主视觉合成 / Bento 看板 / PPT 演示 / 小红书 3:4 套图 / Open Graph 分享卡 / 更新日志长图），执行 DOM + 真实像素级背景采样对比度 + AP-19 图像越界质检，导出 `@2x` PNG 与矢量 PDF。 |
+| **code-motion-director** *(轻量专精)* | [`skills/code-motion-director/`](./skills/code-motion-director/) | **代码级确定性动效与有声视频导演**：基于 `window.renderAt(t)` 与单一真相源 `window.TIMELINE_SPEC`，串联文本配音生成（`edge-tts` / macOS `say` / 自定义引擎）、SRT 呼吸停顿自动切镜、位级确定性校验、9 格 Contact Sheet 审片与 `-16dB` 录音室级克制 SFX 自动混音 MP4/GIF 导出。 |
+| **anime-2d-seedance** *(独立制片)* | [`skills/anime-2d-seedance/`](./skills/anime-2d-seedance/) | **日式 2D 动画制片技能（Seedance）**：TV 动画平涂三视图模板、GPT Image 去鱼鳞纹洗图 SOP、室外设定图解放构图 / 室内 Blender MCP 锁空间、尾部 5 秒视频续接、3–5 秒角色音色锚定、Seedance 6 段式分镜提示词、局部重抽与 UVR5 / SFX / MIDI+VST+Suno 后期流程。 |
 
 ---
 
 ## 模块架构
 
-### 1. `asset-driven-designer` 双轨生产架构
+### 1. 共享核心与双轨生产架构（`packages/design_core/` + `skills/asset-driven-designer/`）
 1. **Track A · 静态视觉设计**
-   - 7 套静态生产母版：瑞士网格海报 (`poster_swiss_grid.html`)、全屏底图+自适应渐变遮罩毛玻璃舱 (`poster_hero_composite.html`)、12 列 Bento 看板 (`ui_bento_showcase.html`)、16:9 三版式演示文稿 (`slide_deck_master.html`)、小红书/IG 3:4 滑动套图 (`social_carousel_master.html`)、1200×630 Open Graph 分享卡 (`og_card_master.html`)、版本更新日志长图 (`changelog_infographic.html`)；
-   - 一键切换 `default_tech` / `editorial_minimal` / `vibrant_campaign` 三套 Design Tokens，自动执行破图、拉伸、溢出、6% 安全边距、WCAG 阻断级对比度及 *Refactoring UI* 自动化 DOM 质检，导出 `@2x` PNG、矢量 PDF 与 16:9 / 9:16 / 3:4 多尺寸套图。
+   - **7 套静态生产母版**：瑞士网格海报 (`poster_swiss_grid.html`)、全屏底图+自适应渐变遮罩毛玻璃舱 (`poster_hero_composite.html`)、12 列 Bento 看板 (`ui_bento_showcase.html`)、16:9 三版式演示文稿 (`slide_deck_master.html`)、小红书/IG 3:4 滑动套图 (`social_carousel_master.html`)、1200×630 Open Graph 分享卡 (`og_card_master.html`)、版本更新日志长图 (`changelog_infographic.html`)；
+   - **40 套内置零版权资产 + Iconify 自动按需缓存**：14 张多主题几何底图、25 枚 `currentColor` SVG 图标、1 张矢量插画，且检索不到图标时支持 `--fetch-iconify` 自动拉取并落盘入库；
+   - **像素级阻断质检**：除破图、拉伸、溢出、6% 安全边距与 DOM WCAG 校验外，还对文字下方真实渲染像素采样计算局部亮度均值与方差（`PIXEL_LOW_CONTRAST` / `PIXEL_HIGH_VARIANCE_BG`），并阻断图像越界覆盖文字的 `AP19_IMAGE_BLEED` 穿帮。
 2. **Track B · 代码级确定性动效视频（MP4 / GIF）**
    - 基于 `motion_showreel_master.html` 暴露的确定性 `window.renderAt(t)` 与单一真相源 `window.TIMELINE_SPEC`；
-   - 支持 `--srt` 口播字幕呼吸停顿自动切镜（含 60ms 视觉提前量与克制 SFX 节拍表导出）、任意分镜数与 `MM:SS.cc` 时间码、位级确定性双渲校验、多关键帧 DOM 质检、9 格 Contact Sheet 预览先行，以及 FFmpeg 无损管道合成 MP4 / GIF。
+   - 支持 **纯文案一键生成口播 MP3 + 精确 SRT + TIMELINE_SPEC**（`ads voice`，支持 `edge-tts` / macOS `say` / 自定义命令行引擎）、`--srt` 呼吸停顿自动切镜（含 60ms 视觉提前量）、位级确定性双渲校验、9 格 Contact Sheet 预览先行，以及 `--mix-sfx` 自动合成并按 `-16dB` 柔和混入 `amix + alimiter` 防削波音轨导出 MP4 / GIF。
 
 ### 2. `anime-2d-seedance` 独立 2D 动画制片流
 - 与静态/代码动效解耦，聚焦日式 TV 二维动画作画规范（1 拍 2 / 1 拍 3 律表、芳文社 / MAPPA / 复古 OVA 风格锚点、6 段式 Seedance 分镜提示词、白膜运镜流与声音/摄影后期）；如同时安装了 `asset-driven-designer`，可直接复用其本地资产库索引沉淀三视图与场景设定图。
@@ -55,82 +62,123 @@
 
 ## 快速安装与初始化
 
-### 1. 安装到任意 Agent 的 Skill 目录
+### 1. 安装标准 Python 包（解锁统一 `ads` CLI 与 FastMCP Server）
+
+```bash
+git clone https://github.com/wppyqppt/ai-design-skills.git
+cd ai-design-skills
+
+# 安装 Python 包、FastMCP 依赖并注册 `ads` / `ads-mcp` 全局命令
+pip install -e .
+# 如需启用云端神经语音合成，可加装可选依赖：
+# pip install -e ".[tts]"
+
+# 安装 Playwright Chromium 渲染引擎
+python3 -m playwright install chromium
+
+# 初始化本地 SQLite + FTS5 资产库索引
+ads ingest
+```
+*(如需导出 MP4 / GIF、混入 SFX 音轨或入库 `.mp4` 视频素材，请确保本机已安装 `ffmpeg`。)*
+
+### 2. 安装 Skills 到任意 Agent 目录
 
 ```bash
 # 方式 A：标准 skills CLI 一键安装（自动适配 Claude Code / Cursor / Codex / Antigravity 等）
 npx skills add wppyqppt/ai-design-skills
 
-# 方式 B：手动克隆并安装到对应 Agent 目录
-git clone https://github.com/wppyqppt/ai-design-skills.git
-
-# 按你使用的 Agent 任选目标目录（也可放到项目 .agents/skills/）
-SKILLS_ROOT="$HOME/.agents/skills"        # 通用标准
-# SKILLS_ROOT="$HOME/.claude/skills"      # Claude Code
-# SKILLS_ROOT="$HOME/.cursor/skills"      # Cursor
+# 方式 B：按需复制全部或单个轻量 Skill 到对应 Agent 目录
+SKILLS_ROOT="$HOME/.agents/skills"              # 通用标准
+# SKILLS_ROOT="$HOME/.claude/skills"            # Claude Code
+# SKILLS_ROOT="$HOME/.cursor/skills"            # Cursor
 # SKILLS_ROOT="$HOME/.gemini/antigravity/skills" # Antigravity
 
 mkdir -p "$SKILLS_ROOT"
-cp -R ai-design-skills/skills/asset-driven-designer "$SKILLS_ROOT/"
-cp -R ai-design-skills/skills/anime-2d-seedance "$SKILLS_ROOT/"
-SKILL_DIR="$SKILLS_ROOT/asset-driven-designer"
-```
-
-### 2. 安装 Python 依赖与 Playwright Chromium 驱动
-
-```bash
-pip install -r "$SKILL_DIR/requirements.txt"
-python3 -m playwright install chromium
-```
-*(如需导出 MP4 / GIF 或入库 `.mp4` 视频素材，请确保本机已安装 `ffmpeg`。)*
-
-### 3. 初始化本地素材库索引
-
-```bash
-# 增量扫描内置样本库并建立 references/assets.db（SQLite + FTS5）
-python3 "$SKILL_DIR/scripts/ingest_assets.py"
+cp -R skills/asset-driven-designer "$SKILLS_ROOT/"
+cp -R skills/design-token-architect "$SKILLS_ROOT/"
+cp -R skills/static-visual-studio "$SKILLS_ROOT/"
+cp -R skills/code-motion-director "$SKILLS_ROOT/"
+cp -R skills/anime-2d-seedance "$SKILLS_ROOT/"
 ```
 
 ---
 
-## 常用 CLI 速查
+## FastMCP Server 接入指南（Claude Code / Cursor / Antigravity）
+
+安装 `pip install -e .` 后，仓库提供基于官方 Python `mcp` SDK（`FastMCP`）的标准 stdio MCP Server，向 Agent 直接暴露 **5 个带完整 JSON Schema 的结构化设计工具**：
+
+| MCP Tool | 能力说明 |
+|---|---|
+| `query_design_assets` | 多维资产检索（FTS5 关键词 + CIE Lab ΔE 色差 + 3×3 九宫格安全区 + Iconify 自动缓存） |
+| `generate_brand_tokens` | 基于 `--hex` 或 `--from-image` 自动合成 96 变量 WCAG AA 达标品牌 Token 与色板预览 |
+| `render_and_audit_static` | Playwright DOM + 像素级底图对比度 + AP-19 防穿帮阻断质检及 `@2x` PNG / 矢量 PDF 导出 |
+| `render_motion_preview` | 确定性 `renderAt(t)` 动效校验、9 格 Contact Sheet 审片及带 `-16dB` SFX 混音的 MP4/GIF 导出 |
+| `sync_srt_timeline` | 将纯文本 SRT 或 `.srt/.vtt/.json` 文件对齐为 `TIMELINE_SPEC` 分镜与克制 SFX 节拍表 |
+
+### 即贴即用 MCP 配置（JSON）
+
+将以下配置添加到你的 Agent MCP 配置文件中（例如 Claude Code `.mcp.json`、Cursor `~/.cursor/mcp.json` 或 Antigravity `mcp_config.json`）：
+
+```json
+{
+  "mcpServers": {
+    "ai-design-skills": {
+      "command": "ads-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+> 若未全局激活 Python 虚拟环境，可直接指定解释器与根目录入口脚本：
+> ```json
+> {
+>   "mcpServers": {
+>     "ai-design-skills": {
+>       "command": "python3",
+>       "args": ["/path/to/ai-design-skills/mcp_server.py"]
+>     }
+>   }
+> }
+> ```
+
+---
+
+## 统一 `ads` CLI 速查
 
 ```bash
-# 替换为你的实际安装目录（如 ~/.agents/skills/asset-driven-designer）
-SKILL="${SKILL_DIR:-$HOME/.agents/skills/asset-driven-designer}"
+# 查看所有子命令
+ads --help
 
-# 1. 多维资产检索（FTS5 + CIE Lab 色差 + 安全区 + 明暗度）
-python3 "$SKILL/scripts/query_assets.py" \
-  --query "tech hero" --type bg --ratio 16:9 \
+# 1. 多维资产检索（FTS5 + CIE Lab 色差 + 安全区 + Iconify 自动缓存）
+ads query --query "tech hero" --type bg --ratio 16:9 \
   --prefer-zone left-column --target-hex "#0F172A" --brightness dark
 
-# 2. 静态模板 DOM 几何质检 + @2x PNG / 矢量 PDF 导出
-python3 "$SKILL/scripts/render_and_audit.py" \
-  "$SKILL/templates/poster_hero_composite.html" \
-  --size 1920x1080 --scale 2 --export png,pdf --out-dir ./exports
+# 2. 基于主色或参考图一键合成 96 变量 WCAG AA 品牌 Token
+ads brand --hex "#0D9488" --mode dark --name emerald_saas
 
-# 3. 运行时一键换肤 + 16:9 / 9:16 / 3:4 多尺寸延展套图（或 --all-slides 逐页质检 PPT）
-python3 "$SKILL/scripts/render_and_audit.py" \
-  "$SKILL/templates/poster_swiss_grid.html" \
+# 3. 静态模板 DOM + 像素级质检 + @2x PNG / 矢量 PDF 导出
+ads audit skills/asset-driven-designer/templates/poster_hero_composite.html \
+  --size 1920x1080 --scale 2 --export png,pdf --strict --out-dir ./exports
+
+# 4. 运行时一键换肤 + 16:9 / 9:16 / 3:4 多尺寸延展套图（或 --all-slides 逐页质检 PPT）
+ads audit skills/asset-driven-designer/templates/poster_swiss_grid.html \
   --brand editorial_minimal --multi-size 16:9,9:16,3:4 --scale 2 --export png --strict --out-dir ./exports
 
-python3 "$SKILL/scripts/render_and_audit.py" \
-  "$SKILL/templates/slide_deck_master.html" \
-  --all-slides --size 1920x1080 --scale 2 --export png,pdf --strict --out-dir ./exports
+# 5. 纯文案生成配音 MP3 + 精确 SRT + TIMELINE_SPEC
+ads voice --text "零妥协资产驱动设计。像素级质检全面护航。一分钟交付生产级视频。" --out-dir ./voice_pkg
 
-# 4. 代码动效预览（确定性校验 + 全镜头关键帧质检 + 9 格 Contact Sheet）
-python3 "$SKILL/scripts/render_motion.py" \
-  "$SKILL/templates/motion_showreel_master.html" \
-  --size 1280x720 --fps 30 --strict --out-dir ./motion_exports
-
-# 5. 口播 SRT 节拍自动对齐 + 音效节拍表 + MP4 导出
-python3 "$SKILL/scripts/render_motion.py" \
-  "$SKILL/templates/motion_showreel_master.html" \
-  --srt ./voiceover.srt --audio ./voiceover.mp3 \
+# 6. 口播 SRT 节拍自动对齐 + -16dB 录音室 SFX 自动混音 + MP4 导出
+ads motion skills/asset-driven-designer/templates/motion_showreel_master.html \
+  --srt ./voice_pkg/voiceover.srt --audio ./voice_pkg/voiceover.mp3 --mix-sfx \
   --size 1920x1080 --fps 30 --export mp4 --strict --out-dir ./motion_exports
 
-# 6. 运行全量自动化回归测试（入库 / 双语检索 / 全模板×全品牌×多尺寸 / 动效 SRT）
-python3 "$SKILL/tests/smoke_test.py"
+# 7. 启动本地可视化 Web Studio（http://127.0.0.1:8765）
+ads studio
+
+# 8. 运行全量自动化回归测试（8/8 流水线质检 + 7/7 CLI & MCP 单元测试）
+ads test
+python3 tests/test_mcp_and_cli.py
 ```
 
 ---
@@ -141,20 +189,22 @@ python3 "$SKILL/tests/smoke_test.py"
 ai-design-skills/
 ├── README.md
 ├── LICENSE
-├── .gitignore
+├── pyproject.toml                   # 标准 Python 打包配置（暴露 `ads` 与 `ads-mcp` 命令）
+├── mcp_server.py                    # FastMCP stdio Server 根目录直接启动入口
+├── .github/workflows/ci.yml         # GitHub Actions 自动化全链路回归 + MCP 单元测试
+├── packages/
+│   └── design_core/                 # 共享核心引擎（路径解析 / 结构化 API / `ads` CLI / FastMCP Server）
+├── web_studio/
+│   └── server.py                    # 本地全功能 Visual Web Studio 后端服务
+├── docs/                            # GitHub Pages 零安装在线交互游乐场 + Showcase 真机渲染集
+├── tests/
+│   └── test_mcp_and_cli.py          # M09 `ads` CLI 与 FastMCP Server 端到端单元测试
 └── skills/
-    ├── asset-driven-designer/
-    │   ├── SKILL.md
-    │   ├── requirements.txt
-    │   ├── assets/library/          # 内置示例底图、SVG 图标与插画
-    │   ├── brands/                  # 3 套 96 变量 Design Tokens JSON
-    │   ├── references/              # 源注册表、Refactoring UI 规则、风格锚点、红线
-    │   ├── scripts/                 # 入库、检索、静态质检导出、SRT 节拍对齐、动态视频渲染 CLI
-    │   ├── templates/               # 5 套零外网依赖 HTML5 + CSS Variables 母版骨架
-    │   └── tests/                   # 自动化回归测试套件（smoke_test.py）
-    └── anime-2d-seedance/
-        ├── SKILL.md
-        └── references/              # Seedance 日式 2D 动画制片指南与番剧风格锚点/红线
+    ├── asset-driven-designer/       # 旗舰全能 Skill（40 内置资产 / 3 品牌 / 8 母版 / 9 核心脚本）
+    ├── design-token-architect/      # 轻量专精 Skill：品牌色阶与 WCAG Token 架构师
+    ├── static-visual-studio/        # 轻量专精 Skill：静态视觉母版与像素级质检
+    ├── code-motion-director/        # 轻量专精 Skill：确定性代码动效 + TTS + SFX 混音
+    └── anime-2d-seedance/           # 独立制片 Skill：Seedance 日式 2D 动画制片流
 ```
 
 ---

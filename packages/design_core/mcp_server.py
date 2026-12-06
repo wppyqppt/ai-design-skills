@@ -1,0 +1,168 @@
+"""
+FastMCP stdio Server for `ai-design-skills`.
+
+Exposes 5 structured design & motion tools to any MCP-compatible coding agent
+(Claude Code, Cursor, Antigravity, Windsurf):
+  - query_design_assets
+  - generate_brand_tokens
+  - render_and_audit_static
+  - render_motion_preview
+  - sync_srt_timeline
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Optional
+
+try:
+    from mcp.server.mcpserver import MCPServer  # mcp >= 2.0
+except ModuleNotFoundError:  # pragma: no cover - compatibility with mcp 1.x
+    from mcp.server.fastmcp import FastMCP as MCPServer  # type: ignore[assignment]
+
+from . import api
+
+mcp = MCPServer("ai-design-skills")
+
+
+@mcp.tool()
+def query_design_assets(
+    query: Optional[str] = None,
+    asset_type: str = "any",
+    ratio: Optional[str] = None,
+    prefer_zone: Optional[str] = None,
+    target_hex: Optional[str] = None,
+    brightness: Optional[str] = None,
+    current_color: bool = False,
+    fetch_iconify: bool = False,
+    top_k: int = 5,
+) -> str:
+    """
+    Search the Asset-Driven Designer SQLite+FTS5 database using keywords, CIE Lab perceptual
+    color distance, 3x3 safe-zone edge variance, aspect ratio, and brightness targeting.
+    Returns compact JSON with safe zones, dominant hex palettes, and recommended text tone.
+    """
+    res = api.query_design_assets(
+        query=query,
+        asset_type=asset_type,
+        ratio=ratio,
+        prefer_zone=prefer_zone,
+        target_hex=target_hex,
+        brightness=brightness,
+        current_color=current_color,
+        fetch_iconify=fetch_iconify,
+        top_k=top_k,
+    )
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def generate_brand_tokens(
+    name: str,
+    hex_color: Optional[str] = None,
+    from_image: Optional[str] = None,
+    mode: Optional[str] = None,
+    out_dir: Optional[str] = None,
+    no_preview: bool = False,
+) -> str:
+    """
+    Generate a WCAG AA-verified 96-variable Brand Design Token JSON and HTML swatch preview
+    from either an anchor Hex color (e.g. '#0D9488') or a local reference image path.
+    """
+    res = api.generate_brand_tokens(
+        name=name,
+        hex_color=hex_color,
+        from_image=from_image,
+        mode=mode,
+        out_dir=out_dir,
+        no_preview=no_preview,
+    )
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def render_and_audit_static(
+    html_path: str,
+    size: str = "1920x1080",
+    scale: float = 2.0,
+    brand: Optional[str] = None,
+    query_string: Optional[str] = None,
+    export_formats: Optional[str] = None,
+    out_dir: Optional[str] = None,
+) -> str:
+    """
+    Render an HTML/SVG design in Playwright Chromium, run automated DOM + pixel-level contrast
+    + AP-19 image-bleed + Refactoring UI auditing, and optionally export @2x PNG and/or vector PDF.
+    """
+    res = api.render_and_audit_static(
+        html_path=html_path,
+        size=size,
+        scale=scale,
+        brand=brand,
+        query_string=query_string,
+        export_formats=export_formats,
+        out_dir=out_dir,
+    )
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def render_motion_preview(
+    html_path: str,
+    size: str = "1280x720",
+    fps: int = 30,
+    brand: Optional[str] = None,
+    srt_path: Optional[str] = None,
+    audio_path: Optional[str] = None,
+    mix_sfx: bool = False,
+    export_formats: Optional[str] = None,
+    out_dir: Optional[str] = None,
+) -> str:
+    """
+    Render a deterministic `window.renderAt(t)` code-motion HTML file, verify bit-level
+    determinism and keyframe DOM geometry, generate a 9-frame Contact Sheet, and optionally
+    export FFmpeg MP4/GIF with voiceover + restrained -16dB SFX auto-mixing.
+    """
+    res = api.render_motion_preview(
+        html_path=html_path,
+        size=size,
+        fps=fps,
+        brand=brand,
+        srt_path=srt_path,
+        audio_path=audio_path,
+        mix_sfx=mix_sfx,
+        export_formats=export_formats,
+        out_dir=out_dir,
+    )
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def sync_srt_timeline(
+    srt_text_or_path: str,
+    fps: int = 30,
+    shots: int = 3,
+    lead_ms: int = 60,
+    min_sfx_gap: float = 1.8,
+) -> str:
+    """
+    Align raw SRT subtitle text or an .srt/.vtt/.json file path into a breath-pause-aligned
+    `TIMELINE_SPEC` JSON with 60ms visual anticipation and restrained SFX cue timestamps.
+    """
+    res = api.sync_srt_timeline(
+        srt_input=srt_text_or_path,
+        fps=fps,
+        shots=shots,
+        lead_ms=lead_ms,
+        min_sfx_gap=min_sfx_gap,
+    )
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+def main() -> int:
+    mcp.run(transport="stdio")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

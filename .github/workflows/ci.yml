@@ -22,20 +22,26 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
-          cache-dependency-path: skills/asset-driven-designer/requirements.txt
+          cache-dependency-path: |
+            pyproject.toml
+            skills/asset-driven-designer/requirements.txt
 
       - name: Install system dependencies (FFmpeg + CJK fonts)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
 
-      - name: Install Python dependencies
+      - name: Install Python dependencies & package (`ads` CLI + FastMCP)
         run: |
           python3 -m pip install --upgrade pip
           pip install -r skills/asset-driven-designer/requirements.txt
+          pip install -e .
 
       - name: Install Playwright Chromium
         run: python3 -m playwright install --with-deps chromium
 
       - name: Run full pipeline self_test.py
         run: python3 skills/asset-driven-designer/scripts/self_test.py
+
+      - name: Run CLI & FastMCP server tests
+        run: python3 tests/test_mcp_and_cli.py
