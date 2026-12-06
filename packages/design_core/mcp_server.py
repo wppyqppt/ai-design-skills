@@ -114,6 +114,30 @@ def render_and_audit_static(
 
 
 @mcp.tool()
+def export_editable_pptx(
+    html_path: str,
+    out_path: str,
+    size: str = "1920x1080",
+    brand: Optional[str] = None,
+    query_string: Optional[str] = None,
+    single_slide: bool = False,
+) -> str:
+    """
+    Export an HTML/CSS design or multi-slide deck into a natively editable PowerPoint (.pptx)
+    file with real textboxes, rounded card shapes, translucent scrims, and raster/vector assets.
+    """
+    res = api.export_editable_pptx(
+        html_path=html_path,
+        out_path=out_path,
+        size=size,
+        brand=brand,
+        query_string=query_string,
+        single_slide=single_slide,
+    )
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
 def render_motion_preview(
     html_path: str,
     size: str = "1280x720",

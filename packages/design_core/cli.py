@@ -13,6 +13,7 @@ SCRIPT_COMMANDS: Dict[str, str] = {
     "query": "query_assets.py",
     "brand": "generate_brand.py",
     "audit": "render_and_audit.py",
+    "pptx": "export_pptx.py",
     "motion": "render_motion.py",
     "voice": "build_voice_package.py",
     "srt": "sync_timeline_srt.py",
@@ -20,7 +21,7 @@ SCRIPT_COMMANDS: Dict[str, str] = {
 }
 
 HELP_TEXT = """\
-ads — Asset-Driven Designer Unified CLI (ai-design-skills v1.0.0)
+ads — Asset-Driven Designer Unified CLI (ai-design-skills v1.1.0)
 
 Usage:
   ads <command> [options...]
@@ -29,7 +30,8 @@ Commands:
   ingest    Incrementally scan local/GitHub/video assets into SQLite + FTS5
   query     Multi-dimensional asset retrieval (FTS5 + CIE Lab ΔE + safe zones + Iconify)
   brand     Synthesize WCAG-verified 96-var Brand Design Tokens (--hex / --from-image)
-  audit     Playwright DOM + pixel-level contrast/bleed audit & @2x PNG/PDF export
+  audit     Playwright DOM + pixel audit, --auto-fix self-healing & @2x PNG/PDF/PPTX export
+  pptx      Export HTML/CSS designs or multi-slide decks into natively editable .pptx
   motion    Deterministic code-motion renderer, Contact Sheet & -16dB SFX MP4/GIF export
   voice     Synthesize voiceover MP3 + exact SRT + TIMELINE_SPEC from plain text
   srt       Align existing .srt/.vtt/.json transcript into TIMELINE_SPEC + SFX cue sheet
@@ -40,7 +42,8 @@ Commands:
 Examples:
   ads query --query "tech hero" --type bg --ratio 16:9 --prefer-zone left-column
   ads brand --hex "#0D9488" --mode dark --name emerald_saas
-  ads audit ./poster.html --size 1920x1080 --scale 2 --export png,pdf
+  ads audit ./poster.html --size 1920x1080 --scale 2 --auto-fix --export png,pdf
+  ads pptx ./slide_deck_master.html --brand editorial_minimal --out ./deck.pptx
   ads motion ./showreel.html --srt ./voice.srt --audio ./voice.mp3 --mix-sfx --export mp4
   ads mcp
 """

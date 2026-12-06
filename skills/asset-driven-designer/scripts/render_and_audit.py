@@ -1394,7 +1394,7 @@ def main() -> int:
     parser.add_argument("--scale", "--dpr", dest="scale", type=float, default=2.0, help="Device scale factor for HiDPI export (default: 2.0)")
     parser.add_argument("--brand", type=str, default=None, help="Optional brand token preset name or JSON file path")
     parser.add_argument("--query-string", type=str, default=None, help="Optional URL query string (e.g. 'slide=1')")
-    parser.add_argument("--export", type=str, default=None, help="Export formats comma-separated: png, pdf, or png,pdf (forces export even on audit warnings/errors)")
+    parser.add_argument("--export", type=str, default=None, help="Export formats comma-separated: png, pdf, pptx, or png,pdf,pptx (forces export even on audit warnings/errors)")
     parser.add_argument("--auto-export", action="store_true", help="Automatically export PNG if audit passes with 0 errors")
     parser.add_argument(
         "--multi-size",
@@ -1478,8 +1478,8 @@ def main() -> int:
                         qs = f"{qs}&slide={slide_id}" if qs else f"slide={slide_id}"
                         run_prefix = f"{prefix}_slide{slide_id}"
                         run_ratio = f"{ratio_tag}_slide{slide_id}"
-                        # Export full multi-page PDF once after individual slide PNGs
-                        run_formats = [f for f in explicit_formats if f != "pdf"]
+                        # Export full multi-page PDF/PPTX once after individual slide PNGs
+                        run_formats = [f for f in explicit_formats if f not in ("pdf", "pptx")]
 
                     report = audit_and_render_single(
                         browser=browser,
@@ -1525,6 +1525,34 @@ def main() -> int:
                             timeout_ms=args.timeout_ms,
                         )
                         runs.append(pdf_rep)
+                # If pptx requested, export natively editable PowerPoint deck via M11 export_pptx
+                if "pptx" in explicit_formats:
+                    all_passed = all(r["status"] == "PASS" for r in runs)
+                    if force_export or all_passed:
+                        from export_pptx import export_html_to_pptx
+
+                        pptx_path = out_dir / f"{prefix}_{ratio_tag.replace(':', 'x')}_{w}x{h}.pptx"
+                        pptx_res = export_html_to_pptx(
+                            input_path=input_path,
+                            output_path=pptx_path,
+                            width=w,
+                            height=h,
+                            brand=args.brand,
+                            query_string=args.query_string,
+                            all_slides=args.all_slides or (len(slide_ids) > 1),
+                            timeout_ms=args.timeout_ms,
+                            browser=browser,
+                        )
+                        runs[-1].setdefault("exports", []).append(
+                            {
+                                "format": "pptx",
+                                "ratio": ratio_tag,
+                                "logical_size": f"{w}x{h}",
+                                "editable_textboxes": pptx_res["total_editable_textboxes"],
+                                "slides_exported": pptx_res["slides_exported"],
+                                "path": pptx_res["pptx_path"],
+                            }
+                        )
         finally:
             browser.close()
 

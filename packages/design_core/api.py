@@ -109,6 +109,24 @@ def render_and_audit_static(
     return _run_script_json("render_and_audit.py", args, timeout=120)
 
 
+def export_editable_pptx(
+    html_path: str,
+    out_path: str,
+    size: str = "1920x1080",
+    brand: Optional[str] = None,
+    query_string: Optional[str] = None,
+    single_slide: bool = False,
+) -> Dict[str, Any]:
+    args: List[str] = [html_path, "--out", out_path, "--size", size]
+    if brand:
+        args += ["--brand", brand]
+    if query_string:
+        args += ["--query-string", query_string]
+    if single_slide:
+        args.append("--single-slide")
+    return _run_script_json("export_pptx.py", args, timeout=120)
+
+
 def render_motion_preview(
     html_path: str,
     size: str = "1280x720",

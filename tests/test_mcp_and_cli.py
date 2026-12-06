@@ -21,6 +21,7 @@ EXPECTED_TOOLS = {
     "query_design_assets",
     "generate_brand_tokens",
     "render_and_audit_static",
+    "export_editable_pptx",
     "render_motion_preview",
     "sync_srt_timeline",
 }
@@ -42,7 +43,7 @@ def _extract_json(raw) -> dict:
 class TestMcpAndCli(unittest.TestCase):
     def test_ads_cli_help(self) -> None:
         proc = subprocess.run(["ads", "--help"], capture_output=True, text=True, check=True)
-        for cmd in ("ingest", "query", "brand", "audit", "motion", "voice", "srt", "mcp", "studio"):
+        for cmd in ("ingest", "query", "brand", "audit", "pptx", "motion", "voice", "srt", "mcp", "studio"):
             self.assertIn(cmd, proc.stdout)
 
     def test_mcp_tool_registration_and_schemas(self) -> None:
@@ -106,6 +107,65 @@ class TestMcpAndCli(unittest.TestCase):
         data = _extract_json(raw)
         self.assertEqual(data["overall_status"], "PASS")
         self.assertEqual(data["total_errors"], 0)
+
+    def test_mcp_tool_auto_fix_self_healing(self) -> None:
+        broken_html = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1280px; height: 720px; background: #070B14; font-family: sans-serif; position: relative; overflow: hidden; }
+.edge { position: absolute; left: 6px; top: 6px; color: #1E293B; font-size: 40px; line-height: 1.9; font-weight: 700; }
+.ovf { position: absolute; left: 120px; top: 200px; width: 180px; white-space: nowrap; color: #F8FAFC; font-size: 26px; overflow: hidden; }
+</style></head><body>
+  <h1 class="edge">边缘低对比标题</h1>
+  <div class="ovf">这是一段故意横向溢出的超长单行文本测试</div>
+</body></html>"""
+        with tempfile.TemporaryDirectory(prefix="ads_mcp_autofix_") as tmp:
+            src = Path(tmp) / "broken.html"
+            healed = Path(tmp) / "healed.html"
+            src.write_text(broken_html, encoding="utf-8")
+            raw = asyncio.run(
+                mcp.call_tool(
+                    "render_and_audit_static",
+                    {
+                        "html_path": str(src),
+                        "size": "1280x720",
+                        "scale": 1.0,
+                        "auto_fix": True,
+                        "max_fix_rounds": 4,
+                        "fixed_html_out": str(healed),
+                    },
+                )
+            )
+            data = _extract_json(raw)
+            self.assertEqual(data["overall_status"], "PASS")
+            self.assertEqual(data["total_errors"], 0)
+            af = data["runs"][0]["auto_fix"]
+            self.assertTrue(af["healed"])
+            self.assertGreaterEqual(af["initial_errors"], 3)
+            self.assertTrue(healed.exists())
+
+    def test_mcp_tool_export_editable_pptx(self) -> None:
+        from pptx import Presentation
+
+        with tempfile.TemporaryDirectory(prefix="ads_mcp_pptx_") as tmp:
+            out_pptx = Path(tmp) / "deck.pptx"
+            raw = asyncio.run(
+                mcp.call_tool(
+                    "export_editable_pptx",
+                    {
+                        "html_path": str(TEMPLATES_DIR / "slide_deck_master.html"),
+                        "out_path": str(out_pptx),
+                        "brand": "editorial_minimal",
+                    },
+                )
+            )
+            data = _extract_json(raw)
+            self.assertEqual(data["status"], "PASS")
+            self.assertEqual(data["slides_exported"], 3)
+            self.assertGreaterEqual(data["total_editable_textboxes"], 30)
+            self.assertTrue(out_pptx.exists())
+            prs = Presentation(str(out_pptx))
+            self.assertEqual(len(prs.slides), 3)
 
     def test_mcp_tool_render_motion_preview(self) -> None:
         with tempfile.TemporaryDirectory(prefix="ads_mcp_motion_") as tmp:
