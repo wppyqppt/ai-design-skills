@@ -80,9 +80,22 @@ def sync_docs_bundle(docs_dir: Optional[Path] = None) -> Dict[str, Any]:
         shutil.copy2(src, dst_templates / src.name)
         synced_templates.append(src.name)
 
+    # Rebuild templates_registry.json + manifest.json and sync into docs/
+    import sys
+    from .paths import SCRIPTS_DIR
+
+    if str(SCRIPTS_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS_DIR))
+    try:
+        import sync_templates as _sync_tpl
+
+        _sync_tpl.sync_templates(templates_dir=TEMPLATES_DIR, docs_dir=target)
+    except Exception:
+        manifest_src = TEMPLATES_DIR / "manifest.json"
+        if manifest_src.exists():
+            shutil.copy2(manifest_src, dst_templates / "manifest.json")
+
     manifest_src = TEMPLATES_DIR / "manifest.json"
-    if manifest_src.exists():
-        shutil.copy2(manifest_src, dst_templates / "manifest.json")
 
     synced_brands: List[str] = []
     for src in sorted(BRANDS_DIR.glob("*.json")):

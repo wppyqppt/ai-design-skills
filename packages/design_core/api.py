@@ -35,6 +35,10 @@ def query_design_assets(
     brightness: Optional[str] = None,
     current_color: bool = False,
     fetch_iconify: bool = False,
+    fetch_lobe_icon: bool = False,
+    fetch_openverse: bool = False,
+    fetch_stock: bool = False,
+    fetch_remote: bool = False,
     top_k: int = 5,
     db_path: Optional[str] = None,
 ) -> Dict[str, Any]:
@@ -54,7 +58,39 @@ def query_design_assets(
         args.append("--current-color")
     if fetch_iconify:
         args.append("--fetch-iconify")
-    return _run_script_json("query_assets.py", args, timeout=45)
+    if fetch_lobe_icon:
+        args.append("--fetch-lobe-icon")
+    if fetch_openverse:
+        args.append("--fetch-openverse")
+    if fetch_stock:
+        args.append("--fetch-stock")
+    if fetch_remote:
+        args.append("--fetch-remote")
+    timeout = 90 if any((fetch_iconify, fetch_lobe_icon, fetch_openverse, fetch_stock, fetch_remote)) else 45
+    return _run_script_json("query_assets.py", args, timeout=timeout)
+
+
+def query_design_templates(
+    query: Optional[str] = None,
+    category: Optional[str] = None,
+    ratio: Optional[str] = None,
+    has_media: Optional[bool] = None,
+    is_motion: Optional[bool] = None,
+    include_remote: bool = False,
+    top_k: int = 3,
+) -> Dict[str, Any]:
+    """Semantic retrieval over local (and optionally remote) master design templates + slot contracts."""
+    from query_templates import query_templates as _query_templates
+
+    return _query_templates(
+        query=query,
+        category=category,
+        ratio=ratio,
+        has_media=has_media,
+        is_motion=is_motion,
+        include_remote=include_remote,
+        top_k=top_k,
+    )
 
 
 def generate_brand_tokens(

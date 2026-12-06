@@ -1,0 +1,75 @@
+{
+  "title": "AI 视觉排版避坑指南 · 小红书 5 页干货套图",
+  "ratio": "3:4",
+  "brand": "editorial_minimal",
+  "meta_left": "DESIGN CRAFT NOTES · 05 CARDS",
+  "meta_right": "EDITORIAL MINIMAL · 3:4",
+  "blocks": [
+    {
+      "type": "cover_swiss",
+      "slots": {
+        "eyebrow": "VISUAL SYSTEMS · 干货收藏",
+        "headline": "为什么你的 AI 海报总有廉价感？5 个立竿见影的排版法则",
+        "subheadline": "告别随机渐变与霓虹光晕，用设计系统令牌与留白秩序做出杂志级图文。",
+        "pills": ["3:4 黄金比例", "留白 ≥ 35%", "WCAG 对比度"]
+      }
+    },
+    {
+      "type": "content_comparison",
+      "slots": {
+        "eyebrow": "CARD 02 · CONTRAST",
+        "headline": "一眼看出“AI 味”与“编辑级”的差距",
+        "left_tag": "AI SLOP 避坑",
+        "left_title": "常见低质感做法",
+        "left_items": [
+          "纯黑底叠加刺眼紫蓝霓虹描边",
+          "每张卡片塞满 6 个图标与 3 个按钮",
+          "文字贴着画布边缘，缺少呼吸边距"
+        ],
+        "right_tag": "SYSTEM CRAFT 推荐",
+        "right_title": "设计系统级规范",
+        "right_items": [
+          "使用带温感倾向的 9 阶中性色体系",
+          "每屏严格限定 1 个主 CTA 视觉焦点",
+          "四周固定保留 ≥ 7% 安全留白边距"
+        ]
+      }
+    },
+    {
+      "type": "content_checklist",
+      "slots": {
+        "eyebrow": "CARD 03 · 4-STEP CHECKLIST",
+        "headline": "发图前必做的 4 步自检清单",
+        "steps": [
+          { "num": "01", "title": "先用灰度看层级", "desc": "去掉所有彩色后，主标题与正文是否依然一眼分明。" },
+          { "num": "02", "title": "校准中文字号行高", "desc": "大标题行高收紧至 1.15–1.25，正文放松至 1.5–1.6。" },
+          { "num": "03", "title": "检测底图安全区", "desc": "文字只落在低纹理安全区或柔和定向渐变遮罩上。" },
+          { "num": "04", "title": "统一圆角与阴影", "desc": "全套图共享同一套双层投影与 96 变量令牌。" }
+        ]
+      }
+    },
+    {
+      "type": "data_bar_chart",
+      "slots": {
+        "eyebrow": "CARD 04 · IMPACT DATA",
+        "headline": "规范排版后图文点击与收藏提升实测",
+        "bars": [
+          { "label": "首图 3 秒停留率（安全区 + 大字层级）", "value": "88%", "pct": 88 },
+          { "label": "图文完读率（信息分块 + 留白呼吸）", "value": "76%", "pct": 76 },
+          { "label": "收藏转化率（清单卡片 + 对比结构）", "value": "64%", "pct": 64 },
+          { "label": "多平台复用效率（96 变量一键换肤）", "value": "94%", "pct": 94 }
+        ]
+      }
+    },
+    {
+      "type": "story_cta_end",
+      "slots": {
+        "eyebrow": "CARD 05 · SAVE & SHARE",
+        "headline": "收藏这套原子拼装工作流，下次 10 秒出图",
+        "subheadline": "评论区留言“模板”，获取开源 16 区块拼装器与全部离线高清母版。",
+        "cta": "点赞收藏 · 持续更新 →",
+        "url": "github.com/wppyqppt/ai-design-skills"
+      }
+    }
+  ]
+}

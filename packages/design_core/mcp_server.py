@@ -49,11 +49,17 @@ def query_design_assets(
     brightness: Optional[str] = None,
     current_color: bool = False,
     fetch_iconify: bool = False,
+    fetch_lobe_icon: bool = False,
+    fetch_openverse: bool = False,
+    fetch_stock: bool = False,
+    fetch_remote: bool = False,
     top_k: int = 5,
 ) -> str:
     """
     Search the Asset-Driven Designer SQLite+FTS5 database using keywords, CIE Lab perceptual
     color distance, 3x3 safe-zone edge variance, aspect ratio, and brightness targeting.
+    Optionally auto-fetches & caches missing assets from Iconify, LobeHub AI Icons, Openverse CC0,
+    or configured stock APIs (Pexels/Pixabay/Unsplash).
     Returns compact JSON with safe zones, dominant hex palettes, and recommended text tone.
     """
     res = api.query_design_assets(
@@ -65,6 +71,37 @@ def query_design_assets(
         brightness=brightness,
         current_color=current_color,
         fetch_iconify=fetch_iconify,
+        fetch_lobe_icon=fetch_lobe_icon,
+        fetch_openverse=fetch_openverse,
+        fetch_stock=fetch_stock,
+        fetch_remote=fetch_remote,
+        top_k=top_k,
+    )
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def query_design_templates(
+    query: Optional[str] = None,
+    category: Optional[str] = None,
+    ratio: Optional[str] = None,
+    has_media: Optional[bool] = None,
+    is_motion: Optional[bool] = None,
+    include_remote: bool = False,
+    top_k: int = 3,
+) -> str:
+    """
+    Semantically search master HTML templates by bilingual Chinese/English keywords, category
+    (poster/ui_bento/slide_deck/social/infographic/diagram/motion), aspect ratio, media requirement,
+    and motion capability. Returns top-K matching template paths and `data-slot` contracts.
+    """
+    res = api.query_design_templates(
+        query=query,
+        category=category,
+        ratio=ratio,
+        has_media=has_media,
+        is_motion=is_motion,
+        include_remote=include_remote,
         top_k=top_k,
     )
     return json.dumps(res, ensure_ascii=False, indent=2)

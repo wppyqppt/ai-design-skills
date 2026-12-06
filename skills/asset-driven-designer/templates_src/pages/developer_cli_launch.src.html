@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ads-template" content='{"id":"developer_cli_launch","title":"开发者工具 / CLI 发布看板","subtitle":"16:9 组件源码编译母版 · 终端代码窗口 + 3 项性能 KPI + 一键安装指令","tag":"CLI","category":"ui_bento","default_width":1920,"default_height":1080,"ratio_label":"16:9","supported_ratios":["16:9"],"supports_slides":false,"slide_count":1,"supports_safe_zone":false,"is_motion":false,"media_requirement":"none","style_anchors":["linear-precision","dieter-rams-braun"],"tags":["developer","cli","sdk","terminal","code","launch","release","open-source","开发者","命令行","开源发布","技术工具"]}' />
+  <title>Developer CLI Launch — Compiled from templates_src</title>
+  <style>
+    <!-- @include _base/tokens_fallback.css -->
+    <!-- @include _base/layout_reset.css -->
+
+    .launch-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .kpi-stack {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-stack .ads-kpi-card {
+      padding: 22px 20px;
+    }
+
+    .kpi-stack .ads-kpi-value {
+      font-size: var(--text-3xl);
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .install-pill {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      line-height: 1.25;
+    }
+  </style>
+</head>
+<body>
+  <main class="ads-page">
+    <header style="display:flex;justify-content:space-between;align-items:center;">
+      <!-- @component eyebrow text="OPEN-SOURCE TOOLCHAIN · v2.1 RELEASE" -->
+      <span style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--text-muted);" data-slot="license">MIT LICENSE · OFFLINE READY</span>
+    </header>
+
+    <section class="launch-grid">
+      <div class="left-col">
+        <h1 class="ads-headline" data-slot="headline" style="font-size:var(--text-5xl);">用一条 CLI 命令完成检索、排版、质检与交付</h1>
+        <p class="ads-subheadline" data-slot="subheadline">将联邦素材检索、96 变量品牌换肤、Playwright 像素对比度审计与原生 PPTX / MP4 导出统一进一个零外部依赖的命令行底座。</p>
+        <div class="cta-row">
+          <div class="ads-btn-primary" data-slot="cta">阅读快速上手文档 →</div>
+          <code class="install-pill" data-slot="install-cmd">pip install -e . &amp;&amp; ads --help</code>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <!-- @component code_window filename="workflow.sh" lang="BASH" code="$ ads query --query 'tech hero' --ratio 16:9 --fetch-remote\n$ ads templates --query 'SaaS 定价' --top-k 3\n$ ads audit ./poster.html --brand editorial_minimal --auto-fix\n$ ads pptx ./deck.html --out ./launch_deck.pptx\n✓ 0 errors · 3 editable slides exported" -->
+        <div class="kpi-stack">
+          <!-- @component kpi_card delta="ZERO CDN" value="96" label="WCAG 令牌变量" value_slot="kpi-1-val" label_slot="kpi-1-label" delta_slot="kpi-1-delta" -->
+          <!-- @component kpi_card delta="SUB-SECOND" value="16+" label="原子拼装区块" value_slot="kpi-2-val" label_slot="kpi-2-label" delta_slot="kpi-2-delta" -->
+          <!-- @component kpi_card delta="STRICT CI" value="0" label="视觉缺陷容忍" value_slot="kpi-3-val" label_slot="kpi-3-label" delta_slot="kpi-3-delta" -->
+        </div>
+      </div>
+    </section>
+
+    <!-- @component footer_meta left="COMPILED FROM TEMPLATES_SRC · SINGLE-FILE OUTPUT" right="GITHUB.COM/AI-DESIGN-SKILLS" -->
+  </main>
+
+  <script>
+    <!-- @include _base/brand_bridge.js -->
+  </script>
+</body>
+</html>

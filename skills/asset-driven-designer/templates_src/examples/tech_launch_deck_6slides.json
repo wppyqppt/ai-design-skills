@@ -1,0 +1,142 @@
+{
+  "title": "AI-Design-Skills v2.1 科技发布会演示文稿",
+  "ratio": "16:9",
+  "brand": "default_tech",
+  "meta_left": "AI-DESIGN-SKILLS v2.1 · KEYNOTE DECK",
+  "meta_right": "ASSEMBLED FROM ATOMIC BLOCKS · 16:9",
+  "blocks": [
+    {
+      "type": "cover_hero",
+      "slots": {
+        "eyebrow": "PRODUCT LAUNCH · 2026 KEYNOTE",
+        "headline": "资产驱动视觉引擎 v2.1：从 10 套母版迈向百套原子拼装",
+        "subheadline": "全网开源素材联邦挂载、96 变量品牌令牌换肤、Playwright 像素对比度零缺陷门禁与原生 PPTX 一键交付。",
+        "hero_image": "bg/tech_neural_dark_hero.png"
+      }
+    },
+    {
+      "type": "content_bento_3col",
+      "slots": {
+        "eyebrow": "01 / CORE ARCHITECTURE",
+        "headline": "三大核心底座重构 AI 视觉生产力",
+        "items": [
+          {
+            "title": "联邦素材检索底座",
+            "desc": "融合本地 SQLite+FTS5、svgl / Phosphor 开源库、Lobe Icons 与 Openverse CC0 按需落盘入库。",
+            "meta": "250+ INDEXED ASSETS"
+          },
+          {
+            "title": "16+ 原子区块拼装",
+            "desc": "一份结构化 JSON 即可自由组合 Cover / Content / Data / Story 区块，双画幅自适应零溢出。",
+            "meta": "INFINITE DECK COMBINATIONS",
+            "featured": true
+          },
+          {
+            "title": "像素级 CI 质检门禁",
+            "desc": "Playwright 实测 DOM 重叠、文字安全边距、WCAG 对比度与 AP-19 溢色，不达标自动自愈。",
+            "meta": "0 ERRORS TOLERANCE"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data_kpi_hero",
+      "slots": {
+        "eyebrow": "02 / VERIFIED BENCHMARKS",
+        "headline": "实测交付效率与质量跃迁",
+        "metrics": [
+          { "delta": "+10.4x FASTER", "value": "12 秒", "label": "6 页发布会 PPT 拼装与全页审计耗时" },
+          { "delta": "WCAG AA / AAA", "value": "100%", "label": "3 品牌矩阵像素对比度一次性通关率" },
+          { "delta": "ZERO LOCK-IN", "value": "96", "label": "标准化 CSS Variables 品牌令牌变量" }
+        ],
+        "takeaway": "核心结论：通过将版式工程与内容槽位彻底解耦，团队在保持设计总监级审美的同时实现了规模化工业复利。"
+      }
+    },
+    {
+      "type": "data_architecture",
+      "slots": {
+        "eyebrow": "03 / PIPELINE TOPOLOGY",
+        "headline": "端到端联邦检索与自动化渲染流水线",
+        "lanes": [
+          {
+            "tag": "LAYER 01 · RETRIEVAL",
+            "title": "联邦资产与模板召回",
+            "nodes": [
+              "query_assets.py (CIE Lab + 3×3 安全区)",
+              "Lobe Icons / Openverse CC0 自动缓存",
+              "query_templates.py 双语语义召回"
+            ]
+          },
+          {
+            "tag": "LAYER 02 · ASSEMBLY",
+            "title": "原子拼装与品牌换肤",
+            "nodes": [
+              "templates_src/_base 96 变量令牌注入",
+              "assemble_blocks.py 声明式 JSON 编译",
+              "单文件离线零 CDN 依赖 HTML 输出"
+            ]
+          },
+          {
+            "tag": "LAYER 03 · DELIVERY",
+            "title": "质检门禁与多端导出",
+            "nodes": [
+              "render_and_audit.py --all-slides --strict",
+              "export_pptx.py 原生可编辑 PPTX 导出",
+              "@2x PNG / 矢量 PDF / FFmpeg MP4"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "story_pricing",
+      "slots": {
+        "eyebrow": "04 / DEPLOYMENT EDITIONS",
+        "headline": "面向个人与企业的灵活落地方式",
+        "tiers": [
+          {
+            "name": "Core 开源版",
+            "badge": "MIT",
+            "price": "$0",
+            "features": [
+              "16 套离线高精度核心母版",
+              "本地 SQLite 资产库与 CLI",
+              "原生 PPTX / PNG / PDF 导出"
+            ]
+          },
+          {
+            "name": "Team 团队协作版",
+            "badge": "RECOMMENDED",
+            "price": "$49 / 月",
+            "featured": true,
+            "features": [
+              "远程 Template Packs 分包按需拉取",
+              "PR 自动化 3 品牌质检与截图评论",
+              "50+ 原子区块与云端品牌令牌同步"
+            ]
+          },
+          {
+            "name": "Enterprise 私有部署",
+            "badge": "SLA",
+            "price": "定制",
+            "features": [
+              "企业私有 DAM 联邦检索接入",
+              "专属品牌合规审计插件规则",
+              "高并发无头渲染集群支持"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "story_cta_end",
+      "slots": {
+        "eyebrow": "05 / GET STARTED TODAY",
+        "headline": "立即构建你的资产驱动视觉生产线",
+        "subheadline": "支持 Claude Code、Cursor 与 Antigravity MCP 即插即用，一条命令启动全部工作流。",
+        "cta": "克隆仓库开始体验 →",
+        "url": "ads template search 'SaaS' && ads pptx ./deck.html"
+      }
+    }
+  ]
+}

@@ -10,8 +10,10 @@ Outputs compact JSON tailored for AI Agent consumption.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import math
+import os
 import re
 import sqlite3
 import sys
@@ -20,11 +22,40 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 import yaml
+from PIL import Image
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = SKILL_ROOT / "references" / "assets.db"
 DEFAULT_REGISTRY = SKILL_ROOT / "references" / "source_registry.yaml"
 DEFAULT_ICON_DIR = SKILL_ROOT / "assets" / "library" / "icon"
+DEFAULT_BG_DIR = SKILL_ROOT / "assets" / "library" / "bg"
+DEFAULT_ILLUST_DIR = SKILL_ROOT / "assets" / "library" / "illustration"
+
+LOBE_SLUG_ALIASES: Dict[str, str] = {
+    "gpt": "openai",
+    "chatgpt": "openai",
+    "gpt4": "openai",
+    "gpt5": "openai",
+    "o1": "openai",
+    "o3": "openai",
+    "sonnet": "claude",
+    "opus": "claude",
+    "haiku": "claude",
+    "tongyi": "qwen",
+    "qianwen": "qwen",
+    "moonshot": "kimi",
+    "glm": "zhipu",
+    "chatglm": "zhipu",
+    "llama": "meta",
+    "hf": "huggingface",
+    "mj": "midjourney",
+    "sd": "stability",
+    "flux": "flux",
+}
+LOBE_STOP_WORDS = {
+    "logo", "logos", "icon", "icons", "brand", "svg", "ai", "llm",
+    "model", "color", "dark", "light", "vector", "badge", "mark",
+}
 
 LANDSCAPE_RATIOS = {"21:9", "16:9", "3:2", "4:3", "5:4"}
 PORTRAIT_RATIOS = {"9:16", "2:3", "3:4", "4:5"}
@@ -627,6 +658,656 @@ def fetch_and_cache_iconify_icons(
     return {"attempted": True, "fetched": fetched, "errors": errors}
 
 
+def _load_registry(registry_path: Path = DEFAULT_REGISTRY) -> Dict[str, Any]:
+    if registry_path.exists():
+        return yaml.safe_load(registry_path.read_text(encoding="utf-8")) or {}
+    return {}
+
+
+def _import_ingest_helpers():
+    script_dir = str(Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    import ingest_assets as _ingest  # noqa: E402
+
+    return _ingest
+
+
+def _save_and_ingest_raster(
+    conn: sqlite3.Connection,
+    raw_bytes: bytes,
+    dest_dir: Path,
+    filename_stem: str,
+    source_type: str,
+    asset_type: str,
+    base_tags: List[str],
+    remote_meta: Dict[str, Any],
+    max_long_edge: int = 1920,
+) -> str:
+    """Resize raster to long edge <= max_long_edge, write locally, extract K-Means + 3x3 safe zones, and upsert."""
+    _ingest = _import_ingest_helpers()
+    dest_dir.mkdir(parents=True, exist_ok=True)
+
+    with Image.open(io.BytesIO(raw_bytes)) as img:
+        img.load()
+        has_alpha = img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info)
+        w, h = img.size
+        if max(w, h) > max_long_edge:
+            scale = max_long_edge / float(max(w, h))
+            new_size = (max(1, int(round(w * scale))), max(1, int(round(h * scale))))
+            img = img.resize(new_size, Image.Resampling.LANCZOS)
+
+        buf = io.BytesIO()
+        if has_alpha and asset_type == "illustration":
+            ext = "png"
+            img.convert("RGBA").save(buf, format="PNG", optimize=True)
+        else:
+            ext = "jpg"
+            if img.mode != "RGB":
+                if has_alpha:
+                    rgba = img.convert("RGBA")
+                    bg = Image.new("RGB", rgba.size, (255, 255, 255))
+                    bg.paste(rgba, mask=rgba.split()[3])
+                    img = bg
+                else:
+                    img = img.convert("RGB")
+            img.save(buf, format="JPEG", quality=88, optimize=True)
+        encoded = buf.getvalue()
+
+    safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", f"{filename_stem}.{ext}")
+    dest = dest_dir / safe_name
+    dest.write_bytes(encoded)
+
+    features = _ingest.analyze_raster_bytes(encoded)
+    features["safe_zones_json"]["remote_meta"] = remote_meta
+
+    folder_cat = dest_dir.name or asset_type
+    tags = _ingest.build_tags(
+        base_tags=base_tags,
+        rel_path=f"{folder_cat}/{safe_name}",
+        folder_category=folder_cat,
+        asset_type=asset_type,
+        fmt=ext,
+        aspect_ratio_label=features["aspect_ratio_label"],
+        brightness_score=features["brightness_score"],
+        dominant_hex_list=features["dominant_hex_list"],
+        supports_current_color=None,
+    )
+    _ingest.upsert_asset(
+        conn,
+        {
+            "source_type": source_type,
+            "uri": str(dest.resolve()),
+            "file_hash": _ingest.md5_bytes(encoded),
+            "format": ext,
+            "width": features["width"],
+            "height": features["height"],
+            "aspect_ratio_label": features["aspect_ratio_label"],
+            "dominant_hex_list": features["dominant_hex_list"],
+            "brightness_score": features["brightness_score"],
+            "safe_zones_json": features["safe_zones_json"],
+            "tags": tags,
+            "folder_category": folder_cat,
+            "asset_type": asset_type,
+            "svg_viewbox": None,
+            "supports_current_color": None,
+        },
+    )
+    return str(dest.resolve())
+
+
+def fetch_and_cache_lobe_icons(
+    query: str,
+    db_path: Path,
+    icon_dir: Path = DEFAULT_ICON_DIR,
+    registry_path: Path = DEFAULT_REGISTRY,
+    prefer_color: bool = True,
+    limit: int = 2,
+) -> Dict[str, Any]:
+    """Fetch AI/LLM brand SVGs from LobeHub Icons static CDN, cache locally, and upsert into SQLite."""
+    reg = _load_registry(registry_path)
+    cfg = reg.get("external_apis", {}).get("lobe_icons", {})
+    primary_tpl = cfg.get(
+        "svg_download_template",
+        "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/{slug}.svg",
+    )
+    mirrors = list(cfg.get("mirror_templates", []))
+    templates = [primary_tpl] + [m for m in mirrors if m != primary_tpl]
+    known_slugs = {str(s).lower() for s in cfg.get("known_slugs", [])}
+    color_suffix = str(cfg.get("color_variant_suffix", "-color"))
+
+    raw_tokens = re.findall(r"[a-z0-9-]+", query.lower())
+    candidate_slugs: List[str] = []
+
+    def _add_slug(s: str) -> None:
+        s_clean = s.strip("-").lower()
+        if s_clean and s_clean not in LOBE_STOP_WORDS and s_clean not in candidate_slugs:
+            candidate_slugs.append(s_clean)
+
+    for tok in raw_tokens:
+        if tok in LOBE_SLUG_ALIASES:
+            _add_slug(LOBE_SLUG_ALIASES[tok])
+        if tok in known_slugs:
+            _add_slug(tok)
+    for tok in raw_tokens:
+        if len(tok) >= 2 and tok not in LOBE_STOP_WORDS:
+            _add_slug(tok)
+
+    if not candidate_slugs:
+        return {"attempted": True, "provider": "lobe_icons", "fetched": [], "errors": ["No valid brand slug in query"]}
+
+    _ingest = _import_ingest_helpers()
+    icon_dir.mkdir(parents=True, exist_ok=True)
+    fetched: List[str] = []
+    errors: List[str] = []
+
+    conn = _ingest.init_db(db_path)
+    try:
+        for slug in candidate_slugs[: max(1, limit)]:
+            variants = [f"{slug}{color_suffix}", slug] if prefer_color else [slug, f"{slug}{color_suffix}"]
+            saved = False
+            last_err = ""
+            for variant in variants:
+                if saved:
+                    break
+                for tpl in templates:
+                    url = tpl.format(slug=variant)
+                    try:
+                        resp = requests.get(url, headers={"User-Agent": "asset-driven-designer/2.0"}, timeout=12)
+                        if resp.status_code != 200:
+                            last_err = f"HTTP {resp.status_code} ({url})"
+                            continue
+                        svg_bytes = resp.content
+                        if b"<svg" not in svg_bytes.lower():
+                            last_err = f"Non-SVG payload ({url})"
+                            continue
+                        safe_fname = re.sub(r"[^A-Za-z0-9._-]+", "_", f"lobe_{slug}.svg")
+                        dest = icon_dir / safe_fname
+                        dest.write_bytes(svg_bytes)
+
+                        features = _ingest.analyze_svg_bytes(svg_bytes)
+                        features["safe_zones_json"]["remote_meta"] = {
+                            "provider": "lobe_icons",
+                            "slug": variant,
+                            "license": cfg.get("license", "MIT"),
+                            "source_url": url,
+                        }
+                        tags = _ingest.build_tags(
+                            base_tags=["lobe", "lobehub", "ai", "brand", "logo", slug, query],
+                            rel_path=f"icon/{safe_fname}",
+                            folder_category="icon",
+                            asset_type="icon",
+                            fmt="svg",
+                            aspect_ratio_label=features["aspect_ratio_label"],
+                            brightness_score=features["brightness_score"],
+                            dominant_hex_list=features["dominant_hex_list"],
+                            supports_current_color=features["supports_current_color"],
+                        )
+                        _ingest.upsert_asset(
+                            conn,
+                            {
+                                "source_type": "lobe_icons",
+                                "uri": str(dest.resolve()),
+                                "file_hash": _ingest.md5_bytes(svg_bytes),
+                                "format": "svg",
+                                "width": features["width"],
+                                "height": features["height"],
+                                "aspect_ratio_label": features["aspect_ratio_label"],
+                                "dominant_hex_list": features["dominant_hex_list"],
+                                "brightness_score": features["brightness_score"],
+                                "safe_zones_json": features["safe_zones_json"],
+                                "tags": tags,
+                                "folder_category": "icon",
+                                "asset_type": "icon",
+                                "svg_viewbox": features["svg_viewbox"],
+                                "supports_current_color": features["supports_current_color"],
+                            },
+                        )
+                        fetched.append(str(dest.resolve()))
+                        saved = True
+                        break
+                    except Exception as exc:
+                        last_err = f"{url}: {exc}"
+            if not saved and last_err:
+                errors.append(f"{slug}: {last_err}")
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {"attempted": True, "provider": "lobe_icons", "fetched": fetched, "errors": errors}
+
+
+def fetch_and_cache_openverse_images(
+    query: str,
+    db_path: Path,
+    asset_type: str = "bg",
+    ratio: Optional[str] = None,
+    cache_dir: Optional[Path] = None,
+    registry_path: Path = DEFAULT_REGISTRY,
+    limit: int = 2,
+) -> Dict[str, Any]:
+    """Search Openverse API (strictly license=cc0,pdm), download <=1920px images locally, and ingest into SQLite."""
+    reg = _load_registry(registry_path)
+    cfg = reg.get("external_apis", {}).get("openverse", {})
+    search_ep = cfg.get("search_endpoint", "https://api.openverse.org/v1/images/")
+    ar_map = cfg.get("aspect_ratio_map", {})
+
+    params: Dict[str, Any] = {
+        "q": query,
+        "license": "cc0,pdm",
+        "mature": "false",
+        "page_size": max(8, limit * 4),
+    }
+    if ratio:
+        r_low = ratio.strip().lower()
+        mapped = ar_map.get(ratio) or ar_map.get(r_low)
+        if not mapped:
+            if r_low == "landscape":
+                mapped = "wide"
+            elif r_low == "portrait":
+                mapped = "tall"
+            elif r_low == "square":
+                mapped = "square"
+        if mapped:
+            params["aspect_ratio"] = mapped
+
+    fetched: List[str] = []
+    errors: List[str] = []
+    headers = {"User-Agent": "asset-driven-designer/2.0 (https://github.com/ai-design-skills)"}
+
+    try:
+        resp = requests.get(search_ep, params=params, headers=headers, timeout=15)
+        resp.raise_for_status()
+        results = resp.json().get("results", [])
+    except Exception as exc:
+        return {"attempted": True, "provider": "openverse", "fetched": [], "errors": [f"Openverse search failed: {exc}"]}
+
+    if not results:
+        return {"attempted": True, "provider": "openverse", "fetched": [], "errors": []}
+
+    target_type = "illustration" if asset_type == "illustration" else "bg"
+    dest_dir = cache_dir or (DEFAULT_ILLUST_DIR if target_type == "illustration" else DEFAULT_BG_DIR)
+
+    # Prefer higher-resolution candidates that have valid CC0/PDM license
+    def _rank(item: Dict[str, Any]) -> Tuple[int, int]:
+        w = int(item.get("width") or 0)
+        h = int(item.get("height") or 0)
+        return (0 if max(w, h) >= 800 else 1, -(w * h))
+
+    ranked = sorted(results, key=_rank)
+    _ingest = _import_ingest_helpers()
+    conn = _ingest.init_db(db_path)
+    try:
+        for item in ranked:
+            if len(fetched) >= max(1, limit):
+                break
+            lic = str(item.get("license", "")).lower()
+            if lic and lic not in ("cc0", "pdm"):
+                continue
+            img_url = item.get("url")
+            item_id = str(item.get("id") or "")[:16]
+            if not img_url or not item_id:
+                continue
+            try:
+                dl = requests.get(img_url, headers=headers, timeout=20)
+                dl.raise_for_status()
+                title = str(item.get("title") or "")
+                item_tags = [str(t.get("name", "")) for t in (item.get("tags") or []) if isinstance(t, dict)][:6]
+                remote_meta = {
+                    "provider": "openverse",
+                    "id": item_id,
+                    "license": lic or "cc0",
+                    "license_url": item.get("license_url"),
+                    "creator": item.get("creator"),
+                    "source_url": img_url,
+                    "landing_url": item.get("foreign_landing_url"),
+                }
+                saved_path = _save_and_ingest_raster(
+                    conn=conn,
+                    raw_bytes=dl.content,
+                    dest_dir=dest_dir,
+                    filename_stem=f"openverse_{item_id}",
+                    source_type="openverse",
+                    asset_type=target_type,
+                    base_tags=["openverse", "cc0", query, title, *item_tags],
+                    remote_meta=remote_meta,
+                )
+                fetched.append(saved_path)
+            except Exception as exc:
+                errors.append(f"openverse:{item_id}: {exc}")
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {"attempted": True, "provider": "openverse", "fetched": fetched, "errors": errors}
+
+
+def fetch_and_cache_stock_images(
+    query: str,
+    db_path: Path,
+    asset_type: str = "bg",
+    ratio: Optional[str] = None,
+    cache_dir: Optional[Path] = None,
+    registry_path: Path = DEFAULT_REGISTRY,
+    limit: int = 2,
+) -> Dict[str, Any]:
+    """Search configured commercial-free stock APIs (Pexels -> Pixabay -> Unsplash), cache locally & ingest."""
+    reg = _load_registry(registry_path)
+    apis = reg.get("external_apis", {})
+    target_type = "illustration" if asset_type == "illustration" else "bg"
+    dest_dir = cache_dir or (DEFAULT_ILLUST_DIR if target_type == "illustration" else DEFAULT_BG_DIR)
+
+    pexels_key = os.environ.get(apis.get("pexels", {}).get("api_key_env", "PEXELS_API_KEY"))
+    pixabay_key = os.environ.get(apis.get("pixabay", {}).get("api_key_env", "PIXABAY_API_KEY"))
+    unsplash_key = os.environ.get(apis.get("unsplash", {}).get("api_key_env", "UNSPLASH_ACCESS_KEY"))
+
+    if not any([pexels_key, pixabay_key, unsplash_key]):
+        return {
+            "attempted": False,
+            "providers_checked": ["pexels", "pixabay", "unsplash"],
+            "reason": "No stock API keys configured (set PEXELS_API_KEY, PIXABAY_API_KEY, or UNSPLASH_ACCESS_KEY).",
+            "fetched": [],
+            "errors": [],
+        }
+
+    fetched: List[str] = []
+    errors: List[str] = []
+    providers_used: List[str] = []
+    headers_ua = {"User-Agent": "asset-driven-designer/2.0"}
+    _ingest = _import_ingest_helpers()
+    conn = _ingest.init_db(db_path)
+
+    def _map_orientation(cfg_key: str, default_map: Dict[str, str]) -> Optional[str]:
+        if not ratio:
+            return None
+        omap = apis.get(cfg_key, {}).get("orientation_map", default_map)
+        r_low = ratio.strip().lower()
+        return omap.get(ratio) or omap.get(r_low) or (
+            default_map.get("16:9") if r_low == "landscape"
+            else default_map.get("9:16") if r_low == "portrait"
+            else default_map.get("1:1") if r_low == "square"
+            else None
+        )
+
+    try:
+        # 1. Pexels
+        if pexels_key and len(fetched) < limit:
+            providers_used.append("pexels")
+            cfg = apis.get("pexels", {})
+            ep = cfg.get("search_endpoint", "https://api.pexels.com/v1/search")
+            params: Dict[str, Any] = {"query": query, "per_page": max(6, limit * 3)}
+            ori = _map_orientation("pexels", {"16:9": "landscape", "9:16": "portrait", "1:1": "square"})
+            if ori:
+                params["orientation"] = ori
+            try:
+                resp = requests.get(ep, params=params, headers={**headers_ua, "Authorization": pexels_key}, timeout=15)
+                resp.raise_for_status()
+                for photo in resp.json().get("photos", []):
+                    if len(fetched) >= limit:
+                        break
+                    pid = str(photo.get("id", ""))
+                    src = photo.get("src", {})
+                    dl_url = src.get("large2x") or src.get("large") or src.get("original")
+                    if not pid or not dl_url:
+                        continue
+                    try:
+                        dl = requests.get(dl_url, headers=headers_ua, timeout=20)
+                        dl.raise_for_status()
+                        saved = _save_and_ingest_raster(
+                            conn=conn,
+                            raw_bytes=dl.content,
+                            dest_dir=dest_dir,
+                            filename_stem=f"pexels_{pid}",
+                            source_type="pexels",
+                            asset_type=target_type,
+                            base_tags=["pexels", "stock", query, str(photo.get("alt") or "")],
+                            remote_meta={
+                                "provider": "pexels",
+                                "id": pid,
+                                "license": cfg.get("license", "Pexels License"),
+                                "photographer": photo.get("photographer"),
+                                "source_url": dl_url,
+                                "landing_url": photo.get("url"),
+                            },
+                        )
+                        fetched.append(saved)
+                    except Exception as exc:
+                        errors.append(f"pexels:{pid}: {exc}")
+            except Exception as exc:
+                errors.append(f"pexels search: {exc}")
+
+        # 2. Pixabay
+        if pixabay_key and len(fetched) < limit:
+            providers_used.append("pixabay")
+            cfg = apis.get("pixabay", {})
+            ep = cfg.get("search_endpoint", "https://pixabay.com/api/")
+            params = {
+                "key": pixabay_key,
+                "q": query,
+                "per_page": max(6, limit * 3),
+                "safesearch": "true",
+                "image_type": "illustration" if target_type == "illustration" else "photo",
+            }
+            ori = _map_orientation("pixabay", {"16:9": "horizontal", "9:16": "vertical", "1:1": "all"})
+            if ori:
+                params["orientation"] = ori
+            try:
+                resp = requests.get(ep, params=params, headers=headers_ua, timeout=15)
+                resp.raise_for_status()
+                for hit in resp.json().get("hits", []):
+                    if len(fetched) >= limit:
+                        break
+                    hid = str(hit.get("id", ""))
+                    dl_url = hit.get("largeImageURL") or hit.get("webformatURL")
+                    if not hid or not dl_url:
+                        continue
+                    try:
+                        dl = requests.get(dl_url, headers=headers_ua, timeout=20)
+                        dl.raise_for_status()
+                        hit_tags = [t.strip() for t in str(hit.get("tags") or "").split(",") if t.strip()]
+                        saved = _save_and_ingest_raster(
+                            conn=conn,
+                            raw_bytes=dl.content,
+                            dest_dir=dest_dir,
+                            filename_stem=f"pixabay_{hid}",
+                            source_type="pixabay",
+                            asset_type=target_type,
+                            base_tags=["pixabay", "stock", query, *hit_tags],
+                            remote_meta={
+                                "provider": "pixabay",
+                                "id": hid,
+                                "license": cfg.get("license", "Pixabay Content License"),
+                                "creator": hit.get("user"),
+                                "source_url": dl_url,
+                                "landing_url": hit.get("pageURL"),
+                            },
+                        )
+                        fetched.append(saved)
+                    except Exception as exc:
+                        errors.append(f"pixabay:{hid}: {exc}")
+            except Exception as exc:
+                errors.append(f"pixabay search: {exc}")
+
+        # 3. Unsplash
+        if unsplash_key and len(fetched) < limit:
+            providers_used.append("unsplash")
+            cfg = apis.get("unsplash", {})
+            ep = cfg.get("search_endpoint", "https://api.unsplash.com/search/photos")
+            params = {"query": query, "per_page": max(6, limit * 3), "content_filter": "high"}
+            ori = _map_orientation("unsplash", {"16:9": "landscape", "9:16": "portrait", "1:1": "squarish"})
+            if ori:
+                params["orientation"] = ori
+            try:
+                resp = requests.get(
+                    ep,
+                    params=params,
+                    headers={**headers_ua, "Authorization": f"Client-ID {unsplash_key}"},
+                    timeout=15,
+                )
+                resp.raise_for_status()
+                for item in resp.json().get("results", []):
+                    if len(fetched) >= limit:
+                        break
+                    uid = str(item.get("id", ""))
+                    urls = item.get("urls", {})
+                    dl_url = urls.get("regular") or urls.get("full")
+                    if not uid or not dl_url:
+                        continue
+                    try:
+                        dl = requests.get(dl_url, headers=headers_ua, timeout=20)
+                        dl.raise_for_status()
+                        saved = _save_and_ingest_raster(
+                            conn=conn,
+                            raw_bytes=dl.content,
+                            dest_dir=dest_dir,
+                            filename_stem=f"unsplash_{uid}",
+                            source_type="unsplash",
+                            asset_type=target_type,
+                            base_tags=["unsplash", "stock", query, str(item.get("alt_description") or "")],
+                            remote_meta={
+                                "provider": "unsplash",
+                                "id": uid,
+                                "license": cfg.get("license", "Unsplash License"),
+                                "photographer": (item.get("user") or {}).get("name"),
+                                "source_url": dl_url,
+                                "landing_url": (item.get("links") or {}).get("html"),
+                            },
+                        )
+                        fetched.append(saved)
+                    except Exception as exc:
+                        errors.append(f"unsplash:{uid}: {exc}")
+            except Exception as exc:
+                errors.append(f"unsplash search: {exc}")
+
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {"attempted": True, "providers_used": providers_used, "fetched": fetched, "errors": errors}
+
+
+def query_assets_federated(
+    db_path: Path,
+    query: Optional[str] = None,
+    asset_type: str = "any",
+    ratio: Optional[str] = None,
+    prefer_zone: Optional[str] = None,
+    target_hex: Optional[str] = None,
+    brightness: Optional[str] = None,
+    category: Optional[str] = None,
+    require_current_color: bool = False,
+    top_k: int = 5,
+    auto_ingest: bool = False,
+    fetch_iconify: bool = False,
+    fetch_lobe_icon: bool = False,
+    fetch_openverse: bool = False,
+    fetch_stock: bool = False,
+    fetch_remote: bool = False,
+    iconify_limit: int = 3,
+    remote_limit: int = 2,
+    iconify_dir: Path = DEFAULT_ICON_DIR,
+    cache_dir: Optional[Path] = None,
+    registry_path: Path = DEFAULT_REGISTRY,
+) -> Dict[str, Any]:
+    """Run Tier-1 local query, then optionally trigger Tier-2 remote fetchers when max_score < 0.65."""
+    output = query_assets(
+        db_path=db_path,
+        query=query,
+        asset_type=asset_type,
+        ratio=ratio,
+        prefer_zone=prefer_zone,
+        target_hex=target_hex,
+        brightness=brightness,
+        category=category,
+        require_current_color=require_current_color,
+        top_k=top_k,
+        auto_ingest=auto_ingest,
+    )
+
+    needs_remote = bool(query) and (output.get("max_score", 0.0) < 0.65 or output.get("returned", 0) == 0)
+    if not needs_remote:
+        return output
+
+    want_lobe = fetch_lobe_icon or (fetch_remote and asset_type in ("icon", "svg", "any"))
+    want_iconify = fetch_iconify or (fetch_remote and asset_type in ("icon", "svg"))
+    want_openverse = fetch_openverse or (fetch_remote and asset_type in ("bg", "illustration", "any"))
+    want_stock = fetch_stock or (fetch_remote and asset_type in ("bg", "illustration", "any"))
+
+    fallbacks: Dict[str, Any] = {}
+    any_fetched = False
+
+    if want_lobe and asset_type in ("icon", "svg", "any"):
+        meta = fetch_and_cache_lobe_icons(
+            query=query or "",
+            db_path=db_path,
+            icon_dir=iconify_dir,
+            registry_path=registry_path,
+            prefer_color=not require_current_color,
+            limit=remote_limit,
+        )
+        fallbacks["lobe_icon_fallback"] = meta
+        if meta.get("fetched"):
+            any_fetched = True
+
+    if want_iconify and asset_type in ("icon", "svg"):
+        meta = fetch_and_cache_iconify_icons(
+            query=query or "",
+            db_path=db_path,
+            icon_dir=iconify_dir,
+            registry_path=registry_path,
+            limit=iconify_limit,
+        )
+        fallbacks["iconify_fallback"] = meta
+        if meta.get("fetched"):
+            any_fetched = True
+
+    if want_openverse and asset_type in ("bg", "illustration", "any"):
+        meta = fetch_and_cache_openverse_images(
+            query=query or "",
+            db_path=db_path,
+            asset_type=asset_type,
+            ratio=ratio,
+            cache_dir=cache_dir,
+            registry_path=registry_path,
+            limit=remote_limit,
+        )
+        fallbacks["openverse_fallback"] = meta
+        if meta.get("fetched"):
+            any_fetched = True
+
+    if want_stock and asset_type in ("bg", "illustration", "any"):
+        meta = fetch_and_cache_stock_images(
+            query=query or "",
+            db_path=db_path,
+            asset_type=asset_type,
+            ratio=ratio,
+            cache_dir=cache_dir,
+            registry_path=registry_path,
+            limit=remote_limit,
+        )
+        fallbacks["stock_fallback"] = meta
+        if meta.get("fetched"):
+            any_fetched = True
+
+    if any_fetched:
+        output = query_assets(
+            db_path=db_path,
+            query=query,
+            asset_type=asset_type,
+            ratio=ratio,
+            prefer_zone=prefer_zone,
+            target_hex=target_hex,
+            brightness=brightness,
+            category=category,
+            require_current_color=require_current_color,
+            top_k=top_k,
+            auto_ingest=False,
+        )
+
+    output.update(fallbacks)
+    return output
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Query the Asset-Driven Designer SQLite+FTS5 database with perceptual color & safe-zone ranking."
@@ -640,8 +1321,14 @@ def main() -> int:
     parser.add_argument("--category", type=str, default=None, help="Exact folder_category filter")
     parser.add_argument("--current-color", action="store_true", help="Require SVGs that support currentColor dynamic recoloring")
     parser.add_argument("--fetch-iconify", action="store_true", help="Auto-fetch & cache icons from Iconify Public API when local max_score < 0.65")
+    parser.add_argument("--fetch-lobe-icon", action="store_true", help="Auto-fetch & cache AI/LLM brand SVGs from LobeHub Icons CDN when local max_score < 0.65")
+    parser.add_argument("--fetch-openverse", action="store_true", help="Auto-fetch & cache CC0/PDM images from Openverse API when local max_score < 0.65")
+    parser.add_argument("--fetch-stock", action="store_true", help="Auto-fetch & cache stock images from Pexels/Pixabay/Unsplash (using configured API keys)")
+    parser.add_argument("--fetch-remote", action="store_true", help="Enable all applicable remote fetchers (Iconify, Lobe Icons, Openverse CC0, Stock APIs)")
     parser.add_argument("--iconify-limit", type=int, default=3, help="Max icons to download when --fetch-iconify triggers (default: 3)")
-    parser.add_argument("--iconify-dir", type=Path, default=DEFAULT_ICON_DIR, help="Override icon cache directory for --fetch-iconify")
+    parser.add_argument("--remote-limit", type=int, default=2, help="Max remote assets per provider for Lobe/Openverse/Stock (default: 2)")
+    parser.add_argument("--iconify-dir", type=Path, default=DEFAULT_ICON_DIR, help="Override icon cache directory for Iconify / Lobe Icons")
+    parser.add_argument("--cache-dir", type=Path, default=None, help="Override local cache directory for Openverse / Stock raster images")
     parser.add_argument("--top-k", "-k", type=int, default=5, help="Maximum number of results to return (default: 5)")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB, help="Override path to SQLite assets.db")
     parser.add_argument("--auto-ingest", action="store_true", help="Automatically initialize & ingest local library if DB does not exist")
@@ -649,7 +1336,7 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        output = query_assets(
+        output = query_assets_federated(
             db_path=args.db,
             query=args.query,
             asset_type=args.asset_type,
@@ -661,34 +1348,16 @@ def main() -> int:
             require_current_color=args.current_color,
             top_k=args.top_k,
             auto_ingest=args.auto_ingest,
+            fetch_iconify=args.fetch_iconify,
+            fetch_lobe_icon=args.fetch_lobe_icon,
+            fetch_openverse=args.fetch_openverse,
+            fetch_stock=args.fetch_stock,
+            fetch_remote=args.fetch_remote,
+            iconify_limit=args.iconify_limit,
+            remote_limit=args.remote_limit,
+            iconify_dir=args.iconify_dir,
+            cache_dir=args.cache_dir,
         )
-        if (
-            args.fetch_iconify
-            and args.query
-            and (args.asset_type in ("icon", "svg"))
-            and (output.get("max_score", 0.0) < 0.65 or output.get("returned", 0) == 0)
-        ):
-            ic_meta = fetch_and_cache_iconify_icons(
-                query=args.query,
-                db_path=args.db,
-                icon_dir=args.iconify_dir,
-                limit=args.iconify_limit,
-            )
-            if ic_meta.get("fetched"):
-                output = query_assets(
-                    db_path=args.db,
-                    query=args.query,
-                    asset_type=args.asset_type,
-                    ratio=args.ratio,
-                    prefer_zone=args.prefer_zone,
-                    target_hex=args.target_hex,
-                    brightness=args.brightness,
-                    category=args.category,
-                    require_current_color=args.current_color,
-                    top_k=args.top_k,
-                    auto_ingest=False,
-                )
-            output["iconify_fallback"] = ic_meta
     except ValueError as exc:
         print(json.dumps({"error": str(exc), "results": []}, ensure_ascii=False), file=sys.stderr)
         return 1

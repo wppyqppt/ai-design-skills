@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "total_blocks": 16,
+  "blocks": [
+    { "type": "cover_hero", "group": "cover", "title": "全屏底图封面", "ratios": ["16:9", "3:4", "9:16"], "slots": ["eyebrow", "headline", "subheadline", "hero_image", "meta_left", "meta_right"] },
+    { "type": "cover_swiss", "group": "cover", "title": "纯排版瑞士封面", "ratios": ["16:9", "3:4", "1:1"], "slots": ["eyebrow", "headline", "subheadline", "pills", "meta_left", "meta_right"] },
+    { "type": "cover_split", "group": "cover", "title": "左右分栏封面", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "subheadline", "hero_image", "cta"] },
+    { "type": "content_bento_3col", "group": "content", "title": "三列特性 Bento", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "items"] },
+    { "type": "content_comparison", "group": "content", "title": "双栏对比", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "left_title", "left_tag", "left_items", "right_title", "right_tag", "right_items"] },
+    { "type": "content_media_split", "group": "content", "title": "图文左图右文", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "hero_image", "summary", "bullets"] },
+    { "type": "content_checklist", "group": "content", "title": "四步清单步骤", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "steps"] },
+    { "type": "data_kpi_hero", "group": "data", "title": "超大 KPI 指标", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "metrics", "takeaway"] },
+    { "type": "data_bar_chart", "group": "data", "title": "横向柱状对比", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "bars"] },
+    { "type": "data_funnel", "group": "data", "title": "四阶漏斗转化", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "stages"] },
+    { "type": "data_architecture", "group": "data", "title": "三层架构流程图", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "lanes"] },
+    { "type": "story_timeline", "group": "story", "title": "时间轴里程碑", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "milestones"] },
+    { "type": "story_quote", "group": "story", "title": "大字金句引文", "ratios": ["16:9", "3:4", "1:1"], "slots": ["eyebrow", "quote", "context", "author", "role"] },
+    { "type": "story_testimonial", "group": "story", "title": "客户证言案例", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "quote", "customer", "role", "impacts"] },
+    { "type": "story_pricing", "group": "story", "title": "三档价格方案", "ratios": ["16:9", "3:4"], "slots": ["eyebrow", "headline", "tiers"] },
+    { "type": "story_cta_end", "group": "story", "title": "尾页行动号召 CTA", "ratios": ["16:9", "3:4", "1:1"], "slots": ["eyebrow", "headline", "subheadline", "cta", "url"] }
+  ]
+}

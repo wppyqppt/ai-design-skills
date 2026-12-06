@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ads-template" content='{"id":"pricing_comparison_grid","title":"SaaS 定价与特性对比看板","subtitle":"16:9 三档定价方案矩阵 + 主推档位高亮 + 微型徽章","tag":"UI","category":"ui_bento","default_width":1920,"default_height":1080,"ratio_label":"16:9","supported_ratios":["16:9","4:3"],"supports_slides":false,"slide_count":1,"supports_safe_zone":false,"is_motion":false,"media_requirement":"none","style_anchors":["linear-precision","apple-keynote","swiss-editorial"],"tags":["pricing","saas","plan","tier","comparison","stripe","linear","grid","定价","价格方案","套餐对比","会员档位","SaaS"]}' />
+  <title>SaaS Pricing Comparison Grid — Asset-Driven Designer</title>
+  <style>
+    :root {
+      --neutral-50: #F8FAFC;
+      --neutral-100: #F1F5F9;
+      --neutral-200: #E2E8F0;
+      --neutral-300: #CBD5E1;
+      --neutral-400: #94A3B8;
+      --neutral-500: #64748B;
+      --neutral-600: #475569;
+      --neutral-700: #334155;
+      --neutral-800: #1E293B;
+      --neutral-900: #0F172A;
+      --neutral-950: #070B14;
+      --primary-100: #E0F7FF;
+      --primary-200: #BAE8FD;
+      --primary-300: #7DD6FC;
+      --primary-400: #38BDF8;
+      --primary-500: #0EA5E9;
+      --primary-600: #0284C7;
+      --primary-700: #0369A1;
+      --primary-800: #075985;
+      --primary-900: #0C4A6E;
+      --bg-canvas: #070B14;
+      --bg-surface: #0F172A;
+      --bg-elevated: #162038;
+      --bg-glass: rgba(15, 23, 42, 0.74);
+      --bg-glass-strong: rgba(10, 16, 30, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.38);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-on-accent: #030712;
+      --text-on-colored-primary: #F0F9FF;
+      --text-on-colored-secondary: #BAE6FD;
+      --accent-primary: #38BDF8;
+      --accent-secondary: #818CF8;
+      --accent-tertiary: #2DD4BF;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-glow: rgba(56, 189, 248, 0.30);
+      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+      --text-xs: 12px;
+      --text-sm: 14px;
+      --text-base: 16px;
+      --text-md: 18px;
+      --text-lg: 20px;
+      --text-xl: 24px;
+      --text-2xl: 30px;
+      --text-3xl: 36px;
+      --text-4xl: 48px;
+      --text-5xl: 60px;
+      --text-hero: clamp(44px, 4.8vw, 72px);
+      --leading-display: 1.08;
+      --leading-title: 1.22;
+      --leading-body: 1.6;
+      --tracking-display: -0.025em;
+      --tracking-caps: 0.10em;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+      --space-16: 64px;
+      --space-24: 96px;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --radius-pill: 9999px;
+      --bevel-raised-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --bevel-inset-top: inset 0 2px 4px rgba(2, 6, 23, 0.45);
+      --img-bleed-ring: inset 0 0 0 1px rgba(248, 250, 252, 0.10);
+      --elevation-1: 0 1px 3px rgba(2, 6, 23, 0.45), 0 1px 2px rgba(2, 6, 23, 0.30);
+      --elevation-2: 0 4px 10px rgba(2, 6, 23, 0.42), 0 2px 4px rgba(2, 6, 23, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --elevation-3: 0 10px 24px rgba(2, 6, 23, 0.48), 0 4px 8px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --elevation-4: 0 18px 40px rgba(2, 6, 23, 0.56), 0 6px 14px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --elevation-5: 0 28px 68px rgba(2, 6, 23, 0.70), 0 10px 22px rgba(2, 6, 23, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      --shadow-card: var(--elevation-3);
+      --shadow-elevated: var(--elevation-4);
+      --shadow-glow: 0 0 40px rgba(56, 189, 248, 0.24);
+      --grid-line: rgba(148, 163, 184, 0.12);
+      --safe-margin: 7%;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .canvas {
+      width: 100vw;
+      height: 100vh;
+      padding: 6.5% 7%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 32px;
+      background:
+        radial-gradient(ellipse 60% 42% at 50% 0%, var(--accent-soft), transparent 72%),
+        var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 32px;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: var(--tracking-caps);
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      line-height: 1.4;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: var(--tracking-display);
+      color: var(--text-primary);
+    }
+
+    .subheadline {
+      font-size: var(--text-md);
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 44ch;
+      text-align: right;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .tier-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px 30px;
+      box-shadow: var(--elevation-2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .tier-card.featured {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--elevation-4);
+    }
+
+    .tier-head {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tier-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tier-name {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .tier-badge {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-primary);
+      color: var(--text-on-accent);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .tier-tag-muted {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .tier-desc {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .price-val {
+      font-family: var(--font-display);
+      font-size: var(--text-4xl);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .price-unit {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: var(--text-base);
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .tier-card.featured .feature-item {
+      color: var(--text-primary);
+    }
+
+    .check-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--accent-primary);
+    }
+
+    .tier-footer {
+      padding-top: 12px;
+    }
+
+    .cta-primary {
+      display: inline-flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 24px;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: var(--text-on-accent);
+      font-size: var(--text-base);
+      font-weight: 700;
+      line-height: 1.25;
+      text-decoration: none;
+    }
+
+    .cta-ghost {
+      display: inline-flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 24px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: var(--text-base);
+      font-weight: 600;
+      line-height: 1.25;
+      text-decoration: none;
+    }
+
+    .footnote-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <header class="header">
+      <div class="header-left">
+        <div class="eyebrow" data-slot="eyebrow">TRANSPARENT PRICING · ANNUAL BILLING</div>
+        <h1 class="headline" data-slot="headline">按团队规模弹性扩展的视觉生产引擎</h1>
+      </div>
+      <p class="subheadline" data-slot="subheadline">所有方案均内置 96 变量 WCAG 令牌体系、离线确定性渲染与零锁定源码导出。</p>
+    </header>
+
+    <section class="pricing-grid" aria-label="Pricing tiers">
+      <!-- Tier 1: Starter -->
+      <article class="tier-card" data-slot="tier-1">
+        <div class="tier-head">
+          <div class="tier-top-row">
+            <h2 class="tier-name" data-slot="tier-1-name">Starter 个人版</h2>
+            <span class="tier-tag-muted">SOLO</span>
+          </div>
+          <p class="tier-desc" data-slot="tier-1-desc">适合独立开发者、创作者与轻量级产品发布。</p>
+          <div class="price-row">
+            <span class="price-val" data-slot="tier-1-price">$0</span>
+            <span class="price-unit">/ 永久免费</span>
+          </div>
+        </div>
+        <ul class="feature-list">
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>15 套离线高精度母版与本地 SQLite 检索</span>
+          </li>
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>无限次 @2x PNG、矢量 PDF 与可编辑 PPTX 导出</span>
+          </li>
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Playwright DOM + 像素级对比度自动巡检</span>
+          </li>
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>社区开源协议 MIT 自由二次定制</span>
+          </li>
+        </ul>
+        <div class="tier-footer">
+          <div class="cta-ghost" data-slot="tier-1-action">本地 CLI 立即开始</div>
+        </div>
+      </article>
+
+      <!-- Tier 2: Pro (Featured) -->
+      <article class="tier-card featured" data-slot="tier-2">
+        <div class="tier-head">
+          <div class="tier-top-row">
+            <h2 class="tier-name" data-slot="tier-2-name">Pro 团队专业版</h2>
+            <span class="tier-badge" data-slot="tier-2-badge">RECOMMENDED</span>
+          </div>
+          <p class="tier-desc" data-slot="tier-2-desc">面向高频营销、产品增长与多品牌矩阵交付团队。</p>
+          <div class="price-row">
+            <span class="price-val" data-slot="tier-2-price">$49</span>
+            <span class="price-unit">/ 席位 · 月</span>
+          </div>
+        </div>
+        <ul class="feature-list">
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>包含 Starter 全部能力 + 50+ 原子区块自由拼装</span>
+          </li>
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>云端品牌令牌同步 + 多画幅自动排版矩阵</span>
+          </li>
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>代码动效 MP4 / GIF 批渲染 + SRT 呼吸停顿对齐</span>
+          </li>
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>CI PR 自动质检门禁与可视化差异对比评论</span>
+          </li>
+        </ul>
+        <div class="tier-footer">
+          <div class="cta-primary" data-slot="cta">开启 14 天团队试用 →</div>
+        </div>
+      </article>
+
+      <!-- Tier 3: Enterprise -->
+      <article class="tier-card" data-slot="tier-3">
+        <div class="tier-head">
+          <div class="tier-top-row">
+            <h2 class="tier-name" data-slot="tier-3-name">Enterprise 企业定制</h2>
+            <span class="tier-tag-muted">SCALE</span>
+          </div>
+          <p class="tier-desc" data-slot="tier-3-desc">面向大型设计系统治理、私有化部署与高并发出图。</p>
+          <div class="price-row">
+            <span class="price-val" data-slot="tier-3-price">定制</span>
+            <span class="price-unit">/ 专属 SLA 合约</span>
+          </div>
+        </div>
+        <ul class="feature-list">
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>私有资产库 VPC 托管与企业级 DAM 联邦检索</span>
+          </li>
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>定制化品牌规范插件规则与合规水印审计</span>
+          </li>
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>专属 MCP Server 集群与 SSO / RBAC 权限治理</span>
+          </li>
+          <li class="feature-item">
+            <svg class="check-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>专属视觉架构师驻场支持与季度模板迭代</span>
+          </li>
+        </ul>
+        <div class="tier-footer">
+          <div class="cta-ghost" data-slot="tier-3-action">预约架构师演示</div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footnote-bar">
+      <span data-slot="footnote-left">ALL PLANS INCLUDE 96-VAR DESIGN TOKENS · WCAG AA VERIFIED</span>
+      <span data-slot="footnote-right">NO VENDOR LOCK-IN · EXPORT CLEAN HTML / PNG / PDF / PPTX</span>
+    </footer>
+  </main>
+
+  <script>
+    window.applyBrandTokens = function (tokensOrVars) {
+      if (!tokensOrVars || typeof tokensOrVars !== 'object') return;
+      const vars = tokensOrVars.css_variables || tokensOrVars;
+      const root = document.documentElement;
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) root.style.setProperty(k, String(v));
+      });
+    };
+  </script>
+</body>
+</html>

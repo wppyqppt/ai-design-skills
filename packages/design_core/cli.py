@@ -68,6 +68,9 @@ def main(argv: List[str] | None = None) -> int:
         return mcp_main()
 
     if subcmd == "templates":
+        if any(flag in rest for flag in ("--query", "-q", "--ratio", "-r", "--has-media", "--is-motion", "--top-k", "-k", "--include-remote")):
+            script_path = SCRIPTS_DIR / "query_templates.py"
+            return subprocess.call([sys.executable, str(script_path), *rest])
         import json
         from .registry import list_templates
 

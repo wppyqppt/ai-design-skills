@@ -4,156 +4,1019 @@
     {
       "id": "poster_hero_composite",
       "file": "poster_hero_composite.html",
-      "title": "Hero 全屏主视觉合成",
-      "subtitle": "安全区底图 + 自适应渐变遮罩毛玻璃舱",
+      "title": "Hero Composite 海报",
+      "subtitle": "全屏底图 + 自适应渐变安全区遮罩 + 毛玻璃舱",
       "tag": "STATIC",
       "category": "static",
+      "semantic_category": "poster",
       "width": 1920,
       "height": 1080,
       "ratio": "16:9",
       "slides": null,
       "supports_motion": false,
+      "supports_safe_zone": true,
       "supports_pptx": true,
-      "audit_views": [{ "size": "1920x1080", "query": null }]
+      "slots": [
+        "hero-canvas",
+        "hero-image",
+        "brand-badge",
+        "meta-top-right",
+        "info-capsule",
+        "eyebrow",
+        "headline",
+        "subheadline",
+        "metrics",
+        "metric-1-val",
+        "metric-1-label",
+        "metric-2-val",
+        "metric-2-label",
+        "metric-3-val",
+        "metric-3-label",
+        "cta",
+        "cta-secondary",
+        "meta-bottom-left",
+        "meta-bottom-right"
+      ],
+      "tags": [
+        "poster",
+        "hero",
+        "composite",
+        "banner",
+        "keynote",
+        "launch",
+        "cover",
+        "海报",
+        "主视觉",
+        "头图",
+        "发布会",
+        "全屏底图",
+        "毛玻璃",
+        "活动封面"
+      ],
+      "style_anchors": [
+        "apple-keynote",
+        "linear-precision",
+        "kinetic-campaign"
+      ],
+      "media_requirement": "single_hero",
+      "thumbnail": "docs/showcase/thumbs/poster_hero_composite.png",
+      "audit_views": [
+        {
+          "size": "1920x1080",
+          "query": null
+        }
+      ]
     },
     {
       "id": "poster_swiss_grid",
       "file": "poster_swiss_grid.html",
-      "title": "Swiss Grid 瑞士网格",
-      "subtitle": "12×6 基线网格 + 角标元数据栏",
+      "title": "Swiss Grid 瑞士网格海报",
+      "subtitle": "12×6 瑞士国际主义基线网格 + 角标元数据栏",
       "tag": "STATIC",
       "category": "static",
+      "semantic_category": "poster",
       "width": 1920,
       "height": 1080,
       "ratio": "16:9",
       "slides": null,
       "supports_motion": false,
+      "supports_safe_zone": true,
       "supports_pptx": true,
-      "audit_views": [{ "size": "1920x1080", "query": null }]
+      "slots": [
+        "meta-top-left",
+        "meta-top-center",
+        "meta-top-right",
+        "safe-zone-stage",
+        "eyebrow",
+        "eyebrow-icon",
+        "headline",
+        "subheadline",
+        "metadata-specs",
+        "spec-1",
+        "spec-2",
+        "cta",
+        "cta-note",
+        "visual-container",
+        "hero-image",
+        "image-caption",
+        "meta-bottom-left",
+        "meta-bottom-center",
+        "meta-bottom-right"
+      ],
+      "tags": [
+        "poster",
+        "swiss",
+        "grid",
+        "typography",
+        "editorial",
+        "minimal",
+        "exhibition",
+        "瑞士网格",
+        "海报",
+        "排版",
+        "极简",
+        "展览",
+        "纯文字",
+        "杂志风"
+      ],
+      "style_anchors": [
+        "swiss-editorial",
+        "dieter-rams-braun",
+        "muji-aesop-quiet"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/poster_swiss_grid.png",
+      "audit_views": [
+        {
+          "size": "1920x1080",
+          "query": null
+        }
+      ]
     },
     {
       "id": "ui_bento_showcase",
       "file": "ui_bento_showcase.html",
       "title": "Bento Grid 产品看板",
-      "subtitle": "非对称 12 列特性与 KPI 卡片组",
+      "subtitle": "非对称 12 列特性模块 + KPI 指标与代码卡片组",
       "tag": "UI",
       "category": "static",
+      "semantic_category": "ui_bento",
       "width": 1920,
       "height": 1080,
       "ratio": "16:9",
       "slides": null,
       "supports_motion": false,
+      "supports_safe_zone": false,
       "supports_pptx": true,
-      "audit_views": [{ "size": "1920x1080", "query": null }]
+      "slots": [
+        "eyebrow",
+        "headline",
+        "subheadline",
+        "bento-visual-card",
+        "hero-image",
+        "visual-badge",
+        "visual-title",
+        "visual-desc",
+        "bento-kpi-1",
+        "kpi-1-value",
+        "kpi-1-desc",
+        "bento-kpi-2",
+        "icon-2",
+        "kpi-2-value",
+        "kpi-2-desc",
+        "bento-feature-1",
+        "icon-3",
+        "feature-1-title",
+        "feature-1-desc",
+        "bento-feature-2",
+        "feature-2-title",
+        "icon-4",
+        "feature-2-desc",
+        "feature-2-tags"
+      ],
+      "tags": [
+        "bento",
+        "ui",
+        "dashboard",
+        "saas",
+        "feature",
+        "kpi",
+        "product",
+        "showcase",
+        "看板",
+        "便当盒",
+        "特性展示",
+        "产品卖点",
+        "功能矩阵",
+        "SaaS",
+        "界面"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "apple-keynote"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/ui_bento_showcase.png",
+      "audit_views": [
+        {
+          "size": "1920x1080",
+          "query": null
+        }
+      ]
     },
     {
       "id": "slide_deck_master",
       "file": "slide_deck_master.html",
       "title": "16:9 Slide Deck 演示文稿",
-      "subtitle": "封面页 / 双栏对比页 / 核心指标页（可导出原生 PPTX）",
+      "subtitle": "3 页母版（封面页 / 双栏对比页 / 核心指标页，支持 PPTX 导出）",
       "tag": "DECK",
       "category": "static",
+      "semantic_category": "slide_deck",
       "width": 1920,
       "height": 1080,
       "ratio": "16:9",
-      "slides": [1, 2, 3],
+      "slides": [
+        1,
+        2,
+        3
+      ],
       "supports_motion": false,
+      "supports_safe_zone": false,
       "supports_pptx": true,
+      "slots": [
+        "cover-hero-image",
+        "deck-brand",
+        "deck-date",
+        "cover-eyebrow",
+        "cover-headline",
+        "cover-subtitle",
+        "cover-presenter",
+        "cover-edition",
+        "deck-footer-left",
+        "deck-brand-2",
+        "s2-eyebrow",
+        "s2-headline",
+        "s2-col-left",
+        "s2-left-title",
+        "s2-left-foot",
+        "s2-col-right",
+        "s2-right-title",
+        "s2-right-foot",
+        "deck-brand-3",
+        "s3-eyebrow",
+        "s3-headline",
+        "s3-kpi-1",
+        "s3-num-1",
+        "s3-title-1",
+        "s3-note-1",
+        "s3-kpi-2",
+        "s3-num-2",
+        "s3-title-2",
+        "s3-note-2",
+        "s3-kpi-3",
+        "s3-num-3",
+        "s3-title-3",
+        "s3-note-3",
+        "s3-callout"
+      ],
+      "tags": [
+        "slide",
+        "deck",
+        "ppt",
+        "pptx",
+        "presentation",
+        "pitch",
+        "keynote",
+        "comparison",
+        "kpi",
+        "演示文稿",
+        "幻灯片",
+        "汇报",
+        "路演",
+        "双栏对比",
+        "封面",
+        "指标页"
+      ],
+      "style_anchors": [
+        "apple-keynote",
+        "linear-precision",
+        "swiss-editorial"
+      ],
+      "media_requirement": "single_hero",
+      "thumbnail": "docs/showcase/thumbs/slide_deck_master.png",
       "audit_views": [
-        { "size": "1920x1080", "query": "slide=1" },
-        { "size": "1920x1080", "query": "slide=2" },
-        { "size": "1920x1080", "query": "slide=3" }
+        {
+          "size": "1920x1080",
+          "query": "slide=1"
+        },
+        {
+          "size": "1920x1080",
+          "query": "slide=2"
+        },
+        {
+          "size": "1920x1080",
+          "query": "slide=3"
+        }
       ]
     },
     {
       "id": "social_carousel_master",
       "file": "social_carousel_master.html",
       "title": "小红书 / IG 3:4 滑动套图",
-      "subtitle": "4 页系列卡片（封面 / 拆解 / 清单 / CTA）",
+      "subtitle": "4 页系列卡片（封面 / 拆解 / 清单 / CTA 尾页）",
       "tag": "3:4",
       "category": "static",
+      "semantic_category": "social",
       "width": 1200,
       "height": 1600,
       "ratio": "3:4",
-      "slides": [1, 2, 3, 4],
+      "slides": [
+        1,
+        2,
+        3,
+        4
+      ],
       "supports_motion": false,
+      "supports_safe_zone": false,
       "supports_pptx": true,
-      "audit_views": [{ "size": "1200x1600", "query": "slide=1" }]
+      "slots": [
+        "series-tag",
+        "eyebrow",
+        "headline",
+        "subheadline",
+        "hero-image",
+        "author",
+        "cta"
+      ],
+      "tags": [
+        "social",
+        "carousel",
+        "xiaohongshu",
+        "xhs",
+        "instagram",
+        "cards",
+        "checklist",
+        "swipe",
+        "小红书",
+        "社媒",
+        "套图",
+        "图文",
+        "干货卡片",
+        "清单",
+        "轮播",
+        "公众号"
+      ],
+      "style_anchors": [
+        "swiss-editorial",
+        "kinetic-campaign",
+        "muji-aesop-quiet"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/social_carousel_master.png",
+      "audit_views": [
+        {
+          "size": "1200x1600",
+          "query": "slide=1"
+        }
+      ]
     },
     {
       "id": "og_card_master",
       "file": "og_card_master.html",
       "title": "Open Graph 社交分享卡",
-      "subtitle": "GitHub / 博客 1200×630 封面卡",
+      "subtitle": "GitHub / 技术博客 / 社交媒体 1200×630 预览卡片",
       "tag": "OG",
       "category": "static",
+      "semantic_category": "social",
       "width": 1200,
       "height": 630,
       "ratio": "OG",
       "slides": null,
       "supports_motion": false,
+      "supports_safe_zone": false,
       "supports_pptx": true,
-      "audit_views": [{ "size": "1200x630", "query": null }]
+      "slots": [
+        "eyebrow",
+        "headline",
+        "subheadline",
+        "tech-stack",
+        "version",
+        "stat-1",
+        "stat-2",
+        "stat-3"
+      ],
+      "tags": [
+        "og",
+        "open graph",
+        "social",
+        "github",
+        "blog",
+        "share",
+        "card",
+        "meta",
+        "cover",
+        "分享卡",
+        "博客封面",
+        "开源项目",
+        "社交预览",
+        "文章头图"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "swiss-editorial"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/og_card_master.png",
+      "audit_views": [
+        {
+          "size": "1200x630",
+          "query": null
+        }
+      ]
     },
     {
       "id": "changelog_infographic",
       "file": "changelog_infographic.html",
       "title": "Changelog 版本更新长图",
-      "subtitle": "NEW / IMPROVED / FIXED 清晰分组",
+      "subtitle": "9:16 竖屏发布日志信息图（NEW / IMPROVED / FIXED 清晰分组）",
       "tag": "9:16",
       "category": "static",
+      "semantic_category": "infographic",
       "width": 1080,
       "height": 1920,
       "ratio": "9:16",
       "slides": null,
       "supports_motion": false,
+      "supports_safe_zone": false,
       "supports_pptx": true,
-      "audit_views": [{ "size": "1080x1920", "query": null }]
+      "slots": [
+        "eyebrow",
+        "release-date",
+        "headline",
+        "subheadline",
+        "group-new",
+        "group-improved",
+        "group-fixed",
+        "cta"
+      ],
+      "tags": [
+        "changelog",
+        "release",
+        "notes",
+        "infographic",
+        "mobile",
+        "vertical",
+        "update",
+        "version",
+        "更新日志",
+        "版本发布",
+        "长图",
+        "信息图",
+        "竖屏",
+        "迭代公告"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "dieter-rams-braun"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/changelog_infographic.png",
+      "audit_views": [
+        {
+          "size": "1080x1920",
+          "query": null
+        }
+      ]
     },
     {
       "id": "data_chart_infographic",
       "file": "data_chart_infographic.html",
       "title": "Data Chart 数据洞察看板",
-      "subtitle": "SVG 平滑趋势折线面积图 + 对比柱状图 + KPI",
+      "subtitle": "矢量平滑折线面积图 + 对比柱状图 + 核心 KPI 洞察",
       "tag": "DATA",
       "category": "static",
+      "semantic_category": "infographic",
       "width": 1920,
       "height": 1080,
       "ratio": "16:9",
       "slides": null,
       "supports_motion": false,
+      "supports_safe_zone": false,
       "supports_pptx": true,
-      "audit_views": [{ "size": "1920x1080", "query": null }]
+      "slots": [
+        "eyebrow",
+        "headline",
+        "subtitle",
+        "period",
+        "kpi-1-val",
+        "kpi-2-val",
+        "kpi-3-val",
+        "kpi-4-val",
+        "trend-title",
+        "bar-title",
+        "footer-left",
+        "footer-right"
+      ],
+      "tags": [
+        "data",
+        "chart",
+        "analytics",
+        "infographic",
+        "metrics",
+        "kpi",
+        "report",
+        "benchmark",
+        "svg",
+        "数据图表",
+        "洞察看板",
+        "折线图",
+        "柱状图",
+        "研报",
+        "性能对比",
+        "增长报告"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "dieter-rams-braun",
+        "swiss-editorial"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/data_chart_infographic.png",
+      "audit_views": [
+        {
+          "size": "1920x1080",
+          "query": null
+        }
+      ]
     },
     {
       "id": "architecture_diagram_master",
       "file": "architecture_diagram_master.html",
       "title": "Architecture 系统架构拓扑图",
-      "subtitle": "三层架构泳道 + SVG 矢量箭头连线 + 遥测栏",
+      "subtitle": "三层架构泳道 + SVG 矢量箭头连线 + 底部遥测指标栏",
       "tag": "ARCH",
       "category": "static",
+      "semantic_category": "diagram",
       "width": 1920,
       "height": 1080,
       "ratio": "16:9",
       "slides": null,
       "supports_motion": false,
+      "supports_safe_zone": false,
       "supports_pptx": true,
-      "audit_views": [{ "size": "1920x1080", "query": null }]
+      "slots": [
+        "eyebrow",
+        "headline",
+        "subtitle",
+        "spec-1",
+        "spec-2",
+        "spec-3",
+        "lane-1-tag",
+        "n1-title",
+        "n2-title",
+        "n3-title",
+        "lane-2-tag",
+        "c1-title",
+        "c2-title",
+        "c3-title",
+        "lane-3-tag",
+        "o1-title",
+        "o2-title",
+        "o3-title",
+        "tele-1",
+        "tele-2",
+        "tele-3",
+        "tele-4"
+      ],
+      "tags": [
+        "architecture",
+        "diagram",
+        "topology",
+        "system",
+        "pipeline",
+        "workflow",
+        "flowchart",
+        "tech",
+        "系统架构",
+        "架构图",
+        "拓扑图",
+        "技术方案",
+        "流程图",
+        "泳道图",
+        "数据流"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "dieter-rams-braun"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/architecture_diagram_master.png",
+      "audit_views": [
+        {
+          "size": "1920x1080",
+          "query": null
+        }
+      ]
     },
     {
       "id": "motion_showreel_master",
       "file": "motion_showreel_master.html",
       "title": "Motion Showreel 代码动效",
-      "subtitle": "确定性 renderAt(t) + SRT 口播同步 + -16dB 混音",
+      "subtitle": "确定性 window.renderAt(t) 动画 + SRT 口播对齐 + -16dB 混音",
       "tag": "MP4",
       "category": "motion",
+      "semantic_category": "motion",
       "width": 1920,
       "height": 1080,
       "ratio": "16:9",
       "slides": null,
       "supports_motion": true,
+      "supports_safe_zone": false,
       "supports_pptx": false,
+      "slots": [
+        "hero-image",
+        "brand-header",
+        "eyebrow",
+        "headline-1",
+        "headline-2",
+        "subheadline",
+        "kpi-value",
+        "kpi-desc",
+        "chart-desc",
+        "outro-eyebrow",
+        "outro-headline",
+        "outro-subheadline",
+        "cta",
+        "narration-caption"
+      ],
+      "tags": [
+        "motion",
+        "video",
+        "showreel",
+        "animation",
+        "mp4",
+        "gif",
+        "kinetic",
+        "promo",
+        "srt",
+        "动效",
+        "视频",
+        "宣传片",
+        "动态字体",
+        "口播动画",
+        "代码动效",
+        "短片"
+      ],
+      "style_anchors": [
+        "apple-keynote",
+        "linear-precision",
+        "kinetic-campaign"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/motion_showreel_master.png",
       "audit_views": []
+    },
+    {
+      "id": "developer_cli_launch",
+      "file": "developer_cli_launch.html",
+      "title": "开发者工具 / CLI 发布看板",
+      "subtitle": "16:9 组件源码编译母版 · 终端代码窗口 + 3 项性能 KPI + 一键安装指令",
+      "tag": "CLI",
+      "category": "static",
+      "semantic_category": "ui_bento",
+      "width": 1920,
+      "height": 1080,
+      "ratio": "16:9",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": false,
+      "supports_pptx": true,
+      "slots": [
+        "eyebrow",
+        "license",
+        "headline",
+        "subheadline",
+        "cta",
+        "install-cmd",
+        "code",
+        "kpi-1-delta",
+        "kpi-1-val",
+        "kpi-1-label",
+        "kpi-2-delta",
+        "kpi-2-val",
+        "kpi-2-label",
+        "kpi-3-delta",
+        "kpi-3-val",
+        "kpi-3-label",
+        "footnote-left",
+        "footnote-right"
+      ],
+      "tags": [
+        "developer",
+        "cli",
+        "sdk",
+        "terminal",
+        "code",
+        "launch",
+        "release",
+        "open-source",
+        "开发者",
+        "命令行",
+        "开源发布",
+        "技术工具"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "dieter-rams-braun"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/developer_cli_launch.png",
+      "audit_views": [
+        {
+          "size": "1920x1080",
+          "query": null
+        }
+      ]
+    },
+    {
+      "id": "ecommerce_product_card",
+      "file": "ecommerce_product_card.html",
+      "title": "硬件 / 新消费产品卖点卡",
+      "subtitle": "3:4 Braun 与 Apple Store 工业美学 · 60% 主图视窗 + 3 项核心参数 + 价格角标",
+      "tag": "3:4",
+      "category": "static",
+      "semantic_category": "poster",
+      "width": 1200,
+      "height": 1600,
+      "ratio": "3:4",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": false,
+      "supports_pptx": true,
+      "slots": [
+        "eyebrow",
+        "sku",
+        "hero-image",
+        "badge",
+        "headline",
+        "subheadline",
+        "spec-1-val",
+        "spec-1-label",
+        "spec-2-val",
+        "spec-2-label",
+        "spec-3-val",
+        "spec-3-label",
+        "price",
+        "price-note",
+        "cta"
+      ],
+      "tags": [
+        "ecommerce",
+        "product",
+        "hardware",
+        "braun",
+        "apple",
+        "specs",
+        "card",
+        "retail",
+        "电商",
+        "产品卖点卡",
+        "硬件发布",
+        "参数卡",
+        "新消费",
+        "带货"
+      ],
+      "style_anchors": [
+        "dieter-rams-braun",
+        "apple-keynote",
+        "muji-aesop-quiet"
+      ],
+      "media_requirement": "single_hero",
+      "thumbnail": "docs/showcase/thumbs/ecommerce_product_card.png",
+      "audit_views": [
+        {
+          "size": "1200x1600",
+          "query": null
+        }
+      ]
+    },
+    {
+      "id": "pricing_comparison_grid",
+      "file": "pricing_comparison_grid.html",
+      "title": "SaaS 定价与特性对比看板",
+      "subtitle": "16:9 三档定价方案矩阵 + 主推档位高亮 + 微型徽章",
+      "tag": "UI",
+      "category": "static",
+      "semantic_category": "ui_bento",
+      "width": 1920,
+      "height": 1080,
+      "ratio": "16:9",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": false,
+      "supports_pptx": true,
+      "slots": [
+        "eyebrow",
+        "headline",
+        "subheadline",
+        "tier-1",
+        "tier-1-name",
+        "tier-1-desc",
+        "tier-1-price",
+        "tier-1-action",
+        "tier-2",
+        "tier-2-name",
+        "tier-2-badge",
+        "tier-2-desc",
+        "tier-2-price",
+        "cta",
+        "tier-3",
+        "tier-3-name",
+        "tier-3-desc",
+        "tier-3-price",
+        "tier-3-action",
+        "footnote-left",
+        "footnote-right"
+      ],
+      "tags": [
+        "pricing",
+        "saas",
+        "plan",
+        "tier",
+        "comparison",
+        "stripe",
+        "linear",
+        "grid",
+        "定价",
+        "价格方案",
+        "套餐对比",
+        "会员档位",
+        "SaaS"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "apple-keynote",
+        "swiss-editorial"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/pricing_comparison_grid.png",
+      "audit_views": [
+        {
+          "size": "1920x1080",
+          "query": null
+        }
+      ]
+    },
+    {
+      "id": "quote_editorial_card",
+      "file": "quote_editorial_card.html",
+      "title": "编辑风金句 / 访谈卡片",
+      "subtitle": "1:1 & 3:4 兼容 · 超大引文排版 + 杂志页码与人物出处栏",
+      "tag": "1:1",
+      "category": "static",
+      "semantic_category": "social",
+      "width": 1200,
+      "height": 1200,
+      "ratio": "1:1",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": false,
+      "supports_pptx": true,
+      "slots": [
+        "eyebrow",
+        "issue",
+        "headline",
+        "subheadline",
+        "author",
+        "author-role",
+        "page-num",
+        "source"
+      ],
+      "tags": [
+        "quote",
+        "editorial",
+        "interview",
+        "monocle",
+        "kinfolk",
+        "typography",
+        "card",
+        "social",
+        "金句",
+        "语录",
+        "人物访谈",
+        "杂志卡片",
+        "社交图文",
+        "1:1"
+      ],
+      "style_anchors": [
+        "swiss-editorial",
+        "muji-aesop-quiet",
+        "dieter-rams-braun"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/quote_editorial_card.png",
+      "audit_views": [
+        {
+          "size": "1200x1200",
+          "query": null
+        }
+      ]
+    },
+    {
+      "id": "speaker_event_poster",
+      "file": "speaker_event_poster.html",
+      "title": "峰会嘉宾演讲海报",
+      "subtitle": "3:4 瑞士网格与 Apple Keynote 融合 + 人物视觉安全区 + 时间地点栏",
+      "tag": "3:4",
+      "category": "static",
+      "semantic_category": "poster",
+      "width": 1200,
+      "height": 1600,
+      "ratio": "3:4",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": true,
+      "supports_pptx": true,
+      "slots": [
+        "safe-zone-stage",
+        "eyebrow",
+        "edition",
+        "hero-image",
+        "speaker-name",
+        "speaker-role",
+        "headline",
+        "subheadline",
+        "event-date",
+        "event-time",
+        "event-venue",
+        "cta"
+      ],
+      "tags": [
+        "speaker",
+        "event",
+        "poster",
+        "summit",
+        "keynote",
+        "conference",
+        "talk",
+        "portrait",
+        "嘉宾海报",
+        "峰会",
+        "分享会",
+        "演讲",
+        "活动海报",
+        "3:4"
+      ],
+      "style_anchors": [
+        "swiss-editorial",
+        "apple-keynote"
+      ],
+      "media_requirement": "single_hero",
+      "thumbnail": "docs/showcase/thumbs/speaker_event_poster.png",
+      "audit_views": [
+        {
+          "size": "1200x1600",
+          "query": null
+        }
+      ]
+    },
+    {
+      "id": "timeline_roadmap_master",
+      "file": "timeline_roadmap_master.html",
+      "title": "产品路线图横向时间轴",
+      "subtitle": "16:9 四阶段里程碑轨道 + SVG 进度节点 + 交付状态标签",
+      "tag": "ROADMAP",
+      "category": "static",
+      "semantic_category": "diagram",
+      "width": 1920,
+      "height": 1080,
+      "ratio": "16:9",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": false,
+      "supports_pptx": true,
+      "slots": [
+        "eyebrow",
+        "headline",
+        "subheadline",
+        "phase-1",
+        "phase-1-title",
+        "phase-2",
+        "phase-2-title",
+        "phase-3",
+        "phase-3-title",
+        "phase-4",
+        "phase-4-title",
+        "footnote-left",
+        "footnote-right"
+      ],
+      "tags": [
+        "roadmap",
+        "timeline",
+        "milestone",
+        "quarter",
+        "product",
+        "release",
+        "planning",
+        "路线图",
+        "时间轴",
+        "发展历程",
+        "产品规划",
+        "里程碑"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "dieter-rams-braun",
+        "swiss-editorial"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/timeline_roadmap_master.png",
+      "audit_views": [
+        {
+          "size": "1920x1080",
+          "query": null
+        }
+      ]
     }
   ]
 }

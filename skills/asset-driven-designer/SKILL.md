@@ -77,10 +77,16 @@ Follow the 3-tier waterfall:
      --ratio "<16:9|9:16|3:4|1:1>" --prefer-zone "<left-column|top-half|bottom-bar|center>" \
      --target-hex "<brand_hex>" --brightness "<dark|light|midtone>" --top-k 5
    ```
-   For UI icons, also query `--type icon --current-color --fetch-iconify` (if local `max_score < 0.65`, automatically fetches clean `currentColor` SVGs from Iconify Public API, caches them in `assets/library/icon/`, and ingests them into SQLite).
-2. **Tier 2 — Cloud MCP & External APIs** (when `recommended_tier == "tier2_or_tier3"` or `max_score < 0.65`):
-   - Use connected MCP servers (GitHub / Drive) or [source_registry.yaml](./references/source_registry.yaml) endpoints (Iconify public SVG API with `?color=currentColor`; Unsplash API).
-   - Sync configured GitHub repos via `python3 "<SKILL_DIR>/scripts/ingest_assets.py" --include-github`.
+   - **UI Icons (`--fetch-iconify`)**: Query `--type icon --current-color --fetch-iconify` to auto-fetch clean `currentColor` SVGs from Iconify Public API when local `max_score < 0.65`.
+   - **AI / LLM Brand Logos (`--fetch-lobe-icon`)**: Query `--query "deepseek" --type icon --fetch-lobe-icon` to pull MIT-licensed AI vendor SVGs from LobeHub Icons CDN (`assets/library/icon/lobe_<slug>.svg`) and upsert into SQLite.
+   - **CC0 / Public Domain Photos & Illustrations (`--fetch-openverse`)**: Query `--type bg --ratio 16:9 --fetch-openverse` to pull attribution-free `license=cc0,pdm` assets from Openverse API, auto-resize long edge ≤ 1920px, compute K-Means dominant Hex + 3×3 safe zones, and compound into `assets/library/bg/`.
+   - **Commercial Stock APIs (`--fetch-stock`)**: When `PEXELS_API_KEY`, `PIXABAY_API_KEY`, or `UNSPLASH_ACCESS_KEY` is configured, automatically searches, downloads locally (never hotlinking), computes safe zones, and records license metadata.
+   - **All-in-One (`--fetch-remote`)**: Enables all applicable remote fetchers for the requested `--type` whenever local `max_score < 0.65`.
+2. **Tier 2 — Open-Source GitHub Repositories & Cloud MCP** (when `recommended_tier == "tier2_or_tier3"` or `max_score < 0.65`):
+   - Sync configured open-source repos selectively without hitting anonymous rate limits:
+     `python3 "<SKILL_DIR>/scripts/ingest_assets.py" --include-github --repo svgl-logos --repo phosphor-icons`
+     (Registry supports `lucide-icons`, `phosphor-icons`, `heroicons-outline`, `tabler-icons`, `remix-icons`, `simple-icons`, `svgl-logos`, `gilbarbara-logos`, `fluentui-emoji-3d`, `svg-patternfills`; set `GITHUB_TOKEN` for 5,000 req/hr quota).
+   - Or use connected MCP servers (GitHub / Drive).
 3. **Tier 3 — Hybrid Generation & Library Compounding**:
    - Generate clean, text-free backgrounds constrained to bound token hues & calm negative space, save into `assets/library/bg/`, and immediately run `ingest_assets.py --source-type generated`.
 

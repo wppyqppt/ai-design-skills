@@ -1,0 +1,21 @@
+<section class="slide-page deck-slide" data-slide="{{slide_num}}">
+  <header class="slide-header">
+    <div class="ads-eyebrow" data-slot="eyebrow">{{eyebrow}}</div>
+    <span class="slide-page-badge">{{page_label}}</span>
+  </header>
+  <div class="slide-body quote-center-box">
+    <div class="ads-icon-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2H5v2h1a4 4 0 0 0 4-4V7Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4V7Z"/></svg>
+    </div>
+    <blockquote class="quote-big" data-slot="headline">{{quote}}</blockquote>
+    <p class="quote-context-bar" data-slot="subheadline">{{context}}</p>
+    <div style="padding-top:12px;">
+      <div style="font-family:var(--font-display);font-size:var(--text-2xl);font-weight:700;color:var(--text-primary);">{{author}}</div>
+      <div style="font-size:var(--text-sm);color:var(--text-muted);margin-top:4px;">{{role}}</div>
+    </div>
+  </div>
+  <footer class="ads-footer-meta">
+    <span>{{meta_left}}</span>
+    <span>{{meta_right}}</span>
+  </footer>
+</section>

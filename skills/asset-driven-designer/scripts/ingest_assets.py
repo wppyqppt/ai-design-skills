@@ -26,6 +26,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from urllib.parse import quote
 
 import numpy as np
 import requests
@@ -970,6 +971,55 @@ def ingest_local_directory(
 # ---------------------------------------------------------------------------
 # Ingestion: GitHub Repositories (Git Trees API + Raw Fetch)
 # ---------------------------------------------------------------------------
+def _match_directory_mapping(
+    item_path: str,
+    mappings: Sequence[Dict[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    """Match a GitHub blob path against directory_mappings with prefix/ext/path_contains/exclude_contains."""
+    ext = Path(item_path).suffix.lower()
+    norm_path = "/" + item_path.lstrip("/")
+    norm_path_low = norm_path.lower()
+
+    for m in mappings:
+        prefix = str(m.get("path_prefix", "")).strip("/")
+        allowed_exts = {str(e).lower() for e in m.get("extensions", list(SUPPORTED_EXTENSIONS))}
+        if prefix and not (item_path.startswith(prefix + "/") or item_path == prefix):
+            continue
+        if ext not in allowed_exts:
+            continue
+
+        path_contains = m.get("path_contains") or []
+        if isinstance(path_contains, str):
+            path_contains = [path_contains]
+        if path_contains:
+            if not any(str(sub).lower() in norm_path_low for sub in path_contains):
+                continue
+
+        exclude_contains = m.get("exclude_contains") or []
+        if isinstance(exclude_contains, str):
+            exclude_contains = [exclude_contains]
+        if exclude_contains:
+            if any(str(sub).lower() in norm_path_low for sub in exclude_contains):
+                continue
+
+        return m
+    return None
+
+
+def _format_rate_limit_hint(resp: Optional[requests.Response], token_env: str) -> str:
+    hint = f"GitHub API rate limit hit (HTTP {resp.status_code if resp is not None else '403/429'}). "
+    if resp is not None:
+        remaining = resp.headers.get("X-RateLimit-Remaining")
+        reset_ts = resp.headers.get("X-RateLimit-Reset")
+        if remaining is not None:
+            hint += f"Remaining={remaining}. "
+        if reset_ts and reset_ts.isdigit():
+            reset_iso = datetime.fromtimestamp(int(reset_ts), tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+            hint += f"Resets at {reset_iso}. "
+    hint += f"Set `{token_env}` (e.g. `export {token_env}=ghp_...`) to raise the hourly quota from 60 to 5,000 requests."
+    return hint
+
+
 def ingest_github_repo(
     conn: sqlite3.Connection,
     repo_cfg: Dict[str, Any],
@@ -992,9 +1042,29 @@ def ingest_github_repo(
 
     tree_url = f"https://api.github.com/repos/{repo}/git/trees/{branch}?recursive=1"
     try:
-        resp = requests.get(tree_url, headers=headers, timeout=20)
+        resp = requests.get(tree_url, headers=headers, timeout=25)
+        if resp.status_code in (403, 429) or (
+            resp.status_code >= 400 and resp.headers.get("X-RateLimit-Remaining") == "0"
+        ):
+            stats["errors"] += 1
+            print(
+                f"[WARN] {repo}@{branch}: {_format_rate_limit_hint(resp, token_env)}",
+                file=sys.stderr,
+            )
+            return stats
         resp.raise_for_status()
         tree = resp.json().get("tree", [])
+    except requests.HTTPError as exc:
+        stats["errors"] += 1
+        err_resp = getattr(exc, "response", None)
+        if err_resp is not None and err_resp.status_code in (403, 429):
+            print(
+                f"[WARN] {repo}@{branch}: {_format_rate_limit_hint(err_resp, token_env)}",
+                file=sys.stderr,
+            )
+        else:
+            print(f"[WARN] GitHub tree fetch failed for {repo}@{branch}: {exc}", file=sys.stderr)
+        return stats
     except Exception as exc:
         stats["errors"] += 1
         print(f"[WARN] GitHub tree fetch failed for {repo}@{branch}: {exc}", file=sys.stderr)
@@ -1014,20 +1084,29 @@ def ingest_github_repo(
         if item.get("type") != "blob":
             continue
         item_path: str = item.get("path", "")
-        matched_map: Optional[Dict[str, Any]] = None
-        for m in mappings:
-            prefix = m.get("path_prefix", "").strip("/")
-            allowed_exts = {e.lower() for e in m.get("extensions", list(SUPPORTED_EXTENSIONS))}
-            ext = Path(item_path).suffix.lower()
-            if (not prefix or item_path.startswith(prefix + "/") or item_path == prefix) and ext in allowed_exts:
-                matched_map = m
-                break
+        matched_map = _match_directory_mapping(item_path, mappings)
         if matched_map is None:
             continue
         stem_low = Path(item_path).stem.lower()
+        path_low = item_path.lower()
         prio = 1
         for pat in priority_patterns:
-            if stem_low == pat or stem_low.startswith(pat + "-") or pat in stem_low:
+            if len(pat) <= 2:
+                matched_prio = (
+                    stem_low == pat
+                    or stem_low.startswith(pat + "-")
+                    or stem_low.endswith("-" + pat)
+                    or stem_low.startswith(pat + "_")
+                    or stem_low.endswith("_" + pat)
+                )
+            else:
+                matched_prio = (
+                    stem_low == pat
+                    or stem_low.startswith(pat + "-")
+                    or pat in stem_low
+                    or f"/{pat}/" in f"/{path_low}"
+                )
+            if matched_prio:
                 prio = 0
                 break
         matched_items.append((prio, item, matched_map))
@@ -1040,7 +1119,7 @@ def ingest_github_repo(
     for _, item, matched_map in selected_items:
         stats["scanned"] += 1
         item_path = item.get("path", "")
-        raw_uri = f"https://raw.githubusercontent.com/{repo}/{branch}/{item_path}"
+        raw_uri = f"https://raw.githubusercontent.com/{repo}/{branch}/{quote(item_path, safe='/')}"
         blob_sha = item.get("sha", "")
         if not force and existing_hashes.get(raw_uri) == blob_sha and blob_sha:
             stats["skipped_unchanged"] += 1
@@ -1169,6 +1248,12 @@ def main() -> int:
     parser.add_argument("--source-type", default="local", choices=["local", "generated"], help="Source type label assigned to newly ingested local assets")
     parser.add_argument("--include-github", action="store_true", help="Also sync enabled GitHub repos from registry")
     parser.add_argument("--github-only", action="store_true", help="Only sync enabled GitHub repos")
+    parser.add_argument(
+        "--repo",
+        action="append",
+        default=[],
+        help="Target specific GitHub repo name(s) (or owner/repo) from source_registry.yaml; repeatable; overrides enabled=false",
+    )
     parser.add_argument("--force", action="store_true", help="Re-analyze files even if MD5 hash is unchanged")
     parser.add_argument("--prune-missing", action="store_true", help="Remove DB entries whose local files no longer exist")
     parser.add_argument("--compact", "--json", dest="compact", action="store_true", help="Output single-line compact JSON")
@@ -1219,11 +1304,41 @@ def main() -> int:
                     stats=summary["local"],
                 )
 
-    if args.include_github or args.github_only:
-        for repo_cfg in registry.get("github_repos", []):
-            if not repo_cfg.get("enabled", False):
-                continue
-            ingest_github_repo(conn=conn, repo_cfg=repo_cfg, force=args.force, stats=summary["github"])
+    requested_repos = [r.strip().lower() for r in (args.repo or []) if r and r.strip()]
+    if args.include_github or args.github_only or requested_repos:
+        github_repos = registry.get("github_repos", [])
+        if requested_repos:
+            matched_cfgs: List[Dict[str, Any]] = []
+            matched_keys: set[str] = set()
+            for repo_cfg in github_repos:
+                cfg_name = str(repo_cfg.get("name", "")).lower()
+                cfg_slug = str(repo_cfg.get("repo", "")).lower()
+                if cfg_name in requested_repos or cfg_slug in requested_repos:
+                    matched_cfgs.append(repo_cfg)
+                    if cfg_name in requested_repos:
+                        matched_keys.add(cfg_name)
+                    if cfg_slug in requested_repos:
+                        matched_keys.add(cfg_slug)
+            missing = [r for r in requested_repos if r not in matched_keys]
+            if missing:
+                available = [str(rc.get("name", "")) for rc in github_repos]
+                print(
+                    f"[WARN] Unknown --repo target(s): {', '.join(missing)}. Available: {', '.join(available)}",
+                    file=sys.stderr,
+                )
+            repos_to_sync = matched_cfgs
+        else:
+            repos_to_sync = [rc for rc in github_repos if rc.get("enabled", False)]
+
+        for repo_cfg in repos_to_sync:
+            try:
+                ingest_github_repo(conn=conn, repo_cfg=repo_cfg, force=args.force, stats=summary["github"])
+            except Exception as exc:
+                summary["github"]["errors"] += 1
+                print(
+                    f"[WARN] Unhandled error syncing GitHub repo {repo_cfg.get('name') or repo_cfg.get('repo')}: {exc}",
+                    file=sys.stderr,
+                )
 
     if args.prune_missing:
         summary["pruned_missing"] = prune_missing_local_files(conn)

@@ -152,6 +152,7 @@ github_repos:
   - name: "tabler-icons"
     repo: "tabler/tabler-icons"
     branch: "main"
+    license: "MIT"
     enabled: false
     token_env: "GITHUB_TOKEN"
     max_files: 100
@@ -163,6 +164,250 @@ github_repos:
         extensions: [".svg"]
         tags: ["tabler", "outline", "clean", "ui", "icon", "svg"]
 
+  - name: "phosphor-icons"
+    repo: "phosphor-icons/core"
+    branch: "main"
+    license: "MIT"
+    enabled: true
+    token_env: "GITHUB_TOKEN"
+    max_files: 100
+    fetch_content: true
+    priority_names:
+      - "sparkle"
+      - "arrow-right"
+      - "arrow-up-right"
+      - "lightning"
+      - "shield-check"
+      - "stack"
+      - "cpu"
+      - "globe"
+      - "rocket-launch"
+      - "chart-bar"
+      - "chart-line-up"
+      - "code"
+      - "terminal"
+      - "database"
+      - "cloud"
+      - "users"
+      - "crown"
+      - "star"
+      - "check-circle"
+      - "play"
+      - "magnifying-glass"
+      - "sliders"
+      - "cube"
+      - "brain"
+    directory_mappings:
+      - path_prefix: "assets/regular"
+        folder_category: "phosphor-regular"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["phosphor", "regular", "outline", "ui", "icon", "svg"]
+      - path_prefix: "assets/duotone"
+        folder_category: "phosphor-duotone"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["phosphor", "duotone", "ui", "icon", "svg"]
+
+  - name: "remix-icons"
+    repo: "Remix-Design/RemixIcon"
+    branch: "master"
+    license: "Apache-2.0"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 100
+    fetch_content: true
+    priority_names:
+      - "sparkling"
+      - "arrow-right"
+      - "rocket"
+      - "shield-check"
+      - "bar-chart"
+      - "pie-chart"
+      - "cpu"
+      - "code"
+      - "terminal"
+      - "global"
+      - "cloud"
+      - "database"
+      - "fire"
+      - "flashlight"
+      - "star"
+    directory_mappings:
+      - path_prefix: "icons"
+        folder_category: "remix-icons"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["remix", "remixicon", "ui", "icon", "svg"]
+
+  - name: "simple-icons"
+    repo: "simple-icons/simple-icons"
+    branch: "develop"
+    license: "CC0-1.0"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 80
+    fetch_content: true
+    priority_names:
+      - "github"
+      - "openai"
+      - "anthropic"
+      - "google"
+      - "apple"
+      - "figma"
+      - "vercel"
+      - "stripe"
+      - "react"
+      - "python"
+      - "docker"
+      - "x"
+      - "youtube"
+      - "wechat"
+      - "notion"
+      - "linear"
+      - "slack"
+      - "discord"
+      - "typescript"
+      - "tailwindcss"
+      - "nextdotjs"
+      - "kubernetes"
+      - "cloudflare"
+      - "supabase"
+      - "huggingface"
+    directory_mappings:
+      - path_prefix: "icons"
+        folder_category: "brand-logos"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["simple-icons", "brand", "logo", "monochrome", "icon", "svg"]
+
+  - name: "svgl-logos"
+    repo: "pheralb/svgl"
+    branch: "main"
+    license: "MIT"
+    enabled: true
+    token_env: "GITHUB_TOKEN"
+    max_files: 80
+    fetch_content: true
+    priority_names:
+      - "openai"
+      - "claude"
+      - "anthropic"
+      - "gemini"
+      - "deepseek"
+      - "github"
+      - "figma"
+      - "vercel"
+      - "stripe"
+      - "linear"
+      - "notion"
+      - "react"
+      - "nextjs"
+      - "typescript"
+      - "python"
+      - "docker"
+      - "cursor"
+      - "supabase"
+      - "cloudflare"
+      - "tailwind"
+      - "apple"
+      - "google"
+      - "x"
+      - "youtube"
+    directory_mappings:
+      - path_prefix: "static/library"
+        folder_category: "svgl-logos"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["svgl", "brand", "logo", "color", "saas", "ai", "icon", "svg"]
+
+  - name: "gilbarbara-logos"
+    repo: "gilbarbara/logos"
+    branch: "main"
+    license: "CC0-1.0"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 80
+    fetch_content: true
+    priority_names:
+      - "react"
+      - "python"
+      - "docker"
+      - "github"
+      - "figma"
+      - "stripe"
+      - "vercel"
+      - "openai"
+      - "aws"
+      - "google-cloud"
+      - "kubernetes"
+      - "typescript"
+      - "nodejs"
+      - "postgresql"
+      - "redis"
+    directory_mappings:
+      - path_prefix: "logos"
+        folder_category: "tech-logos"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["gilbarbara", "brand", "tech", "logo", "color", "icon", "svg"]
+
+  - name: "fluentui-emoji-3d"
+    repo: "microsoft/fluentui-emoji"
+    branch: "main"
+    license: "MIT"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 60
+    fetch_content: true
+    priority_names:
+      - "rocket"
+      - "sparkles"
+      - "fire"
+      - "light_bulb"
+      - "brain"
+      - "robot"
+      - "trophy"
+      - "crown"
+      - "chart_increasing"
+      - "laptop"
+      - "bullseye"
+      - "gem_stone"
+      - "megaphone"
+      - "package"
+      - "shield"
+      - "high_voltage"
+    directory_mappings:
+      - path_prefix: "assets"
+        path_contains: ["/3D/"]
+        exclude_contains: ["Default/Flat", "/High Contrast/"]
+        folder_category: "fluent-emoji-3d"
+        asset_type: "illustration"
+        extensions: [".png"]
+        tags: ["fluentui", "3d", "emoji", "transparent", "illustration", "png"]
+      - path_prefix: "assets"
+        path_contains: ["/Color/"]
+        exclude_contains: ["/High Contrast/"]
+        folder_category: "fluent-emoji-color"
+        asset_type: "illustration"
+        extensions: [".svg"]
+        tags: ["fluentui", "color", "emoji", "vector", "illustration", "svg"]
+
+  - name: "svg-patternfills"
+    repo: "iros/patternfills"
+    branch: "master"
+    license: "MIT"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 60
+    fetch_content: true
+    directory_mappings:
+      - path_prefix: "sample_patterns"
+        folder_category: "svg-patterns"
+        asset_type: "svg"
+        extensions: [".svg"]
+        tags: ["patternfills", "pattern", "texture", "background", "svg"]
+
 # ---------------------------------------------------------------------------
 # 3. External API Stock & Icon Sources (Used during Federated Retrieval)
 # ---------------------------------------------------------------------------
@@ -171,6 +416,7 @@ external_apis:
     name: "Iconify Public API"
     enabled: true
     requires_auth: false
+    license: "Varies per collection (MIT / Apache-2.0 / CC0)"
     base_url: "https://api.iconify.design"
     search_endpoint: "https://api.iconify.design/search"
     collections_endpoint: "https://api.iconify.design/collections"
@@ -186,10 +432,127 @@ external_apis:
       - "ri"
     notes: "Returns clean SVG markup directly; supports currentColor injection via ?color=currentColor."
 
+  lobe_icons:
+    name: "LobeHub AI & LLM Icons Static SVG CDN"
+    enabled: true
+    requires_auth: false
+    license: "MIT"
+    base_url: "https://unpkg.com/@lobehub/icons-static-svg@latest/icons"
+    svg_download_template: "https://unpkg.com/@lobehub/icons-static-svg@latest/icons/{slug}.svg"
+    mirror_templates:
+      - "https://registry.npmmirror.com/@lobehub/icons-static-svg/latest/files/icons/{slug}.svg"
+      - "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/{slug}.svg"
+    color_variant_suffix: "-color"
+    known_slugs:
+      - "openai"
+      - "claude"
+      - "anthropic"
+      - "gemini"
+      - "google"
+      - "deepseek"
+      - "cursor"
+      - "midjourney"
+      - "qwen"
+      - "kimi"
+      - "moonshot"
+      - "zhipu"
+      - "minimax"
+      - "doubao"
+      - "bytedance"
+      - "meta"
+      - "mistral"
+      - "perplexity"
+      - "huggingface"
+      - "cohere"
+      - "groq"
+      - "ollama"
+      - "openrouter"
+      - "runway"
+      - "suno"
+      - "elevenlabs"
+      - "stability"
+      - "xai"
+      - "grok"
+      - "v0"
+      - "vercel"
+      - "github"
+      - "copilot"
+      - "windsurf"
+      - "dify"
+      - "langgraph"
+      - "langchain"
+      - "mcp"
+    notes: "Keyless CDN for AI model and vendor logos (MIT). Prefer -color variant when available, fallback to monochrome."
+
+  openverse:
+    name: "Openverse Creative Commons Media API"
+    enabled: true
+    requires_auth: false
+    license: "CC0 / Public Domain Mark (pdm)"
+    base_url: "https://api.openverse.org/v1"
+    search_endpoint: "https://api.openverse.org/v1/images/"
+    default_params:
+      license: "cc0,pdm"
+      page_size: 10
+      mature: "false"
+    aspect_ratio_map:
+      "16:9": "wide"
+      "21:9": "wide"
+      "4:3": "wide"
+      "3:2": "wide"
+      "9:16": "tall"
+      "3:4": "tall"
+      "4:5": "tall"
+      "1:1": "square"
+    notes: "WordPress / Creative Commons open media search. Always restrict to license=cc0,pdm for attribution-free commercial use and cache locally."
+
+  pexels:
+    name: "Pexels Free Photography & Video API"
+    enabled: true
+    requires_auth: true
+    license: "Pexels License (Free commercial, no attribution required)"
+    api_key_env: "PEXELS_API_KEY"
+    base_url: "https://api.pexels.com/v1"
+    search_endpoint: "https://api.pexels.com/v1/search"
+    video_search_endpoint: "https://api.pexels.com/videos/search"
+    auth_header: "Authorization: ${PEXELS_API_KEY}"
+    default_params:
+      per_page: 10
+    orientation_map:
+      "16:9": "landscape"
+      "4:3": "landscape"
+      "3:2": "landscape"
+      "9:16": "portrait"
+      "3:4": "portrait"
+      "1:1": "square"
+    notes: "Free commercial stock photos and videos. Download and run ingest_assets.py locally instead of hotlinking."
+
+  pixabay:
+    name: "Pixabay Free Photos, Vectors & Illustrations API"
+    enabled: true
+    requires_auth: true
+    license: "Pixabay Content License (Free commercial, no attribution required)"
+    api_key_env: "PIXABAY_API_KEY"
+    base_url: "https://pixabay.com/api/"
+    search_endpoint: "https://pixabay.com/api/"
+    default_params:
+      per_page: 10
+      safesearch: "true"
+      editors_choice: "false"
+    orientation_map:
+      "16:9": "horizontal"
+      "4:3": "horizontal"
+      "3:2": "horizontal"
+      "9:16": "vertical"
+      "3:4": "vertical"
+      "1:1": "all"
+    notes: "Supports image_type=photo|illustration|vector. Download to local cache and compute safe zones before layout."
+
   unsplash:
     name: "Unsplash Photography API"
     enabled: true
     requires_auth: true
+    license: "Unsplash License (Free commercial)"
     api_key_env: "UNSPLASH_ACCESS_KEY"
     base_url: "https://api.unsplash.com"
     search_endpoint: "https://api.unsplash.com/search/photos"

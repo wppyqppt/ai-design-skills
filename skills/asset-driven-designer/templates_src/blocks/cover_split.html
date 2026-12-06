@@ -1,0 +1,23 @@
+<section class="slide-page deck-slide" data-slide="{{slide_num}}">
+  <header class="slide-header">
+    <div class="ads-eyebrow" data-slot="eyebrow">{{eyebrow}}</div>
+    <span class="slide-page-badge">{{page_label}}</span>
+  </header>
+  <div class="slide-body">
+    <div class="split-grid">
+      <div class="split-text-col">
+        <h1 class="cover-display-title" data-slot="headline">{{headline}}</h1>
+        <p class="ads-subheadline" data-slot="subheadline">{{subheadline}}</p>
+        <div><div class="ads-btn-primary" data-slot="cta">{{cta}}</div></div>
+      </div>
+      <div class="ads-hero-frame">
+        <img data-slot="hero-image" src="{{hero_image}}" alt="Split cover visual" />
+        <div class="ads-hero-ring" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  <footer class="ads-footer-meta">
+    <span>{{meta_left}}</span>
+    <span>{{meta_right}}</span>
+  </footer>
+</section>

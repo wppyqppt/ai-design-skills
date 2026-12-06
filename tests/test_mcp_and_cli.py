@@ -19,6 +19,7 @@ from design_core.paths import TEMPLATES_DIR  # noqa: E402
 
 EXPECTED_TOOLS = {
     "query_design_assets",
+    "query_design_templates",
     "generate_brand_tokens",
     "render_and_audit_static",
     "export_editable_pptx",
@@ -56,6 +57,18 @@ class TestMcpAndCli(unittest.TestCase):
             self.assertEqual(schema.get("type"), "object")
             self.assertIn("properties", schema)
             self.assertTrue(len(tool.description or "") > 20, f"Tool {tool.name} missing description")
+
+    def test_mcp_tool_query_design_templates(self) -> None:
+        raw = asyncio.run(
+            mcp.call_tool(
+                "query_design_templates",
+                {"query": "架构拓扑", "top_k": 3},
+            )
+        )
+        data = _extract_json(raw)
+        self.assertGreaterEqual(data["returned"], 1)
+        self.assertEqual(data["results"][0]["id"], "architecture_diagram_master")
+        self.assertIsInstance(data["results"][0]["slots"], list)
 
     def test_mcp_tool_query_design_assets(self) -> None:
         raw = asyncio.run(
