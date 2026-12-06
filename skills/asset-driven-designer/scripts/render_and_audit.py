@@ -18,13 +18,17 @@ Capabilities:
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import math
 import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
+import numpy as np
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
@@ -245,9 +249,10 @@ AUDIT_JS = r"""
   };
 
   // =========================================================================
-  // 1. Broken Image & Aspect Ratio Distortion Check
+  // 1. Broken Image, Aspect Ratio Distortion & AP-19 Bleed Protection Metadata
   // =========================================================================
   const imgs = Array.from(document.querySelectorAll('img'));
+  const pixelImgSamples = [];
   let checkedImages = 0;
   for (const img of imgs) {
     if (!isVisible(img)) continue;
@@ -275,6 +280,28 @@ AUDIT_JS = r"""
           selector: sel,
           message: `Raster image appears stretched (object-fit: fill, distortion ${(distortion * 100).toFixed(1)}%). Set object-fit: cover or contain.`,
           details: { naturalRatio: Number(natRatio.toFixed(3)), renderedRatio: Number(renRatio.toFixed(3)) },
+        });
+      }
+      const isFullBleed = rect.width >= viewportW * 0.96 && rect.height >= viewportH * 0.96;
+      if (!isFullBleed && rect.top < viewportH && rect.bottom > 0 && rect.width >= 40 && rect.height >= 40) {
+        const hasVisibleEdgeStyle = (styleObj) => {
+          if (!styleObj) return false;
+          const bs = styleObj.boxShadow || 'none';
+          if (bs !== 'none' && bs.length > 4) return true;
+          const bw = parseFloat(styleObj.borderTopWidth || '0');
+          const bc = parseRgba(styleObj.borderTopColor);
+          if (bw >= 0.8 && bc && bc[3] > 0.04) return true;
+          return false;
+        };
+        const parent = img.parentElement;
+        const pCs = parent ? window.getComputedStyle(parent) : null;
+        const pAfter = parent ? window.getComputedStyle(parent, '::after') : null;
+        const hasProtection = hasVisibleEdgeStyle(cs) || hasVisibleEdgeStyle(pCs) || hasVisibleEdgeStyle(pAfter);
+        pixelImgSamples.push({
+          selector: sel,
+          src,
+          rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
+          has_protection: hasProtection,
         });
       }
     }
@@ -311,6 +338,7 @@ AUDIT_JS = r"""
   // 3. Text Overflow, Safe-Margin Violation, Overlap & Contrast Check
   // =========================================================================
   const textBoxes = [];
+  const pixelTextSamples = [];
   const usedFontFamilies = new Set();
   let checkedTextElements = 0;
 
@@ -402,7 +430,9 @@ AUDIT_JS = r"""
       const isLargeText = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
       const minRatio = isLargeText ? 3.0 : 4.5;
 
+      let alreadyFlaggedContrast = false;
       if (ratio < minRatio) {
+        alreadyFlaggedContrast = true;
         errors.push({
           code: 'LOW_CONTRAST',
           category: 'accessibility',
@@ -417,6 +447,16 @@ AUDIT_JS = r"""
           },
         });
       }
+
+      pixelTextSamples.push({
+        selector: sel,
+        text: directText.slice(0, 50),
+        rect: { left: box.left, top: box.top, right: box.right, bottom: box.bottom },
+        fg_rgb: [Math.round(compositedFg[0]), Math.round(compositedFg[1]), Math.round(compositedFg[2])],
+        is_large_text: isLargeText,
+        min_ratio: minRatio,
+        already_warned: alreadyFlaggedContrast,
+      });
 
       if (!hasScrimOrGlass && imgs.length > 0) {
         // Check if text sits over a visible raster image without scrim/glass protection
@@ -624,11 +664,200 @@ AUDIT_JS = r"""
       unaudited_slides_below_fold: hiddenSlidesCount,
     },
     bg_urls: Array.from(bgUrlsFound),
+    _pixel_text_samples: pixelTextSamples,
+    _pixel_img_samples: pixelImgSamples,
     errors,
     warnings,
   };
 }
 """
+
+
+# ---------------------------------------------------------------------------
+# M06: Pixel-Level Contrast Sampling & AP-19 Image Bleed Detection
+# ---------------------------------------------------------------------------
+def _rgb_rel_lum(rgb: Tuple[float, float, float]) -> float:
+    vals = []
+    for c in rgb:
+        v = max(0.0, min(255.0, c)) / 255.0
+        vals.append(v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * vals[0] + 0.7152 * vals[1] + 0.0722 * vals[2]
+
+
+def _wcag_ratio(rgb1: Tuple[float, float, float], rgb2: Tuple[float, float, float]) -> float:
+    l1, l2 = _rgb_rel_lum(rgb1), _rgb_rel_lum(rgb2)
+    hi, lo = max(l1, l2), min(l1, l2)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _rgb_to_lab_np(rgb: Tuple[float, float, float]) -> Tuple[float, float, float]:
+    def lin(c: float) -> float:
+        v = max(0.0, min(255.0, c)) / 255.0
+        return ((v + 0.055) / 1.055) ** 2.4 if v > 0.04045 else v / 12.92
+
+    r, g, b = lin(rgb[0]), lin(rgb[1]), lin(rgb[2])
+    x = (r * 0.4124564 + g * 0.3575761 + b * 0.1804375) / 0.95047
+    y = (r * 0.2126729 + g * 0.7151522 + b * 0.0721750)
+    z = (r * 0.0193339 + g * 0.1191920 + b * 0.9503041) / 1.08883
+    f = lambda t: t ** (1.0 / 3.0) if t > 0.008856 else (7.787 * t) + (16.0 / 116.0)
+    fx, fy, fz = f(x), f(y), f(z)
+    return 116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz)
+
+
+def _delta_e(rgb1: Tuple[float, float, float], rgb2: Tuple[float, float, float]) -> float:
+    l1, a1, b1 = _rgb_to_lab_np(rgb1)
+    l2, a2, b2 = _rgb_to_lab_np(rgb2)
+    return math.sqrt((l1 - l2) ** 2 + (a1 - a2) ** 2 + (b1 - b2) ** 2)
+
+
+def run_pixel_level_audit(
+    png_bytes: bytes,
+    logical_w: int,
+    logical_h: int,
+    report: Dict[str, Any],
+) -> None:
+    text_samples = report.pop("_pixel_text_samples", [])
+    img_samples = report.pop("_pixel_img_samples", [])
+    if not text_samples and not img_samples:
+        return
+
+    im = Image.open(io.BytesIO(png_bytes)).convert("RGB")
+    arr = np.asarray(im, dtype=np.float32)
+    H, W, _ = arr.shape
+    sx = W / max(logical_w, 1)
+    sy = H / max(logical_h, 1)
+
+    pixel_contrast_checked = 0
+    pixel_bleed_checked = 0
+
+    for item in text_samples:
+        if item.get("already_warned"):
+            continue
+        r = item["rect"]
+        x0 = max(0, min(W - 1, int(round(r["left"] * sx))))
+        y0 = max(0, min(H - 1, int(round(r["top"] * sy))))
+        x1 = max(x0 + 1, min(W, int(round(r["right"] * sx))))
+        y1 = max(y0 + 1, min(H, int(round(r["bottom"] * sy))))
+        if (x1 - x0) < 4 or (y1 - y0) < 4:
+            continue
+
+        fg = tuple(float(c) for c in item["fg_rgb"])
+        min_ratio = float(item["min_ratio"])
+
+        pad_in = max(1, int(round(1 * sx)))
+        pad_out = max(3, int(round(4 * sx)))
+        ring_strips = []
+        if y0 - pad_out >= 0 and y0 - pad_in > y0 - pad_out:
+            ring_strips.append(arr[y0 - pad_out : y0 - pad_in, x0:x1].reshape(-1, 3))
+        if y1 + pad_out <= H and y1 + pad_out > y1 + pad_in:
+            ring_strips.append(arr[y1 + pad_in : y1 + pad_out, x0:x1].reshape(-1, 3))
+        if x0 - pad_out >= 0 and x0 - pad_in > x0 - pad_out:
+            ring_strips.append(arr[y0:y1, x0 - pad_out : x0 - pad_in].reshape(-1, 3))
+        if x1 + pad_out <= W and x1 + pad_out > x1 + pad_in:
+            ring_strips.append(arr[y0:y1, x1 + pad_in : x1 + pad_out].reshape(-1, 3))
+
+        if not ring_strips:
+            continue
+        bg_pixels = np.concatenate(ring_strips, axis=0)
+        if len(bg_pixels) < 8:
+            continue
+
+        pixel_contrast_checked += 1
+        med_rgb = tuple(float(v) for v in np.median(bg_pixels, axis=0))
+        med_ratio = _wcag_ratio(fg, med_rgb)
+
+        lumas = 0.2126 * bg_pixels[:, 0] + 0.7152 * bg_pixels[:, 1] + 0.0722 * bg_pixels[:, 2]
+        luma_std = float(np.std(lumas))
+        fg_luma = 0.2126 * fg[0] + 0.7152 * fg[1] + 0.0722 * fg[2]
+        q_idx = int(np.argsort(lumas)[int(len(lumas) * (0.85 if fg_luma > 128 else 0.15))])
+        extreme_rgb = tuple(float(v) for v in bg_pixels[q_idx])
+        extreme_ratio = _wcag_ratio(fg, extreme_rgb)
+
+        if med_ratio < min_ratio - 0.15:
+            report["warnings"].append({
+                "code": "PIXEL_LOW_CONTRAST",
+                "category": "pixel-audit",
+                "selector": item["selector"],
+                "message": f"Sampled rendered background contrast {med_ratio:.2f}:1 is below WCAG AA {min_ratio}:1 (AP-01 / AP-02).",
+                "details": {
+                    "text": item["text"],
+                    "sampled_contrast_ratio": round(med_ratio, 2),
+                    "required_ratio": min_ratio,
+                    "fg_rgb": [int(c) for c in fg],
+                    "sampled_bg_rgb": [int(round(c)) for c in med_rgb],
+                },
+            })
+        elif luma_std > 38.0 and extreme_ratio < min_ratio * 0.72:
+            report["warnings"].append({
+                "code": "PIXEL_HIGH_VARIANCE_BG",
+                "category": "pixel-audit",
+                "selector": item["selector"],
+                "message": f"Text sits on high-variance background (std={luma_std:.1f}, hotspot contrast {extreme_ratio:.2f}:1). Strengthen directional scrim (AP-01).",
+                "details": {
+                    "text": item["text"],
+                    "hotspot_contrast_ratio": round(extreme_ratio, 2),
+                    "bg_luma_std": round(luma_std, 1),
+                    "hotspot_bg_rgb": [int(round(c)) for c in extreme_rgb],
+                },
+            })
+
+    for img_item in img_samples:
+        if img_item.get("has_protection"):
+            continue
+        r = img_item["rect"]
+        x0 = max(0, min(W - 1, int(round(r["left"] * sx))))
+        y0 = max(0, min(H - 1, int(round(r["top"] * sy))))
+        x1 = max(x0 + 1, min(W, int(round(r["right"] * sx))))
+        y1 = max(y0 + 1, min(H, int(round(r["bottom"] * sy))))
+        if (x1 - x0) < 24 or (y1 - y0) < 24:
+            continue
+
+        pixel_bleed_checked += 1
+        band = max(2, int(round(2 * sx)))
+        gap = max(2, int(round(2 * sx)))
+        edge_deltas: List[float] = []
+
+        if y0 - gap - band >= 0 and y0 + gap + band < y1:
+            out_s = arr[y0 - gap - band : y0 - gap, x0 + band : x1 - band].reshape(-1, 3)
+            in_s = arr[y0 + gap : y0 + gap + band, x0 + band : x1 - band].reshape(-1, 3)
+            if len(out_s) > 4 and len(in_s) > 4:
+                edge_deltas.append(_delta_e(tuple(np.median(in_s, axis=0)), tuple(np.median(out_s, axis=0))))
+        if y1 + gap + band <= H and y1 - gap - band > y0:
+            out_s = arr[y1 + gap : y1 + gap + band, x0 + band : x1 - band].reshape(-1, 3)
+            in_s = arr[y1 - gap - band : y1 - gap, x0 + band : x1 - band].reshape(-1, 3)
+            if len(out_s) > 4 and len(in_s) > 4:
+                edge_deltas.append(_delta_e(tuple(np.median(in_s, axis=0)), tuple(np.median(out_s, axis=0))))
+        if x0 - gap - band >= 0 and x0 + gap + band < x1:
+            out_s = arr[y0 + band : y1 - band, x0 - gap - band : x0 - gap].reshape(-1, 3)
+            in_s = arr[y0 + band : y1 - band, x0 + gap : x0 + gap + band].reshape(-1, 3)
+            if len(out_s) > 4 and len(in_s) > 4:
+                edge_deltas.append(_delta_e(tuple(np.median(in_s, axis=0)), tuple(np.median(out_s, axis=0))))
+        if x1 + gap + band <= W and x1 - gap - band > x0:
+            out_s = arr[y0 + band : y1 - band, x1 + gap : x1 + gap + band].reshape(-1, 3)
+            in_s = arr[y0 + band : y1 - band, x1 - gap - band : x1 - gap].reshape(-1, 3)
+            if len(out_s) > 4 and len(in_s) > 4:
+                edge_deltas.append(_delta_e(tuple(np.median(in_s, axis=0)), tuple(np.median(out_s, axis=0))))
+
+        if edge_deltas:
+            bleed_edges = sum(1 for d in edge_deltas if d < 6.5)
+            mean_de = float(np.mean(edge_deltas))
+            if bleed_edges >= 2 or mean_de < 5.0:
+                report["warnings"].append({
+                    "code": "AP19_IMAGE_BLEED",
+                    "category": "pixel-audit",
+                    "selector": img_item["selector"],
+                    "message": f"Image edges blend into surrounding background (mean ΔE={mean_de:.1f}, {bleed_edges}/{len(edge_deltas)} bleeding edges) without inset shadow/border (AP-19). Apply var(--img-bleed-ring).",
+                    "details": {
+                        "src": img_item["src"],
+                        "mean_edge_delta_e": round(mean_de, 2),
+                        "bleeding_edges": bleed_edges,
+                    },
+                })
+
+    report["summary"]["pixel_contrast_checked"] = pixel_contrast_checked
+    report["summary"]["pixel_bleed_checked"] = pixel_bleed_checked
+    report["summary"]["warning_count"] = len(report["warnings"])
+
 
 
 def audit_and_render_single(
@@ -752,6 +981,15 @@ def audit_and_render_single(
     report["summary"]["error_count"] = len(report["errors"])
     report["status"] = "PASS" if report["summary"]["error_count"] == 0 else "FAIL"
 
+    # M06: Capture viewport PNG in memory for pixel-level contrast & AP-19 image-bleed audit
+    viewport_png_bytes = page.screenshot(type="png", full_page=False)
+    run_pixel_level_audit(
+        png_bytes=viewport_png_bytes,
+        logical_w=width,
+        logical_h=height,
+        report=report,
+    )
+
     # Single-pass export: export immediately on the same loaded page if forced (--export) or audit passed (--auto-export)
     exports: List[Dict[str, Any]] = []
     should_export = bool(export_formats) and (force_export or report["status"] == "PASS")
@@ -762,7 +1000,10 @@ def audit_and_render_single(
 
         if "png" in export_formats:
             png_path = out_dir / f"{stem}_@{int(scale) if scale.is_integer() else scale}x.png"
-            page.screenshot(path=str(png_path), full_page=full_page, type="png")
+            if not full_page:
+                png_path.write_bytes(viewport_png_bytes)
+            else:
+                page.screenshot(path=str(png_path), full_page=True, type="png")
             exports.append(
                 {
                     "format": "png",
