@@ -1,0 +1,79 @@
+# Asset-Driven Designer — Remote Template Packs Manifest Protocol (P06)
+# Core repository bundles the top 16 high-frequency offline templates for zero-latency use.
+# Domain-specific packs (100+ scale) are indexed locally via lightweight metadata and pulled
+# on demand via `ads template pull <template_id_or_pack>` into ~/.cache/ai-design-skills/templates/.
+version: "1.0"
+
+cache:
+  default_dir: "~/.cache/ai-design-skills/templates"
+  env_override: "ADS_TEMPLATE_CACHE_DIR"
+  remote_index_path: "references/remote_templates_registry.json"
+
+contract:
+  required_css_vars:
+    - "--bg-canvas"
+    - "--text-primary"
+    - "--accent-primary"
+  required_hooks:
+    - "applyBrandTokens"
+  forbidden_cdn_patterns:
+    - "cdn.tailwindcss.com"
+    - "fonts.googleapis.com"
+    - "unpkg.com"
+    - "cdn.jsdelivr.net"
+
+packs:
+  - id: "pack-saas"
+    name: "SaaS & Developer Tools Pack"
+    description: "Feature matrices, status reports, benchmark scorecards, integration maps, and customer case studies for SaaS & DevTools launches."
+    repo: "wppyqppt/ai-design-skills-packs"
+    branch: "main"
+    path_prefix: "packs/pack-saas"
+    base_raw_url: "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-saas"
+    mirror_raw_url: "https://cdn.jsdelivr.net/gh/wppyqppt/ai-design-skills-packs@main/packs/pack-saas"
+    license: "MIT"
+    tags: ["saas", "b2b", "devtools", "pricing", "changelog", "enterprise"]
+
+  - id: "pack-ecommerce"
+    name: "E-Commerce & Industrial Hardware Pack"
+    description: "Product hero cards, spec sheets, seasonal campaign posters, lookbook grids, and social proof review cards."
+    repo: "wppyqppt/ai-design-skills-packs"
+    branch: "main"
+    path_prefix: "packs/pack-ecommerce"
+    base_raw_url: "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-ecommerce"
+    mirror_raw_url: "https://cdn.jsdelivr.net/gh/wppyqppt/ai-design-skills-packs@main/packs/pack-ecommerce"
+    license: "MIT"
+    tags: ["ecommerce", "retail", "hardware", "product", "campaign", "braun"]
+
+  - id: "pack-academic"
+    name: "Academic Research & Conference Pack"
+    description: "Paper abstract visual cards, multi-column conference posters, ablation study tables, and seminar announcements."
+    repo: "wppyqppt/ai-design-skills-packs"
+    branch: "main"
+    path_prefix: "packs/pack-academic"
+    base_raw_url: "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-academic"
+    mirror_raw_url: "https://cdn.jsdelivr.net/gh/wppyqppt/ai-design-skills-packs@main/packs/pack-academic"
+    license: "MIT"
+    tags: ["academic", "paper", "research", "conference", "poster", "benchmark"]
+
+  - id: "pack-social-cn"
+    name: "Chinese Social Media Pack (小红书 / 公众号 / B站)"
+    description: "High-CTR covers and swipe carousels tailored for Xiaohongshu (3:4), WeChat Official Account (2.35:1), Bilibili (16:9), and Jike (1:1)."
+    repo: "wppyqppt/ai-design-skills-packs"
+    branch: "main"
+    path_prefix: "packs/pack-social-cn"
+    base_raw_url: "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-social-cn"
+    mirror_raw_url: "https://cdn.jsdelivr.net/gh/wppyqppt/ai-design-skills-packs@main/packs/pack-social-cn"
+    license: "MIT"
+    tags: ["xiaohongshu", "wechat", "bilibili", "social", "carousel", "cover"]
+
+  - id: "pack-motion"
+    name: "Code-Motion & Kinetic Showreel Pack"
+    description: "Deterministic window.renderAt(t) motion templates for logo stings, metric count-ups, UI walkthroughs, and SRT-aligned kinetic shorts."
+    repo: "wppyqppt/ai-design-skills-packs"
+    branch: "main"
+    path_prefix: "packs/pack-motion"
+    base_raw_url: "https://raw.githubusercontent.com/wppyqppt/ai-design-skills-packs/main/packs/pack-motion"
+    mirror_raw_url: "https://cdn.jsdelivr.net/gh/wppyqppt/ai-design-skills-packs@main/packs/pack-motion"
+    license: "MIT"
+    tags: ["motion", "video", "mp4", "gif", "kinetic", "showreel", "srt"]

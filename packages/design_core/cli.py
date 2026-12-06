@@ -17,6 +17,9 @@ SCRIPT_COMMANDS: Dict[str, str] = {
     "motion": "render_motion.py",
     "voice": "build_voice_package.py",
     "srt": "sync_timeline_srt.py",
+    "sync-templates": "sync_templates.py",
+    "build-templates": "build_templates.py",
+    "assemble": "assemble_blocks.py",
     "test": "self_test.py",
 }
 
@@ -35,8 +38,11 @@ Commands:
   motion      Deterministic code-motion renderer, Contact Sheet & -16dB SFX MP4/GIF export
   voice       Synthesize voiceover MP3 + exact SRT + TIMELINE_SPEC from plain text
   srt         Align existing .srt/.vtt/.json transcript into TIMELINE_SPEC + SFX cue sheet
-  templates   List declarative master templates from templates/manifest.json
-  build-docs  Sync templates, manifest, brands & shared JS audit engine into docs/ (SSOT)
+  templates   List or semantically search master templates (--query / --category / --ratio)
+  template    Federated local + remote template packs manager (`search` / `pull` / `packs`)
+  build-templates  Compile templates_src/pages/*.src.html into standalone single-file templates
+  assemble    Assemble multi-slide PPT / social carousels from 16 atomic block modules JSON
+  build-docs  Sync templates, manifest, registry, brands & shared JS audit engine into docs/
   studio      Launch local dual-mode Visual Web Studio (http://127.0.0.1:8765)
   mcp         Start FastMCP stdio server for Claude Code / Cursor / Antigravity
   test        Run full-pipeline automated regression test suite (self_test.py)
@@ -66,6 +72,68 @@ def main(argv: List[str] | None = None) -> int:
         from .mcp_server import main as mcp_main
 
         return mcp_main()
+
+    if subcmd == "template":
+        import argparse
+        import json
+        from .packs import list_template_packs, pull_template_or_pack, search_templates
+
+        if not rest or rest[0] in ("-h", "--help"):
+            print(
+                "Usage:\n"
+                "  ads template search <keywords> [--category CAT] [--ratio RATIO] [--pack PACK] [--top-k K] [--local-only]\n"
+                "  ads template pull <template_id_or_pack> [--dest-dir DIR] [--cache-dir DIR] [--no-verify-sha]\n"
+                "  ads template packs\n"
+            )
+            return 0
+        action = rest[0].lower()
+        sub_args = rest[1:]
+        if action == "packs":
+            print(json.dumps(list_template_packs(), ensure_ascii=False, indent=2))
+            return 0
+        if action == "search":
+            p = argparse.ArgumentParser(prog="ads template search")
+            p.add_argument("query", nargs="*", help="Search keywords")
+            p.add_argument("--category", "-c", default=None)
+            p.add_argument("--ratio", "-r", default=None)
+            p.add_argument("--pack", default=None)
+            p.add_argument("--top-k", "-k", type=int, default=8)
+            p.add_argument("--local-only", action="store_true")
+            p.add_argument("--cache-dir", default=None)
+            ns = p.parse_args(sub_args)
+            q_str = " ".join(ns.query).strip() or None
+            res = search_templates(
+                query=q_str,
+                category=ns.category,
+                ratio=ns.ratio,
+                pack_id=ns.pack,
+                include_remote=not ns.local_only,
+                top_k=ns.top_k,
+                cache_dir=ns.cache_dir,
+            )
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        if action == "pull":
+            p = argparse.ArgumentParser(prog="ads template pull")
+            p.add_argument("target", help="Template ID or Pack ID (e.g. saas_feature_matrix or pack-saas)")
+            p.add_argument("--dest-dir", default=None)
+            p.add_argument("--cache-dir", default=None)
+            p.add_argument("--no-verify-sha", action="store_true")
+            ns = p.parse_args(sub_args)
+            try:
+                res = pull_template_or_pack(
+                    target=ns.target,
+                    cache_dir=ns.cache_dir,
+                    dest_dir=ns.dest_dir,
+                    verify_sha256=not ns.no_verify_sha,
+                )
+            except KeyError as exc:
+                print(json.dumps({"status": "FAIL", "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+                return 1
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0 if res.get("status") != "FAIL" else 1
+        print(f"Unknown template action: {action!r}. Expected search, pull, or packs.", file=sys.stderr)
+        return 2
 
     if subcmd == "templates":
         if any(flag in rest for flag in ("--query", "-q", "--ratio", "-r", "--has-media", "--is-motion", "--top-k", "-k", "--include-remote")):

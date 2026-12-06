@@ -62,6 +62,7 @@ github_repos:
   - name: "lucide-icons"
     repo: "lucide-icons/lucide"
     branch: "main"
+    license: "ISC"
     enabled: true
     token_env: "GITHUB_TOKEN"
     max_files: 120
@@ -133,6 +134,7 @@ github_repos:
   - name: "heroicons-outline"
     repo: "tailwindlabs/heroicons"
     branch: "master"
+    license: "MIT"
     enabled: false
     token_env: "GITHUB_TOKEN"
     max_files: 100
@@ -397,16 +399,120 @@ github_repos:
     repo: "iros/patternfills"
     branch: "master"
     license: "MIT"
-    enabled: false
+    enabled: true
     token_env: "GITHUB_TOKEN"
     max_files: 60
     fetch_content: true
     directory_mappings:
+      - path_prefix: "src/patterns"
+        folder_category: "svg-patterns"
+        asset_type: "svg"
+        extensions: [".svg"]
+        tags: ["patternfills", "pattern", "texture", "background", "geometric", "svg"]
       - path_prefix: "sample_patterns"
         folder_category: "svg-patterns"
         asset_type: "svg"
         extensions: [".svg"]
         tags: ["patternfills", "pattern", "texture", "background", "svg"]
+
+  - name: "radix-icons"
+    repo: "radix-ui/icons"
+    branch: "master"
+    license: "MIT"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 100
+    fetch_content: true
+    priority_names:
+      - "arrow-right"
+      - "arrow-top-right"
+      - "check-circled"
+      - "code"
+      - "component-1"
+      - "cube"
+      - "dashboard"
+      - "globe"
+      - "layers"
+      - "lightning-bolt"
+      - "lock-closed"
+      - "magic-wand"
+      - "mixer-horizontal"
+      - "rocket"
+      - "star"
+      - "tokens"
+    directory_mappings:
+      - path_prefix: "packages/radix-icons/icons"
+        folder_category: "radix-icons"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["radix", "minimal", "linear", "vercel", "ui", "icon", "svg"]
+
+  - name: "feather-icons"
+    repo: "feathericons/feather"
+    branch: "main"
+    license: "MIT"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 100
+    fetch_content: true
+    priority_names:
+      - "activity"
+      - "arrow-right"
+      - "award"
+      - "bar-chart-2"
+      - "check-circle"
+      - "cloud"
+      - "code"
+      - "compass"
+      - "cpu"
+      - "database"
+      - "feather"
+      - "globe"
+      - "layers"
+      - "lock"
+      - "shield"
+      - "sliders"
+      - "star"
+      - "target"
+      - "terminal"
+      - "trending-up"
+      - "zap"
+    directory_mappings:
+      - path_prefix: "icons"
+        folder_category: "feather-icons"
+        asset_type: "icon"
+        extensions: [".svg"]
+        tags: ["feather", "editorial", "outline", "minimal", "ui", "icon", "svg"]
+
+  - name: "svg-spinners"
+    repo: "n3r4zzurr0/svg-spinners"
+    branch: "main"
+    license: "MIT"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 50
+    fetch_content: true
+    directory_mappings:
+      - path_prefix: "svg-css"
+        folder_category: "svg-spinners"
+        asset_type: "svg"
+        extensions: [".svg"]
+        tags: ["spinner", "loader", "motion", "telemetry", "animated", "svg"]
+
+  - name: "twemoji-svg"
+    repo: "twitter/twemoji"
+    branch: "master"
+    license: "CC-BY-4.0"
+    enabled: false
+    token_env: "GITHUB_TOKEN"
+    max_files: 60
+    fetch_content: true
+    directory_mappings:
+      - path_prefix: "assets/svg"
+        folder_category: "twemoji-svg"
+        asset_type: "illustration"
+        extensions: [".svg"]
+        tags: ["twemoji", "emoji", "color", "illustration", "vector", "svg"]
 
 # ---------------------------------------------------------------------------
 # 3. External API Stock & Icon Sources (Used during Federated Retrieval)

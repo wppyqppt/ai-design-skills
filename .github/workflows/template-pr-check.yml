@@ -1,0 +1,152 @@
+name: Template PR Quality Gate (3-Brand Matrix Audit & Preview)
+
+on:
+  pull_request:
+    paths:
+      - "skills/asset-driven-designer/templates/*.html"
+      - "skills/asset-driven-designer/templates_src/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  template-matrix-audit:
+    name: 3-Brand Matrix Audit & Visual Preview
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR Branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package & Playwright Chromium
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -e .
+          playwright install chromium --with-deps
+
+      - name: Compile templates_src (if modified) & Verify Registry Sync
+        run: |
+          python3 skills/asset-driven-designer/scripts/build_templates.py --no-sync
+          python3 skills/asset-driven-designer/scripts/sync_templates.py --compact
+
+      - name: Detect Changed Templates & Run 3-Brand Strict Audit Matrix
+        id: matrix
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+
+          sys.path.insert(0, "packages")
+          from design_core.api import render_and_audit_static
+          from design_core.packs import validate_template_contract
+          from design_core.paths import TEMPLATES_DIR
+
+          base_ref = os.environ.get("GITHUB_BASE_REF", "main")
+          diff = subprocess.run(
+              ["git", "diff", "--name-only", "--diff-filter=ACM", f"origin/{base_ref}...HEAD"],
+              capture_output=True, text=True, check=False,
+          )
+          changed = [
+              Path(line.strip())
+              for line in diff.stdout.splitlines()
+              if line.strip().startswith("skills/asset-driven-designer/templates/") and line.strip().endswith(".html")
+          ]
+          if not changed:
+              # Fallback if templates_src changed: audit all static templates
+              changed = [p for p in sorted(TEMPLATES_DIR.glob("*.html")) if "motion" not in p.stem]
+
+          reg = json.loads(Path("skills/asset-driven-designer/references/templates_registry.json").read_text(encoding="utf-8"))
+          meta_by_file = {t["filename"]: t for t in reg.get("templates", [])}
+
+          brands = ["default_tech", "editorial_minimal", "vibrant_campaign"]
+          out_root = Path("pr_previews")
+          out_root.mkdir(parents=True, exist_ok=True)
+
+          rows = []
+          any_failed = False
+
+          for tpl_path in changed:
+              if not tpl_path.exists():
+                  continue
+              meta = meta_by_file.get(tpl_path.name, {})
+              if meta.get("is_motion"):
+                  rows.append(f"| `{tpl_path.name}` | motion | SKIP (motion) | 0 | 0 |")
+                  continue
+
+              contract = validate_template_contract(tpl_path.read_bytes())
+              if not contract["valid"]:
+                  any_failed = True
+                  rows.append(f"| `{tpl_path.name}` | contract | ❌ FAIL ({'; '.join(contract['errors'])}) | {len(contract['errors'])} | 0 |")
+                  continue
+
+              size = f"{meta.get('default_width', 1920)}x{meta.get('default_height', 1080)}"
+              all_slides = bool(meta.get("supports_slides", False))
+
+              for brand in brands:
+                  b_dir = out_root / tpl_path.stem / brand
+                  b_dir.mkdir(parents=True, exist_ok=True)
+                  res = render_and_audit_static(
+                      html_path=str(tpl_path.resolve()),
+                      size=size,
+                      scale=1.0,
+                      brand=brand,
+                      all_slides=all_slides,
+                      export_formats="png",
+                      out_dir=str(b_dir),
+                  )
+                  errs = res["total_errors"]
+                  warns = res.get("total_warnings", 0)
+                  status = "✅ PASS" if errs == 0 else "❌ FAIL"
+                  if errs > 0:
+                      any_failed = True
+                  rows.append(f"| `{tpl_path.name}` | `{brand}` | {status} | {errs} | {warns} |")
+
+          md_lines = [
+              "### 🎨 Asset-Driven Designer — Template PR 3-Brand Quality Gate",
+              "",
+              "| Template | Brand | Status | Errors | Warnings |",
+              "| :--- | :--- | :---: | :---: | :---: |",
+              *rows,
+              "",
+              f"Overall Status: **{'❌ FAILED' if any_failed else '✅ PASSED (0 Errors across all brands)'}**",
+              "",
+              "> Preview PNGs for all 3 brands have been uploaded as the `template-pr-previews` workflow artifact.",
+          ]
+          Path("pr_audit_summary.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+          print("\n".join(md_lines))
+          if any_failed:
+              sys.exit(1)
+          PY
+
+      - name: Upload 3-Brand Rendered Previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: template-pr-previews
+          path: |
+            pr_previews/
+            pr_audit_summary.md
+          retention-days: 14
+
+      - name: Post Quality Gate Report Comment to PR
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('pr_audit_summary.md')) return;
+            const body = fs.readFileSync('pr_audit_summary.md', 'utf8');
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `${body}\n[View Rendered Previews & Full Run](${runUrl})`,
+            });

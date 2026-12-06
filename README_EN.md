@@ -1,14 +1,14 @@
-# AI Design Skills v2.0
+# AI Design Skills v2.1
 
 [中文文档](./README.md) · **English**
 
 [![Asset-Driven Designer CI](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](./LICENSE)
-[![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
+[![Version: 2.1.0](https://img.shields.io/badge/Version-2.1.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
 
-Open-source **asset-driven visual design, deterministic code-motion, Auto-Fix visual auditing, and editable PPTX engine** built for AI Coding Agents (**Antigravity / Claude Code / Cursor / Codex**), featuring a **zero-build Visual Web Studio v2.0** and an **Antigravity SEP-1865 MCP App**.
+Open-source **asset-driven visual design, federated open-source asset vault (14 GitHub repos + 6 external APIs), 16-block atomic deck assembler, deterministic code-motion, Auto-Fix visual auditing, and editable PPTX engine** built for AI Coding Agents (**Antigravity / Claude Code / Cursor / Codex**), featuring a **zero-build Visual Web Studio v2.1** and an **Antigravity SEP-1865 MCP App**.
 
-- 🌐 **Live Online Playground (GitHub Pages)**: https://wppyqppt.github.io/ai-design-skills/ — zero-install access to 16 offline templates, **AI One-Sentence Design Copilot Bar** (zero-key Smart Local + Gemini / OpenAI-compatible / local Ollama), dynamic `[data-slot]` live editing, 6% safe-margin guides, Auto-Fix, Brand Synthesizer, and motion timeline preview.
+- 🌐 **Live Online Playground (GitHub Pages)**: https://wppyqppt.github.io/ai-design-skills/ — zero-install access to 16 offline templates with live search & category filters, 93 bundled zero-copyright assets, **AI One-Sentence Design Copilot Bar** (zero-key Smart Local + Gemini / OpenAI-compatible / local Ollama), dynamic `[data-slot]` live editing, 6% safe-margin guides, Auto-Fix, Brand Synthesizer, and motion timeline preview.
 - 🧩 **Antigravity MCP App (`Design Studio`)**: Opens an interactive side-pane / sidebar Design Studio right inside Antigravity (`ui://ai-design-skills/studio.html`, bundled with `@modelcontextprotocol/ext-apps`).
 - ⚡ **Unified `ads` CLI + Persistent `BrowserPool`**: In-process Playwright Chromium pooling cuts warm DOM + pixel audits to **~730ms** and editable `.pptx` exports to **~875ms**.
 
@@ -84,23 +84,30 @@ Restart or refresh MCP Servers in Antigravity to open **Design Studio** directly
 ## Unified `ads` CLI Cheat Sheet
 
 ```bash
-ads templates --category static                    # List declarative templates from manifest.json
+ads templates --query "SaaS pricing" --ratio 16:9   # Bilingual semantic search across 16 offline masters
+ads template search "SaaS"                          # Federated search across local + 5 remote template packs
+ads template pull pack-saas                         # Pull remote pack on demand with SHA256 + 96-var check
+ads assemble ./deck_spec.json --out ./deck.html     # Assemble 16:9 PPT / 3:4 carousel from 16 atomic blocks
+ads build-templates                                 # Compile templates_src/pages/*.src.html -> templates/
+ads query --query "deepseek" --type icon --fetch-remote # Multi-dim SQLite + LobeHub / Openverse CC0 / Iconify
 ads brand --hex "#0D9488" --mode dark --name teal  # Synthesize 96-var WCAG AA brand tokens
 ads audit ./poster.html --auto-fix --export png,pdf # DOM + pixel audit, self-heal, export @2x PNG/PDF
 ads pptx ./slide_deck_master.html --out ./deck.pptx # Export natively editable PowerPoint (.pptx)
 ads voice --text "Launch day." --out-dir ./voice    # Generate voiceover MP3 + exact SRT
 ads motion ./showreel.html --srt ./voice/voiceover.srt --audio ./voice/voiceover.mp3 --mix-sfx --export mp4
-ads studio                                          # Launch local Visual Web Studio v2.0 (port 8765)
-ads build-docs                                      # Sync templates, manifest, brands & audit.js -> docs/
+ads studio                                          # Launch local Visual Web Studio v2.1 (port 8765)
+ads build-docs                                      # Sync templates, manifest, registry, brands & audit.js -> docs/
 ```
 
 ---
 
-## v2.0 Core Architecture
+## v2.1 Core Architecture
 
-- **`packages/design_core/`**: Unified Python core (`color`, `tokens`, persistent `BrowserPool`, `registry`, `plugins`, `audit`, `exporters/pptx`, bundled `js/*.js`, and single-file MCP App `ui/studio_app.html`).
-- **Extensible `PluginRegistry`**: Register custom `audit_rules`, `fix_strategies`, `exporters`, or `tts_providers` via decorators or `entry_points("ai_design_skills.plugins")`.
-- **3-Layer Automated CI**: `<20ms` pure-Python unit tests + `9/9` full-pipeline `self_test.py` (`17/17` static template views) + `13/13` CLI, MCP Tools/Resources, MCP App & Plugin integration tests.
+- **`packages/design_core/`**: Unified Python core (`color`, `tokens`, persistent `BrowserPool`, `registry`, `packs`, `copilot`, `plugins`, `audit`, `exporters/pptx`, bundled `js/*.js`, and single-file MCP App `ui/studio_app.html`).
+- **Federated Asset Vault (1,078+ assets scalable)**: 14 verified open-source GitHub repositories (`--repo` selective sync + automatic jsDelivr flat-tree fallback on anonymous rate limits) + 6 external APIs (Iconify, LobeHub AI Icons, Openverse `cc0,pdm`, Pexels, Pixabay, Unsplash) with 93 bundled zero-copyright local/cached assets.
+- **Component Compiler & 16-Block Atomic Deck Assembler**: `templates_src/` + `build_templates.py` compiles zero-CDN single-file masters; `assemble_blocks.py` composes 16 responsive Cover/Content/Data/Story blocks into multi-slide 16:9 PPTs and 3:4 carousels.
+- **Remote Template Packs & PR Quality Gate**: `template_packs.yaml` + `remote_templates_registry.json` + `.github/workflows/template-pr-check.yml` for 3-brand strict PR checks with auto-posted preview reports.
+- **3-Layer Automated CI**: `<200ms` pure-Python unit & pack tests + `9/9` full-pipeline `self_test.py` (`17/17` static template views) + `13/13` CLI, MCP Tools/Resources, MCP App & Plugin integration tests.
 
 ## License
 

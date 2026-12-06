@@ -44,6 +44,7 @@ jobs:
         run: |
           python3 tests/unit/test_core_unit.py
           python3 tests/test_remote_assets.py
+          python3 tests/test_templates_and_packs.py
 
       - name: Run full pipeline self_test.py
         run: python3 skills/asset-driven-designer/scripts/self_test.py

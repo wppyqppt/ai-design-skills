@@ -1,18 +1,18 @@
-# AI Design Skills v2.0
+# AI Design Skills v2.1
 
 **中文** · [English](./README_EN.md)
 
 [![Asset-Driven Designer CI](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](./LICENSE)
-[![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
+[![Version: 2.1.0](https://img.shields.io/badge/Version-2.1.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
 
-面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**零构建 Visual Web Studio v2.0** 与 **Antigravity SEP-1865 MCP App 侧边栏交互画布**。
+面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**全网联邦素材检索底座（14 个开源仓库 + 6 大外部设计 API）**、**16 套离线母版 + 16 个原子拼装区块 + 5 大远程分包**、**零构建 Visual Web Studio v2.1** 与 **Antigravity SEP-1865 MCP App 侧边栏交互画布**。
 
-- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 16 套母版换肤、**AI 一句话改图副驾驶**、动态 `[data-slot]` 画布直改、6% 安全线、浏览器端 Auto-Fix 自愈、品牌合成器与动效时间轴）
+- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 16 套母版换肤与分类检索、93 个离线精选素材、**AI 一句话改图副驾驶**、动态 `[data-slot]` 画布直改、6% 安全线、浏览器端 Auto-Fix 自愈、品牌合成器与动效时间轴）
 - 🤖 **AI 副驾驶指令栏（Web Studio v2.1）**：输入一句话需求（如“帮我做一张 AI 代码评审工具的 3 档定价页，深祖母绿暗黑风”）→ 自动语义选母版、合成 96 变量 WCAG 品牌色、填充全套槽位并跑完 Auto-Fix；内置免 Key `Smart Local` 引擎，也支持一键接入 Gemini / OpenAI 兼容（DeepSeek/OpenRouter）/ 本地 Ollama。
 - 🧩 **Antigravity MCP App 插件（`Design Studio`）**：复制 `plugin/ai-design-skills/` 至 `~/.gemini/config/plugins/`，即可在 Antigravity 侧边栏 `+` 菜单与左侧栏直接打开交互式设计画布（`open_design_studio`）
-- 🖥️ **本地全功能 Web Studio v2.0**：运行 `ads studio` 后访问 `http://127.0.0.1:8765`，常驻 `BrowserPool` 加持（热质检 ~730ms / 原生 PPTX 导出 ~875ms）
-- 🔌 **统一 CLI (`ads`) + FastMCP Server**：安装 `pip install -e .` 即可使用全套 `ads` 命令，并向任意 MCP 客户端暴露 8 个标准工具、4 个 App 内部工具与 3 个 MCP Resources。
+- 🖥️ **本地全功能 Web Studio v2.1**：运行 `ads studio` 后访问 `http://127.0.0.1:8765`，常驻 `BrowserPool` 加持（热质检 ~730ms / 原生 PPTX 导出 ~875ms）
+- 🔌 **统一 CLI (`ads`) + FastMCP Server**：安装 `pip install -e .` 即可使用全套 `ads` 命令（含 `ads template search/pull/packs`、`ads assemble`、`ads build-templates`），并向任意 MCP 客户端暴露 8 个标准工具、4 个 App 内部工具与 3 个 MCP Resources。
 
 ---
 
@@ -41,7 +41,7 @@
 
 | Skill | 路径 | 定位与核心能力 |
 |---|---|---|
-| **asset-driven-designer** *(旗舰全能)* | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | **全链路资产驱动视觉与代码动效中枢**：SQLite+FTS5 中英双语视觉资产库（40 套零版权内置底图/图标/插画 + Iconify 自动缓存 / K-Means 主色 / 3×3 九宫格安全区 / CIE Lab ΔE 色差）、96 变量 Design Tokens 自动合成器、8 套零外网依赖 HTML5 母版、Playwright DOM + 像素级底图对比度 + AP-19 防穿帮阻断质检、TTS 配音 + SRT 节拍对齐 + `-16dB` 音效自动混音。 |
+| **asset-driven-designer** *(旗舰全能)* | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | **全链路资产驱动视觉与代码动效中枢**：SQLite+FTS5 中英双语联邦资产库（93 个本地缓存零版权底图/AI Logo/Fluent 插画 + 14 个开源 GitHub 仓库抗限流接入 + Iconify / LobeHub AI Icons / Openverse CC0 / Pexels / Pixabay / Unsplash 自动落盘入库，支持 K-Means 主色 / 3×3 九宫格安全区 / CIE Lab ΔE 色差）、96 变量 Design Tokens 自动合成器、16 套零外网依赖 HTML5 母版 + 16 个原子拼装区块 + 5 大远程 Template Packs、Playwright DOM + 像素级底图对比度 + AP-19 防穿帮阻断质检、TTS 配音 + SRT 节拍对齐 + `-16dB` 音效自动混音。 |
 | **design-token-architect** *(轻量专精)* | [`skills/design-token-architect/`](./skills/design-token-architect/) | **品牌基因与 Design Token 架构师**：基于任意十六进制主色（`--hex`）或品牌参考图（`--from-image`）自动反推 Refactoring UI 96 变量中性色/语义色阶，执行 WCAG AA 自动微调并生成交互式色板预览。 |
 | **static-visual-studio** *(轻量专精)* | [`skills/static-visual-studio/`](./skills/static-visual-studio/) | **静态视觉与信息图工作台**：聚焦 9 套静态生产母版（海报 / 全屏主视觉合成 / Bento 看板 / PPT 演示 / 小红书 3:4 套图 / Open Graph 分享卡 / 更新日志长图 / SVG 数据洞察看板 / 三层系统架构拓扑图），支持 `--auto-fix` 视觉质检自动自愈与 `@2x` PNG / 矢量 PDF / 原生可编辑 `.pptx` 导出。 |
 | **code-motion-director** *(轻量专精)* | [`skills/code-motion-director/`](./skills/code-motion-director/) | **代码级确定性动效与有声视频导演**：基于 `window.renderAt(t)` 与单一真相源 `window.TIMELINE_SPEC`，串联文本配音生成（`edge-tts` / macOS `say` / 自定义引擎）、SRT 呼吸停顿自动切镜、位级确定性校验、9 格 Contact Sheet 审片与 `-16dB` 录音室级克制 SFX 自动混音 MP4/GIF 导出。 |
@@ -56,11 +56,12 @@
 - **统一真相源（SSOT）**：所有 10 套母版由 `templates/manifest.json` 声明，通过 `ads build-docs` 一键同步模板、品牌、Manifest 与共享 `audit.js` 至 `docs/`，Web Studio 前端、Playwright CLI、CI 巡检与 MCP Resources（`design://templates`、`design://brands`）共享同一份契约；
 - **插件化扩展点（`design_core.plugins`）**：支持通过装饰器或 Python `entry_points("ai_design_skills.plugins")` 零入侵注册自定义 `audit_rules` / `fix_strategies` / `exporters` / `tts_providers`。
 
-1. **Track A · 静态视觉设计**
-   - **9 套静态生产母版**：瑞士网格海报 (`poster_swiss_grid.html`)、全屏底图+自适应渐变遮罩毛玻璃舱 (`poster_hero_composite.html`)、12 列 Bento 看板 (`ui_bento_showcase.html`)、16:9 三版式演示文稿 (`slide_deck_master.html`)、小红书/IG 3:4 滑动套图 (`social_carousel_master.html`)、1200×630 Open Graph 分享卡 (`og_card_master.html`)、版本更新日志长图 (`changelog_infographic.html`)、**SVG 数据洞察趋势与对比看板 (`data_chart_infographic.html`)**、**三层系统架构拓扑图 (`architecture_diagram_master.html`)**；
-   - **40 套内置零版权资产 + Iconify 自动按需缓存**：14 张多主题几何底图、25 枚 `currentColor` SVG 图标、1 张矢量插画，且检索不到图标时支持 `--fetch-iconify` 自动拉取并落盘入库；
-   - **像素级阻断质检 + `--auto-fix` 自动自愈闭环**：除破图、拉伸、溢出、6% 安全边距、真实像素对比度采样（`PIXEL_LOW_CONTRAST`）与 `AP19_IMAGE_BLEED` 检测外，开启 `--auto-fix` 后可多轮自动缩字、推入安全边距、补足毛玻璃护盾与防穿帮细边直至 0 Error；
-   - **HTML → 原生可编辑 `.pptx` 导出**：通过 `ads pptx` 或 `--export png,pdf,pptx` 按 Playwright 真实计算几何逐层重建原生可编辑文本框、圆角形状卡片、透明渐变遮罩与高清图元。
+1. **Track A · 静态视觉设计与规模化模板工厂**
+   - **16 套离线核心母版 + 源码组件化构建 (`ads build-templates`)**：含瑞士网格、Hero 主视觉、Bento 看板、16:9 演示文稿、小红书 3:4 套图、OG 分享卡、更新日志、SVG 数据图表、系统架构图，以及 v2.1 新增的 **SaaS 三档定价对比 (`pricing_comparison_grid.html`)**、**峰会嘉宾海报 (`speaker_event_poster.html`)**、**产品路线图时间轴 (`timeline_roadmap_master.html`)**、**编辑风金句卡 (`quote_editorial_card.html`)**、**硬件产品卖点卡 (`ecommerce_product_card.html`)** 与源码编译示范模板 **`developer_cli_launch.html`**；
+   - **16 个双画幅原子区块拼装引擎 (`ads assemble`)**：覆盖 `Cover ×3`、`Content ×4`、`Data ×4`、`Story ×5`，传入一份结构化 JSON 即可拼装 16:9 多页 PPT 或 3:4 小红书套图，并原生兼容 `--all-slides --strict` 与可编辑 `.pptx` 导出；
+   - **全网联邦素材底座（1,078+ 资产可扩展）**：内置 93 个零版权本地/缓存资产（含 20 个 LobeHub AI 品牌 Logo、19 个 Fluent Emoji 矢量插画、28 张高清底图含 12 张 Openverse CC0 摄影图），挂载 14 个开源 GitHub 仓库（支持 `--repo` 定向同步与限流自动降级 jsDelivr 树索引）及 6 大外部 API（`--fetch-remote` 一键触发）；
+   - **百套级远程 Template Packs (`ads template search/pull/packs`)**：定义 `pack-saas` / `pack-ecommerce` / `pack-academic` / `pack-social-cn` / `pack-motion` 五大分包协议（20 套远程索引），拉取时校验 SHA256 与 96 变量零 CDN 契约，并配套 `.github/workflows/template-pr-check.yml` 社区 PR 自动 3 品牌质检评论；
+   - **像素级阻断质检 + `--auto-fix` 自动自愈闭环** 与 **HTML → 原生可编辑 `.pptx` 导出**。
 2. **Track B · 代码级确定性动效视频（MP4 / GIF）**
    - 基于 `motion_showreel_master.html` 暴露的确定性 `window.renderAt(t)` 与单一真相源 `window.TIMELINE_SPEC`；
    - 支持 **纯文案一键生成口播 MP3 + 精确 SRT + TIMELINE_SPEC**（`ads voice`，支持 `edge-tts` / macOS `say` / 自定义命令行引擎）、`--srt` 呼吸停顿自动切镜（含 60ms 视觉提前量）、位级确定性双渲校验、9 格 Contact Sheet 预览先行，以及 `--mix-sfx` 自动合成并按 `-16dB` 柔和混入 `amix + alimiter` 防削波音轨导出 MP4 / GIF。
@@ -196,13 +197,19 @@ ads motion skills/asset-driven-designer/templates/motion_showreel_master.html \
   --srt ./voice_pkg/voiceover.srt --audio ./voice_pkg/voiceover.mp3 --mix-sfx \
   --size 1920x1080 --fps 30 --export mp4 --strict --out-dir ./motion_exports
 
-# 7. 查看声明式模板清单 / 一键同步 SSOT 到 docs/ / 启动本地 Web Studio
-ads templates --category static
+# 7. 双语检索模板 / 远程分包按需拉取 / 原子区块拼装 / 同步 SSOT / 启动 Web Studio
+ads templates --query "SaaS 定价" --ratio 16:9 --top-k 3
+ads template search "SaaS"
+ads template packs
+ads assemble skills/asset-driven-designer/templates_src/examples/tech_launch_deck_6slides.json --out ./launch_deck.html
+ads build-templates
 ads build-docs
 ads studio
 
-# 8. 运行分层自动化回归测试（秒级纯 Python 单测 + 9/9 流水线自检 + 11/11 CLI/MCP/插件集成测试）
+# 8. 运行分层自动化回归测试（纯 Python 单测 + 远程素材/分包测试 + 9/9 流水线自检 + 13/13 CLI/MCP/App/插件集成测试）
 python3 tests/unit/test_core_unit.py
+python3 tests/test_remote_assets.py
+python3 tests/test_templates_and_packs.py
 ads test
 python3 tests/test_mcp_and_cli.py
 ```

@@ -1020,6 +1020,30 @@ def _format_rate_limit_hint(resp: Optional[requests.Response], token_env: str) -
     return hint
 
 
+def _fetch_jsdelivr_tree_fallback(repo: str, branch: str) -> Optional[List[Dict[str, Any]]]:
+    """Fallback to jsDelivr's public flat file index when GitHub API anonymous quota is exhausted."""
+    url = f"https://data.jsdelivr.com/v1/packages/gh/{repo}@{branch}?structure=flat"
+    try:
+        resp = requests.get(url, headers={"User-Agent": "asset-driven-designer/2.1"}, timeout=25)
+        if resp.status_code != 200:
+            return None
+        payload = resp.json()
+        files = payload.get("files", [])
+        if not isinstance(files, list) or not files:
+            return None
+        return [
+            {
+                "type": "blob",
+                "path": str(f.get("name", "")).lstrip("/"),
+                "sha": str(f.get("hash", "")),
+            }
+            for f in files
+            if isinstance(f, dict) and f.get("name")
+        ]
+    except Exception:
+        return None
+
+
 def ingest_github_repo(
     conn: sqlite3.Connection,
     repo_cfg: Dict[str, Any],
@@ -1041,33 +1065,43 @@ def ingest_github_repo(
         headers["Authorization"] = f"Bearer {token}"
 
     tree_url = f"https://api.github.com/repos/{repo}/git/trees/{branch}?recursive=1"
+    tree: Optional[List[Dict[str, Any]]] = None
     try:
         resp = requests.get(tree_url, headers=headers, timeout=25)
         if resp.status_code in (403, 429) or (
             resp.status_code >= 400 and resp.headers.get("X-RateLimit-Remaining") == "0"
         ):
-            stats["errors"] += 1
             print(
                 f"[WARN] {repo}@{branch}: {_format_rate_limit_hint(resp, token_env)}",
                 file=sys.stderr,
             )
-            return stats
-        resp.raise_for_status()
-        tree = resp.json().get("tree", [])
+            tree = _fetch_jsdelivr_tree_fallback(repo, branch)
+            if tree is None:
+                stats["errors"] += 1
+                return stats
+            print(
+                f"[INFO] {repo}@{branch}: fell back to jsDelivr public tree index ({len(tree)} blobs).",
+                file=sys.stderr,
+            )
+        else:
+            resp.raise_for_status()
+            tree = resp.json().get("tree", [])
     except requests.HTTPError as exc:
-        stats["errors"] += 1
         err_resp = getattr(exc, "response", None)
         if err_resp is not None and err_resp.status_code in (403, 429):
             print(
                 f"[WARN] {repo}@{branch}: {_format_rate_limit_hint(err_resp, token_env)}",
                 file=sys.stderr,
             )
+            tree = _fetch_jsdelivr_tree_fallback(repo, branch)
         else:
             print(f"[WARN] GitHub tree fetch failed for {repo}@{branch}: {exc}", file=sys.stderr)
-        return stats
+        if tree is None:
+            stats["errors"] += 1
+            return stats
     except Exception as exc:
-        stats["errors"] += 1
         print(f"[WARN] GitHub tree fetch failed for {repo}@{branch}: {exc}", file=sys.stderr)
+        stats["errors"] += 1
         return stats
 
     existing_hashes: Dict[str, str] = {

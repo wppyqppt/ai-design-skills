@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Optional
 
 from .audit.runner import audit_and_render
 from .exporters.pptx import export_html_to_pptx
+from .packs import list_template_packs, pull_template_or_pack, search_templates
 from .paths import DEFAULT_DB_PATH, SCRIPTS_DIR
 from .tokens import parse_size
 
