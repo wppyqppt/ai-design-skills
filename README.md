@@ -1,13 +1,17 @@
-# AI Design Skills
+# AI Design Skills v2.0
+
+**中文** · [English](./README_EN.md)
 
 [![Asset-Driven Designer CI](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8.svg)](./LICENSE)
+[![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-10B981.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
 
-面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**双模式可视化 Web Studio**。
+面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**零构建 Visual Web Studio v2.0** 与 **Antigravity SEP-1865 MCP App 侧边栏交互画布**。
 
-- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 10 套母版换肤、改字、9 秒动效时间轴、SRT 口播对齐、96 变量色阶浏览与实时 DOM 质检）
-- 🖥️ **本地全功能 Web Studio**：运行 `ads studio`（或 `python3 web_studio/server.py`）后访问 `http://127.0.0.1:8765`，自动解锁本地 SQLite 资产上传入库、3×3 安全区热力图检索、Playwright 像素级质检与 `@2x PNG / 矢量 PDF / MP4 / GIF` 一键导出。
-- 🔌 **统一 CLI (`ads`) + FastMCP Server**：安装 `pip install -e .` 即可直接使用 `ads` 命令行工具，或在 Claude Code / Cursor / Antigravity 中以标准 MCP 工具方式零脚本调用资产检索、品牌色阶合成、像素质检与动效渲染。
+- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 16 套母版换肤、动态 `[data-slot]` 画布直改、6% 安全线、浏览器端 Auto-Fix 自愈、品牌合成器与动效时间轴）
+- 🧩 **Antigravity MCP App 插件（`Design Studio`）**：复制 `plugin/ai-design-skills/` 至 `~/.gemini/config/plugins/`，即可在 Antigravity 侧边栏 `+` 菜单与左侧栏直接打开交互式设计画布（`open_design_studio`）
+- 🖥️ **本地全功能 Web Studio v2.0**：运行 `ads studio` 后访问 `http://127.0.0.1:8765`，常驻 `BrowserPool` 加持（热质检 ~730ms / 原生 PPTX 导出 ~875ms）
+- 🔌 **统一 CLI (`ads`) + FastMCP Server**：安装 `pip install -e .` 即可使用全套 `ads` 命令，并向任意 MCP 客户端暴露 8 个标准工具、4 个 App 内部工具与 3 个 MCP Resources。
 
 ---
 
@@ -23,10 +27,10 @@
 |---|---|
 | ![Bento Showcase](./docs/showcase/bento_showcase.png) | ![Hero Composite](./docs/showcase/hero_composite.png) |
 
-### 3. 代码级确定性动效预览（GIF + 9 格 Contact Sheet）
-| 9 秒确定性动效预览 (`motion_preview.gif`) | 多关键帧审片 Contact Sheet (`motion_contact_sheet.png`) |
+### 3. v2.0 官方有声宣传片 & 代码级确定性动效预览（GIF + 9 格 Contact Sheet）
+| v2.0 官方配音 + `-16dB` 混音宣传片 (`promo_v2_release.gif`) | 多关键帧审片 Contact Sheet (`motion_contact_sheet.png`) |
 |---|---|
-| ![Motion Preview GIF](./docs/showcase/motion_preview.gif) | ![Motion Contact Sheet](./docs/showcase/motion_contact_sheet.png) |
+| ![v2.0 Promo Reel](./docs/showcase/promo_v2_release.gif) | ![Motion Contact Sheet](./docs/showcase/motion_contact_sheet.png) |
 
 ---
 
@@ -147,6 +151,14 @@ cp -R skills/anime-2d-seedance "$SKILLS_ROOT/"
 >   }
 > }
 > ```
+
+### Antigravity MCP App 插件安装（侧边栏 / 左侧栏交互式 Design Studio）
+
+```bash
+mkdir -p ~/.gemini/config/plugins/ai-design-skills
+cp -R plugin/ai-design-skills/* ~/.gemini/config/plugins/ai-design-skills/
+```
+在 Antigravity 中刷新 MCP Servers 后，即可在侧边栏 `+` 菜单或左侧栏直接打开 **Design Studio**（`ui://ai-design-skills/studio.html`），支持切换 16 套母版、实时改字、6% 安全线、WCAG 品牌合成、Playwright Auto-Fix 自愈及 PNG / PDF / 可编辑 PPTX 导出。
 
 ---
 

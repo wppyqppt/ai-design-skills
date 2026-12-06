@@ -15,6 +15,7 @@ build/
 
 # Node (MCP App build deps)
 mcp_app/node_modules/
+release_assets/
 
 # Machine-specific SQLite asset index (rebuilt via scripts/ingest_assets.py)
 **/references/assets.db
