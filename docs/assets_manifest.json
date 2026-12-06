@@ -1,0 +1,288 @@
+{
+  "assets": [
+    {
+      "id": 1,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/editorial_warm_paper_poster.png",
+      "filename": "editorial_warm_paper_poster.png",
+      "format": "png",
+      "width": 1200,
+      "height": 1600,
+      "aspect_ratio_label": "3:4",
+      "dominant_hex_list": [
+        "#F6F2ED",
+        "#EAD4C9",
+        "#C5B1A7"
+      ],
+      "brightness_score": 90.91,
+      "best_safe_zone": "top-bar",
+      "recommended_safe_zones": [
+        "top-bar",
+        "top-left",
+        "top-right",
+        "top-half"
+      ],
+      "zone_scores": {
+        "top-bar": 0.0,
+        "top-left": 12.425,
+        "top-right": 12.539,
+        "top-half": 17.567,
+        "center-band": 26.417,
+        "center": 29.054,
+        "left-column": 45.097,
+        "right-column": 46.425,
+        "bottom-half": 61.92,
+        "bottom-left": 68.148,
+        "bottom-right": 68.758,
+        "bottom-bar": 80.624
+      },
+      "grid_3x3_edge_variance": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          23.296,
+          29.054,
+          23.511
+        ],
+        [
+          74.364,
+          85.052,
+          76.761
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          95.4,
+          95.4,
+          95.4
+        ],
+        [
+          93.59,
+          93.38,
+          93.91
+        ],
+        [
+          84.73,
+          81.94,
+          84.4
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 3:4 editorial warm paper poster light portrait white orange 背景 底图 编辑 画册 杂志 出版 暖色 温暖 纸张 质感 纸纹 海报 招贴 浅色 明亮 亮色 竖屏 竖版 白色 米白 橙色 暖橙"
+    },
+    {
+      "id": 2,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/tech_neural_dark_hero.png",
+      "filename": "tech_neural_dark_hero.png",
+      "format": "png",
+      "width": 1600,
+      "height": 900,
+      "aspect_ratio_label": "16:9",
+      "dominant_hex_list": [
+        "#0E2538",
+        "#18395F",
+        "#2B72A5"
+      ],
+      "brightness_score": 19.17,
+      "best_safe_zone": "left-column",
+      "recommended_safe_zones": [
+        "left-column",
+        "top-left",
+        "bottom-left",
+        "top-bar"
+      ],
+      "zone_scores": {
+        "left-column": 1.237,
+        "top-left": 5.204,
+        "bottom-left": 15.841,
+        "top-bar": 16.762,
+        "top-right": 30.374,
+        "top-half": 30.459,
+        "bottom-bar": 36.403,
+        "center-band": 37.034,
+        "bottom-half": 37.374,
+        "right-column": 45.396,
+        "bottom-right": 45.752,
+        "center": 50.828
+      },
+      "grid_3x3_edge_variance": [
+        [
+          1.237,
+          8.675,
+          27.093
+        ],
+        [
+          1.237,
+          50.828,
+          41.303
+        ],
+        [
+          1.237,
+          28.62,
+          55.194
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          9.59,
+          14.28,
+          23.9
+        ],
+        [
+          12.02,
+          21.23,
+          26.99
+        ],
+        [
+          14.45,
+          20.04,
+          29.96
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 16:9 tech neural dark hero landscape blue 背景 底图 科技 技术 数字 智能 神经网络 人工智能 ai 暗黑 深色 夜间 主视觉 头图 封面 横屏 横版 蓝色 深蓝"
+    },
+    {
+      "id": 3,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/vibrant_summer_campaign_story.png",
+      "filename": "vibrant_summer_campaign_story.png",
+      "format": "png",
+      "width": 1080,
+      "height": 1920,
+      "aspect_ratio_label": "9:16",
+      "dominant_hex_list": [
+        "#FF633C",
+        "#181030",
+        "#FFA362"
+      ],
+      "brightness_score": 42.92,
+      "best_safe_zone": "bottom-bar",
+      "recommended_safe_zones": [
+        "bottom-bar",
+        "bottom-right",
+        "bottom-left",
+        "left-column"
+      ],
+      "zone_scores": {
+        "bottom-bar": 44.24,
+        "bottom-right": 48.345,
+        "bottom-left": 49.638,
+        "left-column": 54.907,
+        "right-column": 59.585,
+        "bottom-half": 66.809,
+        "top-left": 73.348,
+        "center-band": 74.649,
+        "top-right": 75.048,
+        "top-half": 76.649,
+        "top-bar": 76.885,
+        "center": 93.421
+      },
+      "grid_3x3_edge_variance": [
+        [
+          59.817,
+          87.537,
+          69.606
+        ],
+        [
+          54.447,
+          93.421,
+          51.942
+        ],
+        [
+          44.143,
+          44.143,
+          44.325
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          60.45,
+          55.55,
+          56.39
+        ],
+        [
+          59.6,
+          59.97,
+          63.07
+        ],
+        [
+          10.43,
+          10.43,
+          10.44
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 9:16 vibrant summer campaign story midtone portrait red purple 背景 底图 活力 高饱和 撞色 鲜艳 夏日 夏季 大促 活动 营销 促销 竖屏 快拍 信息流 中性 中间调 竖版 红色 珊瑚红 紫色 靛紫"
+    },
+    {
+      "id": 4,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/sparkle_ai_badge.svg",
+      "filename": "sparkle_ai_badge.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 sparkle ai badge midtone square currentcolor recolorable 图标 星光 闪耀 智能 中性 中间调 方形"
+    },
+    {
+      "id": 5,
+      "source_type": "library",
+      "asset_type": "illustration",
+      "uri": "assets/library/illustration/isometric_cloud_nodes.svg",
+      "filename": "isometric_cloud_nodes.svg",
+      "format": "svg",
+      "width": 320,
+      "height": 240,
+      "aspect_ratio_label": "4:3",
+      "dominant_hex_list": [
+        "#0F172A",
+        "#38BDF8",
+        "#818CF8"
+      ],
+      "brightness_score": 43.54,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 320 240",
+      "supports_current_color": false,
+      "folder_category": "illustration",
+      "tags": "local illustration svg 4:3 isometric cloud nodes midtone landscape blue cyan 插画 矢量 等距 轴测 云端 云计算 节点 中性 中间调 横屏 横版 蓝色 深蓝"
+    }
+  ]
+}

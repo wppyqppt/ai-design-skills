@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiss Grid Poster Master — Asset-Driven Designer</title>
+  <style>
+    /* =========================================================================
+       Default Token Fallback (Synced with brands/editorial_minimal.json — 0 CDN deps)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #F6F3EC;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #EFEAE0;
+      --bg-glass: rgba(246, 243, 236, 0.86);
+      --bg-glass-strong: rgba(255, 255, 255, 0.94);
+      --border-subtle: rgba(28, 25, 23, 0.11);
+      --border-strong: rgba(28, 25, 23, 0.34);
+
+      --text-primary: #1C1917;
+      --text-secondary: #44403C;
+      --text-muted: #5E5854;
+      --text-on-accent: #FAF8F5;
+      --text-on-colored-primary: #FFF7F4;
+      --text-on-colored-secondary: #FAD4C5;
+
+      --accent-primary: #A62E0F;
+      --accent-secondary: #292524;
+      --accent-tertiary: #5B6B52;
+      --accent-soft: rgba(166, 46, 15, 0.08);
+
+      --font-display: 'Playfair Display', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, monospace;
+
+      --text-xs: 12px;
+      --text-sm: 14px;
+      --text-base: 16px;
+      --text-md: 18px;
+      --text-lg: 20px;
+      --text-xl: 24px;
+      --text-2xl: 30px;
+      --text-3xl: 36px;
+      --text-4xl: 48px;
+      --text-5xl: 60px;
+      --text-hero: clamp(40px, 4.3vw, 68px);
+
+      --radius-sm: 2px;
+      --radius-md: 4px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      --radius-pill: 9999px;
+      --img-bleed-ring: inset 0 0 0 1px rgba(28, 25, 23, 0.12);
+      --elevation-3: 0 10px 22px rgba(28, 25, 23, 0.09), 0 3px 6px rgba(28, 25, 23, 0.05);
+      --shadow-card: 0 8px 20px rgba(28, 25, 23, 0.07), 0 2px 5px rgba(28, 25, 23, 0.04);
+      --grid-line: rgba(28, 25, 23, 0.10);
+      --safe-margin: 7.5%;
+      --baseline-unit: 8px;
+    }
+
+    /* Local layout utilities (zero external Tailwind CDN dependency) */
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 8px; }
+    .gap-5 { gap: 20px; }
+    .gap-6 { gap: 24px; }
+    .text-sm { font-size: var(--text-sm); }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .poster-canvas {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      padding: var(--safe-margin);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 28px;
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    /* Subtle Swiss 12-column architectural grid overlay */
+    .swiss-grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: calc(100% / 12) 100%, 100% calc(var(--baseline-unit) * 4);
+      opacity: 0.45;
+      z-index: 0;
+    }
+
+    .layer-content { position: relative; z-index: 2; }
+
+    /* Top & Bottom Corner Metadata Rails */
+    .meta-rail {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .meta-rail-bottom {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 24px;
+      padding-top: 14px;
+      border-top: 1.5px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .meta-rail-bottom .meta-center { text-align: center; }
+    .meta-rail-bottom .meta-right { text-align: right; }
+
+    /* Main Swiss 12-Column Body with Dynamic Safe-Zone Layout Classes */
+    .swiss-stage {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      gap: 24px;
+      min-height: 0;
+    }
+
+    .copy-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .visual-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      box-shadow: var(--elevation-3, var(--shadow-card));
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* Refactoring UI §7.4: subtle inner shadow prevents image edge bleeding into similar background */
+    .visual-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: var(--img-bleed-ring, inset 0 0 0 1px rgba(28, 25, 23, 0.12));
+      pointer-events: none;
+    }
+
+    .visual-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .visual-caption {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      padding: 6px 12px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--text-primary);
+    }
+
+    /* Variable Text Placement Zone Classes (supports all 12 zones from ingest_assets.py) */
+    .zone-left-column .copy-block,
+    .zone-top-left .copy-block,
+    .zone-bottom-left .copy-block,
+    .zone-center .copy-block,
+    .zone-center-band .copy-block     { grid-column: 1 / span 6; grid-row: 1 / span 6; }
+    .zone-left-column .visual-frame,
+    .zone-top-left .visual-frame,
+    .zone-bottom-left .visual-frame,
+    .zone-center .visual-frame,
+    .zone-center-band .visual-frame   { grid-column: 7 / span 6; grid-row: 1 / span 6; }
+
+    .zone-right-column .visual-frame,
+    .zone-top-right .visual-frame,
+    .zone-bottom-right .visual-frame  { grid-column: 1 / span 6; grid-row: 1 / span 6; }
+    .zone-right-column .copy-block,
+    .zone-top-right .copy-block,
+    .zone-bottom-right .copy-block    { grid-column: 7 / span 6; grid-row: 1 / span 6; }
+
+    .zone-top-half .copy-block,
+    .zone-top-bar .copy-block         { grid-column: 1 / span 12; grid-row: 1 / span 3; }
+    .zone-top-half .visual-frame,
+    .zone-top-bar .visual-frame       { grid-column: 1 / span 12; grid-row: 4 / span 3; }
+
+    .zone-bottom-bar .visual-frame,
+    .zone-bottom-half .visual-frame   { grid-column: 1 / span 12; grid-row: 1 / span 4; }
+    .zone-bottom-bar .copy-block,
+    .zone-bottom-half .copy-block     { grid-column: 1 / span 12; grid-row: 5 / span 2; flex-direction: row; align-items: flex-end; }
+
+    @media (max-aspect-ratio: 1 / 1) {
+      .zone-left-column .copy-block,
+      .zone-right-column .copy-block,
+      .zone-top-left .copy-block,
+      .zone-top-right .copy-block,
+      .zone-bottom-left .copy-block,
+      .zone-bottom-right .copy-block,
+      .zone-center .copy-block,
+      .zone-center-band .copy-block     { grid-column: 1 / span 12; grid-row: 1 / span 3; }
+      .zone-left-column .visual-frame,
+      .zone-right-column .visual-frame,
+      .zone-top-left .visual-frame,
+      .zone-top-right .visual-frame,
+      .zone-bottom-left .visual-frame,
+      .zone-bottom-right .visual-frame,
+      .zone-center .visual-frame,
+      .zone-center-band .visual-frame   { grid-column: 1 / span 12; grid-row: 4 / span 3; }
+      .meta-rail { font-size: 11px; gap: 12px; }
+      .meta-rail-bottom { grid-template-columns: 1fr 1fr; }
+      .meta-rail-bottom .meta-center { display: none; }
+    }
+
+    /* Typographic System */
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 12px;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-size: var(--text-hero);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .lead-copy {
+      font-size: var(--text-md);
+      line-height: 1.52;
+      color: var(--text-secondary);
+      max-width: 58ch;
+      text-wrap: pretty;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .spec-item-label {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .spec-item-value {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .accent-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--accent-primary);
+      display: inline-block;
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      background: var(--accent-primary);
+      color: var(--text-on-accent);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .icon-slot {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: currentColor;
+    }
+  </style>
+</head>
+<body data-brand="editorial_minimal" data-template="poster_swiss_grid">
+  <!-- Optional inline Brand Token override JSON injected by agent -->
+  <script id="brand-tokens-override" type="application/json">{}</script>
+
+  <main class="poster-canvas">
+    <div class="swiss-grid-overlay" aria-hidden="true"></div>
+
+    <!-- Corner Metadata Header Rail -->
+    <header class="meta-rail layer-content">
+      <div data-slot="meta-top-left" class="flex items-center gap-2">
+        <span class="accent-dot"></span>
+        <span>ISSUE NO. 04 // DESIGN SYSTEM</span>
+      </div>
+      <div data-slot="meta-top-center">SWISS BASELINE GRID 12×6</div>
+      <div data-slot="meta-top-right">2026 — AUTUMN EDITION</div>
+    </header>
+
+    <!-- Primary 12-Column Stage: swap class to zone-left-column | zone-right-column | zone-top-half | zone-bottom-bar -->
+    <section class="swiss-stage zone-left-column layer-content" data-slot="safe-zone-stage">
+      <div class="copy-block">
+        <div class="flex flex-col gap-5">
+          <div class="eyebrow-pill" data-slot="eyebrow">
+            <span class="icon-slot" data-slot="eyebrow-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/>
+              </svg>
+            </span>
+            <span>ARCHITECTURAL TYPOGRAPHY</span>
+          </div>
+
+          <h1 class="headline" data-slot="headline">
+            秩序与留白：<br />构建资产驱动的设计语言
+          </h1>
+
+          <p class="lead-copy" data-slot="subheadline">
+            以十二列瑞士网格与模块化字阶为骨架，结合视觉安全区分析，让每一张精选素材都在克制的版面中自然呼吸。
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-6">
+          <div class="spec-grid" data-slot="metadata-specs">
+            <div>
+              <div class="spec-item-label">CURATED LOCATION</div>
+              <div class="spec-item-value" data-slot="spec-1">上海当代艺术馆 · 东厅</div>
+            </div>
+            <div>
+              <div class="spec-item-label">EXHIBITION SCHEDULE</div>
+              <div class="spec-item-value" data-slot="spec-2">12.06 — 12.28 / 10:00–19:00</div>
+            </div>
+          </div>
+
+          <div class="cta-row">
+            <div class="btn-primary" data-slot="cta">
+              <span>预约导览席位</span>
+              <span class="icon-slot">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </div>
+            <span class="text-sm" style="color: var(--text-muted); font-family: var(--font-mono);" data-slot="cta-note">
+              FREE ENTRY · LIMITED 120 SEATS
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <figure class="visual-frame" data-slot="visual-container">
+        <img
+          data-slot="hero-image"
+          src="../assets/library/bg/editorial_warm_paper_poster.png"
+          alt="Curated visual centerpiece"
+        />
+        <figcaption class="visual-caption" data-slot="image-caption">
+          FIG 01. WARM MONOGRAPH COMPOSITION
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Corner Metadata Footer Rail -->
+    <footer class="meta-rail-bottom layer-content">
+      <div data-slot="meta-bottom-left">ASSET-DRIVEN DESIGNER STUDIO</div>
+      <div class="meta-center" data-slot="meta-bottom-center">GRID // RATIO 16:9 · SAFE MARGIN ≥ 7%</div>
+      <div class="meta-right" data-slot="meta-bottom-right">REF. AD-SWISS-01</div>
+    </footer>
+  </main>
+
+  <script>
+    window.applyBrandTokens = function (tokenObj) {
+      if (!tokenObj) return;
+      const vars = tokenObj.css_variables || tokenObj;
+      const root = document.documentElement;
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) root.style.setProperty(k, String(v));
+      });
+    };
+
+    (async function initTheme() {
+      try {
+        const inlineRaw = document.getElementById('brand-tokens-override')?.textContent?.trim();
+        if (inlineRaw && inlineRaw !== '{}') {
+          window.applyBrandTokens(JSON.parse(inlineRaw));
+        }
+        const params = new URLSearchParams(window.location.search);
+        // Note: ?brand= fetch requires an HTTP server (file:// blocks cross-file fetch via CORS);
+        // for local file:// rendering, prefer render_and_audit.py --brand <preset>.
+        const brandParam = params.get('brand');
+        if (brandParam) {
+          const resp = await fetch(`../brands/${brandParam}.json`);
+          if (resp.ok) window.applyBrandTokens(await resp.json());
+        }
+      } catch (e) {
+        console.warn('Brand token injection skipped:', e);
+      }
+    })();
+  </script>
+</body>
+</html>

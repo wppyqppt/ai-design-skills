@@ -1,6 +1,9 @@
 # AI Design Skills
 
-面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合。
+面向 AI Agent（Antigravity / Claude Code / Codex / Cursor 等）的开源视觉设计与动画技能集合，内置**双模式可视化 Web Studio**。
+
+- 🌐 **在线交互游乐场（GitHub Pages）**：https://wppyqppt.github.io/ai-design-skills/ （零安装体验 5 套母版换肤、改字、9 秒动效时间轴、SRT 口播对齐、98 变量色阶浏览与实时 DOM 质检）
+- 🖥️ **本地全功能 Web Studio**：运行 `python3 web_studio/server.py` 后访问 `http://127.0.0.1:8765`，自动解锁本地 SQLite 资产上传入库、3×3 安全区热力图检索、Playwright 完整质检与 `@2x PNG / 矢量 PDF / MP4 / GIF` 一键导出。
 
 ---
 

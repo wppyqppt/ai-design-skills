@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hero Composite Poster — Asset-Driven Designer</title>
+  <style>
+    /* =========================================================================
+       Default Token Fallback (Synced with brands/default_tech.json — 0 CDN deps)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #070B14;
+      --bg-surface: #0F172A;
+      --bg-elevated: #162038;
+      --bg-glass: rgba(15, 23, 42, 0.74);
+      --bg-glass-strong: rgba(10, 16, 30, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.38);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-on-accent: #030712;
+      --text-on-colored-primary: #F0F9FF;
+      --text-on-colored-secondary: #BAE6FD;
+
+      --accent-primary: #38BDF8;
+      --accent-secondary: #818CF8;
+      --accent-tertiary: #2DD4BF;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+
+      --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+
+      --text-xs: 12px;
+      --text-sm: 14px;
+      --text-base: 16px;
+      --text-md: 18px;
+      --text-lg: 20px;
+      --text-xl: 24px;
+      --text-2xl: 30px;
+      --text-3xl: 36px;
+      --text-4xl: 48px;
+      --text-5xl: 60px;
+      --text-hero: clamp(44px, 4.8vw, 72px);
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --radius-pill: 9999px;
+
+      --elevation-4: 0 18px 40px rgba(2, 6, 23, 0.56), 0 6px 14px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --elevation-5: 0 28px 68px rgba(2, 6, 23, 0.70), 0 10px 22px rgba(2, 6, 23, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      --shadow-elevated: 0 24px 60px rgba(2, 6, 23, 0.68), 0 8px 18px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --shadow-glow: 0 0 40px rgba(56, 189, 248, 0.24);
+
+      --scrim-left: linear-gradient(90deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.78) 44%, rgba(7, 11, 20, 0.18) 100%);
+      --scrim-right: linear-gradient(270deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.78) 44%, rgba(7, 11, 20, 0.18) 100%);
+      --scrim-top: linear-gradient(180deg, rgba(7, 11, 20, 0.92) 0%, rgba(7, 11, 20, 0.65) 45%, rgba(7, 11, 20, 0.15) 100%);
+      --scrim-bottom: linear-gradient(0deg, rgba(7, 11, 20, 0.95) 0%, rgba(7, 11, 20, 0.72) 45%, rgba(7, 11, 20, 0.12) 100%);
+      --scrim-radial: radial-gradient(circle at 50% 50%, rgba(7, 11, 20, 0.82) 0%, rgba(7, 11, 20, 0.45) 65%, rgba(7, 11, 20, 0.25) 100%);
+      --safe-margin: 7%;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .hero-canvas {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    /* Full-Bleed Background Media Layer */
+    .hero-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-bg-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* Dynamic Safe-Zone Adaptive Scrim Layer */
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .scrim-left   .hero-scrim { background: var(--scrim-left); }
+    .scrim-right  .hero-scrim { background: var(--scrim-right); }
+    .scrim-top    .hero-scrim { background: var(--scrim-top); }
+    .scrim-bottom .hero-scrim { background: var(--scrim-bottom); }
+    .scrim-radial .hero-scrim { background: var(--scrim-radial); }
+    .scrim-none   .hero-scrim { background: transparent; }
+
+    /* Safe-Margin Foreground Layout Grid */
+    .hero-foreground {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: var(--safe-margin);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: 0.1em;
+      color: var(--text-primary);
+    }
+
+    .brand-mark svg { color: var(--accent-primary); }
+
+    /* Safe-Zone Alignment Wrapper (supports all 12 zones from ingest_assets.py) */
+    .capsule-stage {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      padding: 20px 0;
+    }
+
+    .zone-left-column .capsule-stage  { justify-content: flex-start; align-items: center; }
+    .zone-right-column .capsule-stage { justify-content: flex-end;   align-items: center; }
+    .zone-top-left .capsule-stage     { justify-content: flex-start; align-items: flex-start; }
+    .zone-top-right .capsule-stage    { justify-content: flex-end;   align-items: flex-start; }
+    .zone-bottom-left .capsule-stage  { justify-content: flex-start; align-items: flex-end; }
+    .zone-bottom-right .capsule-stage { justify-content: flex-end;   align-items: flex-end; }
+    .zone-top-half .capsule-stage,
+    .zone-top-bar .capsule-stage      { justify-content: flex-start; align-items: flex-start; }
+    .zone-bottom-bar .capsule-stage,
+    .zone-bottom-half .capsule-stage  { justify-content: flex-start; align-items: flex-end; }
+    .zone-center .capsule-stage,
+    .zone-center-band .capsule-stage  { justify-content: center;     align-items: center; text-align: center; }
+
+    /* Glassmorphism Information Capsule */
+    .glass-capsule {
+      width: min(640px, 56%);
+      padding: 36px 40px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-glass);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--elevation-5, var(--shadow-elevated));
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .zone-bottom-bar .glass-capsule,
+    .zone-bottom-half .glass-capsule,
+    .zone-top-half .glass-capsule,
+    .zone-top-bar .glass-capsule {
+      width: min(860px, 82%);
+    }
+
+    @media (max-aspect-ratio: 1 / 1) {
+      .glass-capsule,
+      .zone-bottom-bar .glass-capsule,
+      .zone-bottom-half .glass-capsule,
+      .zone-top-half .glass-capsule,
+      .zone-top-bar .glass-capsule {
+        width: 100%;
+        padding: 32px 30px;
+      }
+      .zone-left-column .capsule-stage,
+      .zone-right-column .capsule-stage,
+      .zone-bottom-left .capsule-stage,
+      .zone-bottom-right .capsule-stage {
+        justify-content: center;
+        align-items: flex-end;
+      }
+    }
+
+    .zone-center .glass-capsule,
+    .zone-center-band .glass-capsule {
+      align-items: center;
+    }
+
+    .eyebrow-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: var(--text-hero);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .hero-subtitle {
+      font-size: var(--text-md);
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 56ch;
+      text-wrap: pretty;
+    }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .metric-label {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cta-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-top: 6px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: var(--text-on-accent);
+      font-weight: 700;
+      font-size: var(--text-sm);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .cta-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: var(--text-sm);
+      font-weight: 500;
+    }
+
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--text-secondary);
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body data-brand="default_tech" data-template="poster_hero_composite">
+  <script id="brand-tokens-override" type="application/json">{}</script>
+
+  <!-- Safe-zone + Scrim classes dynamically matched to query_assets.py output -->
+  <main class="hero-canvas zone-left-column scrim-left" data-slot="hero-canvas">
+    <div class="hero-bg-layer">
+      <img
+        data-slot="hero-image"
+        src="../assets/library/bg/tech_neural_dark_hero.png"
+        alt="Full-bleed visual background"
+      />
+    </div>
+
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="hero-foreground">
+      <header class="top-bar">
+        <div class="brand-mark" data-slot="brand-badge">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/>
+          </svg>
+          <span>NEXUS ENGINE 4.0</span>
+        </div>
+
+        <div class="brand-mark" data-slot="meta-top-right">
+          <span>KEYNOTE // DEC 2026</span>
+        </div>
+      </header>
+
+      <section class="capsule-stage">
+        <article class="glass-capsule" data-slot="info-capsule">
+          <div class="eyebrow-tag" data-slot="eyebrow">
+            <span>NEXT-GEN MULTIMODAL CORE</span>
+          </div>
+
+          <h1 class="hero-title" data-slot="headline">
+            让智能推理与工业级视觉同频共振
+          </h1>
+
+          <p class="hero-subtitle" data-slot="subheadline">
+            基于多维视觉安全区检索与实时设计令牌引擎，自动匹配底图光影层级与渐变遮罩，在毫秒间交付可投产的视觉成品。
+          </p>
+
+          <div class="metric-strip" data-slot="metrics">
+            <div>
+              <div class="metric-value" data-slot="metric-1-val">3.8×</div>
+              <div class="metric-label" data-slot="metric-1-label">视觉产出提效</div>
+            </div>
+            <div>
+              <div class="metric-value" data-slot="metric-2-val">100%</div>
+              <div class="metric-label" data-slot="metric-2-label">对比度自动合规</div>
+            </div>
+            <div>
+              <div class="metric-value" data-slot="metric-3-val">@2x</div>
+              <div class="metric-label" data-slot="metric-3-label">超采样无损交付</div>
+            </div>
+          </div>
+
+          <div class="cta-group">
+            <div class="cta-btn" data-slot="cta">
+              <span>立即开启体验</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </div>
+            <div class="cta-ghost" data-slot="cta-secondary">
+              <span>查看技术白皮书</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="bottom-bar">
+        <span data-slot="meta-bottom-left">SAFE ZONE: LEFT-COLUMN // AUTO SCRIM ACTIVE</span>
+        <span data-slot="meta-bottom-right">ASSET-DRIVEN DESIGNER</span>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    window.applyBrandTokens = function (tokenObj) {
+      if (!tokenObj) return;
+      const vars = tokenObj.css_variables || tokenObj;
+      const root = document.documentElement;
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) root.style.setProperty(k, String(v));
+      });
+    };
+
+    (async function initTheme() {
+      try {
+        const inlineRaw = document.getElementById('brand-tokens-override')?.textContent?.trim();
+        if (inlineRaw && inlineRaw !== '{}') {
+          window.applyBrandTokens(JSON.parse(inlineRaw));
+        }
+        const params = new URLSearchParams(window.location.search);
+        // Note: ?brand= fetch requires an HTTP server (file:// blocks cross-file fetch via CORS);
+        // for local file:// rendering, prefer render_and_audit.py --brand <preset>.
+        const brandParam = params.get('brand');
+        if (brandParam) {
+          const resp = await fetch(`../brands/${brandParam}.json`);
+          if (resp.ok) window.applyBrandTokens(await resp.json());
+        }
+      } catch (e) {
+        console.warn('Brand token injection skipped:', e);
+      }
+    })();
+  </script>
+</body>
+</html>
