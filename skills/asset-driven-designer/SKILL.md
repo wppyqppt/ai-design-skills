@@ -13,8 +13,7 @@ description: >-
 
 An end-to-end visual production hub uniting **multi-dimensional asset retrieval** (SQLite + FTS5 + CIE Lab ΔE + 3×3 safe-zone edge variance + video frame sampling), **Refactoring UI Design Tokens**, **Style Anchors**, **deterministic HTML/SVG/Motion templates**, **Seedance AI 2D Anime SOP**, and **Playwright + FFmpeg automated auditing & export**.
 
-> **Working Directory Convention**: All relative paths below resolve from:
-> `~/.gemini/antigravity/skills/asset-driven-designer/`.
+> **Working Directory Convention**: Let `<SKILL_DIR>` denote the directory containing this `SKILL.md` (wherever the host agent installed it — e.g., `~/.agents/skills/asset-driven-designer`, `~/.claude/skills/asset-driven-designer`, `~/.cursor/skills/asset-driven-designer`, `~/.gemini/antigravity/skills/asset-driven-designer`, or project-local `.agents/skills/asset-driven-designer`). All relative paths below (`scripts/`, `references/`, `brands/`, `templates/`, `assets/`) resolve from `<SKILL_DIR>`.
 
 ---
 
@@ -50,7 +49,7 @@ Before entering the 6-step state machine (per [style_anchors.md](./references/st
 3. **Select Production Track**:
    - **Track A · Static Visual Design** — Posters, Hero Composites, Bento UI, 16:9 Slide Decks (`render_and_audit.py`).
    - **Track B · Code Motion Graphics & Showreel** — Kinetic typography, UI/data motion videos, logo intros, dynamic promos (`motion_showreel_master.html` + `render_motion.py` → MP4/GIF).
-   - **Track C · AI 2D Anime / Seedance Video Production** — Cel-shaded TV anime shorts, multi-cut character dialogue, storyboards (`anime_2d_seedance_guide.md` + `chatcut_desktop` MCP / Blender MCP + local asset library).
+   - **Track C · AI 2D Anime / Seedance Video Production** — Cel-shaded TV anime shorts, multi-cut character dialogue, storyboards (`anime_2d_seedance_guide.md` + optional video/audio/Blender MCPs or Seedance web/API workflow + local asset library).
 
 ---
 
@@ -67,7 +66,7 @@ Before entering the 6-step state machine (per [style_anchors.md](./references/st
 Follow the 3-tier waterfall:
 1. **Tier 1 — Local & Indexed GitHub SQLite+FTS5 (Mandatory First Call)**:
    ```bash
-   python3 ~/.gemini/antigravity/skills/asset-driven-designer/scripts/query_assets.py \
+   python3 "<SKILL_DIR>/scripts/query_assets.py" \
      --query "<keywords>" --type "<bg|icon|video|character_sheet|scene_design>" \
      --ratio "<16:9|9:16|3:4|1:1>" --prefer-zone "<left-column|top-half|bottom-bar|center>" \
      --target-hex "<brand_hex>" --brightness "<dark|light|midtone>" --top-k 5
@@ -92,26 +91,26 @@ Follow the 3-tier waterfall:
 - **Track C (AI 2D Anime / Seedance)**:
   - Assemble the **6-Part Seedance Prompt** (`【美术风格】` with 1-on-2 / 1-on-3 timing, `【场景参考】` explicitly unlocking camera/composition, `【前情提要】`, `【人物指示】` binding turnaround sheets & voice refs, `【禁止事项】`, `【分镜】C1..Cn`);
   - For complex camera fly-throughs, block a white-model camera path in Blender MCP first;
-  - Submit via `chatcut-video-gen` (Seedance 2.5 / 2.0 Fast) and use localized re-rolls for flawed cuts (`C2/C4` only) instead of discarding working cuts.
+  - Submit via connected Seedance video generation tool/MCP (e.g., `chatcut-video-gen` with Seedance 2.5 / 2.0 Fast, or deliver copy-ready 6-part prompts when no video MCP is connected) and use localized re-rolls for flawed cuts (`C2/C4` only) instead of discarding working cuts.
 
 ### State 4: Programmatic Hard Audit (Auto-Audit & Fix-Before-Report)
 **Iron Rule**: Never present raw audit failures to the user. Fix every `FAIL` item and re-run until `total_errors == 0`.
 
 - **Track A (Static)**:
   ```bash
-  python3 ~/.gemini/antigravity/skills/asset-driven-designer/scripts/render_and_audit.py \
+  python3 "<SKILL_DIR>/scripts/render_and_audit.py" \
     "/path/to/design.html" --size 1920x1080 --scale 2 --auto-export --out-dir "/path/to/exports"
   ```
 - **Track B (Code Motion — Preview-First Contact Sheet + Determinism + Keyframe & Rhythm Audit)**:
   ```bash
-  python3 ~/.gemini/antigravity/skills/asset-driven-designer/scripts/render_motion.py \
+  python3 "<SKILL_DIR>/scripts/render_motion.py" \
     "/path/to/motion.html" --size 1280x720 --fps 30 [--srt "/path/to/voice.srt"] --out-dir "/path/to/motion_exports"
   ```
   Verifies bit-identical determinism, zero black frames, subtitle reading speed (`SUBTITLE_TOO_FAST`), SFX spacing (`SFX_OVER_DENSE`), and zero DOM/Refactoring UI errors across every shot's `peak_t`, generating `*_contact_sheet.png` and `*_sfx_cues.json` before full MP4 encoding.
-- **Track C (AI 2D Anime)**: Inspect generated clips with `chatcut-visual-analysis` / frame extraction for anatomy glitches, unintended 3D/cel-shading drift, audio noise (clean via UVR5 MDX or `isolate_voice`), and natural dialogue pauses (`0.25–0.6s`).
+- **Track C (AI 2D Anime)**: Inspect generated clips with FFmpeg frame extraction (or `chatcut-visual-analysis` when available) for anatomy glitches, unintended 3D/cel-shading drift, audio noise (clean via UVR5 MDX or voice isolation), and natural dialogue pauses (`0.25–0.6s`).
 
 ### State 5: Multimodal Visual Director Review (Fixed Causal Sweep)
-1. Inspect the exported `@2x` PNG (Track A), `*_contact_sheet.png` (Track B), or extracted storyboard/cut frames (Track C) via `read_file`.
+1. Inspect the exported `@2x` PNG (Track A), `*_contact_sheet.png` (Track B), or extracted storyboard/cut frames (Track C) using your multimodal file/image reader.
 2. Audit strictly in the **Refactoring UI causal sweep order**:
    ```text
    hierarchy → layout & spacing → typography → color → depth → images → finishing touches

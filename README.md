@@ -27,20 +27,29 @@
 
 ## 快速安装与初始化
 
-### 1. 克隆并安装到全局 Skill 目录
+### 1. 安装到任意 Agent 的 Skill 目录
 
 ```bash
+# 方式 A：标准 skills CLI 一键安装（自动适配 Claude Code / Cursor / Codex / Antigravity 等）
+npx skills add wppyqppt/ai-design-skills
+
+# 方式 B：手动克隆并安装到对应 Agent 目录
 git clone https://github.com/wppyqppt/ai-design-skills.git
 
-# 安装到 Antigravity 全局目录（也可复制到 ~/.agents/skills/ 或项目 .agents/skills/）
-mkdir -p ~/.gemini/antigravity/skills
-cp -R ai-design-skills/skills/asset-driven-designer ~/.gemini/antigravity/skills/
+# 按你使用的 Agent 任选目标目录（也可放到项目 .agents/skills/）
+SKILL_DIR="$HOME/.agents/skills/asset-driven-designer"        # 通用标准
+# SKILL_DIR="$HOME/.claude/skills/asset-driven-designer"      # Claude Code
+# SKILL_DIR="$HOME/.cursor/skills/asset-driven-designer"      # Cursor
+# SKILL_DIR="$HOME/.gemini/antigravity/skills/asset-driven-designer" # Antigravity
+
+mkdir -p "$(dirname "$SKILL_DIR")"
+cp -R ai-design-skills/skills/asset-driven-designer "$SKILL_DIR"
 ```
 
 ### 2. 安装 Python 依赖与 Playwright Chromium 驱动
 
 ```bash
-pip install -r ~/.gemini/antigravity/skills/asset-driven-designer/requirements.txt
+pip install -r "$SKILL_DIR/requirements.txt"
 python3 -m playwright install chromium
 ```
 *(如需导出 MP4 / GIF 或入库 `.mp4` 视频素材，请确保本机已安装 `ffmpeg`。)*
@@ -48,10 +57,8 @@ python3 -m playwright install chromium
 ### 3. 初始化本地素材库索引
 
 ```bash
-SKILL="$HOME/.gemini/antigravity/skills/asset-driven-designer"
-
 # 增量扫描内置样本库并建立 references/assets.db（SQLite + FTS5）
-python3 "$SKILL/scripts/ingest_assets.py"
+python3 "$SKILL_DIR/scripts/ingest_assets.py"
 ```
 
 ---
@@ -59,7 +66,8 @@ python3 "$SKILL/scripts/ingest_assets.py"
 ## 常用 CLI 速查
 
 ```bash
-SKILL="$HOME/.gemini/antigravity/skills/asset-driven-designer"
+# 替换为你的实际安装目录（如 ~/.agents/skills/asset-driven-designer）
+SKILL="${SKILL_DIR:-$HOME/.agents/skills/asset-driven-designer}"
 
 # 1. 多维资产检索（FTS5 + CIE Lab 色差 + 安全区 + 明暗度）
 python3 "$SKILL/scripts/query_assets.py" \
