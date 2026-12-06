@@ -72,7 +72,7 @@ Follow the 3-tier waterfall:
      --ratio "<16:9|9:16|3:4|1:1>" --prefer-zone "<left-column|top-half|bottom-bar|center>" \
      --target-hex "<brand_hex>" --brightness "<dark|light|midtone>" --top-k 5
    ```
-   For UI icons, also query `--type icon --current-color`.
+   For UI icons, also query `--type icon --current-color --fetch-iconify` (if local `max_score < 0.65`, automatically fetches clean `currentColor` SVGs from Iconify Public API, caches them in `assets/library/icon/`, and ingests them into SQLite).
 2. **Tier 2 — Cloud MCP & External APIs** (when `recommended_tier == "tier2_or_tier3"` or `max_score < 0.65`):
    - Use connected MCP servers (GitHub / Drive) or [source_registry.yaml](./references/source_registry.yaml) endpoints (Iconify public SVG API with `?color=currentColor`; Unsplash API).
    - Sync configured GitHub repos via `python3 "<SKILL_DIR>/scripts/ingest_assets.py" --include-github`.

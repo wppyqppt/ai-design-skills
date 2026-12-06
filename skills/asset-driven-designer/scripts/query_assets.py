@@ -18,8 +18,13 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import requests
+import yaml
+
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = SKILL_ROOT / "references" / "assets.db"
+DEFAULT_REGISTRY = SKILL_ROOT / "references" / "source_registry.yaml"
+DEFAULT_ICON_DIR = SKILL_ROOT / "assets" / "library" / "icon"
 
 LANDSCAPE_RATIOS = {"21:9", "16:9", "3:2", "4:3", "5:4"}
 PORTRAIT_RATIOS = {"9:16", "2:3", "3:4", "4:5"}
@@ -515,6 +520,113 @@ def query_assets(
     }
 
 
+def fetch_and_cache_iconify_icons(
+    query: str,
+    db_path: Path,
+    icon_dir: Path = DEFAULT_ICON_DIR,
+    registry_path: Path = DEFAULT_REGISTRY,
+    limit: int = 3,
+) -> Dict[str, Any]:
+    """Query Iconify Public API from source_registry.yaml, save SVGs locally, and ingest into SQLite."""
+    reg: Dict[str, Any] = {}
+    if registry_path.exists():
+        reg = yaml.safe_load(registry_path.read_text(encoding="utf-8")) or {}
+    ic_cfg = reg.get("external_apis", {}).get("iconify", {})
+    search_ep = ic_cfg.get("search_endpoint", "https://api.iconify.design/search")
+    dl_tpl = ic_cfg.get("svg_download_template", "https://api.iconify.design/{prefix}/{name}.svg")
+    preferred_prefixes = ic_cfg.get("recommended_prefixes", ["lucide", "tabler", "ph", "heroicons"])
+
+    fetched: List[str] = []
+    errors: List[str] = []
+
+    try:
+        resp = requests.get(search_ep, params={"query": query, "limit": max(12, limit * 4)}, timeout=12)
+        resp.raise_for_status()
+        icons_raw: List[str] = resp.json().get("icons", [])
+    except Exception as exc:
+        return {"attempted": True, "fetched": [], "errors": [f"Iconify search failed: {exc}"]}
+
+    if not icons_raw:
+        return {"attempted": True, "fetched": [], "errors": []}
+
+    def pref_rank(icon_id: str) -> Tuple[int, str]:
+        prefix = icon_id.split(":", 1)[0] if ":" in icon_id else ""
+        try:
+            return (preferred_prefixes.index(prefix), icon_id)
+        except ValueError:
+            return (len(preferred_prefixes), icon_id)
+
+    ranked_icons = sorted(icons_raw, key=pref_rank)[: max(1, limit)]
+    icon_dir.mkdir(parents=True, exist_ok=True)
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from ingest_assets import (  # noqa: E402
+        analyze_svg_bytes,
+        build_tags,
+        init_db,
+        md5_bytes,
+        upsert_asset,
+    )
+
+    conn = init_db(db_path)
+    try:
+        for icon_id in ranked_icons:
+            if ":" not in icon_id:
+                continue
+            prefix, name = icon_id.split(":", 1)
+            url = dl_tpl.format(prefix=prefix, name=name)
+            try:
+                svg_resp = requests.get(url, params={"color": "currentColor"}, timeout=12)
+                svg_resp.raise_for_status()
+                svg_bytes = svg_resp.content
+                if b"<svg" not in svg_bytes.lower():
+                    continue
+                safe_fname = re.sub(r"[^A-Za-z0-9._-]+", "_", f"iconify_{prefix}_{name}.svg")
+                dest = icon_dir / safe_fname
+                dest.write_bytes(svg_bytes)
+
+                features = analyze_svg_bytes(svg_bytes)
+                tags = build_tags(
+                    base_tags=["iconify", prefix, "outline", query],
+                    rel_path=f"icon/{safe_fname}",
+                    folder_category="icon",
+                    asset_type="icon",
+                    fmt="svg",
+                    aspect_ratio_label=features["aspect_ratio_label"],
+                    brightness_score=features["brightness_score"],
+                    dominant_hex_list=features["dominant_hex_list"],
+                    supports_current_color=features["supports_current_color"],
+                )
+                upsert_asset(
+                    conn,
+                    {
+                        "source_type": "iconify",
+                        "uri": str(dest.resolve()),
+                        "file_hash": md5_bytes(svg_bytes),
+                        "format": "svg",
+                        "width": features["width"],
+                        "height": features["height"],
+                        "aspect_ratio_label": features["aspect_ratio_label"],
+                        "dominant_hex_list": features["dominant_hex_list"],
+                        "brightness_score": features["brightness_score"],
+                        "safe_zones_json": features["safe_zones_json"],
+                        "tags": tags,
+                        "folder_category": "icon",
+                        "asset_type": "icon",
+                        "svg_viewbox": features["svg_viewbox"],
+                        "supports_current_color": features["supports_current_color"],
+                    },
+                )
+                fetched.append(str(dest.resolve()))
+            except Exception as exc:
+                errors.append(f"{icon_id}: {exc}")
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {"attempted": True, "fetched": fetched, "errors": errors}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Query the Asset-Driven Designer SQLite+FTS5 database with perceptual color & safe-zone ranking."
@@ -527,6 +639,9 @@ def main() -> int:
     parser.add_argument("--brightness", "-b", choices=["dark", "light", "midtone"], default=None, help="Desired image brightness bucket")
     parser.add_argument("--category", type=str, default=None, help="Exact folder_category filter")
     parser.add_argument("--current-color", action="store_true", help="Require SVGs that support currentColor dynamic recoloring")
+    parser.add_argument("--fetch-iconify", action="store_true", help="Auto-fetch & cache icons from Iconify Public API when local max_score < 0.65")
+    parser.add_argument("--iconify-limit", type=int, default=3, help="Max icons to download when --fetch-iconify triggers (default: 3)")
+    parser.add_argument("--iconify-dir", type=Path, default=DEFAULT_ICON_DIR, help="Override icon cache directory for --fetch-iconify")
     parser.add_argument("--top-k", "-k", type=int, default=5, help="Maximum number of results to return (default: 5)")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB, help="Override path to SQLite assets.db")
     parser.add_argument("--auto-ingest", action="store_true", help="Automatically initialize & ingest local library if DB does not exist")
@@ -547,6 +662,33 @@ def main() -> int:
             top_k=args.top_k,
             auto_ingest=args.auto_ingest,
         )
+        if (
+            args.fetch_iconify
+            and args.query
+            and (args.asset_type in ("icon", "svg"))
+            and (output.get("max_score", 0.0) < 0.65 or output.get("returned", 0) == 0)
+        ):
+            ic_meta = fetch_and_cache_iconify_icons(
+                query=args.query,
+                db_path=args.db,
+                icon_dir=args.iconify_dir,
+                limit=args.iconify_limit,
+            )
+            if ic_meta.get("fetched"):
+                output = query_assets(
+                    db_path=args.db,
+                    query=args.query,
+                    asset_type=args.asset_type,
+                    ratio=args.ratio,
+                    prefer_zone=args.prefer_zone,
+                    target_hex=args.target_hex,
+                    brightness=args.brightness,
+                    category=args.category,
+                    require_current_color=args.current_color,
+                    top_k=args.top_k,
+                    auto_ingest=False,
+                )
+            output["iconify_fallback"] = ic_meta
     except ValueError as exc:
         print(json.dumps({"error": str(exc), "results": []}, ensure_ascii=False), file=sys.stderr)
         return 1

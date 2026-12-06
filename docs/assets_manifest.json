@@ -4,6 +4,310 @@
       "id": 1,
       "source_type": "library",
       "asset_type": "bg",
+      "uri": "assets/library/bg/aesop_botanical_shadow_9x16.png",
+      "filename": "aesop_botanical_shadow_9x16.png",
+      "format": "png",
+      "width": 1080,
+      "height": 1920,
+      "aspect_ratio_label": "9:16",
+      "dominant_hex_list": [
+        "#EDE3D2",
+        "#64523E",
+        "#B1A18A"
+      ],
+      "brightness_score": 76.29,
+      "best_safe_zone": "bottom-bar",
+      "recommended_safe_zones": [
+        "bottom-bar",
+        "bottom-right",
+        "bottom-left",
+        "bottom-half"
+      ],
+      "zone_scores": {
+        "bottom-bar": 0.0,
+        "bottom-right": 227.902,
+        "bottom-left": 233.044,
+        "bottom-half": 281.013,
+        "left-column": 289.621,
+        "top-bar": 290.363,
+        "right-column": 304.398,
+        "top-left": 348.56,
+        "top-right": 363.337,
+        "top-half": 377.018,
+        "center": 420.799,
+        "center-band": 430.938
+      },
+      "grid_3x3_edge_variance": [
+        [
+          242.47,
+          252.596,
+          327.84
+        ],
+        [
+          436.958,
+          420.799,
+          427.317
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          63.05,
+          62.38,
+          66.45
+        ],
+        [
+          76.08,
+          73.71,
+          72.36
+        ],
+        [
+          90.86,
+          90.86,
+          90.86
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 9:16 aesop botanical shadow 9x16 light portrait orange 背景 底图 浅色 明亮 亮色 竖屏 竖版 橙色 暖橙"
+    },
+    {
+      "id": 2,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/apple_obsidian_orb_9x16.png",
+      "filename": "apple_obsidian_orb_9x16.png",
+      "format": "png",
+      "width": 1080,
+      "height": 1920,
+      "aspect_ratio_label": "9:16",
+      "dominant_hex_list": [
+        "#070C19",
+        "#2750A6",
+        "#172B57"
+      ],
+      "brightness_score": 11.15,
+      "best_safe_zone": "bottom-bar",
+      "recommended_safe_zones": [
+        "bottom-bar",
+        "bottom-left",
+        "bottom-right",
+        "bottom-half"
+      ],
+      "zone_scores": {
+        "bottom-bar": 0.002,
+        "bottom-left": 5.36,
+        "bottom-right": 5.404,
+        "bottom-half": 7.996,
+        "center-band": 11.929,
+        "center": 13.538,
+        "left-column": 20.252,
+        "right-column": 20.273,
+        "top-half": 23.867,
+        "top-left": 24.301,
+        "top-right": 24.322,
+        "top-bar": 29.792
+      },
+      "grid_3x3_edge_variance": [
+        [
+          33.577,
+          17.353,
+          33.579
+        ],
+        [
+          10.048,
+          13.538,
+          10.131
+        ],
+        [
+          0.0,
+          0.004,
+          0.0
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          15.98,
+          30.06,
+          16.03
+        ],
+        [
+          7.29,
+          13.11,
+          7.31
+        ],
+        [
+          3.53,
+          3.53,
+          3.53
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 9:16 apple obsidian orb 9x16 dark portrait black blue 背景 底图 暗黑 深色 夜间 竖屏 竖版 黑色 蓝色 深蓝"
+    },
+    {
+      "id": 3,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/apple_titanium_arc_16x9.png",
+      "filename": "apple_titanium_arc_16x9.png",
+      "format": "png",
+      "width": 1600,
+      "height": 900,
+      "aspect_ratio_label": "16:9",
+      "dominant_hex_list": [
+        "#EFF1F5",
+        "#C7CFDA",
+        "#D7DEE6"
+      ],
+      "brightness_score": 90.16,
+      "best_safe_zone": "right-column",
+      "recommended_safe_zones": [
+        "right-column",
+        "top-right",
+        "bottom-right",
+        "center"
+      ],
+      "zone_scores": {
+        "right-column": 0.089,
+        "top-right": 7.908,
+        "bottom-right": 7.934,
+        "center": 10.632,
+        "center-band": 11.812,
+        "bottom-half": 17.888,
+        "top-half": 17.924,
+        "bottom-bar": 19.934,
+        "top-bar": 19.976,
+        "bottom-left": 23.991,
+        "top-left": 24.033,
+        "left-column": 27.796
+      },
+      "grid_3x3_edge_variance": [
+        [
+          30.977,
+          14.75,
+          0.058
+        ],
+        [
+          17.444,
+          10.632,
+          0.117
+        ],
+        [
+          30.876,
+          14.8,
+          0.058
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          85.81,
+          91.75,
+          95.2
+        ],
+        [
+          82.04,
+          88.79,
+          95.15
+        ],
+        [
+          85.78,
+          91.73,
+          95.2
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 16:9 apple titanium arc 16x9 light landscape white gray 背景 底图 浅色 明亮 亮色 横屏 横版 白色 米白"
+    },
+    {
+      "id": 4,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/braun_matte_dial_16x9.png",
+      "filename": "braun_matte_dial_16x9.png",
+      "format": "png",
+      "width": 1600,
+      "height": 900,
+      "aspect_ratio_label": "16:9",
+      "dominant_hex_list": [
+        "#E8E6E1",
+        "#C2C1BC",
+        "#9D897F"
+      ],
+      "brightness_score": 88.29,
+      "best_safe_zone": "left-column",
+      "recommended_safe_zones": [
+        "left-column",
+        "top-left",
+        "bottom-left",
+        "center-band"
+      ],
+      "zone_scores": {
+        "left-column": 0.0,
+        "top-left": 14.993,
+        "bottom-left": 15.084,
+        "center-band": 47.258,
+        "center": 50.137,
+        "bottom-half": 62.909,
+        "top-half": 65.039,
+        "bottom-bar": 65.456,
+        "top-bar": 68.168,
+        "bottom-right": 81.013,
+        "top-right": 83.725,
+        "right-column": 102.915
+      },
+      "grid_3x3_edge_variance": [
+        [
+          0.0,
+          28.112,
+          115.516
+        ],
+        [
+          0.0,
+          50.137,
+          66.673
+        ],
+        [
+          0.0,
+          28.283,
+          110.356
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          90.22,
+          89.51,
+          86.45
+        ],
+        [
+          90.22,
+          87.71,
+          84.0
+        ],
+        [
+          90.22,
+          89.51,
+          86.73
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 16:9 braun matte dial 16x9 light landscape white gray 背景 底图 浅色 明亮 亮色 横屏 横版 白色 米白"
+    },
+    {
+      "id": 5,
+      "source_type": "library",
+      "asset_type": "bg",
       "uri": "assets/library/bg/editorial_warm_paper_poster.png",
       "filename": "editorial_warm_paper_poster.png",
       "format": "png",
@@ -77,7 +381,539 @@
       "tags": "local bg png 3:4 editorial warm paper poster light portrait white orange 背景 底图 编辑 画册 杂志 出版 暖色 温暖 纸张 质感 纸纹 海报 招贴 浅色 明亮 亮色 竖屏 竖版 白色 米白 橙色 暖橙"
     },
     {
-      "id": 2,
+      "id": 6,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/kinetic_coral_ribbons_16x9.png",
+      "filename": "kinetic_coral_ribbons_16x9.png",
+      "format": "png",
+      "width": 1600,
+      "height": 900,
+      "aspect_ratio_label": "16:9",
+      "dominant_hex_list": [
+        "#1C0E27",
+        "#4D1831",
+        "#82423F"
+      ],
+      "brightness_score": 11.81,
+      "best_safe_zone": "left-column",
+      "recommended_safe_zones": [
+        "left-column",
+        "top-left",
+        "bottom-left",
+        "top-bar"
+      ],
+      "zone_scores": {
+        "left-column": 0.063,
+        "top-left": 34.741,
+        "bottom-left": 43.926,
+        "top-bar": 92.857,
+        "top-half": 98.887,
+        "bottom-bar": 101.585,
+        "center": 103.194,
+        "bottom-half": 103.438,
+        "center-band": 103.779,
+        "top-right": 128.845,
+        "bottom-right": 136.435,
+        "right-column": 151.207
+      },
+      "grid_3x3_edge_variance": [
+        [
+          0.044,
+          65.086,
+          145.613
+        ],
+        [
+          0.079,
+          103.194,
+          149.404
+        ],
+        [
+          0.044,
+          82.307,
+          154.443
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          6.41,
+          9.89,
+          15.95
+        ],
+        [
+          6.45,
+          12.85,
+          22.48
+        ],
+        [
+          6.41,
+          9.93,
+          15.88
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 16:9 kinetic coral ribbons 16x9 dark landscape purple pink 背景 底图 暗黑 深色 夜间 横屏 横版 紫色 靛紫"
+    },
+    {
+      "id": 7,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/linear_indigo_grid_16x9.png",
+      "filename": "linear_indigo_grid_16x9.png",
+      "format": "png",
+      "width": 1600,
+      "height": 900,
+      "aspect_ratio_label": "16:9",
+      "dominant_hex_list": [
+        "#0B0E20",
+        "#1B1F47",
+        "#28316B"
+      ],
+      "brightness_score": 10.07,
+      "best_safe_zone": "top-bar",
+      "recommended_safe_zones": [
+        "top-bar",
+        "top-right",
+        "top-left",
+        "top-half"
+      ],
+      "zone_scores": {
+        "top-bar": 0.021,
+        "top-right": 21.669,
+        "top-left": 21.738,
+        "top-half": 27.041,
+        "right-column": 34.613,
+        "left-column": 34.72,
+        "center-band": 41.439,
+        "center": 42.107,
+        "bottom-right": 43.94,
+        "bottom-left": 44.047,
+        "bottom-half": 44.263,
+        "bottom-bar": 45.537
+      },
+      "grid_3x3_edge_variance": [
+        [
+          0.008,
+          0.032,
+          0.008
+        ],
+        [
+          40.741,
+          42.107,
+          40.612
+        ],
+        [
+          47.273,
+          39.978,
+          47.129
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          5.19,
+          5.2,
+          5.19
+        ],
+        [
+          8.69,
+          10.02,
+          8.68
+        ],
+        [
+          14.3,
+          19.03,
+          14.32
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 16:9 linear indigo grid 16x9 dark landscape blue 背景 底图 暗黑 深色 夜间 横屏 横版 蓝色 深蓝"
+    },
+    {
+      "id": 8,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/linear_obsidian_mesh_16x9.png",
+      "filename": "linear_obsidian_mesh_16x9.png",
+      "format": "png",
+      "width": 1600,
+      "height": 900,
+      "aspect_ratio_label": "16:9",
+      "dominant_hex_list": [
+        "#080E19",
+        "#11243E",
+        "#1F3A65"
+      ],
+      "brightness_score": 10.49,
+      "best_safe_zone": "left-column",
+      "recommended_safe_zones": [
+        "left-column",
+        "bottom-left",
+        "top-left",
+        "bottom-bar"
+      ],
+      "zone_scores": {
+        "left-column": 0.189,
+        "bottom-left": 9.525,
+        "top-left": 11.43,
+        "bottom-bar": 15.768,
+        "bottom-half": 16.509,
+        "center-band": 16.81,
+        "center": 18.693,
+        "top-half": 20.266,
+        "top-bar": 21.439,
+        "bottom-right": 21.599,
+        "top-right": 26.833,
+        "right-column": 26.949
+      },
+      "grid_3x3_edge_variance": [
+        [
+          0.114,
+          21.273,
+          30.841
+        ],
+        [
+          0.248,
+          18.693,
+          23.232
+        ],
+        [
+          0.127,
+          17.696,
+          21.768
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          4.29,
+          8.82,
+          15.08
+        ],
+        [
+          4.41,
+          12.05,
+          21.72
+        ],
+        [
+          4.3,
+          9.4,
+          14.39
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 16:9 linear obsidian mesh 16x9 dark landscape black blue 背景 底图 暗黑 深色 夜间 横屏 横版 黑色 蓝色 深蓝"
+    },
+    {
+      "id": 9,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/muji_linen_sand_3x4.png",
+      "filename": "muji_linen_sand_3x4.png",
+      "format": "png",
+      "width": 1200,
+      "height": 1600,
+      "aspect_ratio_label": "3:4",
+      "dominant_hex_list": [
+        "#F3EEE5",
+        "#E6DFD5",
+        "#F7F2EA"
+      ],
+      "brightness_score": 92.66,
+      "best_safe_zone": "top-bar",
+      "recommended_safe_zones": [
+        "top-bar",
+        "top-left",
+        "top-right",
+        "top-half"
+      ],
+      "zone_scores": {
+        "top-bar": 0.671,
+        "top-left": 1.845,
+        "top-right": 2.013,
+        "top-half": 2.583,
+        "center-band": 3.516,
+        "center": 3.94,
+        "left-column": 7.296,
+        "right-column": 7.362,
+        "bottom-half": 9.091,
+        "bottom-left": 10.023,
+        "bottom-right": 10.093,
+        "bottom-bar": 12.18
+      },
+      "grid_3x3_edge_variance": [
+        [
+          0.668,
+          0.672,
+          0.67
+        ],
+        [
+          2.874,
+          3.94,
+          3.188
+        ],
+        [
+          12.13,
+          12.229,
+          12.116
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          93.69,
+          93.69,
+          93.7
+        ],
+        [
+          93.51,
+          93.45,
+          93.46
+        ],
+        [
+          90.77,
+          90.83,
+          90.81
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 3:4 muji linen sand 3x4 light portrait white 背景 底图 浅色 明亮 亮色 竖屏 竖版 白色 米白"
+    },
+    {
+      "id": 10,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/risograph_teal_poster_3x4.png",
+      "filename": "risograph_teal_poster_3x4.png",
+      "format": "png",
+      "width": 1200,
+      "height": 1600,
+      "aspect_ratio_label": "3:4",
+      "dominant_hex_list": [
+        "#F6F4EF",
+        "#3BA59A",
+        "#F45872"
+      ],
+      "brightness_score": 91.53,
+      "best_safe_zone": "top-bar",
+      "recommended_safe_zones": [
+        "top-bar",
+        "top-left",
+        "top-right",
+        "top-half"
+      ],
+      "zone_scores": {
+        "top-bar": 0.0,
+        "top-left": 78.471,
+        "top-right": 85.552,
+        "top-half": 109.118,
+        "center-band": 165.505,
+        "center": 175.772,
+        "left-column": 219.205,
+        "right-column": 223.766,
+        "bottom-half": 282.136,
+        "bottom-left": 298.67,
+        "bottom-right": 303.23,
+        "bottom-bar": 346.684
+      },
+      "grid_3x3_edge_variance": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          147.133,
+          175.772,
+          160.41
+        ],
+        [
+          346.638,
+          340.564,
+          349.381
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          96.47,
+          96.47,
+          96.47
+        ],
+        [
+          94.24,
+          93.81,
+          93.97
+        ],
+        [
+          84.06,
+          84.22,
+          84.6
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 3:4 risograph teal poster 3x4 light portrait white cyan 背景 底图 海报 招贴 浅色 明亮 亮色 竖屏 竖版 白色 米白"
+    },
+    {
+      "id": 11,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/swiss_architectural_lines_16x9.png",
+      "filename": "swiss_architectural_lines_16x9.png",
+      "format": "png",
+      "width": 1600,
+      "height": 900,
+      "aspect_ratio_label": "16:9",
+      "dominant_hex_list": [
+        "#F6F4F0",
+        "#E9E0DA",
+        "#D6CEC8"
+      ],
+      "brightness_score": 93.28,
+      "best_safe_zone": "left-column",
+      "recommended_safe_zones": [
+        "left-column",
+        "bottom-left",
+        "top-left",
+        "center-band"
+      ],
+      "zone_scores": {
+        "left-column": 0.0,
+        "bottom-left": 16.446,
+        "top-left": 18.28,
+        "center-band": 28.876,
+        "bottom-half": 31.416,
+        "bottom-bar": 31.729,
+        "top-half": 31.794,
+        "top-bar": 32.501,
+        "center": 38.575,
+        "bottom-right": 40.031,
+        "top-right": 40.803,
+        "right-column": 43.556
+      },
+      "grid_3x3_edge_variance": [
+        [
+          0.0,
+          34.275,
+          45.944
+        ],
+        [
+          0.0,
+          38.575,
+          35.581
+        ],
+        [
+          0.0,
+          30.837,
+          46.0
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          95.74,
+          94.16,
+          90.96
+        ],
+        [
+          95.74,
+          93.8,
+          88.73
+        ],
+        [
+          95.74,
+          94.26,
+          90.47
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 16:9 swiss architectural lines 16x9 light landscape white 背景 底图 浅色 明亮 亮色 横屏 横版 白色 米白"
+    },
+    {
+      "id": 12,
+      "source_type": "library",
+      "asset_type": "bg",
+      "uri": "assets/library/bg/swiss_bauhaus_blocks_3x4.png",
+      "filename": "swiss_bauhaus_blocks_3x4.png",
+      "format": "png",
+      "width": 1200,
+      "height": 1600,
+      "aspect_ratio_label": "3:4",
+      "dominant_hex_list": [
+        "#F5F2EB",
+        "#BB4626",
+        "#2B2825"
+      ],
+      "brightness_score": 78.1,
+      "best_safe_zone": "top-bar",
+      "recommended_safe_zones": [
+        "top-bar",
+        "top-left",
+        "top-right",
+        "top-half"
+      ],
+      "zone_scores": {
+        "top-bar": 0.0,
+        "top-left": 60.42,
+        "top-right": 60.744,
+        "top-half": 90.88,
+        "left-column": 113.74,
+        "center-band": 135.41,
+        "center": 154.502,
+        "right-column": 181.461,
+        "bottom-half": 222.249,
+        "bottom-left": 224.297,
+        "bottom-right": 254.005,
+        "bottom-bar": 265.625
+      },
+      "grid_3x3_edge_variance": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          113.287,
+          154.502,
+          113.895
+        ],
+        [
+          163.699,
+          299.375,
+          290.41
+        ]
+      ],
+      "grid_3x3_brightness": [
+        [
+          94.95,
+          94.95,
+          94.95
+        ],
+        [
+          85.62,
+          90.18,
+          93.7
+        ],
+        [
+          58.29,
+          44.44,
+          45.8
+        ]
+      ],
+      "svg_viewbox": null,
+      "supports_current_color": null,
+      "folder_category": "bg",
+      "tags": "local bg png 3:4 swiss bauhaus blocks 3x4 light portrait white red 背景 底图 浅色 明亮 亮色 竖屏 竖版 白色 米白 红色 珊瑚红"
+    },
+    {
+      "id": 13,
       "source_type": "library",
       "asset_type": "bg",
       "uri": "assets/library/bg/tech_neural_dark_hero.png",
@@ -153,7 +989,7 @@
       "tags": "local bg png 16:9 tech neural dark hero landscape blue 背景 底图 科技 技术 数字 智能 神经网络 人工智能 ai 暗黑 深色 夜间 主视觉 头图 封面 横屏 横版 蓝色 深蓝"
     },
     {
-      "id": 3,
+      "id": 14,
       "source_type": "library",
       "asset_type": "bg",
       "uri": "assets/library/bg/vibrant_summer_campaign_story.png",
@@ -229,7 +1065,475 @@
       "tags": "local bg png 9:16 vibrant summer campaign story midtone portrait red purple 背景 底图 活力 高饱和 撞色 鲜艳 夏日 夏季 大促 活动 营销 促销 竖屏 快拍 信息流 中性 中间调 竖版 红色 珊瑚红 紫色 靛紫"
     },
     {
-      "id": 4,
+      "id": 15,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/arrow_right.svg",
+      "filename": "arrow_right.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 arrow right midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 16,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/arrow_up_right.svg",
+      "filename": "arrow_up_right.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 arrow up right midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 17,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/bar_chart.svg",
+      "filename": "bar_chart.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 bar chart midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 18,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/check_circle.svg",
+      "filename": "check_circle.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 check circle midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 19,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/code_2.svg",
+      "filename": "code_2.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 code 2 midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 20,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/cpu.svg",
+      "filename": "cpu.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 cpu midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 21,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/download.svg",
+      "filename": "download.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 download midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 22,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/film.svg",
+      "filename": "film.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 film midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 23,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/globe.svg",
+      "filename": "globe.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 globe midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 24,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/layers.svg",
+      "filename": "layers.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 layers midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 25,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/layout_grid.svg",
+      "filename": "layout_grid.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 layout grid midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 26,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/mic.svg",
+      "filename": "mic.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 mic midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 27,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/music.svg",
+      "filename": "music.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 music midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 28,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/palette.svg",
+      "filename": "palette.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 palette midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 29,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/play_circle.svg",
+      "filename": "play_circle.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 play circle midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 30,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/search.svg",
+      "filename": "search.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 search midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 31,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/shield_check.svg",
+      "filename": "shield_check.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 shield check midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 32,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/sliders.svg",
+      "filename": "sliders.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 sliders midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 33,
       "source_type": "library",
       "asset_type": "icon",
       "uri": "assets/library/icon/sparkle_ai_badge.svg",
@@ -255,7 +1559,163 @@
       "tags": "local icon svg 1:1 sparkle ai badge midtone square currentcolor recolorable 图标 星光 闪耀 智能 中性 中间调 方形"
     },
     {
-      "id": 5,
+      "id": 34,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/terminal.svg",
+      "filename": "terminal.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 terminal midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 35,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/trending_up.svg",
+      "filename": "trending_up.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 trending up midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 36,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/upload_cloud.svg",
+      "filename": "upload_cloud.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 upload cloud midtone square currentcolor recolorable 图标 云端 云计算 节点 中性 中间调 方形"
+    },
+    {
+      "id": 37,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/volume_2.svg",
+      "filename": "volume_2.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 volume 2 midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 38,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/wand_sparkles.svg",
+      "filename": "wand_sparkles.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 wand sparkles midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 39,
+      "source_type": "library",
+      "asset_type": "icon",
+      "uri": "assets/library/icon/zap.svg",
+      "filename": "zap.svg",
+      "format": "svg",
+      "width": 24,
+      "height": 24,
+      "aspect_ratio_label": "1:1",
+      "dominant_hex_list": [],
+      "brightness_score": 50.0,
+      "best_safe_zone": "center",
+      "recommended_safe_zones": [
+        "center"
+      ],
+      "zone_scores": {
+        "center": 0.0
+      },
+      "grid_3x3_edge_variance": null,
+      "grid_3x3_brightness": null,
+      "svg_viewbox": "0 0 24 24",
+      "supports_current_color": true,
+      "folder_category": "icon",
+      "tags": "local icon svg 1:1 zap midtone square currentcolor recolorable 图标 中性 中间调 方形"
+    },
+    {
+      "id": 40,
       "source_type": "library",
       "asset_type": "illustration",
       "uri": "assets/library/illustration/isometric_cloud_nodes.svg",
