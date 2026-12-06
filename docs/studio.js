@@ -498,6 +498,48 @@ function renderAuditPanel(rep) {
   }
 }
 
+let _sharedAuditFnSrc = null;
+
+async function ensureSharedAuditEngine() {
+  if (_sharedAuditFnSrc !== null) return _sharedAuditFnSrc;
+  try {
+    const resp = await fetch('./js/audit.js', { cache: 'no-store' });
+    if (resp.ok) {
+      _sharedAuditFnSrc = await resp.text();
+      return _sharedAuditFnSrc;
+    }
+  } catch (_) {}
+  _sharedAuditFnSrc = '';
+  return '';
+}
+
+async function runSharedIframeAudit() {
+  const frame = $('#previewFrame');
+  const win = frame.contentWindow;
+  if (!win) return null;
+  const src = await ensureSharedAuditEngine();
+  if (!src) return null;
+  try {
+    const fn = win.eval(`(${src})`);
+    const rep = fn({
+      safeMarginPct: 6.0,
+      viewportW: state.width,
+      viewportH: state.height,
+      networkStatusMap: {},
+    });
+    return {
+      status: rep.status,
+      summary: rep.summary,
+      errors: rep.errors || [],
+      warnings: rep.warnings || [],
+      sfx_cues: state.template === 'motion_showreel_master.html' ? (state.activeTimelineSpec?.sfx_cues || []) : [],
+      note: '共享 design_core/js/audit.js 同源实时质检',
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
 async function handleRunAudit() {
   if (state.isLocalStudio) {
     showToast('正在调用本地 Playwright 执行真实质检...');
@@ -529,7 +571,7 @@ async function handleRunAudit() {
       }
     } catch (_) {}
   }
-  const rep = runClientSideDomAudit();
+  const rep = (await runSharedIframeAudit()) || runClientSideDomAudit();
   if (rep) {
     renderAuditPanel(rep);
     showToast(`实时 DOM 质检完成：${rep.status}`);
@@ -809,11 +851,7 @@ function switchTab(tabId) {
   if (tabId === 'tokens') renderTokenViewer(state.tokenViewerBrand);
 }
 
-function wireEvents() {
-  $$('.nav-tab').forEach((btn) => {
-    btn.onclick = () => switchTab(btn.dataset.tab);
-  });
-
+function bindTemplateButtons() {
   $$('#templateList .tpl-btn').forEach((btn) => {
     btn.onclick = () => {
       $$('#templateList .tpl-btn').forEach((b) => b.classList.remove('active'));
@@ -831,6 +869,41 @@ function wireEvents() {
       loadTemplateIntoStage();
     };
   });
+}
+
+async function hydrateTemplatesFromManifest() {
+  try {
+    const url = state.isLocalStudio ? '/api/templates' : './templates/manifest.json';
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const list = data.templates || [];
+    if (!list.length) return;
+    const host = $('#templateList');
+    host.innerHTML = list
+      .map(
+        (t) => `
+      <button class="tpl-btn ${t.file === state.template ? 'active' : ''}" data-tpl="${t.file}" data-w="${t.width}" data-h="${t.height}" data-ratio="${t.ratio}">
+        <div>
+          <div class="tpl-title">${t.title}</div>
+          <div class="tpl-sub">${t.subtitle || ''}</div>
+        </div>
+        <span class="tpl-tag">${t.tag || 'STATIC'}</span>
+      </button>`
+      )
+      .join('');
+    bindTemplateButtons();
+  } catch (_) {
+    // Fallback cleanly to static HTML list
+  }
+}
+
+function wireEvents() {
+  $$('.nav-tab').forEach((btn) => {
+    btn.onclick = () => switchTab(btn.dataset.tab);
+  });
+
+  bindTemplateButtons();
 
   $$('#slideBtns .seg-btn').forEach((btn) => {
     btn.onclick = () => {
@@ -953,5 +1026,6 @@ function wireEvents() {
 (async function boot() {
   wireEvents();
   await detectBackend();
+  await hydrateTemplatesFromManifest();
   loadTemplateIntoStage();
 })();

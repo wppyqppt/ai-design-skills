@@ -21,8 +21,22 @@ except ModuleNotFoundError:  # pragma: no cover - compatibility with mcp 1.x
     from mcp.server.fastmcp import FastMCP as MCPServer  # type: ignore[assignment]
 
 from . import api
+from .registry import load_template_manifest
+from .tokens import list_brands
 
 mcp = MCPServer("ai-design-skills")
+
+
+@mcp.resource("design://templates")
+def templates_manifest_resource() -> str:
+    """Declarative manifest of all offline static & motion master templates."""
+    return json.dumps(load_template_manifest(), ensure_ascii=False, indent=2)
+
+
+@mcp.resource("design://brands")
+def brands_catalog_resource() -> str:
+    """Catalog of installed 96-variable WCAG Brand Design Token presets."""
+    return json.dumps({"brands": list_brands()}, ensure_ascii=False, indent=2)
 
 
 @mcp.tool()

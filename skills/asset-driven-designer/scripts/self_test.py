@@ -154,21 +154,16 @@ def main() -> int:
         results.append(run_check("3. Multi-Dim Asset Query", check_query))
 
         # ------------------------------------------------------------------
-        # 4. All 4 Static Templates Playwright DOM Audit
+        # 4. Auto-Discovered Static Templates Audit from templates/manifest.json
         # ------------------------------------------------------------------
+        manifest_data = json.loads((TEMPLATES_DIR / "manifest.json").read_text(encoding="utf-8"))
         static_cases = [
-            ("poster_hero_composite.html", "1920x1080", None),
-            ("poster_swiss_grid.html", "1920x1080", None),
-            ("ui_bento_showcase.html", "1920x1080", None),
-            ("slide_deck_master.html", "1920x1080", "slide=1"),
-            ("slide_deck_master.html", "1920x1080", "slide=2"),
-            ("slide_deck_master.html", "1920x1080", "slide=3"),
-            ("social_carousel_master.html", "1200x1600", "slide=1"),
-            ("og_card_master.html", "1200x630", None),
-            ("changelog_infographic.html", "1080x1920", None),
-            ("data_chart_infographic.html", "1920x1080", None),
-            ("architecture_diagram_master.html", "1920x1080", None),
+            (tpl["file"], v["size"], v.get("query"))
+            for tpl in manifest_data.get("templates", [])
+            if tpl.get("category") == "static"
+            for v in tpl.get("audit_views", [])
         ]
+        assert len(static_cases) >= 11, f"Expected >= 11 static audit views in manifest.json, got {len(static_cases)}"
 
         def check_static_templates() -> str:
             checked = 0
