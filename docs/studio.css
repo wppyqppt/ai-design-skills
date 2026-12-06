@@ -53,19 +53,20 @@ button { cursor: pointer; border: none; background: transparent; }
 /* ===================== Top Navigation ===================== */
 .topbar {
   height: 56px;
-  padding: 0 20px;
+  padding: 0 14px;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 10px;
 }
 
 .brand-lockup {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .brand-logo {
@@ -77,12 +78,14 @@ button { cursor: pointer; border: none; background: transparent; }
   color: var(--accent);
   display: grid;
   place-items: center;
+  flex-shrink: 0;
 }
 
 .brand-name {
   font-weight: 700;
-  font-size: 15px;
+  font-size: 14px;
   letter-spacing: -0.015em;
+  white-space: nowrap;
 }
 
 .brand-ver {
@@ -93,24 +96,27 @@ button { cursor: pointer; border: none; background: transparent; }
   background: var(--bg-elevated);
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
+  white-space: nowrap;
 }
 
 .nav-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   background: var(--bg-canvas);
   padding: 4px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
 }
 
 .nav-tab {
-  padding: 6px 14px;
+  padding: 6px 11px;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--text-muted);
+  white-space: nowrap;
   transition: background 160ms, color 160ms;
 }
 
@@ -124,14 +130,15 @@ button { cursor: pointer; border: none; background: transparent; }
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .mode-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
+  gap: 6px;
+  padding: 5px 10px;
   border-radius: 9999px;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -139,6 +146,7 @@ button { cursor: pointer; border: none; background: transparent; }
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .mode-dot {
@@ -158,6 +166,7 @@ button { cursor: pointer; border: none; background: transparent; }
 
 .gh-link {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
@@ -766,8 +775,8 @@ button { cursor: pointer; border: none; background: transparent; }
 
 .ramp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
 }
 
 .ramp-tile {
@@ -836,7 +845,7 @@ button { cursor: pointer; border: none; background: transparent; }
 .toast {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  top: 66px;
   padding: 10px 16px;
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
@@ -846,7 +855,7 @@ button { cursor: pointer; border: none; background: transparent; }
   box-shadow: var(--shadow-card);
   z-index: 999;
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(-8px);
   pointer-events: none;
   transition: opacity 180ms, transform 180ms;
 }

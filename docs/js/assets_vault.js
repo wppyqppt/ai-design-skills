@@ -85,23 +85,43 @@ export function renderAssetCards(assets) {
       const zone = card.dataset.zone || 'left-column';
       const bri = parseFloat(card.dataset.bri || '50');
       state.selectedHeroUri = uri;
-      const mapScrim = {
-        'left-column': 'scrim-left',
-        'right-column': 'scrim-right',
-        'top-half': 'scrim-top',
-        'top-bar': 'scrim-top',
-        'bottom-bar': 'scrim-bottom',
-        'bottom-half': 'scrim-bottom',
-        center: 'scrim-radial',
+      const normalizeZone = {
+        'left-column': ['left-column', 'scrim-left'],
+        'right-column': ['right-column', 'scrim-right'],
+        'top-half': ['top-half', 'scrim-top'],
+        'top-bar': ['top-half', 'scrim-top'],
+        'bottom-bar': ['bottom-bar', 'scrim-bottom'],
+        'bottom-half': ['bottom-bar', 'scrim-bottom'],
+        center: ['center', 'scrim-radial'],
       };
-      state.zoneClass = zone.startsWith('zone-') ? zone : `zone-${zone}`;
-      state.scrimClass = mapScrim[zone] || 'scrim-left';
+      const [normZone, normScrim] = normalizeZone[zone] || ['left-column', 'scrim-left'];
+      state.zoneClass = `zone-${normZone}`;
+      state.scrimClass = normScrim;
+
+      const zoneSel = $('#zoneSelect');
+      if (zoneSel) zoneSel.value = `${normZone}|${normScrim}`;
+
       if (bri > 62) state.brand = 'editorial_minimal';
       else if (bri < 35) state.brand = 'default_tech';
       $$('#brandCards .brand-btn').forEach((b) => b.classList.toggle('active', b.dataset.brand === state.brand));
+
+      // Auto-switch to Hero Composite poster if active template lacks a full-bleed hero image slot
+      const heroCapable = new Set(['poster_hero_composite.html', 'slide_deck_master.html']);
+      let switchedNote = '';
+      if (!heroCapable.has(state.template)) {
+        state.template = 'poster_hero_composite.html';
+        state.width = 1920;
+        state.height = 1080;
+        state.ratioLabel = '16:9';
+        state.slideIndex = '1';
+        $$('#templateList .tpl-btn').forEach((b) => b.classList.toggle('active', b.dataset.tpl === state.template));
+        $$('#ratioBtns .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.label === '16:9'));
+        switchedNote = '（已自动切换至 Hero Composite 海报）';
+      }
+
       if (_switchTab) _switchTab('studio');
       loadTemplateIntoStage();
-      showToast(`已载入底图并自动对齐安全区 ${zone}`);
+      showToast(`已载入底图并自动对齐安全区 ${normZone}${switchedNote}`);
     };
   });
   $$('.copy-uri-btn').forEach((btn) => {

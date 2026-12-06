@@ -206,6 +206,27 @@ def _smart_local_fill_slots(prompt: str, template_meta: Dict[str, Any], default_
             updates[key] = f"{topic.upper()[:28]} · DESIGN SYSTEM"
         elif k == "period":
             updates[key] = "2026 RELEASE · LIVE BRIEF"
+        elif "architecture" in tpl_file:
+            arch_map = {
+                "lane-1-tag": f"01 · {topic.upper()[:14]} ACCESS",
+                "lane-2-tag": f"02 · {topic.upper()[:14]} CORE",
+                "lane-3-tag": f"03 · {topic.upper()[:14]} OUTPUT",
+                "n1-title": f"{topic[:10]} 统一接入网关",
+                "n2-title": f"{topic[:10]} SDK 与 CLI 接口",
+                "n3-title": f"{topic[:10]} 可视化控制台",
+                "c1-title": f"{topic[:10]} 分布式核心引擎",
+                "c2-title": f"{topic[:10]} 智能调度与路由层",
+                "c3-title": f"{topic[:10]} 自动治理与校验闭环",
+                "o1-title": f"{topic[:10]} 实时数据与存储层",
+                "o2-title": f"{topic[:10]} 多端同步与开放 API",
+                "o3-title": f"{topic[:10]} 可观测与高可用监控",
+                "tele-1": f"{topic[:14]} · 3-Layer Decoupled Topology",
+                "tele-2": "Sub-50ms P99 · Zero Single Point",
+                "tele-3": "Auto-Scaling · Strict Governance",
+                "tele-4": "Production Ready · Full Telemetry",
+            }
+            if k in arch_map:
+                updates[key] = arch_map[k]
 
     return updates
 

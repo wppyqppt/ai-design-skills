@@ -174,6 +174,16 @@ export function applyZoneAndScrimToIframe() {
   if (state.template === 'poster_hero_composite.html') {
     target.classList.add(state.scrimClass);
   }
+  const cleanZone = state.zoneClass.replace(/^zone-/, '');
+  const metaBottom = doc.querySelector('[data-slot="meta-bottom-left"]');
+  if (metaBottom && /SAFE ZONE:/i.test(metaBottom.textContent || '')) {
+    metaBottom.textContent = `SAFE ZONE: ${cleanZone.toUpperCase()} // AUTO SCRIM ACTIVE`;
+  }
+  const zoneSel = $('#zoneSelect');
+  const expectedVal = `${cleanZone}|${state.scrimClass}`;
+  if (zoneSel && Array.from(zoneSel.options).some((o) => o.value === expectedVal)) {
+    zoneSel.value = expectedVal;
+  }
 }
 
 export function applyHeroImageToIframe() {
@@ -303,6 +313,17 @@ export function enableCanvasInlineEditing() {
     doc.head.appendChild(helperStyle);
   }
 
+  const normalizeElementWhitespace = (el) => {
+    // Prevent Chromium `contenteditable="plaintext-only"` from rendering HTML indentation as visible leading spaces!
+    const textNodes = Array.from(el.childNodes).filter((n) => n.nodeType === 3);
+    textNodes.forEach((node, idx) => {
+      let s = (node.textContent || '').replace(/\s+/g, ' ');
+      if (idx === 0) s = s.replace(/^\s+/, '');
+      if (idx === textNodes.length - 1) s = s.replace(/\s+$/, '');
+      node.textContent = s;
+    });
+  };
+
   const scope = doc.querySelector('.slide-page.is-active') || doc.body;
   const targets = Array.from(scope.querySelectorAll('[data-slot]')).filter(isEditableTextSlot);
   targets.forEach((el) => {
@@ -311,6 +332,7 @@ export function enableCanvasInlineEditing() {
       el.removeAttribute('contenteditable');
       return;
     }
+    normalizeElementWhitespace(el);
     el.setAttribute('contenteditable', 'plaintext-only');
     if (el.dataset._adsBound) return;
     el.dataset._adsBound = '1';
@@ -437,9 +459,25 @@ export function applySlotsPatchToIframe(slotMap) {
   return updated;
 }
 
+export function resetAuditPanel() {
+  state.lastAuditReport = null;
+  const badge = $('#auditStatusBadge');
+  if (badge) {
+    badge.className = 'status-badge idle';
+    badge.textContent = 'READY';
+  }
+  const stats = $('#auditStatsText');
+  if (stats) {
+    stats.textContent = '点击「🔍 质检」检查破图/溢出/安全边距/对比度，点击诊断条目可在画布红框定位';
+  }
+  const list = $('#auditList');
+  if (list) list.innerHTML = '';
+}
+
 export function loadTemplateIntoStage(onReady = null) {
   stopMotionPlayback();
   clearHistory();
+  resetAuditPanel();
   updateInspectorVisibility();
   const iframe = $('#previewFrame');
   iframe.removeAttribute('srcdoc');

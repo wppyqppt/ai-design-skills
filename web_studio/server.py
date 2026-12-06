@@ -56,6 +56,7 @@ from design_core.tokens import list_brands  # noqa: E402
 DOCS_DIR = REPO_ROOT / "docs"
 DB_PATH = DEFAULT_DB_PATH
 EXPORTS_DIR = REPO_ROOT / "web_studio" / "exports"
+REMOTE_CACHE_DIR = EXPORTS_DIR / "_remote_cache"
 
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
@@ -90,14 +91,38 @@ def lookup_asset_row(asset_id: int) -> Optional[Dict[str, Any]]:
         conn.close()
 
 
+def _fetch_or_cache_remote_asset(asset_id: int, url: str, fmt: Optional[str] = None) -> Optional[Path]:
+    """Download and cache a remote http(s) asset locally so <img> renders SVGs with proper MIME."""
+    import requests
+
+    REMOTE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    ext = (fmt or Path(urlparse(url).path).suffix.lstrip(".") or "bin").lower().strip(".")
+    cache_path = REMOTE_CACHE_DIR / f"asset_{asset_id}.{ext}"
+    if cache_path.exists() and cache_path.stat().st_size > 0:
+        return cache_path
+    try:
+        resp = requests.get(url, timeout=8, headers={"User-Agent": "ai-design-skills-studio/2.1"})
+        if resp.status_code == 200 and resp.content:
+            cache_path.write_bytes(resp.content)
+            return cache_path
+    except Exception:
+        return None
+    return None
+
+
 def rewrite_html_for_headless_render(html: str) -> str:
     """Resolve relative ../assets/... and /api/asset/<id> URLs to local file:// URIs for Playwright."""
 
     def repl_api_asset(match: re.Match) -> str:
         aid = int(match.group(1))
         row = lookup_asset_row(aid)
-        if row and Path(row["uri"]).exists():
-            return Path(row["uri"]).resolve().as_uri()
+        if row:
+            uri = str(row["uri"])
+            if uri.startswith(("http://", "https://")):
+                cached = _fetch_or_cache_remote_asset(aid, uri, row.get("format"))
+                return cached.resolve().as_uri() if cached else uri
+            if Path(uri).exists():
+                return Path(uri).resolve().as_uri()
         return match.group(0)
 
     out = re.sub(r"/api/asset/(\d+)", repl_api_asset, html)
@@ -203,14 +228,32 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 self.send_error(HTTPStatus.BAD_REQUEST, "Invalid asset id")
                 return
             row = lookup_asset_row(aid)
-            if not row or not Path(row["uri"]).exists():
+            if not row:
+                self.send_error(HTTPStatus.NOT_FOUND, "Asset record not found")
+                return
+            uri = str(row["uri"])
+            fpath: Optional[Path] = None
+            if uri.startswith(("http://", "https://")):
+                fpath = _fetch_or_cache_remote_asset(aid, uri, row.get("format"))
+                if fpath is None:
+                    # Fallback to redirect if offline/timeout
+                    self.send_response(302)
+                    self.send_header("Location", uri)
+                    self.end_headers()
+                    return
+            else:
+                cand = Path(uri)
+                if cand.exists():
+                    fpath = cand
+            if not fpath or not fpath.exists():
                 self.send_error(HTTPStatus.NOT_FOUND, "Asset file not found")
                 return
-            fpath = Path(row["uri"])
-            ctype = mimetypes.guess_type(str(fpath))[0] or "application/octet-stream"
+            ext = fpath.suffix.lower()
+            ctype = "image/svg+xml" if ext == ".svg" else (mimetypes.guess_type(str(fpath))[0] or "application/octet-stream")
             data = fpath.read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "public, max-age=86400")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asset-Driven Designer — Visual Studio v2.0</title>
+  <title>Asset-Driven Designer — Visual Studio v2.1</title>
   <link rel="stylesheet" href="./studio.css" />
 </head>
 <body>
@@ -131,19 +131,9 @@
             </div>
           </div>
 
-          <!-- 4. Dynamic Live Copy Slots (Auto-scanned from [data-slot] + bidirectional canvas editing) -->
-          <div class="inspector-group" id="copySlotsGroup">
-            <div class="group-label">
-              <span>04 / 动态文案槽位 SLOTS</span>
-              <span id="slotCountBadge">0 项</span>
-            </div>
-            <div class="slot-hint">支持下方表单编辑，或<strong>直接点击右侧画布文字</strong>双向同步修改</div>
-            <div class="dynamic-slots-host" id="dynamicSlotsHost"></div>
-          </div>
-
-          <!-- 5. Motion Controls & SRT Beat Sync (visible for motion_showreel_master) -->
+          <!-- 4. Motion Controls & SRT Beat Sync (placed ABOVE copy slots so immediately visible for motion templates) -->
           <div class="inspector-group" id="motionControlsGroup" style="display:none;">
-            <div class="group-label"><span>05 / 动效时间轴 &amp; SRT 对齐</span><span id="motionDurLabel">9.0s</span></div>
+            <div class="group-label"><span>04 / 动效时间轴 &amp; SRT 对齐</span><span id="motionDurLabel">9.0s</span></div>
             <div class="motion-box">
               <div class="motion-transport">
                 <button class="btn-primary" id="playPauseBtn">▶ 播放</button>
@@ -158,23 +148,33 @@
               <div class="field">
                 <label for="srtInput">粘贴口播 .SRT 字幕（自动踩呼吸停顿切镜）</label>
                 <textarea id="srtInput" style="font-family:var(--font-mono);font-size:11px;min-height:92px;">1
-00:00:00,200 --> 00:00:02,100
+00:00:00,200 --> 00:00:02,200
 传统 AI 动效为什么总像换页 PPT？
 
 2
-00:00:02,550 --> 00:00:04,500
+00:00:02,650 --> 00:00:04,700
 因为画面切换没踩在口播呼吸停顿上。
 
 3
-00:00:05,000 --> 00:00:07,200
+00:00:05,150 --> 00:00:07,400
 现在，系统会自动对齐字幕与数据跳动。
 
 4
-00:00:07,750 --> 00:00:09,600
+00:00:07,850 --> 00:00:10,600
 每一帧确定性校验，一键交付高清成片。</textarea>
               </div>
               <button class="btn-secondary" id="applySrtBtn">⚡ 对齐 SRT 节拍 &amp; 生成音效点</button>
             </div>
+          </div>
+
+          <!-- 5. Dynamic Live Copy Slots (Auto-scanned from [data-slot] + bidirectional canvas editing) -->
+          <div class="inspector-group" id="copySlotsGroup">
+            <div class="group-label">
+              <span>05 / 动态文案槽位 SLOTS</span>
+              <span id="slotCountBadge">0 项</span>
+            </div>
+            <div class="slot-hint">支持下方表单编辑，或<strong>直接点击右侧画布文字</strong>双向同步修改</div>
+            <div class="dynamic-slots-host" id="dynamicSlotsHost"></div>
           </div>
         </aside>
 
@@ -488,16 +488,16 @@
       <div class="scroll-pane">
         <div class="page-header">
           <div>
-            <h1 class="page-title">v2.0 核心架构、统一 CLI 与 MCP 接入指南</h1>
-            <p class="page-desc">GitHub Pages 静态模式即可在线换肤、画布直改文字、浏览器端 Auto-Fix 自愈与同源 DOM 质检；本地安装 <code>pip install -e .</code> 即解锁常驻 BrowserPool、原生可编辑 PPTX 与 FFmpeg 有声视频导出。</p>
+            <h1 class="page-title">v2.1 核心架构、AI 副驾驶、统一 CLI 与 MCP 接入指南</h1>
+            <p class="page-desc">GitHub Pages 静态模式即可在线换肤、AI 一句话改图、画布直改文字、浏览器端 Auto-Fix 自愈与同源 DOM 质检；本地安装 <code>pip install -e .</code> 即解锁常驻 BrowserPool、原生可编辑 PPTX 与 FFmpeg 有声视频导出。</p>
           </div>
         </div>
 
         <div class="tracks-grid">
           <article class="track-card">
             <span class="tpl-tag">TRACK A · STATIC + AUTO-FIX</span>
-            <h3>静态视觉母版与像素自愈闭环</h3>
-            <p>内置 9+ 套零外网依赖静态母版（海报 / Bento / PPT / 社媒套图 / OG / Changelog / SVG 数据图表 / 系统架构图），支持 <code>--auto-fix</code> 自动自愈与 <code>@2x PNG / PDF / 原生 PPTX</code> 导出。</p>
+            <h3>16 套视觉母版与像素自愈闭环</h3>
+            <p>内置 16 套零外网依赖母版（海报 / Bento / PPT / 社媒套图 / OG / 定价对比 / CLI 发布 / 路线图 / SVG 数据图表 / 系统架构图），支持 AI 一句话改图、<code>--auto-fix</code> 自愈与 <code>@2x PNG / PDF / 原生 PPTX</code> 导出。</p>
           </article>
           <article class="track-card">
             <span class="tpl-tag">TRACK B · MOTION + VOICE</span>
@@ -505,14 +505,14 @@
             <p>基于 <code>window.renderAt(t)</code> 纯函数渲染，串联文本配音生成、SRT 呼吸停顿切镜、60ms 提前量、位级确定性校验与 <code>-16dB</code> 录音室级克制音效自动混音导出 MP4/GIF。</p>
           </article>
           <article class="track-card">
-            <span class="tpl-tag">CORE v2.0 · MCP + PLUGINS</span>
-            <h3>统一 <code>ads</code> CLI &amp; FastMCP Server</h3>
-            <p>内置常驻 Chromium BrowserPool、声明式 <code>manifest.json</code> 真相源、<code>PluginRegistry</code> 扩展点，向 Claude Code / Cursor / Antigravity 暴露标准 MCP Tools 与 Resources。</p>
+            <span class="tpl-tag">CORE v2.1 · MCP APP + PLUGINS</span>
+            <h3>统一 <code>ads</code> CLI &amp; Antigravity MCP App</h3>
+            <p>内置常驻 Chromium BrowserPool、声明式 <code>manifest.json</code> 真相源、<code>PluginRegistry</code> 扩展点与单文件 SEP-1865 MCP App，向 Claude Code / Cursor / Antigravity 暴露标准工具与交互面板。</p>
           </article>
         </div>
 
         <div class="token-section">
-          <h3>1. 一键安装 v2.0 核心包并启动本地全功能 Studio</h3>
+          <h3>1. 一键安装 v2.1 核心包并启动本地全功能 Studio</h3>
           <div class="code-block" id="localRunCode">git clone https://github.com/wppyqppt/ai-design-skills.git
 cd ai-design-skills
 pip install -e .
@@ -542,7 +542,7 @@ ads studio</div>
         </div>
 
         <div class="token-section">
-          <h3>3. 常用 v2.0 CLI 速查（自愈质检 / 原生 PPTX / 品牌合成）</h3>
+          <h3>3. 常用 v2.1 CLI 速查（自愈质检 / 原生 PPTX / 品牌合成）</h3>
           <div class="code-block" id="installSkillCode"># 质检 + 多轮 Auto-Fix 自愈 + 导出 @2x PNG / 矢量 PDF
 ads audit ./poster.html --size 1920x1080 --scale 2 --auto-fix --export png,pdf
 
