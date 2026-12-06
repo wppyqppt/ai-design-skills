@@ -94,6 +94,79 @@ def query_design_templates(
     )
 
 
+def list_atomic_blocks() -> Dict[str, Any]:
+    """Return the 16 atomic block definitions and built-in multi-slide deck presets."""
+    from .paths import SKILL_ROOT
+
+    src_root = SKILL_ROOT / "templates_src"
+    manifest = json.loads((src_root / "blocks" / "blocks_manifest.json").read_text(encoding="utf-8"))
+    presets: Dict[str, Any] = {}
+    examples_dir = src_root / "examples"
+    if examples_dir.exists():
+        for p in sorted(examples_dir.glob("*.json")):
+            try:
+                presets[p.stem] = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+    return {**manifest, "presets": presets}
+
+
+def assemble_design_deck(
+    spec: Any,
+    out_path: Optional[str] = None,
+    brand: Optional[str] = None,
+    ratio: Optional[str] = None,
+    run_audit: bool = False,
+    export_pptx_path: Optional[str] = None,
+    return_html: bool = False,
+    web_asset_prefix: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Assemble a multi-slide PPT / social carousel from declarative atomic blocks JSON."""
+    from assemble_blocks import assemble_deck
+
+    if isinstance(spec, str):
+        cand = Path(spec).expanduser()
+        if cand.exists() and cand.is_file():
+            parsed_spec = json.loads(cand.read_text(encoding="utf-8"))
+        else:
+            parsed_spec = json.loads(spec)
+    elif isinstance(spec, dict):
+        parsed_spec = dict(spec)
+    else:
+        raise ValueError("`spec` must be a dict, JSON string, or path to a JSON file.")
+
+    if brand:
+        parsed_spec["brand"] = brand
+    if ratio:
+        parsed_spec["ratio"] = ratio
+
+    target_out = Path(out_path).expanduser().resolve() if out_path else None
+    res = assemble_deck(
+        parsed_spec,
+        out_path=target_out,
+        return_html=return_html,
+        web_asset_prefix=web_asset_prefix,
+    )
+
+    if (run_audit or export_pptx_path) and target_out is not None:
+        size_str = res["size"]
+        if run_audit:
+            res["audit"] = render_and_audit_static(
+                html_path=str(target_out),
+                size=size_str,
+                scale=1.0,
+                all_slides=True,
+            )
+        if export_pptx_path:
+            res["pptx"] = export_editable_pptx(
+                html_path=str(target_out),
+                out_path=export_pptx_path,
+                size=size_str,
+            )
+
+    return res
+
+
 def generate_brand_tokens(
     name: str,
     hex_color: Optional[str] = None,

@@ -21,6 +21,7 @@
 
     <nav class="nav-tabs" role="tablist">
       <button class="nav-tab active" data-tab="studio">Studio 工作台</button>
+      <button class="nav-tab" data-tab="deck">Deck 拼装器</button>
       <button class="nav-tab" data-tab="assets">Asset 资产库</button>
       <button class="nav-tab" data-tab="tokens">Tokens 令牌</button>
       <button class="nav-tab" data-tab="docs">Docs 架构与安装</button>
@@ -412,6 +413,73 @@
           <h3>5-Level Dual-Part Elevation（顶部光源双层阴影体系）</h3>
           <div class="elevation-row" id="elevationGrid"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ATOMIC DECK BUILDER ==================== -->
+    <section class="view-pane" id="pane-deck">
+      <div class="deck-layout">
+        <!-- Left Palette & Global Settings -->
+        <aside class="inspector">
+          <div class="inspector-group">
+            <div class="group-label"><span>01 / 演示预设 PRESET</span><span>16 原子块</span></div>
+            <div class="seg-row" id="deckPresetBtns">
+              <button class="seg-btn active" data-preset="tech_launch_deck_6slides">6页 PPT</button>
+              <button class="seg-btn" data-preset="xiaohongshu_guide_5cards">5页小红书</button>
+              <button class="seg-btn" data-preset="blank">新建</button>
+            </div>
+            <div class="field">
+              <label for="deckTitleInput">整套文稿标题</label>
+              <input type="text" id="deckTitleInput" placeholder="输入演示文稿或套图标题..." />
+            </div>
+            <div class="seg-row" id="deckRatioBtns">
+              <button class="seg-btn active" data-ratio="16:9">16:9</button>
+              <button class="seg-btn" data-ratio="3:4">3:4</button>
+              <button class="seg-btn" data-ratio="9:16">9:16</button>
+              <button class="seg-btn" data-ratio="1:1">1:1</button>
+            </div>
+            <div class="seg-row" id="deckBrandBtns">
+              <button class="seg-btn active" data-brand="default_tech">Tech</button>
+              <button class="seg-btn" data-brand="editorial_minimal">Editorial</button>
+              <button class="seg-btn" data-brand="vibrant_campaign">Vibrant</button>
+            </div>
+          </div>
+
+          <div class="inspector-group">
+            <div class="group-label"><span>02 / 点击追加原子区块</span><span>4 大类</span></div>
+            <div class="deck-palette" id="deckBlockPalette"></div>
+          </div>
+        </aside>
+
+        <!-- Center Multi-Slide Stage + Filmstrip -->
+        <main class="deck-stage-col">
+          <div class="stage-toolbar">
+            <div class="stage-meta">
+              <span>ATOMIC DECK BUILDER</span>
+              <span>·</span>
+              <span id="deckStageMeta">1920 × 1080 (16:9)</span>
+            </div>
+            <div class="stage-actions">
+              <button class="btn-secondary" id="deckAuditAllBtn">🛡️ 全页质检</button>
+              <button class="btn-secondary" id="deckExportJsonBtn">📋 导出 JSON</button>
+              <button class="btn-secondary" id="deckDownloadHtmlBtn">⬇ 单文件 HTML</button>
+              <button class="btn-primary" id="deckExportPptxBtn">📊 导出可编辑 PPTX</button>
+            </div>
+          </div>
+
+          <div class="stage-viewport" id="deckStageWrap">
+            <div class="stage-shell" id="deckStageShell">
+              <iframe id="deckPreviewFrame" title="Atomic Deck Preview"></iframe>
+            </div>
+          </div>
+
+          <div class="deck-filmstrip-bar" id="deckFilmstrip"></div>
+        </main>
+
+        <!-- Right Live Slot Editor -->
+        <aside class="inspector deck-right-inspector">
+          <div class="inspector-group" id="deckSlideInspector"></div>
+        </aside>
       </div>
     </section>
 

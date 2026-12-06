@@ -1,0 +1,547 @@
+{
+  "schema_version": "1.0",
+  "manifest": {
+    "schema_version": "1.0",
+    "total_blocks": 16,
+    "blocks": [
+      {
+        "type": "cover_hero",
+        "group": "cover",
+        "title": "全屏底图封面",
+        "ratios": [
+          "16:9",
+          "3:4",
+          "9:16"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "subheadline",
+          "hero_image",
+          "meta_left",
+          "meta_right"
+        ]
+      },
+      {
+        "type": "cover_swiss",
+        "group": "cover",
+        "title": "纯排版瑞士封面",
+        "ratios": [
+          "16:9",
+          "3:4",
+          "1:1"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "subheadline",
+          "pills",
+          "meta_left",
+          "meta_right"
+        ]
+      },
+      {
+        "type": "cover_split",
+        "group": "cover",
+        "title": "左右分栏封面",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "subheadline",
+          "hero_image",
+          "cta"
+        ]
+      },
+      {
+        "type": "content_bento_3col",
+        "group": "content",
+        "title": "三列特性 Bento",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "items"
+        ]
+      },
+      {
+        "type": "content_comparison",
+        "group": "content",
+        "title": "双栏对比",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "left_title",
+          "left_tag",
+          "left_items",
+          "right_title",
+          "right_tag",
+          "right_items"
+        ]
+      },
+      {
+        "type": "content_media_split",
+        "group": "content",
+        "title": "图文左图右文",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "hero_image",
+          "summary",
+          "bullets"
+        ]
+      },
+      {
+        "type": "content_checklist",
+        "group": "content",
+        "title": "四步清单步骤",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "steps"
+        ]
+      },
+      {
+        "type": "data_kpi_hero",
+        "group": "data",
+        "title": "超大 KPI 指标",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "metrics",
+          "takeaway"
+        ]
+      },
+      {
+        "type": "data_bar_chart",
+        "group": "data",
+        "title": "横向柱状对比",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "bars"
+        ]
+      },
+      {
+        "type": "data_funnel",
+        "group": "data",
+        "title": "四阶漏斗转化",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "stages"
+        ]
+      },
+      {
+        "type": "data_architecture",
+        "group": "data",
+        "title": "三层架构流程图",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "lanes"
+        ]
+      },
+      {
+        "type": "story_timeline",
+        "group": "story",
+        "title": "时间轴里程碑",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "milestones"
+        ]
+      },
+      {
+        "type": "story_quote",
+        "group": "story",
+        "title": "大字金句引文",
+        "ratios": [
+          "16:9",
+          "3:4",
+          "1:1"
+        ],
+        "slots": [
+          "eyebrow",
+          "quote",
+          "context",
+          "author",
+          "role"
+        ]
+      },
+      {
+        "type": "story_testimonial",
+        "group": "story",
+        "title": "客户证言案例",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "quote",
+          "customer",
+          "role",
+          "impacts"
+        ]
+      },
+      {
+        "type": "story_pricing",
+        "group": "story",
+        "title": "三档价格方案",
+        "ratios": [
+          "16:9",
+          "3:4"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "tiers"
+        ]
+      },
+      {
+        "type": "story_cta_end",
+        "group": "story",
+        "title": "尾页行动号召 CTA",
+        "ratios": [
+          "16:9",
+          "3:4",
+          "1:1"
+        ],
+        "slots": [
+          "eyebrow",
+          "headline",
+          "subheadline",
+          "cta",
+          "url"
+        ]
+      }
+    ]
+  },
+  "base_css": "/* ============================================================================\n   Shared 96-Variable Design Token Fallback (Synced with brands/default_tech.json)\n   Single Source of Truth for compiled templates & assembled block decks.\n   ============================================================================ */\n:root {\n  --neutral-50: #F8FAFC;\n  --neutral-100: #F1F5F9;\n  --neutral-200: #E2E8F0;\n  --neutral-300: #CBD5E1;\n  --neutral-400: #94A3B8;\n  --neutral-500: #64748B;\n  --neutral-600: #475569;\n  --neutral-700: #334155;\n  --neutral-800: #1E293B;\n  --neutral-900: #0F172A;\n  --neutral-950: #070B14;\n\n  --primary-100: #E0F7FF;\n  --primary-200: #BAE8FD;\n  --primary-300: #7DD6FC;\n  --primary-400: #38BDF8;\n  --primary-500: #0EA5E9;\n  --primary-600: #0284C7;\n  --primary-700: #0369A1;\n  --primary-800: #075985;\n  --primary-900: #0C4A6E;\n\n  --bg-canvas: #070B14;\n  --bg-surface: #0F172A;\n  --bg-elevated: #162038;\n  --bg-glass: rgba(15, 23, 42, 0.74);\n  --bg-glass-strong: rgba(10, 16, 30, 0.88);\n  --border-subtle: rgba(148, 163, 184, 0.14);\n  --border-strong: rgba(56, 189, 248, 0.38);\n\n  --text-primary: #F8FAFC;\n  --text-secondary: #CBD5E1;\n  --text-muted: #94A3B8;\n  --text-on-accent: #030712;\n  --text-on-colored-primary: #F0F9FF;\n  --text-on-colored-secondary: #BAE6FD;\n\n  --accent-primary: #38BDF8;\n  --accent-secondary: #818CF8;\n  --accent-tertiary: #2DD4BF;\n  --accent-soft: rgba(56, 189, 248, 0.14);\n  --accent-glow: rgba(56, 189, 248, 0.30);\n\n  --font-display: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;\n  --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;\n  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;\n\n  --text-xs: 12px;\n  --text-sm: 14px;\n  --text-base: 16px;\n  --text-md: 18px;\n  --text-lg: 20px;\n  --text-xl: 24px;\n  --text-2xl: 30px;\n  --text-3xl: 36px;\n  --text-4xl: 48px;\n  --text-5xl: 60px;\n  --text-hero: clamp(44px, 4.8vw, 72px);\n\n  --leading-display: 1.08;\n  --leading-title: 1.22;\n  --leading-body: 1.6;\n  --tracking-display: -0.025em;\n  --tracking-caps: 0.10em;\n\n  --space-1: 4px;\n  --space-2: 8px;\n  --space-3: 12px;\n  --space-4: 16px;\n  --space-6: 24px;\n  --space-8: 32px;\n  --space-12: 48px;\n  --space-16: 64px;\n  --space-24: 96px;\n\n  --radius-sm: 6px;\n  --radius-md: 12px;\n  --radius-lg: 20px;\n  --radius-xl: 28px;\n  --radius-pill: 9999px;\n\n  --bevel-raised-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);\n  --bevel-inset-top: inset 0 2px 4px rgba(2, 6, 23, 0.45);\n  --img-bleed-ring: inset 0 0 0 1px rgba(248, 250, 252, 0.10);\n\n  --elevation-1: 0 1px 3px rgba(2, 6, 23, 0.45), 0 1px 2px rgba(2, 6, 23, 0.30);\n  --elevation-2: 0 4px 10px rgba(2, 6, 23, 0.42), 0 2px 4px rgba(2, 6, 23, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);\n  --elevation-3: 0 10px 24px rgba(2, 6, 23, 0.48), 0 4px 8px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.07);\n  --elevation-4: 0 18px 40px rgba(2, 6, 23, 0.56), 0 6px 14px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);\n  --elevation-5: 0 28px 68px rgba(2, 6, 23, 0.70), 0 10px 22px rgba(2, 6, 23, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.10);\n\n  --shadow-card: var(--elevation-3);\n  --shadow-elevated: var(--elevation-4);\n  --shadow-glow: 0 0 40px rgba(56, 189, 248, 0.24);\n\n  --scrim-left: linear-gradient(90deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.78) 44%, rgba(7, 11, 20, 0.18) 100%);\n  --scrim-right: linear-gradient(270deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.78) 44%, rgba(7, 11, 20, 0.18) 100%);\n  --scrim-top: linear-gradient(180deg, rgba(7, 11, 20, 0.92) 0%, rgba(7, 11, 20, 0.65) 45%, rgba(7, 11, 20, 0.15) 100%);\n  --scrim-bottom: linear-gradient(0deg, rgba(7, 11, 20, 0.95) 0%, rgba(7, 11, 20, 0.72) 45%, rgba(7, 11, 20, 0.12) 100%);\n  --scrim-radial: radial-gradient(circle at 50% 50%, rgba(7, 11, 20, 0.82) 0%, rgba(7, 11, 20, 0.45) 65%, rgba(7, 11, 20, 0.25) 100%);\n\n  --grid-line: rgba(148, 163, 184, 0.12);\n  --safe-margin: 7%;\n\n  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);\n  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);\n  --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);\n  --dur-fast: 240ms;\n  --dur-base: 480ms;\n  --dur-slow: 820ms;\n  --stagger-step: 80ms;\n}\n\n/* ============================================================================\n   Shared Layout Reset & Component Primitives (Zero External CDN Dependencies)\n   ============================================================================ */\n* { box-sizing: border-box; margin: 0; padding: 0; }\n\nhtml, body {\n  width: 100%;\n  height: 100%;\n  background: var(--bg-canvas);\n  color: var(--text-primary);\n  font-family: var(--font-sans);\n  -webkit-font-smoothing: antialiased;\n  overflow: hidden;\n}\n\n.ads-page {\n  position: relative;\n  width: 100vw;\n  height: 100vh;\n  padding: 6.8% 7.2%;\n  display: grid;\n  grid-template-rows: auto 1fr auto;\n  gap: 28px;\n  background:\n    radial-gradient(ellipse 62% 42% at 18% 0%, var(--accent-soft), transparent 70%),\n    var(--bg-canvas);\n  overflow: hidden;\n}\n\n.ads-eyebrow {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  font-family: var(--font-mono);\n  font-size: var(--text-xs);\n  font-weight: 700;\n  letter-spacing: 0.12em;\n  text-transform: uppercase;\n  color: var(--accent-primary);\n  line-height: 1.4;\n}\n\n.ads-headline {\n  font-family: var(--font-display);\n  font-size: var(--text-4xl);\n  font-weight: 800;\n  line-height: 1.15;\n  letter-spacing: var(--tracking-display);\n  color: var(--text-primary);\n  text-wrap: balance;\n}\n\n.ads-subheadline {\n  font-size: var(--text-md);\n  line-height: 1.55;\n  color: var(--text-secondary);\n  max-width: 56ch;\n}\n\n.ads-card {\n  background: var(--bg-surface);\n  border: 1px solid var(--border-subtle);\n  border-radius: var(--radius-lg);\n  padding: 28px;\n  box-shadow: var(--elevation-2);\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  min-width: 0;\n  min-height: 0;\n}\n\n.ads-card-featured {\n  background: var(--bg-elevated);\n  border: 1.5px solid var(--border-strong);\n  box-shadow: var(--elevation-4);\n}\n\n.ads-icon-badge {\n  width: 40px;\n  height: 40px;\n  border-radius: var(--radius-md);\n  background: var(--accent-soft);\n  border: 1px solid var(--border-strong);\n  color: var(--accent-primary);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n.ads-kpi-card {\n  background: var(--bg-surface);\n  border: 1px solid var(--border-subtle);\n  border-radius: var(--radius-lg);\n  padding: 28px 30px;\n  box-shadow: var(--elevation-3);\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  gap: 12px;\n}\n\n.ads-kpi-value {\n  font-family: var(--font-display);\n  font-size: var(--text-5xl);\n  font-weight: 800;\n  letter-spacing: -0.03em;\n  color: var(--text-primary);\n  line-height: 1.08;\n}\n\n.ads-kpi-label {\n  font-size: var(--text-base);\n  font-weight: 600;\n  color: var(--text-secondary);\n  line-height: 1.4;\n}\n\n.ads-kpi-delta {\n  display: inline-flex;\n  align-self: flex-start;\n  padding: 4px 10px;\n  border-radius: var(--radius-pill);\n  background: var(--accent-soft);\n  color: var(--accent-primary);\n  font-family: var(--font-mono);\n  font-size: var(--text-xs);\n  font-weight: 700;\n  line-height: 1.25;\n}\n\n.ads-code-window {\n  background: var(--bg-surface);\n  border: 1px solid var(--border-subtle);\n  border-radius: var(--radius-md);\n  overflow: hidden;\n  box-shadow: var(--elevation-3);\n}\n\n.ads-code-bar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 10px 16px;\n  border-bottom: 1px solid var(--border-subtle);\n  background: var(--bg-elevated);\n  font-family: var(--font-mono);\n  font-size: var(--text-xs);\n  color: var(--text-muted);\n}\n\n.ads-code-body {\n  padding: 18px 20px;\n  font-family: var(--font-mono);\n  font-size: var(--text-sm);\n  line-height: 1.6;\n  color: var(--text-primary);\n  white-space: pre-wrap;\n}\n\n.ads-btn-primary {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  padding: 15px 28px;\n  border-radius: var(--radius-pill);\n  background: var(--accent-primary);\n  color: var(--text-on-accent);\n  font-size: var(--text-base);\n  font-weight: 700;\n  line-height: 1.2;\n  white-space: nowrap;\n}\n\n.ads-footer-meta {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding-top: 14px;\n  border-top: 1px solid var(--border-subtle);\n  font-family: var(--font-mono);\n  font-size: var(--text-xs);\n  color: var(--text-muted);\n  line-height: 1.4;\n}\n\n.ads-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: var(--text-base);\n}\n.ads-table th, .ads-table td {\n  text-align: left;\n  padding: 14px 18px;\n  border-bottom: 1px solid var(--border-subtle);\n  line-height: 1.45;\n}\n.ads-table th {\n  font-family: var(--font-mono);\n  font-size: var(--text-xs);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  color: var(--text-muted);\n}\n\n.ads-hero-frame {\n  position: relative;\n  border-radius: var(--radius-xl);\n  overflow: hidden;\n  background: var(--bg-surface);\n  border: 1px solid var(--border-subtle);\n  box-shadow: var(--elevation-3);\n}\n.ads-hero-frame img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  display: block;\n}\n.ads-hero-ring {\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  box-shadow: var(--img-bleed-ring);\n  pointer-events: none;\n}\n\n/* ============================================================================\n   Atomic Block Library Styles (16 Blocks — Dual 16:9 Landscape & 3:4 Portrait)\n   100% driven by 96-variable Brand Design Tokens. Zero external dependencies.\n   ============================================================================ */\n.deck-slide {\n  position: relative;\n  width: 100vw;\n  height: 100vh;\n  padding: 6.8% 7.2%;\n  display: grid;\n  grid-template-rows: auto 1fr auto;\n  gap: 26px;\n  background:\n    radial-gradient(ellipse 62% 42% at 18% 0%, var(--accent-soft), transparent 70%),\n    var(--bg-canvas);\n  overflow: hidden;\n}\n\n.deck-slide.cover-bleed {\n  padding: 0;\n  display: block;\n}\n\n.slide-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: flex-end;\n  gap: 24px;\n}\n\n.deck-portrait .slide-header {\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 12px;\n}\n\n.slide-header-left {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.slide-page-badge {\n  font-family: var(--font-mono);\n  font-size: var(--text-xs);\n  font-weight: 700;\n  letter-spacing: 0.10em;\n  color: var(--text-muted);\n  padding: 6px 12px;\n  border-radius: var(--radius-pill);\n  border: 1px solid var(--border-subtle);\n  background: var(--bg-surface);\n  white-space: nowrap;\n  line-height: 1.2;\n}\n\n.slide-body {\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 22px;\n}\n\n/* ---------- 1. Cover Hero ---------- */\n.cover-hero-wrap {\n  position: relative;\n  width: 100%;\n  height: 100%;\n  overflow: hidden;\n}\n.cover-hero-bg {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.cover-hero-scrim {\n  position: absolute;\n  inset: 0;\n  background: var(--scrim-left);\n}\n.deck-portrait .cover-hero-scrim {\n  background: var(--scrim-bottom);\n}\n.cover-hero-content {\n  position: relative;\n  z-index: 2;\n  width: 100%;\n  height: 100%;\n  padding: 7.5%;\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n}\n.cover-hero-main {\n  max-width: 68%;\n  display: flex;\n  flex-direction: column;\n  gap: 22px;\n  margin: auto 0;\n}\n.deck-portrait .cover-hero-main {\n  max-width: 100%;\n  margin: auto 0 24px 0;\n}\n.cover-display-title {\n  font-family: var(--font-display);\n  font-size: clamp(48px, 4.6vw, 72px);\n  font-weight: 800;\n  line-height: 1.1;\n  letter-spacing: -0.028em;\n  color: var(--text-primary);\n  text-wrap: balance;\n}\n.deck-portrait .cover-display-title {\n  font-size: 56px;\n}\n\n/* ---------- 2. Cover Swiss ---------- */\n.swiss-cover-body {\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 28px;\n  border-top: 2px solid var(--accent-primary);\n  padding-top: 32px;\n}\n.swiss-meta-row {\n  display: flex;\n  gap: 24px;\n  flex-wrap: wrap;\n}\n.swiss-meta-pill {\n  font-family: var(--font-mono);\n  font-size: var(--text-sm);\n  color: var(--text-secondary);\n  padding: 8px 16px;\n  border-radius: var(--radius-pill);\n  border: 1px solid var(--border-subtle);\n  background: var(--bg-surface);\n  line-height: 1.3;\n}\n\n/* ---------- 3. Cover Split & 6. Media Split ---------- */\n.split-grid {\n  display: grid;\n  grid-template-columns: 1.05fr 0.95fr;\n  gap: 32px;\n  height: 100%;\n  min-height: 0;\n  align-items: stretch;\n}\n.deck-portrait .split-grid {\n  grid-template-columns: 1fr;\n  grid-template-rows: 1fr auto;\n}\n.split-text-col {\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 20px;\n  min-width: 0;\n}\n.bullet-list {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n.bullet-list li {\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  font-size: var(--text-lg);\n  line-height: 1.5;\n  color: var(--text-secondary);\n}\n.bullet-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--accent-primary);\n  margin-top: 10px;\n  flex-shrink: 0;\n}\n\n/* ---------- 4. Bento 3-Col ---------- */\n.grid-3 {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 22px;\n  height: 100%;\n  min-height: 0;\n}\n.deck-portrait .grid-3 {\n  grid-template-columns: 1fr;\n  gap: 18px;\n}\n.bento-item-title {\n  font-family: var(--font-display);\n  font-size: var(--text-2xl);\n  font-weight: 700;\n  color: var(--text-primary);\n  line-height: 1.25;\n}\n.bento-item-desc {\n  font-size: var(--text-base);\n  color: var(--text-secondary);\n  line-height: 1.55;\n}\n.bento-item-meta {\n  margin-top: auto;\n  padding-top: 14px;\n  border-top: 1px solid var(--border-subtle);\n  font-family: var(--font-mono);\n  font-size: var(--text-xs);\n  color: var(--accent-primary);\n  font-weight: 700;\n  letter-spacing: 0.08em;\n}\n\n/* ---------- 5. Two-Col Comparison ---------- */\n.grid-2 {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 24px;\n  height: 100%;\n  min-height: 0;\n}\n.deck-portrait .grid-2 {\n  grid-template-columns: 1fr;\n  gap: 18px;\n}\n.compare-tag {\n  display: inline-flex;\n  align-self: flex-start;\n  padding: 5px 12px;\n  border-radius: var(--radius-pill);\n  font-family: var(--font-mono);\n  font-size: var(--text-xs);\n  font-weight: 700;\n  letter-spacing: 0.08em;\n  background: var(--bg-canvas);\n  border: 1px solid var(--border-subtle);\n  color: var(--text-muted);\n}\n.ads-card-featured .compare-tag {\n  background: var(--accent-primary);\n  border-color: var(--accent-primary);\n  color: var(--text-on-accent);\n}\n\n/* ---------- 7. Checklist ---------- */\n.checklist-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 20px;\n}\n.deck-portrait .checklist-grid {\n  grid-template-columns: 1fr;\n  gap: 16px;\n}\n.step-card {\n  background: var(--bg-surface);\n  border: 1px solid var(--border-subtle);\n  border-radius: var(--radius-lg);\n  padding: 24px 26px;\n  box-shadow: var(--elevation-2);\n  display: flex;\n  align-items: flex-start;\n  gap: 18px;\n}\n.step-num {\n  width: 44px;\n  height: 44px;\n  border-radius: var(--radius-md);\n  background: var(--accent-soft);\n  border: 1px solid var(--border-strong);\n  color: var(--accent-primary);\n  font-family: var(--font-mono);\n  font-size: var(--text-lg);\n  font-weight: 700;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n/* ---------- 8. Data KPI Hero ---------- */\n.kpi-takeaway {\n  padding: 20px 26px;\n  border-radius: var(--radius-md);\n  background: var(--bg-elevated);\n  border: 1px solid var(--border-strong);\n  font-size: var(--text-md);\n  color: var(--text-primary);\n  line-height: 1.5;\n}\n\n/* ---------- 9. Data Bar Chart ---------- */\n.bar-chart-list {\n  display: flex;\n  flex-direction: column;\n  gap: 18px;\n}\n.bar-row {\n  background: var(--bg-surface);\n  border: 1px solid var(--border-subtle);\n  border-radius: var(--radius-md);\n  padding: 18px 22px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.bar-meta {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 16px;\n}\n.bar-label {\n  font-size: var(--text-lg);\n  font-weight: 600;\n  color: var(--text-primary);\n  line-height: 1.3;\n}\n.bar-val {\n  font-family: var(--font-mono);\n  font-size: var(--text-lg);\n  font-weight: 700;\n  color: var(--accent-primary);\n}\n.bar-track {\n  width: 100%;\n  height: 12px;\n  border-radius: var(--radius-pill);\n  background: var(--bg-canvas);\n  overflow: hidden;\n  border: 1px solid var(--border-subtle);\n}\n.bar-fill {\n  height: 100%;\n  border-radius: var(--radius-pill);\n  background: var(--accent-primary);\n}\n\n/* ---------- 10. Data Funnel ---------- */\n.funnel-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  align-items: center;\n}\n.funnel-stage {\n  background: var(--bg-surface);\n  border: 1px solid var(--border-subtle);\n  border-radius: var(--radius-md);\n  padding: 20px 28px;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  box-shadow: var(--elevation-2);\n}\n.funnel-stage.top {\n  border-color: var(--border-strong);\n  background: var(--bg-elevated);\n}\n\n/* ---------- 11. Data Architecture ---------- */\n.arch-lanes {\n  display: grid;\n  grid-template-columns: 1fr auto 1fr auto 1fr;\n  gap: 16px;\n  align-items: stretch;\n}\n.deck-portrait .arch-lanes {\n  grid-template-columns: 1fr;\n  gap: 14px;\n}\n.arch-arrow {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: var(--accent-primary);\n}\n.deck-portrait .arch-arrow {\n  transform: rotate(90deg);\n  height: 24px;\n}\n.arch-node-pill {\n  padding: 12px 14px;\n  border-radius: var(--radius-sm);\n  background: var(--bg-canvas);\n  border: 1px solid var(--border-subtle);\n  font-size: var(--text-sm);\n  color: var(--text-primary);\n  line-height: 1.4;\n}\n\n/* ---------- 12. Story Timeline ---------- */\n.timeline-grid {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 18px;\n}\n.deck-portrait .timeline-grid {\n  grid-template-columns: 1fr;\n  gap: 14px;\n}\n\n/* ---------- 13. Story Quote ---------- */\n.quote-center-box {\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 24px;\n  padding: 20px 0;\n}\n.quote-big {\n  font-family: var(--font-display);\n  font-size: clamp(36px, 3.6vw, 54px);\n  font-weight: 700;\n  line-height: 1.26;\n  color: var(--text-primary);\n  text-wrap: balance;\n}\n.quote-context-bar {\n  padding-left: 20px;\n  border-left: 3px solid var(--accent-primary);\n  font-size: var(--text-lg);\n  color: var(--text-secondary);\n  line-height: 1.55;\n  max-width: 56ch;\n}\n\n/* ---------- 14. Story Testimonial ---------- */\n.testimonial-grid {\n  display: grid;\n  grid-template-columns: 1.4fr 0.6fr;\n  gap: 24px;\n  align-items: stretch;\n}\n.deck-portrait .testimonial-grid {\n  grid-template-columns: 1fr;\n}\n\n/* ---------- 15. Story Pricing ---------- */\n.price-big {\n  font-family: var(--font-sans);\n  font-size: var(--text-4xl);\n  font-weight: 800;\n  color: var(--text-primary);\n  line-height: 1.1;\n}\n\n/* ---------- 16. Story CTA End ---------- */\n.cta-center {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  text-align: center;\n  gap: 24px;\n  margin: auto;\n  max-width: 780px;\n}\n.cta-url-pill {\n  font-family: var(--font-mono);\n  font-size: var(--text-base);\n  color: var(--text-secondary);\n  padding: 12px 22px;\n  border-radius: var(--radius-md);\n  border: 1px solid var(--border-subtle);\n  background: var(--bg-surface);\n  line-height: 1.3;\n}\n",
+  "bridge_js": "/* Universal Brand Token Bridge + Multi-Slide Controller */\nwindow.applyBrandTokens = function (tokensOrVars) {\n  if (!tokensOrVars || typeof tokensOrVars !== 'object') return;\n  const vars = tokensOrVars.css_variables || tokensOrVars;\n  const root = document.documentElement;\n  Object.entries(vars).forEach(([k, v]) => {\n    if (k.startsWith('--')) root.style.setProperty(k, String(v));\n  });\n};\n\nwindow.activateSlide = function (slideIndex) {\n  const slides = Array.from(document.querySelectorAll('[data-slide]'));\n  if (!slides.length) return;\n  const idx = Math.max(1, Math.min(slides.length, Number(slideIndex) || 1));\n  slides.forEach((el) => {\n    const isTarget = Number(el.getAttribute('data-slide')) === idx;\n    el.classList.toggle('active', isTarget);\n    el.style.display = isTarget ? '' : 'none';\n  });\n};\n\n(function initSlidesFromQuery() {\n  const slides = document.querySelectorAll('[data-slide]');\n  if (!slides.length) return;\n  const params = new URLSearchParams(window.location.search);\n  window.activateSlide(params.get('slide') || '1');\n})();\n",
+  "templates": {
+    "content_bento_3col": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"grid-3\">{{items_html}}</div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "content_checklist": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"checklist-grid\">{{steps_html}}</div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "content_comparison": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"grid-2\">\n      <article class=\"ads-card\">\n        <span class=\"compare-tag\">{{left_tag}}</span>\n        <h3 class=\"bento-item-title\">{{left_title}}</h3>\n        <ul class=\"bullet-list\">{{left_items_html}}</ul>\n      </article>\n      <article class=\"ads-card ads-card-featured\">\n        <span class=\"compare-tag\">{{right_tag}}</span>\n        <h3 class=\"bento-item-title\">{{right_title}}</h3>\n        <ul class=\"bullet-list\">{{right_items_html}}</ul>\n      </article>\n    </div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "content_media_split": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"split-grid\">\n      <div class=\"ads-hero-frame\">\n        <img data-slot=\"hero-image\" src=\"{{hero_image}}\" alt=\"Feature visual\" />\n        <div class=\"ads-hero-ring\" aria-hidden=\"true\"></div>\n      </div>\n      <div class=\"split-text-col\">\n        <p class=\"ads-subheadline\">{{summary}}</p>\n        <ul class=\"bullet-list\">{{bullets_html}}</ul>\n      </div>\n    </div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "cover_hero": "<section class=\"slide-page deck-slide cover-bleed\" data-slide=\"{{slide_num}}\">\n  <div class=\"cover-hero-wrap\">\n    <img class=\"cover-hero-bg\" data-slot=\"hero-image\" src=\"{{hero_image}}\" alt=\"Cover visual\" />\n    <div class=\"cover-hero-scrim\" aria-hidden=\"true\"></div>\n    <div class=\"cover-hero-content\">\n      <div style=\"display:flex;justify-content:space-between;align-items:center;\">\n        <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n        <span class=\"slide-page-badge\">{{page_label}}</span>\n      </div>\n      <div class=\"cover-hero-main\">\n        <h1 class=\"cover-display-title\" data-slot=\"headline\">{{headline}}</h1>\n        <p class=\"ads-subheadline\" data-slot=\"subheadline\">{{subheadline}}</p>\n      </div>\n      <footer class=\"ads-footer-meta\">\n        <span>{{meta_left}}</span>\n        <span>{{meta_right}}</span>\n      </footer>\n    </div>\n  </div>\n</section>\n",
+    "cover_split": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"split-grid\">\n      <div class=\"split-text-col\">\n        <h1 class=\"cover-display-title\" data-slot=\"headline\">{{headline}}</h1>\n        <p class=\"ads-subheadline\" data-slot=\"subheadline\">{{subheadline}}</p>\n        <div><div class=\"ads-btn-primary\" data-slot=\"cta\">{{cta}}</div></div>\n      </div>\n      <div class=\"ads-hero-frame\">\n        <img data-slot=\"hero-image\" src=\"{{hero_image}}\" alt=\"Split cover visual\" />\n        <div class=\"ads-hero-ring\" aria-hidden=\"true\"></div>\n      </div>\n    </div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "cover_swiss": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body swiss-cover-body\">\n    <h1 class=\"cover-display-title\" data-slot=\"headline\">{{headline}}</h1>\n    <p class=\"ads-subheadline\" data-slot=\"subheadline\">{{subheadline}}</p>\n    <div class=\"swiss-meta-row\">{{pills_html}}</div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "data_architecture": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"arch-lanes\">{{lanes_html}}</div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "data_bar_chart": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"bar-chart-list\">{{bars_html}}</div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "data_funnel": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"funnel-stack\">{{stages_html}}</div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "data_kpi_hero": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"grid-3\">{{metrics_html}}</div>\n    <div class=\"kpi-takeaway\">{{takeaway}}</div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "story_cta_end": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"cta-center\">\n      <h2 class=\"cover-display-title\" data-slot=\"headline\">{{headline}}</h2>\n      <p class=\"ads-subheadline\" data-slot=\"subheadline\" style=\"text-align:center;\">{{subheadline}}</p>\n      <div class=\"ads-btn-primary\" data-slot=\"cta\">{{cta}}</div>\n      <div class=\"cta-url-pill\">{{url}}</div>\n    </div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "story_pricing": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"grid-3\">{{tiers_html}}</div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "story_quote": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body quote-center-box\">\n    <div class=\"ads-icon-badge\" aria-hidden=\"true\">\n      <svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"currentColor\"><path d=\"M10 7H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2H5v2h1a4 4 0 0 0 4-4V7Zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4V7Z\"/></svg>\n    </div>\n    <blockquote class=\"quote-big\" data-slot=\"headline\">{{quote}}</blockquote>\n    <p class=\"quote-context-bar\" data-slot=\"subheadline\">{{context}}</p>\n    <div style=\"padding-top:12px;\">\n      <div style=\"font-family:var(--font-display);font-size:var(--text-2xl);font-weight:700;color:var(--text-primary);\">{{author}}</div>\n      <div style=\"font-size:var(--text-sm);color:var(--text-muted);margin-top:4px;\">{{role}}</div>\n    </div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "story_testimonial": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"testimonial-grid\">\n      <article class=\"ads-card ads-card-featured\" style=\"justify-content:space-between;\">\n        <p style=\"font-family:var(--font-display);font-size:var(--text-2xl);line-height:1.4;color:var(--text-primary);\">“{{quote}}”</p>\n        <div style=\"padding-top:18px;border-top:1px solid var(--border-subtle);\">\n          <div style=\"font-size:var(--text-lg);font-weight:700;color:var(--text-primary);\">{{customer}}</div>\n          <div style=\"font-size:var(--text-sm);color:var(--text-muted);margin-top:4px;\">{{role}}</div>\n        </div>\n      </article>\n      <div style=\"display:flex;flex-direction:column;gap:18px;\">{{impacts_html}}</div>\n    </div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n",
+    "story_timeline": "<section class=\"slide-page deck-slide\" data-slide=\"{{slide_num}}\">\n  <header class=\"slide-header\">\n    <div class=\"slide-header-left\">\n      <div class=\"ads-eyebrow\" data-slot=\"eyebrow\">{{eyebrow}}</div>\n      <h2 class=\"ads-headline\" data-slot=\"headline\">{{headline}}</h2>\n    </div>\n    <span class=\"slide-page-badge\">{{page_label}}</span>\n  </header>\n  <div class=\"slide-body\">\n    <div class=\"timeline-grid\">{{milestones_html}}</div>\n  </div>\n  <footer class=\"ads-footer-meta\">\n    <span>{{meta_left}}</span>\n    <span>{{meta_right}}</span>\n  </footer>\n</section>\n"
+  },
+  "presets": {
+    "tech_launch_deck_6slides": {
+      "title": "AI-Design-Skills v2.1 科技发布会演示文稿",
+      "ratio": "16:9",
+      "brand": "default_tech",
+      "meta_left": "AI-DESIGN-SKILLS v2.1 · KEYNOTE DECK",
+      "meta_right": "ASSEMBLED FROM ATOMIC BLOCKS · 16:9",
+      "blocks": [
+        {
+          "type": "cover_hero",
+          "slots": {
+            "eyebrow": "PRODUCT LAUNCH · 2026 KEYNOTE",
+            "headline": "资产驱动视觉引擎 v2.1：从 10 套母版迈向百套原子拼装",
+            "subheadline": "全网开源素材联邦挂载、96 变量品牌令牌换肤、Playwright 像素对比度零缺陷门禁与原生 PPTX 一键交付。",
+            "hero_image": "bg/tech_neural_dark_hero.png"
+          }
+        },
+        {
+          "type": "content_bento_3col",
+          "slots": {
+            "eyebrow": "01 / CORE ARCHITECTURE",
+            "headline": "三大核心底座重构 AI 视觉生产力",
+            "items": [
+              {
+                "title": "联邦素材检索底座",
+                "desc": "融合本地 SQLite+FTS5、svgl / Phosphor 开源库、Lobe Icons 与 Openverse CC0 按需落盘入库。",
+                "meta": "250+ INDEXED ASSETS"
+              },
+              {
+                "title": "16+ 原子区块拼装",
+                "desc": "一份结构化 JSON 即可自由组合 Cover / Content / Data / Story 区块，双画幅自适应零溢出。",
+                "meta": "INFINITE DECK COMBINATIONS",
+                "featured": true
+              },
+              {
+                "title": "像素级 CI 质检门禁",
+                "desc": "Playwright 实测 DOM 重叠、文字安全边距、WCAG 对比度与 AP-19 溢色，不达标自动自愈。",
+                "meta": "0 ERRORS TOLERANCE"
+              }
+            ]
+          }
+        },
+        {
+          "type": "data_kpi_hero",
+          "slots": {
+            "eyebrow": "02 / VERIFIED BENCHMARKS",
+            "headline": "实测交付效率与质量跃迁",
+            "metrics": [
+              {
+                "delta": "+10.4x FASTER",
+                "value": "12 秒",
+                "label": "6 页发布会 PPT 拼装与全页审计耗时"
+              },
+              {
+                "delta": "WCAG AA / AAA",
+                "value": "100%",
+                "label": "3 品牌矩阵像素对比度一次性通关率"
+              },
+              {
+                "delta": "ZERO LOCK-IN",
+                "value": "96",
+                "label": "标准化 CSS Variables 品牌令牌变量"
+              }
+            ],
+            "takeaway": "核心结论：通过将版式工程与内容槽位彻底解耦，团队在保持设计总监级审美的同时实现了规模化工业复利。"
+          }
+        },
+        {
+          "type": "data_architecture",
+          "slots": {
+            "eyebrow": "03 / PIPELINE TOPOLOGY",
+            "headline": "端到端联邦检索与自动化渲染流水线",
+            "lanes": [
+              {
+                "tag": "LAYER 01 · RETRIEVAL",
+                "title": "联邦资产与模板召回",
+                "nodes": [
+                  "query_assets.py (CIE Lab + 3×3 安全区)",
+                  "Lobe Icons / Openverse CC0 自动缓存",
+                  "query_templates.py 双语语义召回"
+                ]
+              },
+              {
+                "tag": "LAYER 02 · ASSEMBLY",
+                "title": "原子拼装与品牌换肤",
+                "nodes": [
+                  "templates_src/_base 96 变量令牌注入",
+                  "assemble_blocks.py 声明式 JSON 编译",
+                  "单文件离线零 CDN 依赖 HTML 输出"
+                ]
+              },
+              {
+                "tag": "LAYER 03 · DELIVERY",
+                "title": "质检门禁与多端导出",
+                "nodes": [
+                  "render_and_audit.py --all-slides --strict",
+                  "export_pptx.py 原生可编辑 PPTX 导出",
+                  "@2x PNG / 矢量 PDF / FFmpeg MP4"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "story_pricing",
+          "slots": {
+            "eyebrow": "04 / DEPLOYMENT EDITIONS",
+            "headline": "面向个人与企业的灵活落地方式",
+            "tiers": [
+              {
+                "name": "Core 开源版",
+                "badge": "MIT",
+                "price": "$0",
+                "features": [
+                  "16 套离线高精度核心母版",
+                  "本地 SQLite 资产库与 CLI",
+                  "原生 PPTX / PNG / PDF 导出"
+                ]
+              },
+              {
+                "name": "Team 团队协作版",
+                "badge": "RECOMMENDED",
+                "price": "$49 / 月",
+                "featured": true,
+                "features": [
+                  "远程 Template Packs 分包按需拉取",
+                  "PR 自动化 3 品牌质检与截图评论",
+                  "50+ 原子区块与云端品牌令牌同步"
+                ]
+              },
+              {
+                "name": "Enterprise 私有部署",
+                "badge": "SLA",
+                "price": "定制",
+                "features": [
+                  "企业私有 DAM 联邦检索接入",
+                  "专属品牌合规审计插件规则",
+                  "高并发无头渲染集群支持"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "story_cta_end",
+          "slots": {
+            "eyebrow": "05 / GET STARTED TODAY",
+            "headline": "立即构建你的资产驱动视觉生产线",
+            "subheadline": "支持 Claude Code、Cursor 与 Antigravity MCP 即插即用，一条命令启动全部工作流。",
+            "cta": "克隆仓库开始体验 →",
+            "url": "ads template search 'SaaS' && ads pptx ./deck.html"
+          }
+        }
+      ]
+    },
+    "xiaohongshu_guide_5cards": {
+      "title": "AI 视觉排版避坑指南 · 小红书 5 页干货套图",
+      "ratio": "3:4",
+      "brand": "editorial_minimal",
+      "meta_left": "DESIGN CRAFT NOTES · 05 CARDS",
+      "meta_right": "EDITORIAL MINIMAL · 3:4",
+      "blocks": [
+        {
+          "type": "cover_swiss",
+          "slots": {
+            "eyebrow": "VISUAL SYSTEMS · 干货收藏",
+            "headline": "为什么你的 AI 海报总有廉价感？5 个立竿见影的排版法则",
+            "subheadline": "告别随机渐变与霓虹光晕，用设计系统令牌与留白秩序做出杂志级图文。",
+            "pills": [
+              "3:4 黄金比例",
+              "留白 ≥ 35%",
+              "WCAG 对比度"
+            ]
+          }
+        },
+        {
+          "type": "content_comparison",
+          "slots": {
+            "eyebrow": "CARD 02 · CONTRAST",
+            "headline": "一眼看出“AI 味”与“编辑级”的差距",
+            "left_tag": "AI SLOP 避坑",
+            "left_title": "常见低质感做法",
+            "left_items": [
+              "纯黑底叠加刺眼紫蓝霓虹描边",
+              "每张卡片塞满 6 个图标与 3 个按钮",
+              "文字贴着画布边缘，缺少呼吸边距"
+            ],
+            "right_tag": "SYSTEM CRAFT 推荐",
+            "right_title": "设计系统级规范",
+            "right_items": [
+              "使用带温感倾向的 9 阶中性色体系",
+              "每屏严格限定 1 个主 CTA 视觉焦点",
+              "四周固定保留 ≥ 7% 安全留白边距"
+            ]
+          }
+        },
+        {
+          "type": "content_checklist",
+          "slots": {
+            "eyebrow": "CARD 03 · 4-STEP CHECKLIST",
+            "headline": "发图前必做的 4 步自检清单",
+            "steps": [
+              {
+                "num": "01",
+                "title": "先用灰度看层级",
+                "desc": "去掉所有彩色后，主标题与正文是否依然一眼分明。"
+              },
+              {
+                "num": "02",
+                "title": "校准中文字号行高",
+                "desc": "大标题行高收紧至 1.15–1.25，正文放松至 1.5–1.6。"
+              },
+              {
+                "num": "03",
+                "title": "检测底图安全区",
+                "desc": "文字只落在低纹理安全区或柔和定向渐变遮罩上。"
+              },
+              {
+                "num": "04",
+                "title": "统一圆角与阴影",
+                "desc": "全套图共享同一套双层投影与 96 变量令牌。"
+              }
+            ]
+          }
+        },
+        {
+          "type": "data_bar_chart",
+          "slots": {
+            "eyebrow": "CARD 04 · IMPACT DATA",
+            "headline": "规范排版后图文点击与收藏提升实测",
+            "bars": [
+              {
+                "label": "首图 3 秒停留率（安全区 + 大字层级）",
+                "value": "88%",
+                "pct": 88
+              },
+              {
+                "label": "图文完读率（信息分块 + 留白呼吸）",
+                "value": "76%",
+                "pct": 76
+              },
+              {
+                "label": "收藏转化率（清单卡片 + 对比结构）",
+                "value": "64%",
+                "pct": 64
+              },
+              {
+                "label": "多平台复用效率（96 变量一键换肤）",
+                "value": "94%",
+                "pct": 94
+              }
+            ]
+          }
+        },
+        {
+          "type": "story_cta_end",
+          "slots": {
+            "eyebrow": "CARD 05 · SAVE & SHARE",
+            "headline": "收藏这套原子拼装工作流，下次 10 秒出图",
+            "subheadline": "评论区留言“模板”，获取开源 16 区块拼装器与全部离线高清母版。",
+            "cta": "点赞收藏 · 持续更新 →",
+            "url": "github.com/wppyqppt/ai-design-skills"
+          }
+        }
+      ]
+    }
+  }
+}

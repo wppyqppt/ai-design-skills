@@ -158,6 +158,10 @@ class StudioHandler(SimpleHTTPRequestHandler):
             self._send_json({"brands": list_brands()})
             return
 
+        if path == "/api/blocks":
+            self._send_json(api.list_atomic_blocks())
+            return
+
         if path == "/api/assets":
             qs = parse_qs(parsed.query)
             q = (qs.get("query", [""])[0] or "").strip() or None
@@ -278,6 +282,63 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 )
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=500)
+            return
+
+        if path == "/api/assemble":
+            try:
+                body = self._read_json_body()
+                spec = body.get("spec") or body
+                brand = body.get("brand")
+                ratio = body.get("ratio")
+                run_audit = bool(body.get("audit", False))
+                export_fmt = str(body.get("export_format", "") or "").lower()
+
+                EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
+                stamp = time.strftime("%Y%m%d_%H%M%S")
+                out_html = EXPORTS_DIR / f"deck_{stamp}.html"
+
+                # Browser preview uses ./assets/library/...; headless audit/PPTX uses file:// resolved paths
+                preview_res = api.assemble_design_deck(
+                    spec=spec,
+                    brand=brand,
+                    ratio=ratio,
+                    return_html=True,
+                    web_asset_prefix="./assets/library",
+                )
+                payload: Dict[str, Any] = {
+                    "status": "ok",
+                    "title": preview_res["title"],
+                    "ratio": preview_res["ratio"],
+                    "size": preview_res["size"],
+                    "brand": preview_res["brand"],
+                    "slide_count": preview_res["slide_count"],
+                    "html": preview_res["html"],
+                }
+
+                if run_audit or export_fmt in ("pptx", "html"):
+                    out_pptx = str(EXPORTS_DIR / f"deck_{stamp}.pptx") if export_fmt == "pptx" else None
+                    disk_res = api.assemble_design_deck(
+                        spec=spec,
+                        out_path=str(out_html),
+                        brand=brand,
+                        ratio=ratio,
+                        run_audit=run_audit,
+                        export_pptx_path=out_pptx,
+                    )
+                    if run_audit and "audit" in disk_res:
+                        payload["audit"] = disk_res["audit"]
+                    if export_fmt == "pptx" and "pptx" in disk_res:
+                        pptx_name = Path(disk_res["pptx"]["pptx_path"]).name
+                        payload["pptx"] = disk_res["pptx"]
+                        payload["download_url"] = f"/api/download/{pptx_name}"
+                        payload["filename"] = pptx_name
+                    elif export_fmt == "html":
+                        payload["download_url"] = f"/api/download/{out_html.name}"
+                        payload["filename"] = out_html.name
+
+                self._send_json(payload)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=400)
             return
 
         if path == "/api/copilot":

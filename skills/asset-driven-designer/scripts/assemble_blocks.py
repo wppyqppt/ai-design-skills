@@ -75,12 +75,19 @@ def _resolve_brand_css(brand_name: Optional[str]) -> str:
     return ":root {\n" + "\n".join(lines) + "\n}"
 
 
-def _resolve_asset_src(raw_src: str, out_path: Optional[Path]) -> str:
+def _resolve_asset_src(raw_src: str, out_path: Optional[Path], web_asset_prefix: Optional[str] = None) -> str:
     if not raw_src:
+        if web_asset_prefix:
+            return f"{web_asset_prefix.rstrip('/')}/bg/tech_neural_dark_hero.png"
         default_img = ASSETS_DIR / "bg" / "tech_neural_dark_hero.png"
         raw_src = str(default_img.resolve())
-    if raw_src.startswith(("http://", "https://", "data:", "file://")):
+    if raw_src.startswith(("http://", "https://", "data:", "file://", "/", "./", "../")):
         return raw_src
+    if web_asset_prefix:
+        clean = raw_src.lstrip("/")
+        if clean.startswith("assets/library/"):
+            clean = clean[len("assets/library/"):]
+        return f"{web_asset_prefix.rstrip('/')}/{clean}"
     p = Path(raw_src).expanduser()
     if not p.is_absolute():
         # Try relative to SKILL_ROOT/assets/library, then SKILL_ROOT
@@ -104,6 +111,7 @@ def _render_block_html(
     deck_meta_left: str,
     deck_meta_right: str,
     out_path: Optional[Path],
+    web_asset_prefix: Optional[str] = None,
 ) -> str:
     btype = str(block.get("type", "")).strip()
     tpl_file = BLOCKS_DIR / f"{btype}.html"
@@ -134,7 +142,7 @@ def _render_block_html(
         "right_title": _esc(slots.get("right_title", "新一代引擎")),
         "meta_left": _esc(slots.get("meta_left", deck_meta_left)),
         "meta_right": _esc(slots.get("meta_right", deck_meta_right)),
-        "hero_image": _esc(_resolve_asset_src(str(slots.get("hero_image", "")), out_path)),
+        "hero_image": _esc(_resolve_asset_src(str(slots.get("hero_image", "")), out_path, web_asset_prefix=web_asset_prefix)),
     }
 
     # Structured collection builders
@@ -311,7 +319,12 @@ def _render_block_html(
     return re.sub(r"\{\{\s*([a-zA-Z0-9_]+)\s*\}\}", lambda m: ctx.get(m.group(1), ""), raw)
 
 
-def assemble_deck(spec: Dict[str, Any], out_path: Optional[Path] = None) -> Dict[str, Any]:
+def assemble_deck(
+    spec: Dict[str, Any],
+    out_path: Optional[Path] = None,
+    return_html: bool = False,
+    web_asset_prefix: Optional[str] = None,
+) -> Dict[str, Any]:
     title = str(spec.get("title") or "Assembled Design Deck")
     ratio = str(spec.get("ratio") or "16:9")
     brand = spec.get("brand") or "default_tech"
@@ -339,6 +352,7 @@ def assemble_deck(spec: Dict[str, Any], out_path: Optional[Path] = None) -> Dict
                 deck_meta_left=meta_left,
                 deck_meta_right=meta_right,
                 out_path=out_path,
+                web_asset_prefix=web_asset_prefix,
             )
         )
 
@@ -382,7 +396,7 @@ def assemble_deck(spec: Dict[str, Any], out_path: Optional[Path] = None) -> Dict
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(doc_html, encoding="utf-8")
 
-    return {
+    result: Dict[str, Any] = {
         "status": "PASS",
         "title": title,
         "ratio": ratio,
@@ -393,6 +407,9 @@ def assemble_deck(spec: Dict[str, Any], out_path: Optional[Path] = None) -> Dict
         "output_path": str(out_path.resolve()) if out_path else None,
         "html_bytes": len(doc_html.encode("utf-8")),
     }
+    if return_html:
+        result["html"] = doc_html
+    return result
 
 
 def main() -> int:

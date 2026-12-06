@@ -64,6 +64,12 @@ def brands_catalog_resource() -> str:
     return json.dumps({"brands": list_brands()}, ensure_ascii=False, indent=2)
 
 
+@mcp.resource("design://blocks")
+def atomic_blocks_catalog_resource() -> str:
+    """Catalog of all 16 responsive atomic page blocks and built-in multi-slide deck presets."""
+    return json.dumps(api.list_atomic_blocks(), ensure_ascii=False, indent=2)
+
+
 @mcp.tool()
 def query_design_assets(
     query: Optional[str] = None,
@@ -128,6 +134,40 @@ def query_design_templates(
         is_motion=is_motion,
         include_remote=include_remote,
         top_k=top_k,
+    )
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def list_atomic_blocks() -> str:
+    """
+    List all 16 responsive atomic page blocks (Cover, Content, Data, Story) and built-in
+    multi-slide deck JSON presets for use with `assemble_design_deck`.
+    """
+    return json.dumps(api.list_atomic_blocks(), ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def assemble_design_deck(
+    deck_spec_json: str,
+    out_html_path: str,
+    brand: Optional[str] = None,
+    ratio: Optional[str] = None,
+    run_audit: bool = False,
+    export_pptx_path: Optional[str] = None,
+) -> str:
+    """
+    Assemble a zero-dependency multi-slide 16:9 PPT deck or 3:4 social carousel HTML from
+    a declarative atomic blocks JSON spec (or JSON file path). Optionally runs Playwright
+    all-slides auditing (`run_audit=True`) and exports natively editable PowerPoint (`.pptx`).
+    """
+    res = api.assemble_design_deck(
+        spec=deck_spec_json,
+        out_path=out_html_path,
+        brand=brand,
+        ratio=ratio,
+        run_audit=run_audit,
+        export_pptx_path=export_pptx_path,
     )
     return json.dumps(res, ensure_ascii=False, indent=2)
 

@@ -20,6 +20,8 @@ from design_core.paths import TEMPLATES_DIR  # noqa: E402
 EXPECTED_TOOLS = {
     "query_design_assets",
     "query_design_templates",
+    "list_atomic_blocks",
+    "assemble_design_deck",
     "generate_brand_tokens",
     "render_and_audit_static",
     "export_editable_pptx",
@@ -74,6 +76,59 @@ class TestMcpAndCli(unittest.TestCase):
         self.assertGreaterEqual(data["returned"], 1)
         self.assertEqual(data["results"][0]["id"], "architecture_diagram_master")
         self.assertIsInstance(data["results"][0]["slots"], list)
+
+    def test_mcp_tool_list_and_assemble_design_deck(self) -> None:
+        raw_blocks = asyncio.run(mcp.call_tool("list_atomic_blocks", {}))
+        blocks_data = _extract_json(raw_blocks)
+        self.assertEqual(blocks_data["total_blocks"], 16)
+        self.assertIn("tech_launch_deck_6slides", blocks_data["presets"])
+
+        spec = {
+            "title": "MCP Atomic Deck Test",
+            "ratio": "16:9",
+            "brand": "editorial_minimal",
+            "blocks": [
+                {
+                    "type": "cover_swiss",
+                    "slots": {
+                        "eyebrow": "MCP TEST",
+                        "headline": "通过 MCP 一键拼装多页演示文稿",
+                        "subheadline": "零误差像素质检 + 可编辑 PPTX 自动导出。",
+                    },
+                },
+                {
+                    "type": "story_cta_end",
+                    "slots": {
+                        "eyebrow": "CLOSING",
+                        "headline": "端到端测试通过",
+                        "subheadline": "全部页面通过 Playwright 严格审计。",
+                        "cta": "查看详情 →",
+                        "url": "github.com/wppyqppt/ai-design-skills",
+                    },
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory(prefix="ads_mcp_deck_") as tmp:
+            out_html = Path(tmp) / "mcp_deck.html"
+            out_pptx = Path(tmp) / "mcp_deck.pptx"
+            raw_res = asyncio.run(
+                mcp.call_tool(
+                    "assemble_design_deck",
+                    {
+                        "deck_spec_json": json.dumps(spec, ensure_ascii=False),
+                        "out_html_path": str(out_html),
+                        "run_audit": True,
+                        "export_pptx_path": str(out_pptx),
+                    },
+                )
+            )
+            data = _extract_json(raw_res)
+            self.assertEqual(data["status"], "PASS")
+            self.assertEqual(data["slide_count"], 2)
+            self.assertTrue(out_html.exists())
+            self.assertTrue(out_pptx.exists())
+            self.assertEqual(data["audit"]["total_errors"], 0)
+            self.assertEqual(data["pptx"]["slides_exported"], 2)
 
     def test_mcp_tool_query_design_assets(self) -> None:
         raw = asyncio.run(

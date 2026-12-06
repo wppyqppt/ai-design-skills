@@ -20,11 +20,13 @@ import { applySrtSync, registerMotionAuditRenderer, seekMotion, stopMotionPlayba
 import { handleAssetUpload, loadAssetsCatalog, registerAssetsTabSwitcher } from './assets_vault.js';
 import { handleSynthesizeBrand, registerTokensTabSwitcher, renderTokenViewer } from './tokens_panel.js';
 import { wireCopilotBar } from './copilot_bar.js';
+import { initDeckBuilder } from './deck_builder.js';
 
 export function switchTab(tabId) {
   $$('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
   $$('.view-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${tabId}`));
   if (tabId === 'studio') setTimeout(fitStageToContainer, 30);
+  if (tabId === 'deck') initDeckBuilder();
   if (tabId === 'assets') loadAssetsCatalog();
   if (tabId === 'tokens') renderTokenViewer(state.tokenViewerBrand);
 }

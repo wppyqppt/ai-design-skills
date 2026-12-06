@@ -109,6 +109,43 @@ def sync_docs_bundle(docs_dir: Optional[Path] = None) -> Dict[str, Any]:
             shutil.copy2(src, dst_js / js_name)
             synced_js.append(js_name)
 
+    # Sync atomic blocks bundle for zero-build browser Deck Builder (GitHub Pages + Local Studio)
+    blocks_bundle_synced = False
+    from .paths import SKILL_ROOT
+
+    src_blocks_root = SKILL_ROOT / "templates_src"
+    blocks_manifest_p = src_blocks_root / "blocks" / "blocks_manifest.json"
+    if blocks_manifest_p.exists():
+        manifest_data = json.loads(blocks_manifest_p.read_text(encoding="utf-8"))
+        block_templates = {
+            p.stem: p.read_text(encoding="utf-8")
+            for p in sorted((src_blocks_root / "blocks").glob("*.html"))
+        }
+        presets = {}
+        examples_dir = src_blocks_root / "examples"
+        if examples_dir.exists():
+            for ep in sorted(examples_dir.glob("*.json")):
+                presets[ep.stem] = json.loads(ep.read_text(encoding="utf-8"))
+        bundle_payload = {
+            "schema_version": "1.0",
+            "manifest": manifest_data,
+            "base_css": "\n".join(
+                [
+                    (src_blocks_root / "_base" / "tokens_fallback.css").read_text(encoding="utf-8"),
+                    (src_blocks_root / "_base" / "layout_reset.css").read_text(encoding="utf-8"),
+                    (src_blocks_root / "blocks" / "blocks_styles.css").read_text(encoding="utf-8"),
+                ]
+            ),
+            "bridge_js": (src_blocks_root / "_base" / "brand_bridge.js").read_text(encoding="utf-8"),
+            "templates": block_templates,
+            "presets": presets,
+        }
+        (target / "blocks_bundle.json").write_text(
+            json.dumps(bundle_payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        blocks_bundle_synced = True
+
     return {
         "status": "PASS",
         "docs_dir": str(target),
@@ -116,4 +153,5 @@ def sync_docs_bundle(docs_dir: Optional[Path] = None) -> Dict[str, Any]:
         "brands_synced": len(synced_brands),
         "js_engines_synced": synced_js,
         "manifest_synced": manifest_src.exists(),
+        "blocks_bundle_synced": blocks_bundle_synced,
     }
