@@ -35,6 +35,9 @@ def query_design_assets(
     target_hex: Optional[str] = None,
     brightness: Optional[str] = None,
     current_color: bool = False,
+    include_brands: bool = False,
+    force_remote: bool = False,
+    icon_set: Optional[str] = None,
     fetch_iconify: bool = False,
     fetch_lobe_icon: bool = False,
     fetch_openverse: bool = False,
@@ -57,6 +60,12 @@ def query_design_assets(
         args += ["--brightness", brightness]
     if current_color:
         args.append("--current-color")
+    if include_brands:
+        args.append("--include-brands")
+    if force_remote:
+        args.append("--force-remote")
+    if icon_set:
+        args += ["--icon-set", icon_set]
     if fetch_iconify:
         args.append("--fetch-iconify")
     if fetch_lobe_icon:
@@ -67,7 +76,7 @@ def query_design_assets(
         args.append("--fetch-stock")
     if fetch_remote:
         args.append("--fetch-remote")
-    timeout = 90 if any((fetch_iconify, fetch_lobe_icon, fetch_openverse, fetch_stock, fetch_remote)) else 45
+    timeout = 90 if any((force_remote, fetch_iconify, fetch_lobe_icon, fetch_openverse, fetch_stock, fetch_remote)) else 45
     return _run_script_json("query_assets.py", args, timeout=timeout)
 
 
@@ -181,6 +190,9 @@ def generate_brand_tokens(
     mode: Optional[str] = None,
     out_dir: Optional[str] = None,
     no_preview: bool = False,
+    neutral_temp: str = "auto",
+    neutral_tint: Optional[str] = None,
+    accent_hex: Optional[str] = None,
 ) -> Dict[str, Any]:
     args: List[str] = ["--name", name]
     if from_image:
@@ -191,6 +203,12 @@ def generate_brand_tokens(
         raise ValueError("Provide either hex_color or from_image.")
     if mode:
         args += ["--mode", mode]
+    if neutral_temp and neutral_temp != "auto":
+        args += ["--neutral-temp", neutral_temp]
+    if neutral_tint:
+        args += ["--neutral-tint", neutral_tint]
+    if accent_hex:
+        args += ["--accent-hex", accent_hex]
     if out_dir:
         args += ["--out-dir", out_dir]
     if no_preview:
@@ -210,6 +228,8 @@ def render_and_audit_static(
     max_fix_rounds: int = 3,
     fixed_html_out: Optional[str] = None,
     all_slides: bool = False,
+    full_page: bool = False,
+    layout_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     """In-process DOM + pixel audit, optional Auto-Fix, and PNG/PDF/PPTX export via persistent BrowserPool."""
     return audit_and_render(
@@ -221,10 +241,12 @@ def render_and_audit_static(
         export_formats=export_formats,
         out_dir=Path(out_dir) if out_dir else None,
         all_slides=all_slides,
+        full_page=full_page,
         auto_fix=auto_fix,
         max_fix_rounds=max_fix_rounds,
         fixed_html_out=Path(fixed_html_out) if fixed_html_out else None,
         use_pool=True,
+        layout_mode=layout_mode,
     )
 
 
@@ -373,12 +395,14 @@ def render_wechat_article(
     account_name: str = "AI Design Skills",
     author: str = "编辑部",
     issue_label: Optional[str] = None,
+    cta_text: Optional[str] = None,
+    cover_variant: str = "auto",
     out_dir: Optional[str] = None,
     export_long_img: bool = True,
     export_cover: bool = True,
     scale: float = 2.0,
 ) -> Dict[str, Any]:
-    """Convert Markdown into WeChat-compatible inline-style HTML + optional 750px long-image PNG + paired 2.35:1 cover."""
+    """Convert Markdown into WeChat-compatible inline-style HTML + interactive preview + optional 750px long-image PNG + paired 2.35:1 cover."""
     from .wechat_article import render_wechat_article as _render_wechat_article
 
     return _render_wechat_article(
@@ -388,6 +412,8 @@ def render_wechat_article(
         account_name=account_name,
         author=author,
         issue_label=issue_label,
+        cta_text=cta_text,
+        cover_variant=cover_variant,
         out_dir=out_dir,
         export_long_img=export_long_img,
         export_cover=export_cover,

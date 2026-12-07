@@ -34,8 +34,8 @@ Commands:
   wechat      Format Markdown into WeChat inline-style HTML + 750px long-image PNG + 2.35:1 headline cover
   ingest      Incrementally scan local/GitHub/video assets into SQLite + FTS5
   query       Multi-dimensional asset retrieval (FTS5 + CIE Lab ΔE + safe zones + Iconify)
-  brand       Synthesize WCAG-verified 96-var Brand Design Tokens (--hex / --from-image)
-  audit       Playwright DOM + pixel audit, --auto-fix self-healing & @2x PNG/PDF/PPTX export
+  brand       Synthesize WCAG-verified 98-var Brand Tokens (--hex/--accent-hex/--neutral-temp/--neutral-tint/--out)
+  audit       Playwright DOM + pixel audit (--layout-mode poster|web, --all-slides, --auto-fix) & PNG/PDF/PPTX export
   pptx        Export HTML/CSS designs or multi-slide decks into natively editable .pptx
   motion      Deterministic code-motion renderer, Contact Sheet & -16dB SFX MP4/GIF export
   voice       Synthesize voiceover MP3 + exact SRT + TIMELINE_SPEC from plain text
@@ -55,7 +55,10 @@ Examples:
   ads build-docs
   ads query --query "tech hero" --type bg --ratio 16:9 --prefer-zone left-column
   ads brand --hex "#0D9488" --mode dark --name emerald_saas
+  ads brand --hex "#1D3E6E" --mode light --neutral-temp paper --name riso_prussian_paper
+  ads brand --hex "#4A5D3F" --accent-hex "#FF5500" --mode dark --neutral-temp graphite --name gorpcore_trail
   ads audit ./poster.html --size 1920x1080 --scale 2 --auto-fix --export png,pdf
+  ads audit ./landing.html --size 1440x900 --full-page --layout-mode web --export png
   ads pptx ./slide_deck_master.html --brand editorial_minimal --out ./deck.pptx
   ads motion ./showreel.html --srt ./voice.srt --audio ./voice.mp3 --mix-sfx --export mp4
   ads mcp
@@ -83,7 +86,14 @@ def main(argv: List[str] | None = None) -> int:
         p.add_argument("source", help="Path to a Markdown file (or raw Markdown text)")
         p.add_argument(
             "--theme",
-            choices=["editorial_serif", "tech_blueprint", "emerald_minimal", "vibrant_coral"],
+            choices=[
+                "editorial_serif",
+                "tech_blueprint",
+                "emerald_minimal",
+                "vibrant_coral",
+                "stone_monograph",
+                "night_darkroom",
+            ],
             default="editorial_serif",
             help="WeChat editorial reading theme (default: editorial_serif)",
         )
@@ -91,6 +101,14 @@ def main(argv: List[str] | None = None) -> int:
         p.add_argument("--account", default="AI Design Skills", help="Official Account name")
         p.add_argument("--author", default="编辑部", help="Author credit")
         p.add_argument("--issue", default=None, help="Optional issue badge text")
+        p.add_argument("--cta-text", dest="cta_text", default=None, help="Optional footer CTA copy (defaults to neutral reading prompt)")
+        p.add_argument(
+            "--cover-variant",
+            dest="cover_variant",
+            choices=["auto", "editorial-photo", "card"],
+            default="auto",
+            help="Cover layout variant: auto|editorial-photo|card (default: auto)",
+        )
         p.add_argument("--out-dir", "-o", default=None, help="Output directory")
         p.add_argument("--no-long-img", action="store_true", help="Skip 750px mobile long-image PNG export")
         p.add_argument("--no-cover", action="store_true", help="Skip 2.35:1 WeChat headline cover PNG export")
@@ -104,6 +122,8 @@ def main(argv: List[str] | None = None) -> int:
                 account_name=ns.account,
                 author=ns.author,
                 issue_label=ns.issue,
+                cta_text=ns.cta_text,
+                cover_variant=ns.cover_variant,
                 out_dir=ns.out_dir,
                 export_long_img=not ns.no_long_img,
                 export_cover=not ns.no_cover,

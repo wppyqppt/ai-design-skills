@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ads-template" content='{"id":"cad_swimlane_architecture","title":"CAD 工程架构拓扑图（浅色三水平泳道）","subtitle":"浅色工程蓝图 3 水平泳道拓扑 + ISO-7200 标准图号栏 + CAD 坐标刻度边框","tag":"CAD","category":"diagram","default_width":1920,"default_height":1080,"ratio_label":"16:9","supported_ratios":["16:9"],"supports_slides":false,"slide_count":1,"supports_safe_zone":false,"is_motion":false,"media_requirement":"none","style_anchors":["aerospace-cad","dieter-rams-braun","swiss-editorial"],"tags":["cad","architecture","swimlane","iso-7200","blueprint","engineering","light","diagram","topology","工程架构","泳道图","图纸","蓝图","图号栏","浅色","航空"]}' />
+  <title>Light 3-Swimlane CAD Engineering Architecture (ISO-7200) — Asset-Driven Designer</title>
+  <style>
+    :root {
+      --bg-canvas: #F5F6F2;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #EAECE5;
+      --border-subtle: rgba(22, 27, 34, 0.18);
+      --border-strong: #161B22;
+
+      --text-primary: #161B22;
+      --text-secondary: #374151;
+      --text-muted: #525B66;
+      --text-on-accent: #FFFFFF;
+
+      --accent-primary: #1D4ED8;
+      --accent-secondary: #C2410C;
+      --accent-secondary-soft: rgba(194, 65, 12, 0.10);
+      --accent-secondary-text: #9A3412;
+      --accent-tertiary: #0F766E;
+      --accent-soft: rgba(29, 78, 216, 0.08);
+
+      --font-display: 'Space Grotesk', 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stage {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+      transform-origin: center center;
+      background:
+        linear-gradient(to right, rgba(22, 27, 34, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(22, 27, 34, 0.045) 1px, transparent 1px),
+        var(--bg-canvas);
+      background-size: 32px 32px;
+    }
+
+    /* Outer CAD Double Border & Coordinate Ticks (exempt via data-audit-role="frame-tick|crop-mark") */
+    .cad-outer-frame {
+      position: absolute;
+      inset: 18px;
+      border: 2px solid var(--border-strong);
+      pointer-events: none;
+    }
+
+    .cad-inner-frame {
+      position: absolute;
+      inset: 44px;
+      border: 1.5px solid var(--border-strong);
+      pointer-events: none;
+    }
+
+    .ticks-top, .ticks-bottom {
+      position: absolute;
+      left: 44px;
+      right: 44px;
+      height: 26px;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      align-items: center;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+    .ticks-top { top: 18px; }
+    .ticks-bottom { bottom: 18px; }
+
+    .ticks-left, .ticks-right {
+      position: absolute;
+      top: 44px;
+      bottom: 44px;
+      width: 26px;
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      align-items: center;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .ticks-left { left: 18px; }
+    .ticks-right { right: 18px; }
+
+    .crop-mark {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .crop-tl { top: 6px; left: 6px; }
+    .crop-tr { top: 6px; right: 6px; }
+    .crop-bl { bottom: 6px; left: 6px; }
+    .crop-br { bottom: 6px; right: 6px; }
+
+    /* Interior Working Drawing Sheet (safely inside 6% canvas margin) */
+    .drawing-sheet {
+      position: absolute;
+      inset: 72px 84px 72px 84px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border-strong);
+      gap: 24px;
+    }
+
+    .sheet-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sheet-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+    }
+
+    .sheet-title {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .sheet-legend {
+      display: flex;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-chip {
+      padding: 5px 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-weight: 700;
+    }
+
+    /* 3 Horizontal Engineering Swimlanes */
+    .swimlanes-stack {
+      display: grid;
+      grid-template-rows: 1fr 24px 1fr 24px 1fr;
+      min-height: 0;
+    }
+
+    .swimlane {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      min-height: 0;
+    }
+
+    .lane-label {
+      background: var(--bg-elevated);
+      border-right: 1.5px solid var(--border-strong);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .lane-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--accent-primary);
+    }
+
+    .lane-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .lane-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .lane-nodes {
+      padding: 14px 20px;
+      display: grid;
+      grid-template-columns: 1fr 48px 1fr 48px 1fr;
+      align-items: center;
+    }
+
+    .cad-node {
+      height: 100%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-canvas);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .cad-node.primary {
+      background: var(--bg-surface);
+      border-left: 5px solid var(--accent-primary);
+    }
+
+    .cad-node.critical {
+      background: var(--bg-surface);
+      border-left: 5px solid var(--accent-secondary);
+    }
+
+    .node-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .node-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .node-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      border: 1px solid rgba(29, 78, 216, 0.30);
+      white-space: nowrap;
+    }
+
+    .node-tag.orange {
+      background: var(--accent-secondary-soft);
+      color: var(--accent-secondary-text);
+      border-color: rgba(194, 65, 12, 0.35);
+    }
+
+    .node-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .h-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .v-bus-row {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      align-items: center;
+    }
+
+    .v-bus-arrows {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      justify-items: center;
+      align-items: center;
+      height: 24px;
+    }
+
+    /* Bottom Strip: Technical Notes + ISO-7200 Standard Title Block */
+    .bottom-strip {
+      display: grid;
+      grid-template-columns: 1fr 700px;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .tech-notes {
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tech-notes-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .tech-notes-body {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+      max-width: 56ch;
+    }
+
+    /* ISO-7200 Engineering Title Block */
+    .iso-title-block {
+      border: 2px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.8fr;
+      grid-template-rows: 1fr 1fr;
+      font-family: var(--font-mono);
+    }
+
+    .iso-cell {
+      padding: 8px 12px;
+      border-right: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+    .iso-cell:nth-child(3n) { border-right: none; }
+    .iso-cell:nth-child(n+4) { border-bottom: none; }
+
+    .iso-k {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .iso-v {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body data-brand="editorial_minimal" data-template="cad_swimlane_architecture">
+  <script id="brand-tokens-override" type="application/json">{}</script>
+
+  <div class="stage" id="cadStage" data-design-width="1920" data-design-height="1080">
+    <!-- CAD Coordinate Frame & Registration Crop Marks -->
+    <div class="cad-outer-frame" aria-hidden="true"></div>
+    <div class="cad-inner-frame" aria-hidden="true"></div>
+    <div class="ticks-top" data-audit-role="frame-tick">
+      <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span>
+    </div>
+    <div class="ticks-bottom" data-audit-role="frame-tick">
+      <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span>
+    </div>
+    <div class="ticks-left" data-audit-role="frame-tick">
+      <span>1</span><span>2</span><span>3</span><span>4</span>
+    </div>
+    <div class="ticks-right" data-audit-role="frame-tick">
+      <span>1</span><span>2</span><span>3</span><span>4</span>
+    </div>
+    <span class="crop-mark crop-tl" data-audit-role="crop-mark">+</span>
+    <span class="crop-mark crop-tr" data-audit-role="crop-mark">+</span>
+    <span class="crop-mark crop-bl" data-audit-role="crop-mark">+</span>
+    <span class="crop-mark crop-br" data-audit-role="crop-mark">+</span>
+
+    <main class="drawing-sheet">
+      <header class="sheet-header">
+        <div class="sheet-title-group">
+          <span class="sheet-kicker" data-slot="eyebrow">SYSTEM SCHEMATIC // 3-SWIMLANE CAD TOPOLOGY</span>
+          <h1 class="sheet-title" data-slot="headline">分布式遥测与确定性渲染管线工程架构图</h1>
+        </div>
+        <div class="sheet-legend">
+          <span class="legend-chip" data-slot="spec-1">BUS: SYNC / DETERMINISTIC</span>
+          <span class="legend-chip" data-slot="spec-2">PROJECTION: ISO-7200</span>
+          <span class="legend-chip" data-slot="spec-3">TOLERANCE: WCAG AA</span>
+        </div>
+      </header>
+
+      <section class="swimlanes-stack" aria-label="Three horizontal engineering swimlanes">
+        <!-- Horizontal Swimlane 01 -->
+        <div class="swimlane">
+          <div class="lane-label">
+            <span class="lane-code" data-slot="lane-1-tag">LANE 01 · INPUT</span>
+            <h2 class="lane-name" data-slot="lane-1-title">采集与调度层</h2>
+            <span class="lane-sub" data-slot="lane-1-meta">CLI / MCP / STUDIO</span>
+          </div>
+          <div class="lane-nodes">
+            <article class="cad-node primary">
+              <div class="node-head">
+                <h3 class="node-title" data-slot="n1-title">语义指令解析器</h3>
+                <span class="node-tag" data-slot="n1-proto">STDIO</span>
+              </div>
+              <p class="node-desc" data-slot="n1-desc">解析自然语言简报与参数契约，锁定目标画幅、色温与母版槽位。</p>
+            </article>
+            <div class="h-arrow" aria-hidden="true" style="color: var(--accent-primary);">
+              <svg viewBox="0 0 48 24" width="48" height="24"><line x1="2" y1="12" x2="38" y2="12" stroke="currentColor" stroke-width="2"/><polygon points="36,7 46,12 36,17" fill="currentColor"/></svg>
+            </div>
+            <article class="cad-node">
+              <div class="node-head">
+                <h3 class="node-title" data-slot="n2-title">多维资产检索总线</h3>
+                <span class="node-tag" data-slot="n2-proto">FTS5 + LAB</span>
+              </div>
+              <p class="node-desc" data-slot="n2-desc">整词分层打分、品牌标隔离与 3×3 安全区方差筛选，按需拉取单一图标族。</p>
+            </article>
+            <div class="h-arrow" aria-hidden="true" style="color: var(--accent-primary);">
+              <svg viewBox="0 0 48 24" width="48" height="24"><line x1="2" y1="12" x2="38" y2="12" stroke="currentColor" stroke-width="2"/><polygon points="36,7 46,12 36,17" fill="currentColor"/></svg>
+            </div>
+            <article class="cad-node">
+              <div class="node-head">
+                <h3 class="node-title" data-slot="n3-title">令牌合成与色温解耦</h3>
+                <span class="node-tag" data-slot="n3-proto">98 TOKENS</span>
+              </div>
+              <p class="node-desc" data-slot="n3-desc">输出纸白/石墨基底与双色撞色语义变量，强制校验 ≥ 5.0:1 对比度余量。</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Inter-lane vertical connectors 1 -> 2 -->
+        <div class="v-bus-row" aria-hidden="true">
+          <div></div>
+          <div class="v-bus-arrows">
+            <svg viewBox="0 0 24 24" width="24" height="24" style="color: var(--border-strong);"><line x1="12" y1="0" x2="12" y2="16" stroke="currentColor" stroke-width="2"/><polygon points="7,14 12,23 17,14" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" style="color: var(--accent-primary);"><line x1="12" y1="0" x2="12" y2="16" stroke="currentColor" stroke-width="2"/><polygon points="7,14 12,23 17,14" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" style="color: var(--border-strong);"><line x1="12" y1="0" x2="12" y2="16" stroke="currentColor" stroke-width="2"/><polygon points="7,14 12,23 17,14" fill="currentColor"/></svg>
+          </div>
+        </div>
+
+        <!-- Horizontal Swimlane 02 -->
+        <div class="swimlane">
+          <div class="lane-label">
+            <span class="lane-code" data-slot="lane-2-tag">LANE 02 · CORE</span>
+            <h2 class="lane-name" data-slot="lane-2-title">渲染与闭环自愈层</h2>
+            <span class="lane-sub" data-slot="lane-2-meta">PLAYWRIGHT POOL</span>
+          </div>
+          <div class="lane-nodes">
+            <article class="cad-node critical">
+              <div class="node-head">
+                <h3 class="node-title" data-slot="c1-title">等比舞台排版装配</h3>
+                <span class="node-tag orange" data-slot="c1-proto">STAGE 1:1</span>
+              </div>
+              <p class="node-desc" data-slot="c1-desc">注入品牌令牌与原生 SVG 图表，兼顾 1:1 满铺打印与小视口无裁切预览。</p>
+            </article>
+            <div class="h-arrow" aria-hidden="true" style="color: var(--accent-secondary);">
+              <svg viewBox="0 0 48 24" width="48" height="24"><line x1="2" y1="12" x2="38" y2="12" stroke="currentColor" stroke-width="2"/><polygon points="36,7 46,12 36,17" fill="currentColor"/></svg>
+            </div>
+            <article class="cad-node critical">
+              <div class="node-head">
+                <h3 class="node-title" data-slot="c2-title">DOM + 像素双引擎质检</h3>
+                <span class="node-tag orange" data-slot="c2-proto">AUDIT GATE</span>
+              </div>
+              <p class="node-desc" data-slot="c2-desc">SVG viewBox 越界检测、笔画剔除环带采样、AP-19 防融边与 CAD 刻度豁免。</p>
+            </article>
+            <div class="h-arrow" aria-hidden="true" style="color: var(--accent-secondary);">
+              <svg viewBox="0 0 48 24" width="48" height="24"><line x1="2" y1="12" x2="38" y2="12" stroke="currentColor" stroke-width="2"/><polygon points="36,7 46,12 36,17" fill="currentColor"/></svg>
+            </div>
+            <article class="cad-node">
+              <div class="node-head">
+                <h3 class="node-title" data-slot="c3-title">多轮 Auto-Fix 几何收敛</h3>
+                <span class="node-tag" data-slot="c3-proto">MAX 3 ROUNDS</span>
+              </div>
+              <p class="node-desc" data-slot="c3-desc">针对溢出、对比度与行距缺陷执行确定性 DOM 微调，复检至 0 Error。</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Inter-lane vertical connectors 2 -> 3 -->
+        <div class="v-bus-row" aria-hidden="true">
+          <div></div>
+          <div class="v-bus-arrows">
+            <svg viewBox="0 0 24 24" width="24" height="24" style="color: var(--border-strong);"><line x1="12" y1="0" x2="12" y2="16" stroke="currentColor" stroke-width="2"/><polygon points="7,14 12,23 17,14" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" style="color: var(--accent-secondary);"><line x1="12" y1="0" x2="12" y2="16" stroke="currentColor" stroke-width="2"/><polygon points="7,14 12,23 17,14" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24" width="24" height="24" style="color: var(--border-strong);"><line x1="12" y1="0" x2="12" y2="16" stroke="currentColor" stroke-width="2"/><polygon points="7,14 12,23 17,14" fill="currentColor"/></svg>
+          </div>
+        </div>
+
+        <!-- Horizontal Swimlane 03 -->
+        <div class="swimlane">
+          <div class="lane-label">
+            <span class="lane-code" data-slot="lane-3-tag">LANE 03 · OUTPUT</span>
+            <h2 class="lane-name" data-slot="lane-3-title">多模态产物交付层</h2>
+            <span class="lane-sub" data-slot="lane-3-meta">PORTABLE BUNDLE</span>
+          </div>
+          <div class="lane-nodes">
+            <article class="cad-node">
+              <div class="node-head">
+                <h3 class="node-title" data-slot="o1-title">便携 HTML + ./assets</h3>
+                <span class="node-tag" data-slot="o1-proto">SELF-CONTAINED</span>
+              </div>
+              <p class="node-desc" data-slot="o1-desc">同级打包本地引用资产并重写相对路径，离线零依赖开箱即阅。</p>
+            </article>
+            <div class="h-arrow" aria-hidden="true" style="color: var(--accent-tertiary);">
+              <svg viewBox="0 0 48 24" width="48" height="24"><line x1="2" y1="12" x2="38" y2="12" stroke="currentColor" stroke-width="2"/><polygon points="36,7 46,12 36,17" fill="currentColor"/></svg>
+            </div>
+            <article class="cad-node">
+              <div class="node-head">
+                <h3 class="node-title" data-slot="o2-title">@2x PNG / 矢量 PDF</h3>
+                <span class="node-tag" data-slot="o2-proto">PRINT READY</span>
+              </div>
+              <p class="node-desc" data-slot="o2-desc">同步输出高清位图与无损矢量 PDF，支持多画幅延展与印刷归档。</p>
+            </article>
+            <div class="h-arrow" aria-hidden="true" style="color: var(--accent-tertiary);">
+              <svg viewBox="0 0 48 24" width="48" height="24"><line x1="2" y1="12" x2="38" y2="12" stroke="currentColor" stroke-width="2"/><polygon points="36,7 46,12 36,17" fill="currentColor"/></svg>
+            </div>
+            <article class="cad-node">
+              <div class="node-head">
+                <h3 class="node-title" data-slot="o3-title">可编辑 PPTX / 公众号</h3>
+                <span class="node-tag" data-slot="o3-proto">NATIVE EDIT</span>
+              </div>
+              <p class="node-desc" data-slot="o3-desc">逐层重建可编辑文本框与矢量形状，或烘焙纯行内样式一键粘贴。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <footer class="bottom-strip">
+        <div class="tech-notes">
+          <span class="tech-notes-title">ENGINEERING NOTES // GENERAL TOLERANCES</span>
+          <p class="tech-notes-body" data-slot="notes">所有总线连接遵循正交布线规范，外框坐标刻度（A–H / 1–4）与角标十字线标记 data-audit-role="frame-tick|crop-mark"，打印比例 1:1。</p>
+        </div>
+        <div class="iso-title-block" aria-label="ISO-7200 Title Block">
+          <div class="iso-cell">
+            <span class="iso-k">DRAWING NO. (ISO-7200)</span>
+            <span class="iso-v" data-slot="dwg-no">ADS-CAD-2026-008</span>
+          </div>
+          <div class="iso-cell">
+            <span class="iso-k">SCALE / RATIO</span>
+            <span class="iso-v" data-slot="dwg-scale">1:1 · 16:9</span>
+          </div>
+          <div class="iso-cell">
+            <span class="iso-k">REVISION</span>
+            <span class="iso-v" data-slot="dwg-rev">REV C</span>
+          </div>
+          <div class="iso-cell">
+            <span class="iso-k">DEPARTMENT / OWNER</span>
+            <span class="iso-v" data-slot="dwg-owner">AI DESIGN SKILLS LAB</span>
+          </div>
+          <div class="iso-cell">
+            <span class="iso-k">AUDIT STATUS</span>
+            <span class="iso-v" data-slot="dwg-status">0 ERR · WCAG AA</span>
+          </div>
+          <div class="iso-cell">
+            <span class="iso-k">SHEET</span>
+            <span class="iso-v" data-slot="dwg-sheet">1 OF 1</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function fitStage() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      document.documentElement.style.setProperty('--stage-scale', String(s > 0 ? s : 1));
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
+
+    window.applyBrandTokens = function (tokenObj) {
+      if (!tokenObj) return;
+      const vars = tokenObj.css_variables || tokenObj;
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) document.documentElement.style.setProperty(k, String(v));
+      });
+    };
+  </script>
+</body>
+</html>

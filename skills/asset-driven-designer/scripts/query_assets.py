@@ -57,6 +57,172 @@ LOBE_STOP_WORDS = {
     "model", "color", "dark", "light", "vector", "badge", "mark",
 }
 
+ICON_SET_PREFIX_MAP: Dict[str, str] = {
+    "lucide": "lucide",
+    "tabler": "tabler",
+    "phosphor": "ph",
+}
+
+KNOWN_BRAND_LOGO_SLUGS = {
+    "discord", "slack", "github", "gitlab", "twitter", "figma", "notion", "linear",
+    "vercel", "cursor", "openai", "claude", "anthropic", "deepseek", "gemini",
+    "huggingface", "kimi", "meta", "midjourney", "minimax", "mistral", "ollama",
+    "perplexity", "qwen", "runway", "suno", "zhipu", "mcp", "youtube", "instagram",
+    "tiktok", "wechat", "weibo", "xiaohongshu", "bilibili", "stripe", "docker",
+    "kubernetes", "google", "apple", "microsoft", "aws", "cloudflare", "supabase",
+    "firebase", "reddit", "linkedin", "whatsapp", "telegram", "spotify", "netflix",
+}
+
+BRAND_SOURCE_TYPES = {"lobe_icons", "svgl", "simple_icons", "gilbarbara_logos"}
+BRAND_TAG_MARKERS = {"lobehub", "svgl", "simple-icons", "gilbarbara", "brand-logo"}
+BRAND_PATH_MARKERS = ("/svgl", "/logos/", "/simple-icons/", "/gilbarbara", "svgl-logos")
+BRAND_STEM_PREFIXES = ("lobe_", "svgl_", "svgl-", "brand_", "logo_")
+
+
+def is_brand_logo_asset(row: sqlite3.Row) -> bool:
+    """Detect third-party software / AI vendor brand logos so generic UI icon searches stay unpolluted."""
+    source_type = str(row["source_type"] or "").strip().lower()
+    if source_type in BRAND_SOURCE_TYPES:
+        return True
+
+    uri = str(row["uri"] or "")
+    uri_low = uri.lower()
+    if any(marker in uri_low for marker in BRAND_PATH_MARKERS):
+        return True
+
+    folder_cat = str(row["folder_category"] or "").strip().lower()
+    if "logo" in folder_cat or "brand" in folder_cat:
+        return True
+
+    stem = Path(uri).stem.lower()
+    if stem.startswith(BRAND_STEM_PREFIXES):
+        return True
+    stem_tokens = set(re.findall(r"[a-z0-9]+", stem))
+    if stem in KNOWN_BRAND_LOGO_SLUGS or bool(stem_tokens & KNOWN_BRAND_LOGO_SLUGS):
+        # Allow generic UI icons that are not brand logos; known brand slugs like discord/slack/openai are brand marks.
+        return True
+
+    tags_raw = str(row["tags"] or "").lower()
+    tag_words = set(re.findall(r"[a-z0-9_-]+", tags_raw))
+    if tag_words & BRAND_TAG_MARKERS:
+        return True
+    if "brand" in tag_words and ("logo" in tag_words or "logos" in tag_words):
+        return True
+    return False
+
+
+def detect_icon_family(row: sqlite3.Row) -> Optional[str]:
+    """Infer an icon asset's visual family (e.g. lucide, tabler, phosphor, phosphor-duotone, radix, remix, heroicons, feather)."""
+    uri = str(row["uri"] or "")
+    uri_low = uri.lower()
+    stem = Path(uri).stem.lower()
+    folder_cat = str(row["folder_category"] or "").strip().lower()
+    source_type = str(row["source_type"] or "").strip().lower()
+    tags_raw = str(row["tags"] or "").lower()
+    tag_tokens = set(re.findall(r"[a-z0-9-]+", tags_raw))
+    vb = " ".join(str(row["svg_viewbox"] or "").strip().split())
+
+    # 1. Explicit Iconify cached filename prefix: iconify_<prefix>_<name>.svg
+    m = re.match(r"^iconify_([a-z0-9-]+)_", stem)
+    if m:
+        pref = m.group(1)
+        if pref in ("ph", "phosphor"):
+            return "phosphor-duotone" if ("duotone" in stem or "duotone" in tag_tokens) else "phosphor"
+        return pref
+
+    # 2. Explicit family markers across folder_category, URI, stem prefix, and tags
+    if (
+        "phosphor-duotone" in folder_cat
+        or "phosphor-duotone" in uri_low
+        or "/duotone/" in uri_low
+        or stem.endswith(("-duotone", "_duotone"))
+        or ("phosphor" in tag_tokens and "duotone" in tag_tokens)
+    ):
+        return "phosphor-duotone"
+    if (
+        "phosphor" in folder_cat
+        or "phosphor-icons" in uri_low
+        or "phosphor" in tag_tokens
+        or stem.startswith(("ph_", "ph-", "phosphor_", "phosphor-"))
+    ):
+        return "phosphor"
+    if (
+        "radix" in folder_cat
+        or "radix-ui" in uri_low
+        or "radix-icons" in uri_low
+        or "radix" in tag_tokens
+        or stem.startswith(("radix_", "radix-"))
+    ):
+        return "radix"
+    if (
+        "remix" in folder_cat
+        or "remixicon" in uri_low
+        or "remix-design" in uri_low
+        or "remix" in tag_tokens
+        or "remixicon" in tag_tokens
+        or stem.startswith(("ri_", "ri-", "remix_", "remix-"))
+    ):
+        return "remix"
+    if (
+        "heroicon" in folder_cat
+        or "heroicons" in uri_low
+        or "heroicons" in tag_tokens
+        or stem.startswith(("heroicons_", "heroicons-"))
+    ):
+        return "heroicons"
+    if (
+        "feather" in folder_cat
+        or "feathericons" in uri_low
+        or "feather" in tag_tokens
+        or stem.startswith(("feather_", "feather-"))
+    ):
+        return "feather"
+    if (
+        "tabler" in folder_cat
+        or "tabler-icons" in uri_low
+        or "tabler" in tag_tokens
+        or stem.startswith(("tabler_", "tabler-"))
+    ):
+        return "tabler"
+    if (
+        "lucide" in folder_cat
+        or "lucide-icons" in uri_low
+        or "lucide" in tag_tokens
+        or stem.startswith(("lucide_", "lucide-"))
+    ):
+        return "lucide"
+    if "coolicons" in folder_cat or "coolicons" in uri_low or "coolicons" in tag_tokens:
+        return "coolicons"
+    if "bootstrap" in folder_cat or "bootstrap-icons" in uri_low or "bootstrap-icons" in tag_tokens:
+        return "bootstrap"
+    if "material-design" in uri_low or "mdi" in tag_tokens or stem.startswith(("mdi_", "mdi-")):
+        return "mdi"
+
+    # 3. Built-in curated offline 24x24 2px linear icon library (`assets/library/icon/*.svg`) follows Lucide geometry
+    if source_type == "local" and folder_cat == "icon" and not is_brand_logo_asset(row) and vb == "0 0 24 24":
+        return "lucide"
+
+    return None
+
+
+def matches_icon_set(row: sqlite3.Row, icon_set: str) -> bool:
+    """Return True iff the candidate SQLite icon belongs to the requested AP-10 icon family & viewBox."""
+    norm_set = (icon_set or "").strip().lower()
+    if not norm_set:
+        return True
+    if norm_set == "ph":
+        norm_set = "phosphor"
+
+    family = detect_icon_family(row)
+    if family != norm_set:
+        return False
+
+    # Enforce strict 24x24 viewBox consistency for 24px linear sets (lucide, tabler)
+    vb = " ".join(str(row["svg_viewbox"] or "").strip().split())
+    if norm_set in ("lucide", "tabler") and vb and vb != "0 0 24 24":
+        return False
+    return True
+
 LANDSCAPE_RATIOS = {"21:9", "16:9", "3:2", "4:3", "5:4"}
 PORTRAIT_RATIOS = {"9:16", "2:3", "3:4", "4:5"}
 
@@ -118,6 +284,70 @@ ZH_TO_EN_SYNONYMS: Dict[str, List[str]] = {
     "绿色": ["green"],
     "白色": ["white"],
     "黑色": ["black"],
+    "叠加": ["overlay", "grain", "paper", "leak"],
+    "纹理": ["overlay", "grain", "paper", "texture"],
+    "颗粒": ["grain", "overlay"],
+    "漏光": ["leak", "flare", "overlay"],
+    "半调": ["halftone", "overlay"],
+    "手绘": ["annotation", "handdrawn", "svg"],
+    "贴纸": ["sticker", "badge"],
+    "城市": ["skyline", "city"],
+    "情绪板": ["moodboard"],
+    "音频": ["audio", "bgm", "sfx"],
+    "配乐": ["bgm", "music", "audio"],
+    "音乐": ["bgm", "music", "audio"],
+    "音效": ["sfx", "audio"],
+    "视频": ["video", "loop"],
+    "循环": ["loop", "video"],
+    "动效": ["video", "loop", "motion"],
+    "极光": ["aurora"],
+    "丝带": ["ribbon", "silk"],
+    "水波": ["water", "ripples"],
+    "光斑": ["bokeh", "flare"],
+    "粒子": ["particles", "dust"],
+    "图案": ["pattern", "patterns", "seamless"],
+    "渐变": ["gradient", "gradients", "mesh"],
+    "复古": ["retro", "vintage"],
+    "室内": ["interior", "interiors"],
+    "宇宙": ["space", "scifi"],
+    "科幻": ["scifi", "space"],
+    "食物": ["food"],
+    "美食": ["food"],
+    "动物": ["animals", "animal"],
+    "边框": ["frames", "borders", "frame"],
+    "相框": ["frames", "borders"],
+    "头像": ["avatars", "avatar"],
+    "轮播": ["carousel"],
+    "微距": ["macro", "nature"],
+    "天气": ["weather", "atmosphere"],
+    "平铺": ["flat", "lay"],
+    "地图": ["maps", "map"],
+    "纹样": ["pattern", "patterns", "textile"],
+    "织物": ["textile", "fabric", "patterns"],
+    "播客": ["podcast", "covers"],
+    "歌单": ["playlist", "covers"],
+    "爵士": ["jazz", "vintage"],
+    "黑胶": ["vinyl", "vintage"],
+    "咖啡": ["coffee", "moka", "pourover", "cafe"],
+    "书籍": ["book", "books", "literary"],
+    "姿态": ["pose", "poses", "sport"],
+    "动作": ["pose", "poses", "sport"],
+    "运动": ["sport", "pose", "running", "yoga"],
+    "等高线": ["topo", "contour", "bathymetric", "grids"],
+    "胶片": ["film", "trix", "super8", "halation"],
+    "角色": ["character", "mascot", "turnaround"],
+    "三视图": ["turnaround", "character"],
+    "吉祥物": ["mascot", "character"],
+    "场景": ["scene", "concept", "environment"],
+    "分镜": ["storyboard", "scene"],
+    "奖牌": ["medal", "trophy", "awards"],
+    "光晕": ["glow", "halo", "flare"],
+    "毛笔": ["brush", "calligraphy", "sumi", "enso"],
+    "笔触": ["brush", "stroke", "strokes"],
+    "底噪": ["ambience", "audio"],
+    "环境音": ["ambience", "audio"],
+    "片头": ["intro", "outro", "podcast", "sting"],
+    "中间调": ["midtone"],
 }
 
 
@@ -211,34 +441,88 @@ def expand_query_tokens(raw_query: str) -> List[str]:
     return tokens
 
 
-def build_fts_query(raw_query: str) -> str:
+def build_fts_query(raw_query: str, prefix: bool = True) -> str:
     tokens = expand_query_tokens(raw_query)
     if not tokens:
         return ""
-    # Use OR between prefix tokens so multi-word and bilingual queries gracefully rank partial matches
-    parts = [f'"{tok}"*' for tok in tokens]
+    # Use OR between tokens so multi-word and bilingual queries gracefully rank partial matches
+    parts = [f'"{tok}"*' if prefix else f'"{tok}"' for tok in tokens]
     return " OR ".join(parts)
 
 
-def compute_lexical_fallback_score(query: str, row: sqlite3.Row) -> float:
-    raw_tokens = re.findall(r"[a-z0-9]+|[\u4e00-\u9fff]+", query.lower())
+def compute_stratified_text_match(query: str, row: sqlite3.Row) -> Dict[str, Any]:
+    """
+    Distinguish exact whole-word/tag hits from prefix-only substring hits (e.g. `disc` -> `discord`).
+    Returns coverage fractions and match tier so pure prefix hits are capped <= 0.50.
+    """
+    raw_tokens = re.findall(r"[a-z0-9]+|[\u4e00-\u9fff]+", (query or "").lower())
     if not raw_tokens:
-        return 0.0
+        return {
+            "exact_ratio": 0.0,
+            "prefix_ratio": 0.0,
+            "exact_count": 0,
+            "prefix_only_count": 0,
+            "total_tokens": 0,
+            "is_prefix_only": False,
+        }
+
+    uri_str = str(row["uri"] or "")
+    stem_str = Path(uri_str).stem
     haystack = " ".join(
         [
             str(row["tags"] or ""),
             str(row["folder_category"] or ""),
-            str(row["uri"] or ""),
+            stem_str,
             str(row["asset_type"] or ""),
             str(row["format"] or ""),
         ]
     ).lower()
-    matched_groups = 0
+    asset_words = set(re.findall(r"[a-z0-9]+|[\u4e00-\u9fff]+", haystack))
+
+    exact_count = 0
+    prefix_only_count = 0
     for tok in raw_tokens:
         variants = expand_query_tokens(tok)
-        if any(v in haystack for v in variants):
-            matched_groups += 1
-    return matched_groups / float(len(raw_tokens))
+        exact_hit = False
+        prefix_hit = False
+        for v in variants:
+            if re.fullmatch(r"[\u4e00-\u9fff]+", v):
+                if v in haystack:
+                    exact_hit = True
+                    break
+            else:
+                if v in asset_words:
+                    exact_hit = True
+                    break
+                if len(v) >= 2 and any(w.startswith(v) and w != v for w in asset_words):
+                    prefix_hit = True
+        if exact_hit:
+            exact_count += 1
+        elif prefix_hit:
+            prefix_only_count += 1
+
+    total = len(raw_tokens)
+    exact_ratio = exact_count / float(total)
+    prefix_ratio = prefix_only_count / float(total)
+    return {
+        "exact_ratio": exact_ratio,
+        "prefix_ratio": prefix_ratio,
+        "exact_count": exact_count,
+        "prefix_only_count": prefix_only_count,
+        "total_tokens": total,
+        "is_prefix_only": exact_count == 0 and prefix_only_count > 0,
+    }
+
+
+def compute_lexical_fallback_score(query: str, row: sqlite3.Row) -> float:
+    info = compute_stratified_text_match(query, row)
+    if info["total_tokens"] == 0:
+        return 0.0
+    if info["exact_count"] > 0:
+        return min(1.0, info["exact_ratio"] + 0.25 * info["prefix_ratio"])
+    if info["prefix_only_count"] > 0:
+        return min(0.50, 0.45 * info["prefix_ratio"])
+    return 0.0
 
 
 def ratio_match_score(target_ratio: str, asset_ratio: str, width: int, height: int) -> float:
@@ -325,6 +609,8 @@ def query_assets(
     brightness: Optional[str] = None,
     category: Optional[str] = None,
     require_current_color: bool = False,
+    include_brands: bool = False,
+    icon_set: Optional[str] = None,
     top_k: int = 5,
     auto_ingest: bool = False,
 ) -> Dict[str, Any]:
@@ -372,11 +658,14 @@ def query_assets(
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
 
-    # Step 1: Collect FTS5 bm25 ranks if query is provided
-    fts_scores: Dict[int, float] = {}
+    # Step 1: Collect stratified FTS5 bm25 ranks (exact whole-word tier vs prefix tier)
+    fts_exact_scores: Dict[int, float] = {}
+    fts_prefix_scores: Dict[int, float] = {}
     if query and query.strip():
-        fts_expr = build_fts_query(query)
-        if fts_expr:
+        for target_map, use_prefix in ((fts_exact_scores, False), (fts_prefix_scores, True)):
+            fts_expr = build_fts_query(query, prefix=use_prefix)
+            if not fts_expr:
+                continue
             try:
                 rows = conn.execute(
                     """
@@ -386,12 +675,11 @@ def query_assets(
                     """,
                     (fts_expr,),
                 ).fetchall()
-                # bm25 in SQLite FTS5 returns negative values (more negative = better match)
                 if rows:
                     raw_vals = [-float(r["rank"]) for r in rows]
                     max_val = max(max(raw_vals), 1e-6)
                     for r, rv in zip(rows, raw_vals):
-                        fts_scores[int(r["id"])] = min(1.0, 0.35 + 0.65 * (rv / max_val))
+                        target_map[int(r["id"])] = min(1.0, 0.35 + 0.65 * (rv / max_val))
             except sqlite3.OperationalError:
                 pass
 
@@ -423,6 +711,31 @@ def query_assets(
     candidates = conn.execute(sql, params).fetchall()
     conn.close()
 
+    # For --type icon, exclude third-party software/AI brand logos by default unless --include-brands is set
+    brand_filtered_count = 0
+    if (asset_type or "").lower() == "icon" and not include_brands:
+        filtered_candidates = []
+        for row in candidates:
+            if is_brand_logo_asset(row):
+                brand_filtered_count += 1
+                continue
+            filtered_candidates.append(row)
+        candidates = filtered_candidates
+
+    # When --icon-set <family> is specified on icon/svg queries, filter local SQLite candidates to that
+    # exact icon family (excluding phosphor-duotone, radix, remix, feather, etc.) so non-target families
+    # cannot short-circuit --fetch-iconify or break AP-10 stroke/viewBox consistency.
+    icon_set_filtered_count = 0
+    norm_icon_set = (icon_set or "").strip().lower() or None
+    if norm_icon_set and (asset_type or "").lower() in ("icon", "svg"):
+        family_candidates = []
+        for row in candidates:
+            if matches_icon_set(row, norm_icon_set):
+                family_candidates.append(row)
+            else:
+                icon_set_filtered_count += 1
+        candidates = family_candidates
+
     # Step 3: Score every candidate across active dimensions
     weights: Dict[str, float] = {}
     if query and query.strip():
@@ -449,12 +762,36 @@ def query_assets(
         weighted_sum = 0.0
 
         text_matched = True
+        prefix_only_hit = False
         if "text" in weights:
-            fts_s = fts_scores.get(row_id, 0.0)
-            lex_s = compute_lexical_fallback_score(query or "", row)
-            text_s = max(fts_s, lex_s * 0.92)
+            fts_exact = fts_exact_scores.get(row_id, 0.0)
+            fts_pref = fts_prefix_scores.get(row_id, 0.0)
+            lex_info = compute_stratified_text_match(query or "", row)
+            exact_ratio = lex_info["exact_ratio"]
+            prefix_ratio = lex_info["prefix_ratio"]
+
+            if lex_info["exact_count"] > 0:
+                # Exact whole-word / tag hit: scale cleanly by query-term coverage
+                base_fts = max(fts_exact, fts_pref * 0.90)
+                if exact_ratio >= 1.0:
+                    text_s = max(base_fts, 0.92)
+                else:
+                    coverage_scale = 0.50 + 0.50 * exact_ratio + 0.15 * prefix_ratio
+                    text_s = min(0.92, max(base_fts * coverage_scale, 0.55 * exact_ratio + 0.25))
+            elif lex_info["prefix_only_count"] > 0 or fts_pref > 0.0:
+                # Pure prefix/substring match (e.g. `disc` -> `discord`) without exact query-term coverage:
+                # cap strictly <= 0.50 so it never short-circuits the >= 0.65 remote-fetch threshold.
+                prefix_only_hit = True
+                cov = prefix_ratio if prefix_ratio > 0.0 else (1.0 / max(1, lex_info["total_tokens"]))
+                text_s = min(0.50, round(0.22 + 0.28 * cov * max(fts_pref, 0.6), 4))
+            else:
+                text_s = 0.0
+
             text_matched = text_s > 0.0
             breakdown["text_match"] = round(text_s, 4)
+            breakdown["match_tier"] = (
+                "exact" if lex_info["exact_count"] > 0 else ("prefix_only" if prefix_only_hit else "none")
+            )
             weighted_sum += weights["text"] * text_s
 
         color_de: Optional[float] = None
@@ -489,6 +826,9 @@ def query_assets(
             if len(weights) == 1:
                 continue
             final_score = round(final_score * 0.45, 4)
+        elif "text" in weights and prefix_only_hit:
+            # Pure prefix-only matches must never trigger max_score >= 0.65 Tier-1 shortcut
+            final_score = round(min(final_score, 0.50), 4)
 
         best_zone = safe_zones.get("best_zone")
         template_zone_cls = TEMPLATE_ZONE_MAP.get(str(best_zone or "").lower(), "zone-left-column")
@@ -519,6 +859,7 @@ def query_assets(
                 if "zone_scores" in safe_zones
                 else safe_zones,
                 "svg_viewbox": row["svg_viewbox"],
+                "icon_family": detect_icon_family(row) if (row["asset_type"] == "icon" or (asset_type or "").lower() in ("icon", "svg")) else None,
                 "supports_current_color": bool(row["supports_current_color"])
                 if row["supports_current_color"] is not None
                 else None,
@@ -540,9 +881,13 @@ def query_assets(
             "target_hex": target_hex,
             "brightness": brightness,
             "category": category,
+            "include_brands": include_brands,
+            "icon_set": norm_icon_set,
             "top_k": top_k,
         },
         "auto_ingested": auto_ingested,
+        "brand_logos_filtered": brand_filtered_count,
+        "icon_set_filtered": icon_set_filtered_count,
         "total_candidates": len(candidates),
         "returned": len(top_results),
         "max_score": max_score,
@@ -557,37 +902,71 @@ def fetch_and_cache_iconify_icons(
     icon_dir: Path = DEFAULT_ICON_DIR,
     registry_path: Path = DEFAULT_REGISTRY,
     limit: int = 3,
+    icon_set: str = "lucide",
 ) -> Dict[str, Any]:
-    """Query Iconify Public API from source_registry.yaml, save SVGs locally, and ingest into SQLite."""
+    """
+    Query Iconify Public API locked to a single 24px 2px linear icon set (lucide|tabler|phosphor)
+    for AP-10 stroke & viewBox consistency, save SVGs locally, and ingest into SQLite.
+    """
+    norm_set = (icon_set or "lucide").strip().lower()
+    if norm_set not in ICON_SET_PREFIX_MAP:
+        raise ValueError(f"Invalid icon_set {icon_set!r}: expected one of {tuple(ICON_SET_PREFIX_MAP.keys())}.")
+    target_prefix = ICON_SET_PREFIX_MAP[norm_set]
+
     reg: Dict[str, Any] = {}
     if registry_path.exists():
         reg = yaml.safe_load(registry_path.read_text(encoding="utf-8")) or {}
     ic_cfg = reg.get("external_apis", {}).get("iconify", {})
     search_ep = ic_cfg.get("search_endpoint", "https://api.iconify.design/search")
     dl_tpl = ic_cfg.get("svg_download_template", "https://api.iconify.design/{prefix}/{name}.svg")
-    preferred_prefixes = ic_cfg.get("recommended_prefixes", ["lucide", "tabler", "ph", "heroicons"])
 
     fetched: List[str] = []
     errors: List[str] = []
 
-    try:
-        resp = requests.get(search_ep, params={"query": query, "limit": max(12, limit * 4)}, timeout=12)
+    def _search_iconify(q_term: str) -> List[str]:
+        resp = requests.get(
+            search_ep,
+            params={"query": q_term, "prefix": target_prefix, "limit": max(12, limit * 4)},
+            timeout=12,
+        )
         resp.raise_for_status()
-        icons_raw: List[str] = resp.json().get("icons", [])
+        raw_list: List[str] = resp.json().get("icons", [])
+        return [ic for ic in raw_list if isinstance(ic, str) and ic.startswith(f"{target_prefix}:")]
+
+    try:
+        icons_raw = _search_iconify(query)
+        # If multi-word phrase returns empty under a single icon family (e.g. "disc vinyl" in lucide),
+        # fall back to searching individual query terms within the SAME locked icon family.
+        if not icons_raw:
+            seen_ic: set[str] = set()
+            for tok in re.findall(r"[a-z0-9]+", query.lower()):
+                if len(tok) < 2:
+                    continue
+                for ic in _search_iconify(tok):
+                    if ic not in seen_ic:
+                        seen_ic.add(ic)
+                        icons_raw.append(ic)
     except Exception as exc:
-        return {"attempted": True, "fetched": [], "errors": [f"Iconify search failed: {exc}"]}
+        return {
+            "attempted": True,
+            "icon_set": norm_set,
+            "prefix": target_prefix,
+            "fetched": [],
+            "errors": [f"Iconify search failed: {exc}"],
+        }
 
     if not icons_raw:
-        return {"attempted": True, "fetched": [], "errors": []}
+        return {"attempted": True, "icon_set": norm_set, "prefix": target_prefix, "fetched": [], "errors": []}
 
-    def pref_rank(icon_id: str) -> Tuple[int, str]:
-        prefix = icon_id.split(":", 1)[0] if ":" in icon_id else ""
-        try:
-            return (preferred_prefixes.index(prefix), icon_id)
-        except ValueError:
-            return (len(preferred_prefixes), icon_id)
+    # Prefer pure outline/linear variants over filled/solid/bulk/duotone for AP-10 visual consistency
+    non_outline_markers = ("-filled", "-solid", "-bulk", "-duotone", "-bold", "-fill")
 
-    ranked_icons = sorted(icons_raw, key=pref_rank)[: max(1, limit)]
+    def outline_rank(icon_id: str) -> Tuple[int, int, str]:
+        name_part = icon_id.split(":", 1)[1].lower() if ":" in icon_id else icon_id.lower()
+        is_non_outline = 1 if any(m in name_part for m in non_outline_markers) else 0
+        return (is_non_outline, len(name_part), icon_id)
+
+    ranked_icons = sorted(icons_raw, key=outline_rank)[: max(1, limit)]
     icon_dir.mkdir(parents=True, exist_ok=True)
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -618,7 +997,7 @@ def fetch_and_cache_iconify_icons(
 
                 features = analyze_svg_bytes(svg_bytes)
                 tags = build_tags(
-                    base_tags=["iconify", prefix, "outline", query],
+                    base_tags=["iconify", norm_set, prefix, "outline", "linear", query],
                     rel_path=f"icon/{safe_fname}",
                     folder_category="icon",
                     asset_type="icon",
@@ -655,7 +1034,13 @@ def fetch_and_cache_iconify_icons(
     finally:
         conn.close()
 
-    return {"attempted": True, "fetched": fetched, "errors": errors}
+    return {
+        "attempted": True,
+        "icon_set": norm_set,
+        "prefix": target_prefix,
+        "fetched": fetched,
+        "errors": errors,
+    }
 
 
 def _load_registry(registry_path: Path = DEFAULT_REGISTRY) -> Dict[str, Any]:
@@ -1196,6 +1581,9 @@ def query_assets_federated(
     brightness: Optional[str] = None,
     category: Optional[str] = None,
     require_current_color: bool = False,
+    include_brands: bool = False,
+    force_remote: bool = False,
+    icon_set: Optional[str] = None,
     top_k: int = 5,
     auto_ingest: bool = False,
     fetch_iconify: bool = False,
@@ -1209,7 +1597,9 @@ def query_assets_federated(
     cache_dir: Optional[Path] = None,
     registry_path: Path = DEFAULT_REGISTRY,
 ) -> Dict[str, Any]:
-    """Run Tier-1 local query, then optionally trigger Tier-2 remote fetchers when max_score < 0.65."""
+    """Run Tier-1 local query, then trigger Tier-2 remote fetchers when max_score < 0.65 or force_remote=True."""
+    effective_include_brands = include_brands or fetch_lobe_icon
+    local_icon_set = None if fetch_lobe_icon else icon_set
     output = query_assets(
         db_path=db_path,
         query=query,
@@ -1220,18 +1610,25 @@ def query_assets_federated(
         brightness=brightness,
         category=category,
         require_current_color=require_current_color,
+        include_brands=effective_include_brands,
+        icon_set=local_icon_set,
         top_k=top_k,
         auto_ingest=auto_ingest,
     )
 
-    needs_remote = bool(query) and (output.get("max_score", 0.0) < 0.65 or output.get("returned", 0) == 0)
+    needs_remote = bool(query) and (
+        force_remote or output.get("max_score", 0.0) < 0.65 or output.get("returned", 0) == 0
+    )
     if not needs_remote:
         return output
 
-    want_lobe = fetch_lobe_icon or (fetch_remote and asset_type in ("icon", "svg", "any"))
-    want_iconify = fetch_iconify or (fetch_remote and asset_type in ("icon", "svg"))
-    want_openverse = fetch_openverse or (fetch_remote and asset_type in ("bg", "illustration", "any"))
-    want_stock = fetch_stock or (fetch_remote and asset_type in ("bg", "illustration", "any"))
+    effective_fetch_remote = fetch_remote or (
+        force_remote and not any((fetch_iconify, fetch_lobe_icon, fetch_openverse, fetch_stock))
+    )
+    want_lobe = fetch_lobe_icon or (effective_fetch_remote and effective_include_brands and asset_type in ("icon", "svg", "any"))
+    want_iconify = fetch_iconify or (effective_fetch_remote and asset_type in ("icon", "svg"))
+    want_openverse = fetch_openverse or (effective_fetch_remote and asset_type in ("bg", "illustration", "any"))
+    want_stock = fetch_stock or (effective_fetch_remote and asset_type in ("bg", "illustration", "any"))
 
     fallbacks: Dict[str, Any] = {}
     any_fetched = False
@@ -1256,6 +1653,7 @@ def query_assets_federated(
             icon_dir=iconify_dir,
             registry_path=registry_path,
             limit=iconify_limit,
+            icon_set=icon_set or "lucide",
         )
         fallbacks["iconify_fallback"] = meta
         if meta.get("fetched"):
@@ -1300,6 +1698,8 @@ def query_assets_federated(
             brightness=brightness,
             category=category,
             require_current_color=require_current_color,
+            include_brands=effective_include_brands,
+            icon_set=local_icon_set,
             top_k=top_k,
             auto_ingest=False,
         )
@@ -1313,13 +1713,21 @@ def main() -> int:
         description="Query the Asset-Driven Designer SQLite+FTS5 database with perceptual color & safe-zone ranking."
     )
     parser.add_argument("--query", "-q", type=str, default=None, help="Full-text search query (tags, category, filename)")
-    parser.add_argument("--type", "-t", dest="asset_type", choices=["bg", "icon", "illustration", "svg", "video", "character_sheet", "scene_design", "any"], default="any", help="Filter by asset type")
+    parser.add_argument("--type", "-t", dest="asset_type", choices=["bg", "icon", "illustration", "svg", "overlay", "moodboard", "audio", "video", "character_sheet", "scene_design", "any"], default="any", help="Filter by asset type")
     parser.add_argument("--ratio", "-r", type=str, default=None, help="Target aspect ratio (e.g. 16:9, 9:16, 3:4, 1:1, landscape, portrait)")
     parser.add_argument("--prefer-zone", "-z", type=str, default=None, help="Preferred calm text safe zone (e.g. left-column, top-half, center, bottom-bar)")
     parser.add_argument("--target-hex", "-c", type=str, default=None, help="Target brand color Hex for perceptual Delta-E ranking (e.g. #0F172A)")
     parser.add_argument("--brightness", "-b", choices=["dark", "light", "midtone"], default=None, help="Desired image brightness bucket")
     parser.add_argument("--category", type=str, default=None, help="Exact folder_category filter")
     parser.add_argument("--current-color", action="store_true", help="Require SVGs that support currentColor dynamic recoloring")
+    parser.add_argument("--include-brands", action="store_true", help="Include third-party software/AI brand logos (lobe_*, svgl-*, discord*) when --type icon")
+    parser.add_argument("--force-remote", action="store_true", help="Force remote fetcher execution even when local max_score >= 0.65")
+    parser.add_argument(
+        "--icon-set",
+        choices=list(ICON_SET_PREFIX_MAP.keys()),
+        default=None,
+        help="Filter local SQLite icons and lock --fetch-iconify to a single icon family (lucide|tabler|phosphor) for AP-10 consistency (--fetch-iconify defaults to lucide when omitted)",
+    )
     parser.add_argument("--fetch-iconify", action="store_true", help="Auto-fetch & cache icons from Iconify Public API when local max_score < 0.65")
     parser.add_argument("--fetch-lobe-icon", action="store_true", help="Auto-fetch & cache AI/LLM brand SVGs from LobeHub Icons CDN when local max_score < 0.65")
     parser.add_argument("--fetch-openverse", action="store_true", help="Auto-fetch & cache CC0/PDM images from Openverse API when local max_score < 0.65")
@@ -1346,6 +1754,9 @@ def main() -> int:
             brightness=args.brightness,
             category=args.category,
             require_current_color=args.current_color,
+            include_brands=args.include_brands,
+            force_remote=args.force_remote,
+            icon_set=args.icon_set,
             top_k=args.top_k,
             auto_ingest=args.auto_ingest,
             fetch_iconify=args.fetch_iconify,

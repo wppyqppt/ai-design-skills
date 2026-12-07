@@ -79,6 +79,66 @@ def is_black_frame(png_bytes: bytes, threshold: float = 3.5) -> Tuple[bool, floa
     return mean_luma < threshold, round(mean_luma, 2)
 
 
+def compare_frame_determinism(png_bytes_a: bytes, png_bytes_b: bytes) -> Dict[str, Any]:
+    """
+    Compare two Playwright PNG captures by hashing decoded raw RGB pixel bytes.
+    Avoids false `exact_sha256_match: false` caused by PNG metadata/compression differences
+    when decoded pixels are bit-for-bit identical (`mean_abs_pixel_diff == 0.0`).
+    """
+    im1 = Image.open(io.BytesIO(png_bytes_a)).convert("RGB")
+    im2 = Image.open(io.BytesIO(png_bytes_b)).convert("RGB")
+    raw1 = im1.tobytes()
+    raw2 = im2.tobytes()
+    h1 = hashlib.sha256(raw1).hexdigest()
+    h2 = hashlib.sha256(raw2).hexdigest()
+    arr1 = np.asarray(im1, dtype=np.float32)
+    arr2 = np.asarray(im2, dtype=np.float32)
+    if arr1.shape != arr2.shape:
+        mean_abs_diff = 255.0
+    else:
+        mean_abs_diff = float(np.mean(np.abs(arr1 - arr2)))
+    return {
+        "passed": (h1 == h2) or (mean_abs_diff < 0.05),
+        "exact_sha256_match": h1 == h2,
+        "mean_abs_pixel_diff": round(mean_abs_diff, 5),
+        "sha256": h1[:16],
+        "hash_basis": "decoded_rgb_bytes",
+    }
+
+
+def extract_sfx_cue_time(cue: Any, index: int = 0) -> float:
+    """Extract numeric timestamp (seconds) from an sfx_cue dict supporting canonical `t` or legacy `time`."""
+    if not isinstance(cue, dict):
+        raise ValueError(
+            f"Invalid sfx_cues[{index}]: expected JSON object with 't' (or 'time') in seconds, got {type(cue).__name__}."
+        )
+    has_t = "t" in cue and cue.get("t") is not None
+    has_time = "time" in cue and cue.get("time") is not None
+    if not has_t and not has_time:
+        raise ValueError(
+            f"Invalid sfx_cues[{index}]: missing required timestamp key 't' (or alias 'time'); got keys {sorted(cue.keys())}."
+        )
+    raw_val = cue.get("t", cue.get("time", 0.0)) if has_t else cue.get("time", 0.0)
+    try:
+        return float(raw_val)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"Invalid sfx_cues[{index}] timestamp {raw_val!r}: expected numeric seconds."
+        ) from exc
+
+
+def normalize_sfx_cues(raw_cues: List[Any]) -> List[Dict[str, Any]]:
+    """Validate and normalize `sfx_cues` entries to canonical `t` timestamps, sorted chronologically."""
+    normalized: List[Dict[str, Any]] = []
+    for idx, cue in enumerate(raw_cues):
+        t_val = extract_sfx_cue_time(cue, index=idx)
+        entry = dict(cue)
+        entry["t"] = round(t_val, 3)
+        normalized.append(entry)
+    normalized.sort(key=lambda c: float(c["t"]))
+    return normalized
+
+
 # ---------------------------------------------------------------------------
 # M07: Procedural Restrained Studio SFX Synthesizer & FFmpeg Audio Mixer
 # ---------------------------------------------------------------------------
@@ -268,8 +328,8 @@ def build_mixed_audio_track(
 
         safe_cues: List[Dict[str, Any]] = []
         last_t = -999.0
-        for cue in sorted(sfx_cues, key=lambda c: float(c.get("t", 0.0))):
-            ct = float(cue.get("t", 0.0))
+        for cue in normalize_sfx_cues(sfx_cues):
+            ct = float(cue["t"])
             if 0.0 <= ct <= duration and (ct - last_t >= 1.2):
                 safe_cues.append(cue)
                 last_t = ct
@@ -523,8 +583,15 @@ def main() -> int:
         duration = float(args.duration if args.duration is not None else spec.get("duration", 6.0))
         fps = int(args.fps if args.fps is not None else spec.get("fps", 30))
         shots = spec.get("shots", [])
+        try:
+            normalized_sfx_cues = normalize_sfx_cues(list(spec.get("sfx_cues", [])))
+        except ValueError as exc:
+            context.close()
+            browser.close()
+            print(json.dumps({"status": "ERROR", "message": str(exc)}, ensure_ascii=False), file=sys.stderr)
+            return 1
 
-        # 1. Determinism Check (flush paint via rAF and render midpoint twice after seeking away)
+        # 1. Determinism Check (flush paint via rAF and compare decoded raw RGB pixel bytes)
         determinism_report: Dict[str, Any] = {"checked": not args.skip_determinism, "passed": True}
         if not args.skip_determinism:
             mid_t = round(duration * 0.5, 3)
@@ -533,18 +600,11 @@ def main() -> int:
             page.evaluate("(t) => new Promise(r => { window.renderAt(t); requestAnimationFrame(() => requestAnimationFrame(r)); })", 0.1)
             page.evaluate("(t) => new Promise(r => { window.renderAt(t); requestAnimationFrame(() => requestAnimationFrame(r)); })", mid_t)
             b2 = page.screenshot(type="png")
-            h1 = hashlib.sha256(b1).hexdigest()
-            h2 = hashlib.sha256(b2).hexdigest()
-            arr1 = np.asarray(Image.open(io.BytesIO(b1)).convert("RGB"), dtype=np.float32)
-            arr2 = np.asarray(Image.open(io.BytesIO(b2)).convert("RGB"), dtype=np.float32)
-            mean_abs_diff = float(np.mean(np.abs(arr1 - arr2)))
+            cmp_res = compare_frame_determinism(b1, b2)
             determinism_report = {
                 "checked": True,
                 "t": mid_t,
-                "passed": (h1 == h2) or (mean_abs_diff < 0.05),
-                "exact_sha256_match": h1 == h2,
-                "mean_abs_pixel_diff": round(mean_abs_diff, 5),
-                "sha256": h1[:16],
+                **cmp_res,
             }
 
         # 2. Multi-Keyframe DOM & Refactoring UI Audit (at every shot peak_t)
@@ -593,7 +653,10 @@ def main() -> int:
             blk, luma = is_black_frame(png_b)
             if blk:
                 black_sample_flags.append({"t": t_s, "mean_luma": luma})
-            shot_lbl = next((sh.get("name", f"S{sh.get('id')}") for sh in shots if sh["start"] <= t_s <= sh["end"]), f"F{idx+1}")
+            shot_lbl = next(
+                (sh.get("name", f"S{sh.get('id')}") for sh in shots if float(sh.get("start", 0.0)) <= t_s <= float(sh.get("end", duration))),
+                f"F{idx+1}",
+            )
             sheet_frames.append((t_s, shot_lbl, png_b))
 
         sheet_path = build_contact_sheet(
@@ -607,13 +670,12 @@ def main() -> int:
         video_qa_flags: List[Dict[str, Any]] = []
         if export_formats:
             final_audio = audio_resolved
-            spec_sfx_cues = list(spec.get("sfx_cues", []))
-            if (args.mix_sfx and spec_sfx_cues) or args.bgm in ("ambient", "pulse"):
+            if (args.mix_sfx and normalized_sfx_cues) or args.bgm in ("ambient", "pulse"):
                 out_dir.mkdir(parents=True, exist_ok=True)
                 mixed_audio_path = out_dir / f"{prefix}_mixed_audio.m4a"
                 build_mixed_audio_track(
                     duration=duration,
-                    sfx_cues=spec_sfx_cues if args.mix_sfx else [],
+                    sfx_cues=normalized_sfx_cues if args.mix_sfx else [],
                     voice_audio=final_audio,
                     sfx_volume_db=args.sfx_volume_db,
                     out_audio_path=mixed_audio_path,
@@ -639,15 +701,17 @@ def main() -> int:
 
     # 5. Voiceover Rhythm & Restrained SFX Cue QA + Cue Sheet Export
     rhythm_warnings: List[Dict[str, Any]] = list(spec.get("rhythm_warnings", []))
-    sfx_cues: List[Dict[str, Any]] = list(spec.get("sfx_cues", []))
+    sfx_cues = normalized_sfx_cues
     for i in range(1, len(sfx_cues)):
-        gap = float(sfx_cues[i]["t"]) - float(sfx_cues[i - 1]["t"])
+        t_cur = float(sfx_cues[i]["t"])
+        t_prev = float(sfx_cues[i - 1]["t"])
+        gap = t_cur - t_prev
         if gap < 1.2:
             rhythm_warnings.append({
                 "code": "SFX_OVER_DENSE",
-                "t": sfx_cues[i]["t"],
+                "t": t_cur,
                 "gap_sec": round(gap, 2),
-                "message": f"SFX cues at {sfx_cues[i-1]['t']}s and {sfx_cues[i]['t']}s are only {gap:.2f}s apart; trim repetitive transition dings.",
+                "message": f"SFX cues at {t_prev}s and {t_cur}s are only {gap:.2f}s apart; trim repetitive transition dings.",
             })
     total_warnings += len(rhythm_warnings)
 

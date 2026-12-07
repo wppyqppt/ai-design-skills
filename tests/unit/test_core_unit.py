@@ -96,7 +96,7 @@ class TestDesignCoreUnit(unittest.TestCase):
         self.assertEqual(res["status"], "PASS")
         self.assertEqual(res["template"], "pricing_comparison_grid.html")
         self.assertEqual(res["brand_hex"], "#0D9488")
-        self.assertEqual(len(res["brand_tokens"]["css_variables"]), 96)
+        self.assertEqual(len(res["brand_tokens"]["css_variables"]), 100)
         self.assertGreaterEqual(res["slot_count"], 2)
         self.assertNotIn("做一张", res["slots"].get("headline", ""))
 
@@ -169,6 +169,444 @@ class TestDesignCoreUnit(unittest.TestCase):
         self.assertIn("01", html)
         self.assertIn("<table", html)
         self.assertGreaterEqual(res["meta"]["char_count"], 20)
+
+    def test_layout_mode_resolution_and_slide_selector(self) -> None:
+        from design_core.audit.runner import SLIDE_SELECTOR, resolve_layout_mode
+
+        self.assertEqual(resolve_layout_mode(None, full_page=False), "poster")
+        self.assertEqual(resolve_layout_mode(None, full_page=True), "web")
+        self.assertEqual(resolve_layout_mode("poster", full_page=True), "poster")
+        self.assertEqual(resolve_layout_mode("web", full_page=False), "web")
+        with self.assertRaises(ValueError):
+            resolve_layout_mode("mobile", full_page=False)
+
+        for sel_part in (".slide-page[data-slide]", ".carousel-slide[data-slide]", "[data-slide]"):
+            self.assertIn(sel_part, SLIDE_SELECTOR)
+            self.assertIn(sel_part, load_js("audit.js"))
+
+    def test_pixel_audit_stroke_filtering_svg_and_roles(self) -> None:
+        import io
+        import numpy as np
+        from PIL import Image
+        from design_core.audit.pixel import run_pixel_level_audit
+
+        def _make_png(arr: np.ndarray) -> bytes:
+            buf = io.BytesIO()
+            Image.fromarray(arr.astype(np.uint8), mode="RGB").save(buf, format="PNG")
+            return buf.getvalue()
+
+        # 1. >=60px bold CJK text whose dark ink bleeds 3px outside rect into the 1-4px ring,
+        # while the true canvas background (4-8px outer ring) is warm light paper #F6F3EC.
+        arr = np.full((220, 420, 3), (246, 243, 236), dtype=np.uint8)
+        arr[57:133, 77:323] = (28, 25, 23)  # dark ink overhanging 3px around [80..320, 60..130]
+        report = {
+            "warnings": [],
+            "summary": {"warning_count": 0},
+            "_pixel_text_samples": [
+                {
+                    "selector": "h1.cjk-hero",
+                    "text": "粗体大号中文标题",
+                    "rect": {"left": 80, "top": 60, "right": 320, "bottom": 130},
+                    "fg_rgb": [28, 25, 23],
+                    "font_size": 72.0,
+                    "min_ratio": 3.0,
+                    "already_warned": False,
+                }
+            ],
+            "_pixel_img_samples": [],
+        }
+        run_pixel_level_audit(_make_png(arr), logical_w=420, logical_h=220, report=report)
+        self.assertEqual(report["summary"]["pixel_contrast_checked"], 1)
+        self.assertEqual(report["warnings"], [])
+
+        # 2. Genuine low contrast (dark text on dark bg across both 1-4px and 4-8px rings) must still warn,
+        # including SVG text nodes with translucent fill compositing.
+        dark_arr = np.full((200, 300, 3), (15, 23, 42), dtype=np.uint8)
+        dark_report = {
+            "warnings": [],
+            "summary": {"warning_count": 0},
+            "_pixel_text_samples": [
+                {
+                    "selector": "text.good-svg",
+                    "text": "SVG OK",
+                    "rect": {"left": 40, "top": 40, "right": 140, "bottom": 64},
+                    "fg_rgb": [255, 255, 255],
+                    "fg_alpha": 0.9,
+                    "is_svg": True,
+                    "font_size": 16.0,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+                {
+                    "selector": "text.bad-svg",
+                    "text": "SVG LOW",
+                    "rect": {"left": 40, "top": 100, "right": 140, "bottom": 124},
+                    "fg_rgb": [28, 36, 54],
+                    "fg_alpha": 1.0,
+                    "is_svg": True,
+                    "font_size": 16.0,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+                {
+                    "selector": "span.riso",
+                    "text": "OVERPRINT",
+                    "rect": {"left": 160, "top": 40, "right": 260, "bottom": 64},
+                    "fg_rgb": [15, 23, 42],
+                    "riso_overprint": True,
+                    "font_size": 16.0,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+                {
+                    "selector": "span.stamp",
+                    "text": "印章",
+                    "rect": {"left": 160, "top": 100, "right": 220, "bottom": 124},
+                    "fg_rgb": [15, 23, 42],
+                    "audit_role": "stamp",
+                    "font_size": 12.0,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+            ],
+            "_pixel_img_samples": [],
+        }
+        run_pixel_level_audit(_make_png(dark_arr), logical_w=300, logical_h=200, report=dark_report)
+        self.assertEqual(len(dark_report["warnings"]), 1)
+        self.assertEqual(dark_report["warnings"][0]["code"], "PIXEL_LOW_CONTRAST")
+        self.assertEqual(dark_report["warnings"][0]["selector"], "text.bad-svg")
+        self.assertTrue(dark_report["warnings"][0]["details"].get("is_svg"))
+
+    def test_brand_synthesis_neutral_temp_tint_dual_accent_and_low_sat(self) -> None:
+        # 1. Prussian blue ink on warm cotton paper (decoupled neutral temperature)
+        paper_json, paper_wcag = tokens.synthesize_brand_tokens(
+            name="prussian_paper",
+            base_hex="#1D3E6E",
+            mode="light",
+            neutral_temp="paper",
+        )
+        self.assertEqual(len(paper_json["css_variables"]), 100)
+        self.assertTrue(all(w["pass"] for w in paper_wcag))
+        self.assertIn("Baskerville", paper_json["css_variables"]["--font-display"])
+        self.assertIn("Songti SC", paper_json["css_variables"]["--font-display"])
+        bg_h, bg_s, _ = color.hex_to_hsl(paper_json["css_variables"]["--bg-canvas"])
+        acc_h, _, _ = color.hex_to_hsl(paper_json["css_variables"]["--accent-primary"])
+        self.assertTrue(25.0 <= bg_h <= 55.0 and bg_s >= 10.0, f"Expected warm paper canvas, got H={bg_h}, S={bg_s}")
+        self.assertTrue(195.0 <= acc_h <= 235.0, f"Expected Prussian blue accent, got H={acc_h}")
+
+        # 2. Neon green on pure carbon graphite substrate -> geometric sans display font
+        graph_json, graph_wcag = tokens.synthesize_brand_tokens(
+            name="acid_graphite",
+            base_hex="#39FF14",
+            mode="dark",
+            neutral_temp="graphite",
+        )
+        self.assertTrue(all(w["pass"] for w in graph_wcag))
+        self.assertEqual(graph_json["meta"]["neutral_tint"], "none")
+        self.assertIn("Space Grotesk", graph_json["css_variables"]["--font-display"])
+        _, g_sat, _ = color.hex_to_hsl(graph_json["css_variables"]["--bg-surface"])
+        self.assertLessEqual(g_sat, 2.0)
+
+        # 3. High-saturation green in dark mode auto-drops neutral_tint to 'low' (no deep forest green cast)
+        green_json, green_wcag = tokens.synthesize_brand_tokens(
+            name="acid_auto",
+            base_hex="#22C55E",
+            mode="dark",
+        )
+        self.assertTrue(all(w["pass"] for w in green_wcag))
+        self.assertEqual(green_json["meta"]["neutral_tint"], "low")
+        _, surf_sat, _ = color.hex_to_hsl(green_json["css_variables"]["--bg-surface"])
+        self.assertLessEqual(surf_sat, 10.0)
+
+        # 4. Dual-accent clash (moss green + signal orange) -> >=5.0:1 vs bg-canvas & bg-elevated,
+        # paired --accent-secondary-soft / --accent-secondary-text, and complementary ecological --accent-tertiary
+        for test_mode, test_temp in (("dark", "stone"), ("light", "paper")):
+            clash_json, clash_wcag = tokens.synthesize_brand_tokens(
+                name=f"gorpcore_{test_mode}",
+                base_hex="#4A5D3F",
+                accent_hex="#FF5500",
+                mode=test_mode,
+                neutral_temp=test_temp,
+            )
+            self.assertTrue(all(w["pass"] for w in clash_wcag), f"WCAG failed in {test_mode}: {[w for w in clash_wcag if not w['pass']]}")
+            cv = clash_json["css_variables"]
+            sec_h, sec_s, _ = color.hex_to_hsl(cv["--accent-secondary"])
+            tert_h, _, _ = color.hex_to_hsl(cv["--accent-tertiary"])
+            self.assertTrue(0.0 <= sec_h <= 40.0 and sec_s >= 55.0, f"Expected signal orange secondary accent, got H={sec_h}, S={sec_s}")
+            # Verify >= 5.0:1 against BOTH bg-canvas and bg-elevated
+            self.assertGreaterEqual(color.hex_contrast_ratio(cv["--accent-secondary"], cv["--bg-canvas"]), 5.0)
+            self.assertGreaterEqual(color.hex_contrast_ratio(cv["--accent-secondary"], cv["--bg-elevated"]), 5.0)
+            # Verify paired soft capsule & accessible text color
+            self.assertIn("--accent-secondary-soft", cv)
+            self.assertIn("--accent-secondary-text", cv)
+            alpha = 0.14 if test_mode == "dark" else 0.10
+            soft_bg = color.composite_rgba_over_hex(cv["--accent-secondary"], alpha, cv["--bg-elevated"])
+            self.assertGreaterEqual(color.hex_contrast_ratio(cv["--accent-secondary-text"], soft_bg), 4.5)
+            # Verify --accent-tertiary is a color-wheel ecological companion, NOT simply darkened secondary hue
+            hue_delta = min((tert_h - sec_h) % 360.0, (sec_h - tert_h) % 360.0)
+            self.assertGreaterEqual(hue_delta, 60.0, f"Expected complementary tertiary hue distinct from secondary, got delta={hue_delta}")
+            self.assertGreaterEqual(color.hex_contrast_ratio(cv["--accent-tertiary"], cv["--bg-surface"]), 4.5)
+
+        # 5. Low-saturation (<20%) stone/monochrome protection (must NOT boost saturation into corporate blue)
+        stone_json, stone_wcag = tokens.synthesize_brand_tokens(
+            name="monolith_stone",
+            base_hex="#78716C",
+            mode="light",
+        )
+        self.assertTrue(all(w["pass"] for w in stone_wcag))
+        self.assertTrue(stone_json["meta"]["low_saturation_protected"])
+        for stop in ("100", "200", "300", "400", "500", "600", "700", "800", "900"):
+            _, p_sat, _ = color.hex_to_hsl(stone_json["css_variables"][f"--primary-{stop}"])
+            self.assertLessEqual(p_sat, 20.5, f"--primary-{stop} saturation boosted unexpectedly: {p_sat}")
+
+    def test_wechat_upgrades_themes_prefix_cta_preview_and_smart_truncate(self) -> None:
+        from design_core import launch_kit, wechat_article
+
+        # 1. _smart_truncate must never cut through the middle of a year
+        tr = launch_kit._smart_truncate("回望中国现代书籍装帧设计从1980年到2026年的工艺流变", 21)
+        self.assertLessEqual(len(tr), 21)
+        self.assertFalse(tr.endswith("20"), f"Truncated mid-year: {tr!r}")
+        self.assertFalse(tr.endswith("202"), f"Truncated mid-year: {tr!r}")
+
+        # 2. New themes (stone_monograph & night_darkroom), Roman/Chinese H2 prefix suppression, neutral/custom CTA
+        md = (
+            "# 东亚建筑专著与暗房影像\n\n"
+            "这是关于石材纹理、暖纸排版与暗房胶片色调的长文导语测试。\n\n"
+            "## I. 序言：石材的沉默\n\n正文一。\n\n"
+            "## 一、暖纸与墨色的层次\n\n正文二。\n\n"
+            "## 延伸阅读\n\n正文三。\n"
+        )
+        res_stone = wechat_article.markdown_to_wechat_inline_html(md, theme="stone_monograph")
+        html_stone = res_stone["inline_html"]
+        self.assertNotIn("<style", html_stone.lower())
+        self.assertNotIn("var(--", html_stone)
+        self.assertNotIn("转发给正在做视觉/效率自动化的朋友", html_stone)
+        self.assertIn("I. 序言：石材的沉默", html_stone)
+        self.assertIn("一、暖纸与墨色的层次", html_stone)
+        # Only "## 延伸阅读" should receive the auto "01" capsule, not Roman/Chinese-prefixed H2s
+        self.assertEqual(html_stone.count(">01</span>"), 1)
+        self.assertNotIn(">02</span>", html_stone)
+
+        res_dark = wechat_article.markdown_to_wechat_inline_html(
+            md,
+            theme="night_darkroom",
+            cta_text="欢迎留言交流你的暗房冲印配方。",
+        )
+        self.assertIn("#121315", res_dark["inline_html"])
+        self.assertIn("欢迎留言交流你的暗房冲印配方。", res_dark["inline_html"])
+
+        # 3. Interactive preview shell contains toolbar, theme switcher, ClipboardItem copy, and 1:1 crop guide toggle
+        preview = wechat_article._wrap_mobile_preview_page(
+            html_stone,
+            "东亚建筑专著",
+            bg_color=res_stone["palette"]["page_bg"],
+            active_theme="stone_monograph",
+            theme_variants={
+                "stone_monograph": {
+                    "name": wechat_article.WECHAT_THEMES["stone_monograph"]["name"],
+                    "page_bg": res_stone["palette"]["page_bg"],
+                    "accent": res_stone["palette"]["accent"],
+                    "inline_html": html_stone,
+                },
+                "night_darkroom": {
+                    "name": wechat_article.WECHAT_THEMES["night_darkroom"]["name"],
+                    "page_bg": res_dark["palette"]["page_bg"],
+                    "accent": res_dark["palette"]["accent"],
+                    "inline_html": res_dark["inline_html"],
+                },
+            },
+        )
+        for token in ("wechatPreviewToolbar", "themeSwitcher", "stone_monograph", "night_darkroom", "ClipboardItem", "copyRichHtmlBtn", "toggleCropGuideBtn", "cropGuide1x1"):
+            self.assertIn(token, preview)
+
+    def test_pixel_audit_compact_1x_adaptive_sampling_and_cad_exemption_markers(self) -> None:
+        import io
+        import numpy as np
+        from PIL import Image
+        from design_core.audit.pixel import run_pixel_level_audit
+
+        audit_js = load_js("audit.js")
+        for marker in ("getBBox", "frame-tick", "crop-mark"):
+            self.assertIn(marker, audit_js)
+
+        def _make_png(arr: np.ndarray) -> bytes:
+            buf = io.BytesIO()
+            Image.fromarray(arr.astype(np.uint8), mode="RGB").save(buf, format="PNG")
+            return buf.getvalue()
+
+        # Simulate a 960x540 @1x shrunk SVG infographic: bright white outer canvas with two compact
+        # dark node boxes (only 3px padding around 10px labels). A 6-8px ring would bleed into white canvas.
+        arr = np.full((540, 960, 3), (255, 255, 255), dtype=np.uint8)
+        # Node 1: good white text (#F8FAFC) inside compact dark box [97..113, 97..163] with 1px inner AA & edge noise
+        arr[97:113, 97:163] = (15, 23, 42)
+        arr[99:111, 99:161] = (248, 250, 252)  # text + 1px AA bleed right on box border
+        arr[98:99, 100:115] = (220, 226, 234)  # 1px hairline border noise along a short segment
+        # Node 2: genuinely low-contrast dark text (#1E293B) inside dark box [200..220, 97..163]
+        arr[197:213, 97:163] = (15, 23, 42)
+
+        report = {
+            "viewport": {"width": 960, "height": 540, "device_scale_factor": 1.0},
+            "warnings": [],
+            "summary": {"warning_count": 0},
+            "_pixel_text_samples": [
+                {
+                    "selector": "text.compact-good",
+                    "text": "NODE-01",
+                    "rect": {"left": 100, "top": 100, "right": 160, "bottom": 110},
+                    "fg_rgb": [248, 250, 252],
+                    "font_size": 10.0,
+                    "is_svg": True,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+                {
+                    "selector": "text.compact-bad",
+                    "text": "LOW-02",
+                    "rect": {"left": 100, "top": 200, "right": 160, "bottom": 210},
+                    "fg_rgb": [30, 41, 59],
+                    "font_size": 10.0,
+                    "is_svg": True,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+            ],
+            "_pixel_img_samples": [],
+        }
+        run_pixel_level_audit(_make_png(arr), logical_w=960, logical_h=540, report=report)
+        self.assertEqual(report["summary"]["pixel_contrast_checked"], 2)
+        self.assertEqual(len(report["warnings"]), 1)
+        self.assertEqual(report["warnings"][0]["code"], "PIXEL_LOW_CONTRAST")
+        self.assertEqual(report["warnings"][0]["selector"], "text.compact-bad")
+
+    def test_anti_patterns_ap21_and_new_light_templates_in_manifest(self) -> None:
+        ap_txt = (REPO_ROOT / "skills/asset-driven-designer/references/anti_patterns.md").read_text(encoding="utf-8")
+        self.assertIn("AP-21", ap_txt)
+        self.assertIn("CTA", ap_txt)
+
+        manifest = registry.load_template_manifest()
+        ids = {t["id"] for t in manifest["templates"]}
+        self.assertIn("science_dual_axis_infographic", ids)
+        self.assertIn("cad_swimlane_architecture", ids)
+
+    def test_render_motion_sfx_cues_normalization_and_rgb_determinism(self) -> None:
+        import hashlib
+        import io
+        import numpy as np
+        from PIL import Image
+        from PIL.PngImagePlugin import PngInfo
+
+        scripts_dir = str(REPO_ROOT / "skills/asset-driven-designer/scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import render_motion  # noqa: E402
+
+        # 1. Canonical `t` and legacy alias `time` both normalize to sorted canonical `t`
+        cues = render_motion.normalize_sfx_cues([
+            {"time": 3.4, "type": "warm_sub_resolve"},
+            {"t": 0.0, "type": "soft_riser_in"},
+            {"time": 1.65, "type": "air_whoosh_clean"},
+        ])
+        self.assertEqual([c["t"] for c in cues], [0.0, 1.65, 3.4])
+        self.assertEqual([c["type"] for c in cues], ["soft_riser_in", "air_whoosh_clean", "warm_sub_resolve"])
+
+        # 2. Missing both `t` and `time` raises clear ValueError (never raw KeyError)
+        with self.assertRaises(ValueError) as ctx_missing:
+            render_motion.normalize_sfx_cues([{"type": "subtle_tick"}])
+        self.assertIn("'t'", str(ctx_missing.exception))
+        self.assertIn("'time'", str(ctx_missing.exception))
+
+        # 3. Non-numeric timestamp raises clear ValueError
+        with self.assertRaises(ValueError) as ctx_bad:
+            render_motion.normalize_sfx_cues([{"time": "not-a-number", "type": "subtle_tick"}])
+        self.assertIn("numeric", str(ctx_bad.exception))
+
+        # 4. RGB-byte determinism hash ignores PNG metadata & compression differences
+        arr = np.zeros((64, 64, 3), dtype=np.uint8)
+        arr[8:56, 8:56] = (56, 189, 248)
+        im = Image.fromarray(arr, mode="RGB")
+
+        meta_a = PngInfo()
+        meta_a.add_text("Creation Time", "2026-01-01T00:00:00Z")
+        buf_a = io.BytesIO()
+        im.save(buf_a, format="PNG", pnginfo=meta_a, compress_level=1)
+        bytes_a = buf_a.getvalue()
+
+        meta_b = PngInfo()
+        meta_b.add_text("Creation Time", "2026-12-07T23:59:59Z")
+        buf_b = io.BytesIO()
+        im.save(buf_b, format="PNG", pnginfo=meta_b, compress_level=9)
+        bytes_b = buf_b.getvalue()
+
+        # Confirm raw PNG bytes truly differ so this test actually exercises RGB decoding
+        self.assertNotEqual(hashlib.sha256(bytes_a).hexdigest(), hashlib.sha256(bytes_b).hexdigest())
+
+        det_same = render_motion.compare_frame_determinism(bytes_a, bytes_b)
+        self.assertTrue(det_same["passed"])
+        self.assertTrue(det_same["exact_sha256_match"])
+        self.assertEqual(det_same["mean_abs_pixel_diff"], 0.0)
+        self.assertEqual(det_same["hash_basis"], "decoded_rgb_bytes")
+
+        # 5. Any actual pixel change yields exact_sha256_match == False
+        arr_diff = arr.copy()
+        arr_diff[10, 10] = (255, 0, 0)
+        buf_c = io.BytesIO()
+        Image.fromarray(arr_diff, mode="RGB").save(buf_c, format="PNG")
+        det_diff = render_motion.compare_frame_determinism(bytes_a, buf_c.getvalue())
+        self.assertFalse(det_diff["exact_sha256_match"])
+        self.assertGreater(det_diff["mean_abs_pixel_diff"], 0.0)
+
+    def test_code_motion_skill_schema_and_audit_js_motion_guards(self) -> None:
+        skill_md = (REPO_ROOT / "skills/code-motion-director/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("window.TIMELINE_SPEC", skill_md)
+        for field in ('"duration"', '"fps"', '"shots"', '"holds"', '"subtitles"', '"sfx_cues"'):
+            self.assertIn(field, skill_md, f"SKILL.md missing TIMELINE_SPEC schema field {field}")
+        self.assertIn('data-audit-role="player-controls"', skill_md)
+
+        audit_js = load_js("audit.js")
+        self.assertIn("computeClippedVisibleRect", audit_js)
+        self.assertIn("player-controls", audit_js)
+
+    def test_brand_vivid_accent_secondary_fill_and_motion_manifest(self) -> None:
+        # 1. Light mode with Pop Yellow #EAB308: text-safe --accent-secondary is darkened,
+        # while --accent-secondary-fill preserves vivid #EAB308 with #100F0C dark ink.
+        pop_brand, pop_wcag = tokens.synthesize_brand_tokens(
+            name="bauhaus_pop",
+            base_hex="#1D4ED8",
+            mode="light",
+            neutral_temp="paper",
+            accent_hex="#EAB308",
+        )
+        pop_vars = pop_brand["css_variables"]
+        self.assertEqual(pop_vars["--accent-secondary-fill"], "#EAB308")
+        self.assertEqual(pop_vars["--text-on-accent-secondary-fill"], "#100F0C")
+        self.assertNotEqual(pop_vars["--accent-secondary"], "#EAB308")
+        self.assertGreaterEqual(color.hex_contrast_ratio(pop_vars["--accent-secondary"], pop_vars["--bg-canvas"]), 5.0)
+        self.assertGreaterEqual(
+            color.hex_contrast_ratio(pop_vars["--text-on-accent-secondary-fill"], pop_vars["--accent-secondary-fill"]),
+            9.0,
+        )
+        self.assertTrue(all(r["pass"] for r in pop_wcag), f"WCAG failures: {pop_wcag}")
+
+        # 2. Dark vivid fill (Cobalt Blue #1D4ED8) picks crisp white foreground ink
+        cobalt_brand, cobalt_wcag = tokens.synthesize_brand_tokens(
+            name="bauhaus_cobalt",
+            base_hex="#DC2626",
+            mode="light",
+            neutral_temp="paper",
+            accent_hex="#1D4ED8",
+        )
+        cobalt_vars = cobalt_brand["css_variables"]
+        self.assertEqual(cobalt_vars["--accent-secondary-fill"], "#1D4ED8")
+        self.assertEqual(cobalt_vars["--text-on-accent-secondary-fill"], "#FFFFFF")
+        self.assertTrue(all(r["pass"] for r in cobalt_wcag), f"WCAG failures: {cobalt_wcag}")
+
+        # 3. Manifest includes new motion_canvas_camera_master and 9:16 motion_vertical_shorts
+        manifest = registry.load_template_manifest()
+        by_id = {t["id"]: t for t in manifest["templates"]}
+        self.assertIn("motion_canvas_camera_master", by_id)
+        self.assertTrue(by_id["motion_canvas_camera_master"]["supports_motion"])
+        self.assertEqual(by_id["motion_vertical_shorts"]["width"], 1080)
+        self.assertEqual(by_id["motion_vertical_shorts"]["height"], 1920)
 
 
 if __name__ == "__main__":

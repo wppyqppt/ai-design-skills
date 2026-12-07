@@ -28,6 +28,18 @@ HEALABLE_WARNING_CODES = {
 }
 
 
+SLIDE_SELECTOR = ".slide-page[data-slide], .carousel-slide[data-slide], [data-slide]"
+
+
+def resolve_layout_mode(layout_mode: Optional[str], full_page: bool = False) -> str:
+    if layout_mode is not None:
+        normalized = layout_mode.strip().lower()
+        if normalized not in ("poster", "web"):
+            raise ValueError(f"Invalid layout_mode {layout_mode!r}: expected 'poster' or 'web'.")
+        return normalized
+    return "web" if full_page else "poster"
+
+
 def _strip_internal_uids(report: Dict[str, Any]) -> None:
     for bucket in ("errors", "warnings"):
         for item in report.get(bucket, []):
@@ -44,6 +56,7 @@ def _run_audit_pass(
     ratio_tag: str,
     network_status: Dict[str, int],
     failed_requests: List[Dict[str, Any]],
+    layout_mode: str = "poster",
 ) -> Tuple[Dict[str, Any], bytes]:
     report: Dict[str, Any] = page.evaluate(
         load_js("audit.js"),
@@ -52,6 +65,7 @@ def _run_audit_pass(
             "viewportW": width,
             "viewportH": height,
             "networkStatusMap": network_status,
+            "layoutMode": layout_mode,
         },
     )
 
@@ -70,6 +84,7 @@ def _run_audit_pass(
                     }
                 )
     report["viewport"]["device_scale_factor"] = scale
+    report["viewport"]["layout_mode"] = layout_mode
     report["ratio"] = ratio_tag
     report["network_notes"] = [
         fr for fr in failed_requests if fr.get("resource_type") not in ("image", "media")
@@ -124,7 +139,9 @@ def audit_and_render_single(
     auto_fix: bool = False,
     max_fix_rounds: int = 3,
     fixed_html_out: Optional[Path] = None,
+    layout_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
+    effective_layout_mode = resolve_layout_mode(layout_mode, full_page)
     context = browser.new_context(
         viewport={"width": width, "height": height},
         device_scale_factor=scale,
@@ -171,6 +188,7 @@ def audit_and_render_single(
         ratio_tag=ratio_tag,
         network_status=network_status,
         failed_requests=failed_requests,
+        layout_mode=effective_layout_mode,
     )
 
     if auto_fix:
@@ -214,6 +232,7 @@ def audit_and_render_single(
                 ratio_tag=ratio_tag,
                 network_status=network_status,
                 failed_requests=failed_requests,
+                layout_mode=effective_layout_mode,
             )
             fix_trace.append(
                 {
@@ -322,10 +341,13 @@ def audit_and_render(
     max_fix_rounds: int = 3,
     fixed_html_out: Optional[Path] = None,
     use_pool: bool = True,
+    layout_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     input_path = Path(input_path).expanduser().resolve()
     if not input_path.exists():
         raise FileNotFoundError(f"Input file not found: {input_path}")
+
+    effective_layout_mode = resolve_layout_mode(layout_mode, full_page)
 
     brand_tokens = load_brand_tokens(brand)
     resolved_out_dir = (
@@ -361,7 +383,18 @@ def audit_and_render(
             probe_page = probe_ctx.new_page()
             probe_page.goto(input_path.as_uri(), wait_until="domcontentloaded", timeout=timeout_ms)
             found_slides = probe_page.evaluate(
-                "() => Array.from(document.querySelectorAll('.slide-page[data-slide]')).map((el) => el.getAttribute('data-slide'))"
+                """(sel) => {
+                    const seen = new Set();
+                    const ids = [];
+                    for (const el of document.querySelectorAll(sel)) {
+                        const val = (el.getAttribute('data-slide') || '').trim();
+                        if (!val || seen.has(val)) continue;
+                        seen.add(val);
+                        ids.push(val);
+                    }
+                    return ids;
+                }""",
+                SLIDE_SELECTOR,
             )
             probe_ctx.close()
             if found_slides:
@@ -398,6 +431,7 @@ def audit_and_render(
                     auto_fix=auto_fix,
                     max_fix_rounds=max_fix_rounds,
                     fixed_html_out=resolved_fixed_out,
+                    layout_mode=effective_layout_mode,
                 )
                 runs.append(rep)
 
@@ -420,6 +454,7 @@ def audit_and_render(
                         ratio_tag=f"{ratio_tag}_deck_pdf",
                         full_page=False,
                         timeout_ms=timeout_ms,
+                        layout_mode=effective_layout_mode,
                     )
                     runs.append(pdf_rep)
 
@@ -472,6 +507,7 @@ def audit_and_render(
     return {
         "input": str(input_path),
         "brand_override": brand,
+        "layout_mode": effective_layout_mode,
         "overall_status": "PASS" if overall_errors == 0 else "FAIL",
         "total_errors": overall_errors,
         "total_warnings": overall_warnings,

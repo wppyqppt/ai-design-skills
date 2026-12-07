@@ -11,6 +11,76 @@ from PIL import Image
 from ..color import delta_e_lab, wcag_contrast_ratio
 
 
+FG_STROKE_RGB_TOL = 28.0
+COMPACT_FG_STROKE_RGB_TOL = 36.0
+
+
+def _trim_edge_noise_pixels(pixels: np.ndarray, low_pct: float = 15.0, high_pct: float = 85.0) -> np.ndarray:
+    """Trim extreme luminance edge-noise outliers (e.g. 1px SVG borders / AA bleed at @1x)."""
+    if len(pixels) < 12:
+        return pixels
+    lumas = 0.2126 * pixels[:, 0] + 0.7152 * pixels[:, 1] + 0.0722 * pixels[:, 2]
+    lo = float(np.percentile(lumas, low_pct))
+    hi = float(np.percentile(lumas, high_pct))
+    trimmed = pixels[(lumas >= lo) & (lumas <= hi)]
+    return trimmed if len(trimmed) >= 6 else pixels
+
+
+def _composite_fg(
+    fg_rgb: tuple[float, float, float],
+    alpha: float,
+    bg_rgb: tuple[float, float, float],
+) -> tuple[float, float, float]:
+    if alpha >= 0.995:
+        return fg_rgb
+    a = max(0.0, min(1.0, alpha))
+    return (
+        fg_rgb[0] * a + bg_rgb[0] * (1.0 - a),
+        fg_rgb[1] * a + bg_rgb[1] * (1.0 - a),
+        fg_rgb[2] * a + bg_rgb[2] * (1.0 - a),
+    )
+
+
+def _collect_ring_pixels(
+    arr: np.ndarray,
+    x0: int,
+    y0: int,
+    x1: int,
+    y1: int,
+    pad_in: int,
+    pad_out: int,
+) -> np.ndarray:
+    H, W, _ = arr.shape
+    strips = []
+    top_a, top_b = max(0, y0 - pad_out), max(0, y0 - pad_in)
+    if top_b > top_a:
+        strips.append(arr[top_a:top_b, x0:x1].reshape(-1, 3))
+    bot_a, bot_b = min(H, y1 + pad_in), min(H, y1 + pad_out)
+    if bot_b > bot_a:
+        strips.append(arr[bot_a:bot_b, x0:x1].reshape(-1, 3))
+    left_a, left_b = max(0, x0 - pad_out), max(0, x0 - pad_in)
+    if left_b > left_a:
+        strips.append(arr[y0:y1, left_a:left_b].reshape(-1, 3))
+    right_a, right_b = min(W, x1 + pad_in), min(W, x1 + pad_out)
+    if right_b > right_a:
+        strips.append(arr[y0:y1, right_a:right_b].reshape(-1, 3))
+    if not strips:
+        return np.empty((0, 3), dtype=np.float32)
+    return np.concatenate(strips, axis=0)
+
+
+def _filter_fg_stroke_pixels(
+    pixels: np.ndarray,
+    fg_rgb: tuple[float, float, float],
+    tol: float = FG_STROKE_RGB_TOL,
+) -> np.ndarray:
+    if len(pixels) == 0:
+        return pixels
+    fg_arr = np.array(fg_rgb, dtype=np.float32)
+    dists = np.linalg.norm(pixels - fg_arr, axis=1)
+    return pixels[dists > tol]
+
+
 def run_pixel_level_audit(
     png_bytes: bytes,
     logical_w: int,
@@ -27,6 +97,8 @@ def run_pixel_level_audit(
     H, W, _ = arr.shape
     sx = W / max(logical_w, 1)
     sy = H / max(logical_h, 1)
+    dpr = float(report.get("viewport", {}).get("device_scale_factor") or sx)
+    is_narrow_or_1x = (logical_w <= 1100) or (dpr <= 1.05) or (sx <= 1.05)
 
     pixel_contrast_checked = 0
     pixel_bleed_checked = 0
@@ -34,6 +106,10 @@ def run_pixel_level_audit(
     for item in text_samples:
         if item.get("already_warned"):
             continue
+        audit_role = str(item.get("audit_role") or "").strip().lower()
+        if item.get("riso_overprint") or audit_role == "stamp":
+            continue
+
         r = item["rect"]
         x0 = max(0, min(W - 1, int(round(r["left"] * sx))))
         y0 = max(0, min(H - 1, int(round(r["top"] * sy))))
@@ -43,40 +119,96 @@ def run_pixel_level_audit(
             continue
 
         fg = (float(item["fg_rgb"][0]), float(item["fg_rgb"][1]), float(item["fg_rgb"][2]))
+        fg_alpha = float(item.get("fg_alpha", 1.0))
         min_ratio = float(item["min_ratio"])
+        font_size = float(item.get("font_size") or 0.0)
+        logical_box_h = float(r["bottom"] - r["top"])
+        is_large_display = font_size >= 60.0 or (font_size == 0.0 and logical_box_h >= 60.0)
+        is_small_text = (0.0 < font_size < 14.0) or (logical_box_h < 14.0)
+        is_compact_sample = (not is_large_display) and is_narrow_or_1x and is_small_text
 
-        pad_in = max(1, int(round(1 * sx)))
-        pad_out = max(3, int(round(4 * sx)))
-        ring_strips = []
-        if y0 - pad_out >= 0 and y0 - pad_in > y0 - pad_out:
-            ring_strips.append(arr[y0 - pad_out : y0 - pad_in, x0:x1].reshape(-1, 3))
-        if y1 + pad_out <= H and y1 + pad_out > y1 + pad_in:
-            ring_strips.append(arr[y1 + pad_in : y1 + pad_out, x0:x1].reshape(-1, 3))
-        if x0 - pad_out >= 0 and x0 - pad_in > x0 - pad_out:
-            ring_strips.append(arr[y0:y1, x0 - pad_out : x0 - pad_in].reshape(-1, 3))
-        if x1 + pad_out <= W and x1 + pad_out > x1 + pad_in:
-            ring_strips.append(arr[y0:y1, x1 + pad_in : x1 + pad_out].reshape(-1, 3))
+        fg_tol = COMPACT_FG_STROKE_RGB_TOL if is_compact_sample else FG_STROKE_RGB_TOL
+        min_px = 6 if is_compact_sample else 8
 
-        if not ring_strips:
+        if is_compact_sample:
+            # At @1x or narrow thumbnail viewports with small (<14px) text, cap ring expansion
+            # to 2-3px so sampling stays inside compact SVG nodes/cards rather than bleeding outside.
+            inner_in = max(1, int(round(1 * sx)))
+            inner_out = max(2, int(round(2 * sx)))
+            outer_in = max(2, int(round(2 * sx)))
+            outer_out = max(3, int(round(3 * sx)))
+        else:
+            inner_in = max(1, int(round(1 * sx)))
+            inner_out = max(3, int(round(4 * sx)))
+            outer_in = max(4, int(round(4 * sx)))
+            outer_out = max(7, int(round(8 * sx)))
+
+        outer_raw = _collect_ring_pixels(arr, x0, y0, x1, y1, outer_in, outer_out)
+        outer_clean = _filter_fg_stroke_pixels(outer_raw, fg, tol=fg_tol)
+
+        if is_large_display:
+            # For >=60px bold display text (e.g. CJK headlines), prioritize the 4-8px outer ring
+            # with foreground stroke pixels stripped so overhanging ink is never sampled as background.
+            if len(outer_clean) >= min_px:
+                bg_pixels = outer_clean
+            else:
+                inner_raw = _collect_ring_pixels(arr, x0, y0, x1, y1, inner_in, inner_out)
+                combined_raw = (
+                    np.concatenate([outer_raw, inner_raw], axis=0)
+                    if len(inner_raw) > 0 and len(outer_raw) > 0
+                    else (outer_raw if len(outer_raw) > 0 else inner_raw)
+                )
+                combined_clean = _filter_fg_stroke_pixels(combined_raw, fg, tol=fg_tol)
+                bg_pixels = combined_clean if len(combined_clean) >= min_px else combined_raw
+        else:
+            inner_raw = _collect_ring_pixels(arr, x0, y0, x1, y1, inner_in, inner_out)
+            inner_clean = _filter_fg_stroke_pixels(inner_raw, fg, tol=fg_tol)
+            clean_thresh = 0.45 if is_compact_sample else 0.50
+            # If the inner ring is heavily contaminated by foreground strokes, reference the outer ring instead.
+            if len(inner_clean) >= min_px and (len(inner_raw) == 0 or len(inner_clean) / len(inner_raw) >= clean_thresh):
+                bg_pixels = inner_clean
+            elif len(outer_clean) >= min_px:
+                bg_pixels = outer_clean
+            else:
+                combined_raw = (
+                    np.concatenate([inner_raw, outer_raw], axis=0)
+                    if len(inner_raw) > 0 and len(outer_raw) > 0
+                    else (inner_raw if len(inner_raw) > 0 else outer_raw)
+                )
+                combined_clean = _filter_fg_stroke_pixels(combined_raw, fg, tol=fg_tol)
+                bg_pixels = combined_clean if len(combined_clean) >= min_px else combined_raw
+
+        if len(bg_pixels) < min_px:
             continue
-        bg_pixels = np.concatenate(ring_strips, axis=0)
-        if len(bg_pixels) < 8:
-            continue
+
+        if is_compact_sample:
+            bg_pixels = _trim_edge_noise_pixels(bg_pixels, low_pct=15.0, high_pct=85.0)
 
         pixel_contrast_checked += 1
         med = np.median(bg_pixels, axis=0)
         med_rgb = (float(med[0]), float(med[1]), float(med[2]))
-        med_ratio = wcag_contrast_ratio(fg, med_rgb)
+        eff_fg_med = _composite_fg(fg, fg_alpha, med_rgb)
+        med_ratio = wcag_contrast_ratio(eff_fg_med, med_rgb)
 
         lumas = 0.2126 * bg_pixels[:, 0] + 0.7152 * bg_pixels[:, 1] + 0.0722 * bg_pixels[:, 2]
         luma_std = float(np.std(lumas))
-        fg_luma = 0.2126 * fg[0] + 0.7152 * fg[1] + 0.0722 * fg[2]
+        fg_luma = 0.2126 * eff_fg_med[0] + 0.7152 * eff_fg_med[1] + 0.0722 * eff_fg_med[2]
         q_idx = int(np.argsort(lumas)[int(len(lumas) * (0.85 if fg_luma > 128 else 0.15))])
         ext = bg_pixels[q_idx]
         extreme_rgb = (float(ext[0]), float(ext[1]), float(ext[2]))
-        extreme_ratio = wcag_contrast_ratio(fg, extreme_rgb)
+        eff_fg_ext = _composite_fg(fg, fg_alpha, extreme_rgb)
+        extreme_ratio = wcag_contrast_ratio(eff_fg_ext, extreme_rgb)
 
         if med_ratio < min_ratio - 0.15:
+            details: Dict[str, Any] = {
+                "text": item["text"],
+                "sampled_contrast_ratio": round(med_ratio, 2),
+                "required_ratio": min_ratio,
+                "fg_rgb": [int(round(c)) for c in eff_fg_med],
+                "sampled_bg_rgb": [int(round(c)) for c in med_rgb],
+            }
+            if item.get("is_svg"):
+                details["is_svg"] = True
             report["warnings"].append(
                 {
                     "code": "PIXEL_LOW_CONTRAST",
@@ -84,16 +216,10 @@ def run_pixel_level_audit(
                     "selector": item["selector"],
                     "_uid": item.get("_uid"),
                     "message": f"Sampled rendered background contrast {med_ratio:.2f}:1 is below WCAG AA {min_ratio}:1 (AP-01 / AP-02).",
-                    "details": {
-                        "text": item["text"],
-                        "sampled_contrast_ratio": round(med_ratio, 2),
-                        "required_ratio": min_ratio,
-                        "fg_rgb": [int(c) for c in fg],
-                        "sampled_bg_rgb": [int(round(c)) for c in med_rgb],
-                    },
+                    "details": details,
                 }
             )
-        elif luma_std > 38.0 and extreme_ratio < min_ratio * 0.72:
+        elif audit_role not in ("badge", "meta", "frame-tick", "crop-mark", "player-controls") and luma_std > 38.0 and extreme_ratio < min_ratio * 0.72:
             report["warnings"].append(
                 {
                     "code": "PIXEL_HIGH_VARIANCE_BG",

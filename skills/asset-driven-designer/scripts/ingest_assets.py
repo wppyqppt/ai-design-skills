@@ -40,7 +40,8 @@ DEFAULT_DB = SKILL_ROOT / "references" / "assets.db"
 RASTER_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tiff"}
 VECTOR_EXTENSIONS = {".svg"}
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".webm", ".mkv"}
-SUPPORTED_EXTENSIONS = RASTER_EXTENSIONS | VECTOR_EXTENSIONS | VIDEO_EXTENSIONS
+AUDIO_EXTENSIONS = {".mp3", ".wav", ".ogg", ".m4a", ".flac"}
+SUPPORTED_EXTENSIONS = RASTER_EXTENSIONS | VECTOR_EXTENSIONS | VIDEO_EXTENSIONS | AUDIO_EXTENSIONS
 
 STANDARD_RATIOS: List[Tuple[str, float]] = [
     ("21:9", 21 / 9),
@@ -272,6 +273,18 @@ BILINGUAL_TAG_SYNONYMS: Dict[str, List[str]] = {
     "green": ["绿色"],
     "white": ["白色", "米白"],
     "black": ["黑色"],
+    "overlay": ["叠加", "纹理", "材质"],
+    "grain": ["颗粒", "胶片", "噪点"],
+    "leak": ["漏光", "光斑"],
+    "flare": ["炫光", "光晕"],
+    "halftone": ["半调", "网点", "印刷"],
+    "annotation": ["手绘", "标注"],
+    "sticker": ["贴纸", "徽章"],
+    "skyline": ["城市", "天际线", "线稿"],
+    "moodboard": ["情绪板", "参考"],
+    "audio": ["音频", "声音"],
+    "bgm": ["配乐", "背景音乐", "音乐"],
+    "sfx": ["音效", "转场音效"],
 }
 
 
@@ -317,6 +330,12 @@ def infer_asset_type(
         return "character_sheet"
     if any(k in cat_low for k in ("scene_design", "scene_ref", "storyboard", "set_design")):
         return "scene_design"
+    if ext_low in AUDIO_EXTENSIONS or any(k in cat_low for k in ("audio", "bgm", "sfx", "music")):
+        return "audio"
+    if any(k in cat_low for k in ("overlay", "film_grain", "light_leak", "halftone")):
+        return "overlay"
+    if any(k in cat_low for k in ("moodboard",)):
+        return "moodboard"
     if ext_low in VIDEO_EXTENSIONS or any(k in cat_low for k in ("video", "video_ref", "clip", "footage")):
         return "video"
     if any(k in cat_low for k in ("icon", "logo", "glyph")):
@@ -624,6 +643,70 @@ def analyze_video_file(video_path: Path) -> Dict[str, Any]:
             frame_path.unlink(missing_ok=True)
 
 
+def analyze_audio_file(audio_path: Path) -> Dict[str, Any]:
+    """Extract audio duration, sample rate, channels, and codec metadata via ffprobe (or wave fallback)."""
+    duration = 0.0
+    sample_rate = 0
+    channels = 0
+    codec = audio_path.suffix.lstrip(".").lower()
+    bit_rate = 0
+    try:
+        probe = subprocess.run(
+            [
+                "ffprobe",
+                "-v", "error",
+                "-select_streams", "a:0",
+                "-show_entries", "stream=codec_name,sample_rate,channels,bit_rate:format=duration",
+                "-of", "json",
+                str(audio_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=True,
+        )
+        info = json.loads(probe.stdout or "{}")
+        duration = float(info.get("format", {}).get("duration", 0.0) or 0.0)
+        streams = info.get("streams", [])
+        if streams:
+            s0 = streams[0]
+            codec = str(s0.get("codec_name") or codec)
+            sample_rate = int(s0.get("sample_rate") or 0)
+            channels = int(s0.get("channels") or 0)
+            bit_rate = int(s0.get("bit_rate") or 0)
+    except Exception:
+        if audio_path.suffix.lower() == ".wav":
+            try:
+                import wave
+                with wave.open(str(audio_path), "rb") as wf:
+                    sample_rate = wf.getframerate()
+                    channels = wf.getnchannels()
+                    duration = wf.getnframes() / float(max(sample_rate, 1))
+            except Exception:
+                pass
+
+    return {
+        "width": 0,
+        "height": 0,
+        "aspect_ratio_label": "audio",
+        "dominant_hex_list": [],
+        "brightness_score": 50.0,
+        "safe_zones_json": {
+            "best_zone": "none",
+            "recommended_zones": [],
+            "audio_meta": {
+                "duration_sec": round(duration, 2),
+                "sample_rate": sample_rate,
+                "channels": channels,
+                "codec": codec,
+                "bit_rate": bit_rate,
+            },
+        },
+        "svg_viewbox": None,
+        "supports_current_color": None,
+    }
+
+
 # ---------------------------------------------------------------------------
 # SVG Feature Extraction (viewBox, currentColor, Fill Palette)
 # ---------------------------------------------------------------------------
@@ -911,6 +994,8 @@ def ingest_local_directory(
                 features = analyze_svg_bytes(file_path.read_bytes())
             elif ext in VIDEO_EXTENSIONS:
                 features = analyze_video_file(file_path)
+            elif ext in AUDIO_EXTENSIONS:
+                features = analyze_audio_file(file_path)
             else:
                 features = analyze_raster_bytes(file_path.read_bytes())
 

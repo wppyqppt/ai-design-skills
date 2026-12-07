@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ads-template" content='{"id":"motion_showreel_master","title":"Motion Showreel 16:9 动效短片","subtitle":"3 镜头确定性代码动效母版（开场动能字卡 / 滚动 KPI 柱图 / CTA 尾版），内置等比缩放壳与底部控制条","tag":"MP4","category":"motion","default_width":1920,"default_height":1080,"ratio_label":"16:9","supported_ratios":["16:9"],"supports_slides":false,"slide_count":1,"supports_safe_zone":false,"is_motion":true,"media_requirement":"single_hero","style_anchors":["linear-precision","apple-keynote"],"tags":["motion","showreel","video","mp4","gif","animation","promo","16:9","动效","片头","宣传片","代码视频","发布会"]}' />
   <title>Motion Showreel Master — Asset-Driven Designer</title>
   <style>
     :root {
       --bg-canvas: #070B14;
       --bg-surface: #0F172A;
       --bg-elevated: #162038;
-      --bg-glass: rgba(15, 23, 42, 0.74);
-      --bg-glass-strong: rgba(10, 16, 30, 0.88);
-      --border-subtle: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(56, 189, 248, 0.38);
+      --bg-glass: rgba(15, 23, 42, 0.78);
+      --bg-glass-strong: rgba(10, 16, 30, 0.90);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.40);
 
       --text-primary: #F8FAFC;
       --text-secondary: #CBD5E1;
@@ -34,6 +35,8 @@
       --elevation-4: 0 18px 40px rgba(2, 6, 23, 0.56), 0 6px 14px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       --scrim-left: linear-gradient(90deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.76) 48%, rgba(7, 11, 20, 0.18) 100%);
       --safe-margin: 7%;
+      --stage-w: 1920px;
+      --stage-h: 1080px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -42,18 +45,113 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg-canvas);
+      background: #050810;
       color: var(--text-primary);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
     }
 
-    .stage {
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
       position: relative;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      background: #050810;
+    }
+
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--stage-w);
+      height: var(--stage-h);
+      transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+      transform-origin: center center;
       overflow: hidden;
       background: var(--bg-canvas);
+    }
+
+    /* Independent bottom-docked interactive player bar (hidden in ?manual=1 or ?t= mode) */
+    .motion-player-bar {
+      flex: 0 0 auto;
+      height: 50px;
+      width: 100%;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      background: #0B1120;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #E2E8F0;
+      z-index: 50;
+      user-select: none;
+    }
+
+    html.is-headless-mode .motion-player-bar {
+      display: none !important;
+    }
+
+    .player-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.9);
+      color: #F8FAFC;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .player-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .player-btn.is-active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--text-on-accent);
+    }
+
+    .player-scrubber {
+      flex: 1 1 120px;
+      min-width: 72px;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .player-time {
+      flex: 0 0 auto;
+      font-variant-numeric: tabular-nums;
+      color: #CBD5E1;
+      min-width: 96px;
+      text-align: center;
+    }
+
+    .player-shots {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
     }
 
     /* Subtle moving atmospheric backdrop */
@@ -91,7 +189,7 @@
       justify-content: space-between;
       align-items: center;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 16px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--text-muted);
@@ -102,8 +200,8 @@
     .hud-rail-bottom { bottom: var(--safe-margin); }
 
     .progress-track {
-      width: 180px;
-      height: 3px;
+      width: 240px;
+      height: 4px;
       border-radius: 9999px;
       background: var(--border-subtle);
       overflow: hidden;
@@ -121,7 +219,7 @@
       position: absolute;
       inset: 0;
       z-index: 5;
-      padding: calc(var(--safe-margin) + 36px) var(--safe-margin);
+      padding: calc(var(--safe-margin) + 46px) var(--safe-margin);
       display: flex;
       align-items: center;
       pointer-events: none;
@@ -132,21 +230,21 @@
       max-width: 68%;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 24px;
     }
 
     .eyebrow-chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       width: fit-content;
-      padding: 6px 14px;
+      padding: 8px 18px;
       border-radius: var(--radius-pill);
       background: var(--accent-soft);
       border: 1px solid var(--border-strong);
       color: var(--accent-primary);
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 15px;
       font-weight: 600;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -154,12 +252,12 @@
 
     .reveal-line-wrap {
       overflow: hidden;
-      padding-bottom: 4px;
+      padding-bottom: 6px;
     }
 
     .hero-kinetic-title {
       font-family: var(--font-display);
-      font-size: clamp(44px, 5vw, 76px);
+      font-size: 82px;
       font-weight: 800;
       line-height: 1.08;
       letter-spacing: -0.025em;
@@ -168,10 +266,10 @@
     }
 
     .hero-kinetic-lead {
-      font-size: 20px;
+      font-size: 26px;
       line-height: 1.55;
       color: var(--text-secondary);
-      max-width: 52ch;
+      max-width: 48ch;
       text-wrap: pretty;
     }
 
@@ -180,7 +278,7 @@
       width: 100%;
       display: grid;
       grid-template-columns: 1.15fr 1fr;
-      gap: 28px;
+      gap: 36px;
       align-items: stretch;
     }
 
@@ -188,22 +286,22 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 32px 36px;
+      padding: 42px 46px;
       box-shadow: var(--elevation-4);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 24px;
     }
 
     .motion-card.focal {
-      border-top: 3px solid var(--accent-primary);
+      border-top: 4px solid var(--accent-primary);
       background: linear-gradient(155deg, var(--bg-elevated), var(--bg-surface));
     }
 
     .stat-kicker {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 15px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--text-muted);
@@ -211,7 +309,7 @@
 
     .stat-big {
       font-family: var(--font-display);
-      font-size: clamp(52px, 5.4vw, 84px);
+      font-size: 96px;
       font-weight: 800;
       line-height: 1.05;
       letter-spacing: -0.03em;
@@ -219,19 +317,19 @@
     }
 
     .stat-desc {
-      font-size: 16px;
+      font-size: 22px;
       line-height: 1.55;
       color: var(--text-secondary);
-      max-width: 44ch;
+      max-width: 40ch;
     }
 
     .bar-chart {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       align-items: end;
-      gap: 14px;
-      height: 170px;
-      padding-top: 12px;
+      gap: 18px;
+      height: 220px;
+      padding-top: 14px;
     }
 
     .bar-col {
@@ -240,12 +338,12 @@
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     .bar-pillar {
       width: 100%;
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--border-subtle);
       transform-origin: bottom center;
     }
@@ -256,57 +354,57 @@
 
     .bar-label {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 15px;
       color: var(--text-muted);
     }
 
     /* -------------------- SHOT 3: Outro & CTA Lockup -------------------- */
     .shot-3-card {
-      width: min(760px, 78%);
+      width: 1120px;
       margin: 0 auto;
       background: var(--bg-glass);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border-subtle);
-      border-top: 3px solid var(--accent-primary);
+      border-top: 4px solid var(--accent-primary);
       border-radius: var(--radius-lg);
-      padding: 44px 48px;
+      padding: 58px 64px;
       box-shadow: var(--elevation-4);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 22px;
+      gap: 28px;
     }
 
     .cta-pill {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 14px 28px;
+      gap: 12px;
+      padding: 18px 36px;
       border-radius: var(--radius-md);
       background: var(--accent-primary);
       color: var(--text-on-accent);
       font-weight: 700;
-      font-size: 16px;
+      font-size: 22px;
     }
 
     /* Optional Voiceover-Synced Lower-Third Caption (token-driven for light & dark themes) */
     .narration-caption {
       position: absolute;
       left: 50%;
-      bottom: calc(var(--safe-margin) + 34px);
+      bottom: calc(var(--safe-margin) + 46px);
       transform: translateX(-50%);
       z-index: 12;
-      max-width: min(76%, 820px);
-      padding: 10px 22px;
+      max-width: 1240px;
+      padding: 14px 28px;
       border-radius: var(--radius-md);
       background: var(--bg-glass-strong);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
-      font-size: 18px;
+      font-size: 24px;
       font-weight: 600;
       line-height: 1.45;
       text-align: center;
@@ -318,100 +416,113 @@
 <body data-brand="default_tech" data-template="motion_showreel_master">
   <script id="brand-tokens-override" type="application/json">{}</script>
 
-  <main class="stage">
-    <div class="stage-bg-layer">
-      <img id="bgImg" data-slot="hero-image" src="../assets/library/bg/tech_neural_dark_hero.png" alt="Showreel background" />
-    </div>
-    <div class="stage-scrim" aria-hidden="true"></div>
-
-    <!-- Persistent HUD Chrome -->
-    <header class="hud-rail-top">
-      <span data-slot="brand-header">ASSET-DRIVEN MOTION // SHOWREEL</span>
-      <span id="shotReadout">SHOT 01 // OPENING</span>
-    </header>
-
-    <!-- SHOT 1 (0.0s - 3.0s): Kinetic Title Reveal -->
-    <section class="scene" id="shot1" data-shot="1">
-      <div class="shot-1-inner">
-        <div class="eyebrow-chip" id="s1Eyebrow" data-slot="eyebrow">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-            <path id="s1Spark" d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/>
-          </svg>
-          <span>DETERMINISTIC MOTION PIPELINE</span>
-        </div>
-
-        <div class="reveal-line-wrap">
-          <h1 class="hero-kinetic-title" id="s1Title1" data-slot="headline-1">资产驱动的动态视觉</h1>
-        </div>
-        <div class="reveal-line-wrap">
-          <h2 class="hero-kinetic-title" id="s1Title2" data-slot="headline-2" style="color: var(--accent-primary);">每一帧皆可精确验证</h2>
-        </div>
-
-        <p class="hero-kinetic-lead" id="s1Lead" data-slot="subheadline">
-          融合安全区感知检索、Refactoring UI 工程约束与确定性虚拟时钟渲染，一键交付高清 MP4 动效短片。
-        </p>
+  <div class="stage-viewport" id="stageViewport">
+    <main class="stage" id="stage">
+      <div class="stage-bg-layer">
+        <img id="bgImg" data-slot="hero-image" src="../assets/library/bg/tech_neural_dark_hero.png" alt="Showreel background" />
       </div>
-    </section>
+      <div class="stage-scrim" aria-hidden="true"></div>
 
-    <!-- SHOT 2 (3.0s - 6.2s): Animated Telemetry & Morphing Bars -->
-    <section class="scene" id="shot2" data-shot="2" style="display: none;">
-      <div class="shot-2-grid">
-        <article class="motion-card focal" id="s2CardLeft">
-          <span class="stat-kicker">AUTOMATED VISUAL QUALITY GATE</span>
-          <div>
-            <div class="stat-big" id="s2Counter" data-slot="kpi-value">99.4%</div>
-            <p class="stat-desc" style="margin-top: 12px;" data-slot="kpi-desc">
-              关键帧自动执行 DOM 几何、对比度与 Refactoring UI 规则质检，杜绝破图、溢出与黑帧。
-            </p>
+      <!-- Persistent HUD Chrome -->
+      <header class="hud-rail-top">
+        <span data-slot="brand-header">ASSET-DRIVEN MOTION // SHOWREEL</span>
+        <span id="shotReadout">SHOT 01 // OPENING</span>
+      </header>
+
+      <!-- SHOT 1 (0.0s - 3.0s): Kinetic Title Reveal -->
+      <section class="scene" id="shot1" data-shot="1">
+        <div class="shot-1-inner">
+          <div class="eyebrow-chip" id="s1Eyebrow" data-slot="eyebrow">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path id="s1Spark" d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/>
+            </svg>
+            <span>DETERMINISTIC MOTION PIPELINE</span>
           </div>
-          <span class="stat-kicker" style="color: var(--accent-primary);">DETERMINISM CHECK: BIT-IDENTICAL</span>
-        </article>
 
-        <article class="motion-card" id="s2CardRight">
-          <span class="stat-kicker">MULTI-CHANNEL DELIVERY VELOCITY</span>
-          <div class="bar-chart" id="s2Bars">
-            <div class="bar-col"><div class="bar-pillar" data-target="38" style="height: 38%;"></div><span class="bar-label">W1</span></div>
-            <div class="bar-col"><div class="bar-pillar" data-target="52" style="height: 52%;"></div><span class="bar-label">W2</span></div>
-            <div class="bar-col"><div class="bar-pillar" data-target="64" style="height: 64%;"></div><span class="bar-label">W3</span></div>
-            <div class="bar-col"><div class="bar-pillar" data-target="78" style="height: 78%;"></div><span class="bar-label">W4</span></div>
-            <div class="bar-col"><div class="bar-pillar" data-target="88" style="height: 88%;"></div><span class="bar-label">W5</span></div>
-            <div class="bar-col"><div class="bar-pillar peak" data-target="100" style="height: 100%;"></div><span class="bar-label">NOW</span></div>
+          <div class="reveal-line-wrap">
+            <h1 class="hero-kinetic-title" id="s1Title1" data-slot="headline-1">资产驱动的动态视觉</h1>
           </div>
-          <p class="stat-desc" data-slot="chart-desc">一次编排同步输出静态海报、16:9 演示文稿与 30fps 动态片头。</p>
+          <div class="reveal-line-wrap">
+            <h2 class="hero-kinetic-title" id="s1Title2" data-slot="headline-2" style="color: var(--accent-primary);">每一帧皆可精确验证</h2>
+          </div>
+
+          <p class="hero-kinetic-lead" id="s1Lead" data-slot="subheadline">
+            融合安全区感知检索、Refactoring UI 工程约束与确定性虚拟时钟渲染，一键交付高清 MP4 动效短片。
+          </p>
+        </div>
+      </section>
+
+      <!-- SHOT 2 (3.0s - 6.2s): Animated Telemetry & Morphing Bars -->
+      <section class="scene" id="shot2" data-shot="2" style="display: none;">
+        <div class="shot-2-grid">
+          <article class="motion-card focal" id="s2CardLeft">
+            <span class="stat-kicker">AUTOMATED VISUAL QUALITY GATE</span>
+            <div>
+              <div class="stat-big" id="s2Counter" data-slot="kpi-value">99.4%</div>
+              <p class="stat-desc" style="margin-top: 16px;" data-slot="kpi-desc">
+                关键帧自动执行 DOM 几何、对比度与 Refactoring UI 规则质检，杜绝破图、溢出与黑帧。
+              </p>
+            </div>
+            <span class="stat-kicker" style="color: var(--accent-primary);">DETERMINISM CHECK: BIT-IDENTICAL</span>
+          </article>
+
+          <article class="motion-card" id="s2CardRight">
+            <span class="stat-kicker">MULTI-CHANNEL DELIVERY VELOCITY</span>
+            <div class="bar-chart" id="s2Bars">
+              <div class="bar-col"><div class="bar-pillar" data-target="38" style="height: 38%;"></div><span class="bar-label">W1</span></div>
+              <div class="bar-col"><div class="bar-pillar" data-target="52" style="height: 52%;"></div><span class="bar-label">W2</span></div>
+              <div class="bar-col"><div class="bar-pillar" data-target="64" style="height: 64%;"></div><span class="bar-label">W3</span></div>
+              <div class="bar-col"><div class="bar-pillar" data-target="78" style="height: 78%;"></div><span class="bar-label">W4</span></div>
+              <div class="bar-col"><div class="bar-pillar" data-target="88" style="height: 88%;"></div><span class="bar-label">W5</span></div>
+              <div class="bar-col"><div class="bar-pillar peak" data-target="100" style="height: 100%;"></div><span class="bar-label">NOW</span></div>
+            </div>
+            <p class="stat-desc" data-slot="chart-desc">一次编排同步输出静态海报、16:9 演示文稿与 30fps 动态片头。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SHOT 3 (6.2s - 9.0s): Outro & CTA Lockup -->
+      <section class="scene" id="shot3" data-shot="3" style="display: none;">
+        <article class="shot-3-card" id="s3Card">
+          <div class="eyebrow-chip" data-slot="outro-eyebrow">
+            <span>READY FOR PRODUCTION</span>
+          </div>
+          <h2 class="hero-kinetic-title" data-slot="outro-headline" style="font-size: 68px;">
+            让创意与工程确定性合二为一
+          </h2>
+          <p class="hero-kinetic-lead" data-slot="outro-subheadline" style="text-align: center;">
+            支持本地素材库检索、Seedance 2D 动画分镜与代码级 MG 动效导出。
+          </p>
+          <div class="cta-pill" id="s3Cta" data-slot="cta">
+            <span>启动 Asset-Driven Designer</span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </div>
         </article>
-      </div>
-    </section>
+      </section>
 
-    <!-- SHOT 3 (6.2s - 9.0s): Outro & CTA Lockup -->
-    <section class="scene" id="shot3" data-shot="3" style="display: none;">
-      <article class="shot-3-card" id="s3Card">
-        <div class="eyebrow-chip" data-slot="outro-eyebrow">
-          <span>READY FOR PRODUCTION</span>
-        </div>
-        <h2 class="hero-kinetic-title" data-slot="outro-headline" style="font-size: clamp(38px, 4.2vw, 62px);">
-          让创意与工程确定性合二为一
-        </h2>
-        <p class="hero-kinetic-lead" data-slot="outro-subheadline" style="text-align: center;">
-          支持本地素材库检索、Seedance 2D 动画分镜与代码级 MG 动效导出。
-        </p>
-        <div class="cta-pill" id="s3Cta" data-slot="cta">
-          <span>启动 Asset-Driven Designer</span>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M5 12h14M13 5l7 7-7 7"/>
-          </svg>
-        </div>
-      </article>
-    </section>
+      <div class="narration-caption" id="narrationCaption" data-slot="narration-caption"></div>
 
-    <div class="narration-caption" id="narrationCaption" data-slot="narration-caption"></div>
+      <footer class="hud-rail-bottom">
+        <span id="timecode">00:00.00 / 00:09.00</span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </footer>
+    </main>
+  </div>
 
-    <footer class="hud-rail-bottom">
-      <span id="timecode">00:00.00 / 00:09.00</span>
-      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-    </footer>
-  </main>
+  <!-- Independent docked playback bar (never occludes HUD; auto-hidden on ?manual=1 or ?t=) -->
+  <nav class="motion-player-bar" id="motionPlayerBar" data-audit-role="player-controls" aria-label="Motion playback controls">
+    <button type="button" class="player-btn" id="playerPlayBtn" data-audit-role="player-controls">PAUSE</button>
+    <input type="range" class="player-scrubber" id="playerScrubber" min="0" max="9" step="0.01" value="0" data-audit-role="player-controls" aria-label="Timeline scrubber" />
+    <span class="player-time" id="playerTimeReadout" data-audit-role="player-controls">0.00s / 9.00s</span>
+    <div class="player-shots" id="playerShots" data-audit-role="player-controls"></div>
+  </nav>
 
   <script>
+    const STAGE_W = 1920;
+    const STAGE_H = 1080;
+
     // Single Source of Truth Timeline Spec (read by render_motion.py)
     window.TIMELINE_SPEC = {
       duration: 9.0,
@@ -424,6 +535,12 @@
       holds: [
         { start: 1.5, end: 2.5, reason: 'Headline readability beat' },
         { start: 7.6, end: 9.0, reason: 'Final CTA end-card hold' }
+      ],
+      subtitles: [],
+      sfx_cues: [
+        { t: 0.0, type: 'soft_riser_in' },
+        { t: 3.0, type: 'air_whoosh_clean' },
+        { t: 6.2, type: 'warm_sub_resolve' }
       ]
     };
 
@@ -442,6 +559,88 @@
       return `${String(mins).padStart(2, '0')}:${rem.toFixed(2).padStart(5, '0')}`;
     };
 
+    function fitStage() {
+      const vp = document.getElementById('stageViewport');
+      const stage = document.getElementById('stage');
+      if (!vp || !stage) return;
+      const rect = vp.getBoundingClientRect();
+      const scale = Math.min(rect.width / STAGE_W, rect.height / STAGE_H);
+      stage.style.setProperty('--stage-scale', String(Math.max(0.05, scale)));
+    }
+    window.addEventListener('resize', fitStage);
+
+    // Playback state (automatically paused whenever external window.renderAt(t) is called)
+    let rafId = null;
+    let isPlaying = false;
+    let currentT = 0;
+    let playOriginTs = null;
+    let playStartOffset = 0;
+
+    function updatePlayerControlsUI(t, D, activeShotId) {
+      const scrubber = document.getElementById('playerScrubber');
+      const readout = document.getElementById('playerTimeReadout');
+      const playBtn = document.getElementById('playerPlayBtn');
+      if (scrubber) {
+        scrubber.max = String(D);
+        scrubber.value = String(t.toFixed(2));
+      }
+      if (readout) readout.textContent = `${t.toFixed(2)}s / ${D.toFixed(2)}s`;
+      if (playBtn) playBtn.textContent = isPlaying ? 'PAUSE' : 'PLAY';
+      document.querySelectorAll('#playerShots .player-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', Number(btn.getAttribute('data-shot-id')) === Number(activeShotId));
+      });
+    }
+
+    function rebuildShotButtons() {
+      const host = document.getElementById('playerShots');
+      if (!host) return;
+      host.innerHTML = '';
+      const shots = Array.isArray(window.TIMELINE_SPEC.shots) ? window.TIMELINE_SPEC.shots : [];
+      shots.forEach((sh, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'player-btn';
+        btn.setAttribute('data-audit-role', 'player-controls');
+        btn.setAttribute('data-shot-id', String(sh.id || idx + 1));
+        btn.textContent = `S${sh.id || idx + 1}`;
+        btn.title = sh.name || `Shot ${idx + 1}`;
+        btn.addEventListener('click', () => {
+          const targetT = sh.peak_t !== undefined ? Number(sh.peak_t) : Number(sh.start || 0);
+          window.renderAt(targetT);
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    window.pausePlayback = function () {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      isPlaying = false;
+      playOriginTs = null;
+      const playBtn = document.getElementById('playerPlayBtn');
+      if (playBtn) playBtn.textContent = 'PLAY';
+    };
+
+    window.startPlayback = function () {
+      window.pausePlayback();
+      isPlaying = true;
+      playStartOffset = currentT;
+      playOriginTs = null;
+      const playBtn = document.getElementById('playerPlayBtn');
+      if (playBtn) playBtn.textContent = 'PAUSE';
+      function tick(ts) {
+        if (!isPlaying) return;
+        if (playOriginTs === null) playOriginTs = ts;
+        const D = Math.max(0.1, Number(window.TIMELINE_SPEC.duration) || 9.0);
+        const elapsed = (playStartOffset + (ts - playOriginTs) / 1000) % D;
+        renderFrame(elapsed);
+        rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
     window.applyBrandTokens = function (tokenObj) {
       if (!tokenObj) return;
       const vars = tokenObj.css_variables || tokenObj;
@@ -454,13 +653,15 @@
     window.applyTimelineSpec = function (specObj) {
       if (!specObj) return;
       window.TIMELINE_SPEC = Object.assign({}, window.TIMELINE_SPEC, specObj);
+      rebuildShotButtons();
     };
 
     // Deterministic pure-function frame renderer (ZERO Math.random / Date.now)
-    window.renderAt = function (rawT) {
+    function renderFrame(rawT) {
       const spec = window.TIMELINE_SPEC;
       const D = Math.max(0.1, Number(spec.duration) || 9.0);
       const t = Math.max(0, Math.min(D, Number(rawT) || 0));
+      currentT = t;
 
       const shots = Array.isArray(spec.shots) && spec.shots.length >= 1
         ? spec.shots
@@ -470,7 +671,6 @@
             { id: 3, name: 'OUTRO_CTA', start: D * 0.688, end: D }
           ];
 
-      // Locate active shot index for arbitrary N >= 1 shots
       let activeIdx = shots.length - 1;
       for (let i = 0; i < shots.length; i++) {
         const sEnd = Number(shots[i].end);
@@ -491,11 +691,11 @@
       const bgShiftX = -18 * (t / D);
       document.getElementById('bgImg').style.transform = `scale(${bgScale.toFixed(4)}) translateX(${bgShiftX.toFixed(2)}px)`;
 
-      // Persistent HUD progress & timecode (supports >= 60s MM:SS.cc formatting)
+      // Persistent HUD progress & timecode
       document.getElementById('progressFill').style.width = `${((t / D) * 100).toFixed(2)}%`;
       document.getElementById('timecode').textContent = `${formatTimecode(t)} / ${formatTimecode(D)}`;
 
-      // Synchronized Voiceover Subtitle Caption (driven by TIMELINE_SPEC.subtitles if present)
+      // Synchronized Voiceover Subtitle Caption
       const capEl = document.getElementById('narrationCaption');
       const subs = Array.isArray(spec.subtitles) ? spec.subtitles : [];
       const activeSub = subs.find((sub) => {
@@ -520,7 +720,6 @@
       const shotNum = String(curShot.id || activeIdx + 1).padStart(2, '0');
       readout.textContent = `SHOT ${shotNum} // ${curShot.name || 'SCENE'}`;
 
-      // Map arbitrary N-shot timelines onto the 3 archetypes (or custom DOM section[data-shot])
       const allScenes = Array.from(document.querySelectorAll('section.scene'));
       const customScene = document.querySelector(`section.scene[data-shot="${curShot.id}"]`);
       const useArchetype = (customScene && !['shot1', 'shot2', 'shot3'].includes(customScene.id))
@@ -537,9 +736,7 @@
         const exitP = isLastShot ? 0 : easeOutExpo(seg(lt, Math.max(0, sDur - Math.min(0.4, sDur * 0.18)), sDur));
         customScene.style.opacity = String(Math.min(enterP, 1 - exitP));
         customScene.style.transform = `translateY(${((1 - enterP) * 24 - exitP * 24).toFixed(2)}px)`;
-      }
-      // --- SHOT 1 ARCHETYPE (Opening) ---
-      else if (useArchetype === 'shot1') {
+      } else if (useArchetype === 'shot1') {
         shot1.style.display = 'flex';
         const exitP = isLastShot ? 0 : easeOutExpo(seg(lt, Math.max(0, sDur - Math.min(0.45, sDur * 0.18)), sDur));
         shot1.style.opacity = String(1 - exitP);
@@ -566,14 +763,11 @@
         elLead.style.opacity = String(pLead);
         elLead.style.transform = `translateY(${(20 * (1 - pLead)).toFixed(2)}px)`;
 
-        // SVG stroke-draw effect on spark badge
         const spark = document.getElementById('s1Spark');
         const sparkP = easeOutExpo(seg(lt, 0.05, Math.min(0.85, sDur * 0.35)));
         spark.style.strokeDasharray = '64';
         spark.style.strokeDashoffset = String((64 * (1 - sparkP)).toFixed(2));
-      }
-      // --- SHOT 2 ARCHETYPE (Telemetry / Middle Beats) ---
-      else if (useArchetype === 'shot2') {
+      } else if (useArchetype === 'shot2') {
         shot2.style.display = 'flex';
         const exitP = isLastShot ? 0 : easeOutExpo(seg(lt, Math.max(0, sDur - Math.min(0.45, sDur * 0.18)), sDur));
         shot2.style.opacity = String(1 - exitP);
@@ -588,21 +782,17 @@
         cRight.style.opacity = String(pRight);
         cRight.style.transform = `translateY(${(36 * (1 - pRight)).toFixed(2)}px)`;
 
-        // Rolling KPI counter (62.0% -> 99.4%)
         const countP = easeOutExpo(seg(lt, 0.12, Math.min(1.35, sDur * 0.55)));
         const val = 62.0 + (99.4 - 62.0) * countP;
         document.getElementById('s2Counter').textContent = `${val.toFixed(1)}%`;
 
-        // Staggered bar chart growth
         const pillars = document.querySelectorAll('#s2Bars .bar-pillar');
         pillars.forEach((bar, idx) => {
           const bp = easeOutBack(seg(lt, 0.20 + idx * 0.08, Math.min(sDur * 0.72, 0.85 + idx * 0.08)));
           const targetH = parseFloat(bar.getAttribute('data-target') || '50');
           bar.style.height = `${Math.max(4, targetH * clamp01(bp)).toFixed(1)}%`;
         });
-      }
-      // --- SHOT 3 ARCHETYPE (Outro & CTA Lockup) ---
-      else {
+      } else {
         shot3.style.display = 'flex';
         const pCard = easeOutExpo(seg(lt, 0.0, Math.min(0.75, sDur * 0.35)));
         const pCta  = easeOutBack(seg(lt, Math.min(0.40, sDur * 0.20), Math.min(1.0, sDur * 0.48)));
@@ -613,21 +803,43 @@
         cta.style.opacity = String(clamp01(pCta));
         cta.style.transform = `scale(${(0.92 + 0.08 * pCta).toFixed(4)})`;
       }
+
+      updatePlayerControlsUI(t, D, curShot.id || activeIdx + 1);
+    }
+
+    // Calling window.renderAt(t) automatically pauses any running rAF preview loop
+    window.renderAt = function (rawT) {
+      window.pausePlayback();
+      renderFrame(rawT);
     };
 
-    // Init theme & interactive preview playback if opened manually (skipped when ?manual=1)
+    // Wire player bar controls
+    document.getElementById('playerPlayBtn')?.addEventListener('click', () => {
+      if (isPlaying) window.pausePlayback();
+      else window.startPlayback();
+    });
+    document.getElementById('playerScrubber')?.addEventListener('input', (ev) => {
+      window.renderAt(parseFloat(ev.target.value));
+    });
+
     (async function init() {
       try {
+        const params = new URLSearchParams(window.location.search);
+        const isHeadless = params.get('manual') === '1' || params.get('t') !== null;
+        if (isHeadless) {
+          document.documentElement.classList.add('is-headless-mode');
+        }
+        rebuildShotButtons();
+        fitStage();
+
         const inlineRaw = document.getElementById('brand-tokens-override')?.textContent?.trim();
         if (inlineRaw && inlineRaw !== '{}') window.applyBrandTokens(JSON.parse(inlineRaw));
-        const params = new URLSearchParams(window.location.search);
-        // Note: ?brand= fetch requires an HTTP server (file:// blocks cross-file fetch via CORS);
-        // for local file:// rendering, prefer render_motion.py --brand <preset>.
         const brandParam = params.get('brand');
         if (brandParam) {
           const resp = await fetch(`../brands/${brandParam}.json`);
           if (resp.ok) window.applyBrandTokens(await resp.json());
         }
+
         const tParam = params.get('t');
         if (tParam !== null) {
           window.renderAt(parseFloat(tParam));
@@ -637,16 +849,10 @@
           window.renderAt(0);
           return;
         }
-        // Interactive loop preview in normal browser viewing
-        let startTs = null;
-        function tick(ts) {
-          if (startTs === null) startTs = ts;
-          const elapsed = ((ts - startTs) / 1000) % window.TIMELINE_SPEC.duration;
-          window.renderAt(elapsed);
-          requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
+        renderFrame(0);
+        window.startPlayback();
       } catch (e) {
+        fitStage();
         window.renderAt(0);
       }
     })();

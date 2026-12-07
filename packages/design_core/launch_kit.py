@@ -51,14 +51,31 @@ def _strip_md(text: str) -> str:
 def _smart_truncate(text: str, limit: int) -> str:
     s = text.strip()
     if len(s) > limit:
-        cut = s[:limit].rstrip()
+        cut = s[:limit]
+        # Avoid splitting right through the middle of a year/number or ASCII word (e.g. "2026年" -> "20")
+        split_mid_token = (
+            bool(cut)
+            and re.match(r"[0-9A-Za-z]", cut[-1]) is not None
+            and re.match(r"[0-9A-Za-z]", s[limit]) is not None
+        )
+        matched_sep = False
+        cut_r = cut.rstrip()
         for sep in ("。", "；", "，", ". ", "; ", ", ", " "):
-            idx = cut.rfind(sep)
+            idx = cut_r.rfind(sep)
             if idx >= int(limit * 0.55):
-                cut = cut[: idx + (1 if sep in ("。",) else 0)].rstrip(" ，；,;:-(")
+                cut = cut_r[: idx + (1 if sep in ("。",) else 0)].rstrip(" ，；,;:-(")
+                matched_sep = True
                 break
-        else:
-            cut = cut.rstrip(" ，；,;:-(")
+        if not matched_sep:
+            if split_mid_token:
+                # Trim the partial trailing alphanumeric/year fragment cleanly
+                trimmed = re.sub(r"[0-9A-Za-z]+(?:[./-][0-9A-Za-z]+)*$", "", cut).rstrip(" ，；,;:-—(")
+                if len(trimmed) >= max(2, int(limit * 0.3)):
+                    cut = trimmed
+                else:
+                    cut = cut_r.rstrip(" ，；,;:-(")
+            else:
+                cut = cut_r.rstrip(" ，；,;:-(")
     else:
         cut = s
     # Strip any trailing unclosed parenthetical fragment such as "在线交互游乐场（GitHub Pages"

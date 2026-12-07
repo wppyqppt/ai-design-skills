@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ads-template" content='{"id":"science_dual_axis_infographic","title":"科学数据双轴信息图（浅色纸白）","subtitle":"对标《国家地理》/《经济学人》浅色纸白双轴纯 SVG 科学数据图表","tag":"SCIENCE","category":"infographic","default_width":1920,"default_height":1080,"ratio_label":"16:9","supported_ratios":["16:9","4:3"],"supports_slides":false,"slide_count":1,"supports_safe_zone":false,"is_motion":false,"media_requirement":"none","style_anchors":["swiss-editorial","east-asian-monograph","muji-aesop-quiet"],"tags":["science","dual-axis","infographic","economist","natgeo","paper","light","svg","chart","科学","信息图","双轴图","浅色","纸白","国家地理","经济学人","数据可视化"]}' />
+  <title>Science Dual-Axis Infographic (Light Archival Paper) — Asset-Driven Designer</title>
+  <style>
+    :root {
+      --bg-canvas: #F8F5EE;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #EFECE3;
+      --border-subtle: rgba(26, 25, 23, 0.14);
+      --border-strong: rgba(26, 25, 23, 0.42);
+
+      --text-primary: #1A1917;
+      --text-secondary: #43403A;
+      --text-muted: #5C5850;
+      --text-on-accent: #FAF8F4;
+
+      --accent-primary: #1B4965;
+      --accent-secondary: #B91C1C;
+      --accent-secondary-soft: rgba(185, 28, 28, 0.10);
+      --accent-secondary-text: #991B1B;
+      --accent-tertiary: #2D6A4F;
+      --accent-soft: rgba(27, 73, 101, 0.10);
+
+      --font-display: 'Baskerville', 'Georgia', 'Songti SC', 'Noto Serif SC', serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --safe-margin-x: 7%;
+      --safe-margin-y: 7.2%;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stage {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+      transform-origin: center center;
+      background: var(--bg-canvas);
+    }
+
+    .sheet {
+      width: 100%;
+      height: 100%;
+      padding: var(--safe-margin-y) var(--safe-margin-x);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 26px;
+    }
+
+    /* Editorial Masthead (The Economist / National Geographic print discipline) */
+    .masthead {
+      border-top: 4px solid var(--accent-secondary);
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: 1.5fr auto;
+      align-items: end;
+      gap: 32px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .masthead-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-secondary-text);
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .deck {
+      font-size: 18px;
+      line-height: 1.52;
+      color: var(--text-secondary);
+      max-width: 64ch;
+      text-wrap: pretty;
+    }
+
+    .edition-box {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .edition-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      background: var(--accent-secondary-soft);
+      color: var(--accent-secondary-text);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Main Asymmetric Print Layout: Dual-Axis SVG Chart + Editorial Findings Column */
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: 1.75fr 0.75fr;
+      gap: 36px;
+      min-height: 0;
+    }
+
+    .chart-plate {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--text-primary);
+      padding: 24px 28px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .chart-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .legend-entry {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-bar {
+      width: 14px;
+      height: 10px;
+      background: var(--accent-primary);
+      display: inline-block;
+    }
+
+    .swatch-line {
+      width: 18px;
+      height: 3px;
+      background: var(--accent-secondary);
+      display: inline-block;
+    }
+
+    .svg-host {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .svg-host svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Right Synthesis Column (Zero dark glass, zero web CTA buttons) */
+    .notes-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      border-left: 1px solid var(--border-subtle);
+      padding-left: 30px;
+    }
+
+    .stat-callout {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-callout:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .callout-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent-primary);
+    }
+
+    .callout-figure {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .callout-figure.crimson {
+      color: var(--accent-secondary);
+    }
+
+    .callout-desc {
+      font-size: 15px;
+      line-height: 1.56;
+      color: var(--text-secondary);
+      text-wrap: pretty;
+    }
+
+    /* Archival Colophon Footer */
+    .colophon {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body data-brand="editorial_minimal" data-template="science_dual_axis_infographic">
+  <script id="brand-tokens-override" type="application/json">{}</script>
+
+  <div class="stage" id="scienceStage" data-design-width="1920" data-design-height="1080">
+    <main class="sheet">
+      <header class="masthead">
+        <div class="masthead-copy">
+          <span class="kicker" data-slot="eyebrow">SCIENCE MONOGRAPH // FIG. 04 · DUAL-AXIS OBSERVATION</span>
+          <h1 class="headline" data-slot="headline">近六十年大气二氧化碳浓度与全球表面温升异常对照</h1>
+          <p class="deck" data-slot="subtitle">以 1951–1980 气候基准线为零点，并列呈现左轴全球年均温升异常（°C）与右轴莫纳罗亚观测站 CO₂ 干空气摩尔分数（ppm）的长期耦合趋势。</p>
+        </div>
+        <div class="edition-box">
+          <span class="edition-tag" data-slot="period">1965 – 2025 SERIES</span>
+          <span data-slot="plate-no">PLATE IV · ARCHIVAL PRINT</span>
+        </div>
+      </header>
+
+      <section class="editorial-grid">
+        <article class="chart-plate">
+          <div class="chart-header">
+            <h2 class="chart-title" data-slot="chart-title">左轴：全球温升异常 (°C) · 右轴：大气 CO₂ 浓度 (ppm)</h2>
+            <div class="chart-legend">
+              <span class="legend-entry"><span class="swatch-bar"></span><span>温升异常 (°C · 左轴)</span></span>
+              <span class="legend-entry"><span class="swatch-line"></span><span>CO₂ 浓度 (ppm · 右轴)</span></span>
+            </div>
+          </div>
+          <div class="svg-host" id="dual-axis-svg-host"></div>
+        </article>
+
+        <aside class="notes-col">
+          <div class="stat-callout">
+            <span class="callout-index">FINDING 01 · THERMAL ANOMALY</span>
+            <div class="callout-figure" data-slot="finding-1-val">+1.28°C</div>
+            <p class="callout-desc" data-slot="finding-1-desc">2025 年全球表面均温较基准期上升 1.28°C，最近十年贡献了自 1965 年以来超过半数的累计增幅。</p>
+          </div>
+          <div class="stat-callout">
+            <span class="callout-index">FINDING 02 · CARBON CONCENTRATION</span>
+            <div class="callout-figure crimson" data-slot="finding-2-val">424 ppm</div>
+            <p class="callout-desc" data-slot="finding-2-desc">大气二氧化碳年均浓度由 1965 年的 320 ppm 攀升至 424 ppm，年均增速在近二十年加快至 2.4 ppm/年。</p>
+          </div>
+          <div class="stat-callout">
+            <span class="callout-index">FINDING 03 · COUPLING INDEX</span>
+            <div class="callout-figure" data-slot="finding-3-val">r = 0.96</div>
+            <p class="callout-desc" data-slot="finding-3-desc">双轴序列十年滑动相关系数达 0.96，揭示碳通量累积与地表能量收支之间高度稳健的长期同步关系。</p>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="colophon">
+        <span data-slot="footer-left">SOURCE: NOAA GML / NASA GISS BENCHMARK SYNTHESIS · PURE VECTOR SVG</span>
+        <span data-slot="footer-right">ARCHIVAL PAPER EDITION · NO EXTERNAL CDN</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function fitStage() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      document.documentElement.style.setProperty('--stage-scale', String(s > 0 ? s : 1));
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
+
+    window.DUAL_AXIS_DATA = {
+      years: ['1965', '1975', '1985', '1995', '2005', '2015', '2025'],
+      tempAnomaly: [-0.08, 0.02, 0.16, 0.44, 0.68, 0.92, 1.28],
+      co2Ppm: [320, 331, 346, 361, 380, 401, 424]
+    };
+
+    function renderDualAxisChart() {
+      const host = document.getElementById('dual-axis-svg-host');
+      const d = window.DUAL_AXIS_DATA;
+      const W = 1040, H = 560;
+      const padL = 78, padR = 82, padT = 36, padB = 56;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const tMin = -0.2, tMax = 1.4;
+      const cMin = 300, cMax = 440;
+
+      const step = plotW / d.years.length;
+      const xCenter = (i) => padL + step * i + step * 0.5;
+      const yTemp = (v) => padT + plotH * (1 - (v - tMin) / (tMax - tMin));
+      const yCo2 = (v) => padT + plotH * (1 - (v - cMin) / (cMax - cMin));
+      const yZero = yTemp(0);
+
+      const leftTicks = [-0.2, 0.2, 0.6, 1.0, 1.4];
+      const rightTicks = [300, 335, 370, 405, 440];
+
+      const gridLines = leftTicks.map((tv, idx) => {
+        const y = yTemp(tv).toFixed(1);
+        const cv = rightTicks[idx];
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(26,25,23,0.12)" stroke-dasharray="${tv === 0 ? '' : '4 5'}" stroke-width="1" />
+          <text x="${padL - 14}" y="${(Number(y) + 5).toFixed(1)}" text-anchor="end" fill="#1B4965" font-family="var(--font-mono)" font-size="14" font-weight="600">${tv >= 0 ? '+' : ''}${tv.toFixed(1)}°C</text>
+          <text x="${W - padR + 14}" y="${(Number(y) + 5).toFixed(1)}" text-anchor="start" fill="#991B1B" font-family="var(--font-mono)" font-size="14" font-weight="600">${cv}</text>
+        `;
+      }).join('');
+
+      const bars = d.tempAnomaly.map((v, i) => {
+        const bw = 46;
+        const cx = xCenter(i);
+        const yv = yTemp(v);
+        const top = Math.min(yv, yZero);
+        const h = Math.max(4, Math.abs(yv - yZero));
+        return `
+          <rect x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="rgba(27,73,101,0.22)" stroke="#1B4965" stroke-width="1.5" />
+          <text x="${cx.toFixed(1)}" y="${(v >= 0 ? top - 10 : top + h + 18).toFixed(1)}" text-anchor="middle" fill="#1B4965" font-family="var(--font-mono)" font-size="13" font-weight="700">${v >= 0 ? '+' : ''}${v.toFixed(2)}</text>
+        `;
+      }).join('');
+
+      const co2Path = d.co2Ppm.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xCenter(i).toFixed(1)} ${yCo2(v).toFixed(1)}`).join(' ');
+      const co2Nodes = d.co2Ppm.map((v, i) => {
+        const cx = xCenter(i).toFixed(1);
+        const cy = yCo2(v).toFixed(1);
+        return `
+          <circle cx="${cx}" cy="${cy}" r="5.5" fill="#FFFFFF" stroke="#B91C1C" stroke-width="3" />
+          <text x="${cx}" y="${(Number(cy) - 14).toFixed(1)}" text-anchor="middle" fill="#991B1B" font-family="var(--font-mono)" font-size="13" font-weight="700">${v}</text>
+        `;
+      }).join('');
+
+      const xLabels = d.years.map((yr, i) => `
+        <text x="${xCenter(i).toFixed(1)}" y="${H - 18}" text-anchor="middle" fill="#1A1917" font-family="var(--font-mono)" font-size="14" font-weight="700">${yr}</text>
+      `).join('');
+
+      host.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Dual axis temperature and CO2 scientific chart">
+          ${gridLines}
+          <line x1="${padL}" y1="${yZero.toFixed(1)}" x2="${W - padR}" y2="${yZero.toFixed(1)}" stroke="#1A1917" stroke-width="1.5" />
+          ${bars}
+          <path d="${co2Path}" fill="none" stroke="#B91C1C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          ${co2Nodes}
+          ${xLabels}
+          <text x="${padL}" y="18" text-anchor="start" fill="#1B4965" font-family="var(--font-mono)" font-size="12" font-weight="700">ANOMALY (°C)</text>
+          <text x="${W - padR}" y="18" text-anchor="end" fill="#991B1B" font-family="var(--font-mono)" font-size="12" font-weight="700">CO₂ (PPM)</text>
+        </svg>
+      `;
+    }
+
+    window.applyBrandTokens = function (tokenObj) {
+      if (!tokenObj) return;
+      const vars = tokenObj.css_variables || tokenObj;
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) document.documentElement.style.setProperty(k, String(v));
+      });
+    };
+
+    renderDualAxisChart();
+  </script>
+</body>
+</html>

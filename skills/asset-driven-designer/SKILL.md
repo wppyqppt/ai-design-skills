@@ -77,8 +77,8 @@ Follow the 3-tier waterfall:
      --ratio "<16:9|9:16|3:4|1:1>" --prefer-zone "<left-column|top-half|bottom-bar|center>" \
      --target-hex "<brand_hex>" --brightness "<dark|light|midtone>" --top-k 5
    ```
-   - **UI Icons (`--fetch-iconify`)**: Query `--type icon --current-color --fetch-iconify` to auto-fetch clean `currentColor` SVGs from Iconify Public API when local `max_score < 0.65`.
-   - **AI / LLM Brand Logos (`--fetch-lobe-icon`)**: Query `--query "deepseek" --type icon --fetch-lobe-icon` to pull MIT-licensed AI vendor SVGs from LobeHub Icons CDN (`assets/library/icon/lobe_<slug>.svg`) and upsert into SQLite.
+   - **UI Icons (`--fetch-iconify`, `--icon-set`)**: Query `--type icon --current-color --fetch-iconify --icon-set lucide` (`lucide|tabler|phosphor`) to lock Iconify fetches to a single 24px 2px linear icon family (AP-10 stroke & viewBox consistency). Generic `--type icon` queries automatically filter out third-party software/AI brand logos (`lobe_*`, `svgl-*`, `discord*`) unless `--include-brands` is explicitly passed; pass `--force-remote` to bypass the local `>= 0.65` shortcut.
+   - **AI / LLM Brand Logos (`--fetch-lobe-icon`)**: Query `--query "deepseek" --type icon --fetch-lobe-icon` (or `--include-brands`) to pull MIT-licensed AI vendor SVGs from LobeHub Icons CDN (`assets/library/icon/lobe_<slug>.svg`) and upsert into SQLite.
    - **CC0 / Public Domain Photos & Illustrations (`--fetch-openverse`)**: Query `--type bg --ratio 16:9 --fetch-openverse` to pull attribution-free `license=cc0,pdm` assets from Openverse API, auto-resize long edge ≤ 1920px, compute K-Means dominant Hex + 3×3 safe zones, and compound into `assets/library/bg/`.
    - **Commercial Stock APIs (`--fetch-stock`)**: When `PEXELS_API_KEY`, `PIXABAY_API_KEY`, or `UNSPLASH_ACCESS_KEY` is configured, automatically searches, downloads locally (never hotlinking), computes safe zones, and records license metadata.
    - **All-in-One (`--fetch-remote`)**: Enables all applicable remote fetchers for the requested `--type` whenever local `max_score < 0.65`.
@@ -88,10 +88,14 @@ Follow the 3-tier waterfall:
      (Registry supports `lucide-icons`, `phosphor-icons`, `heroicons-outline`, `tabler-icons`, `remix-icons`, `simple-icons`, `svgl-logos`, `gilbarbara-logos`, `fluentui-emoji-3d`, `svg-patternfills`; set `GITHUB_TOKEN` for 5,000 req/hr quota).
    - Or use connected MCP servers (GitHub / Drive).
 3. **Tier 3 — Hybrid Generation & Library Compounding**:
-   - Generate clean, text-free backgrounds constrained to bound token hues & calm negative space, save into `assets/library/bg/`, and immediately run `ingest_assets.py --source-type generated`.
+   - Generate clean, text-free backgrounds/visuals constrained to bound token hues & calm negative space, save into `assets/library/bg/`, and immediately run `ingest_assets.py --source-type generated`.
+   - **Safe Generation Composition Checklist (生图安全构图清单)**:
+     - **12%–15% Subject Breathing Margin**: Reserve **12%–15% clean background margin** on all four sides around the focal subject so container cropping or `object-fit: cover` never clips edges of the subject (hands, product corners, typography-adjacent silhouettes).
+     - **Aspect-Ratio Fidelity (`< 10%` error)**: Request a generation aspect ratio whose deviation from the target HTML container ratio is strictly **`< 10%`** (e.g., `16:9` container → `16:9` generation; `3:4` card → `3:4` generation), avoiding heavy distortion or unintended subject loss.
 
 ### State 3: Skeleton Selection & Assembly
 - **Track A (Static)**: Copy the matching template from `templates/` into the working directory; inject `brands/*.json`; align text zone class to `template_zone_class` (or `zone-<best_safe_zone>`) and scrim class (`scrim-left` etc.) to `brightness_score`; inline `currentColor` SVGs (`16–24px` inside `.icon-badge` if larger weight needed); obey AP-01–AP-20.
+- **Portable HTML Asset Bundling (便携交付规范)**: Whenever assembling a standalone HTML deliverable, copy all referenced local images/SVGs into an adjacent `./assets/` directory next to the output HTML and bind them via relative `./assets/<filename>` paths. **Never** leave machine-specific absolute paths (`/Users/...`, `C:\...`, `file://...`) or fragile multi-level parent traversals (`../../../...`) inside delivered HTML.
 - **Track B (Code Motion)**: Start from `templates/motion_showreel_master.html`:
   - Define `window.TIMELINE_SPEC` (`duration`, `fps`, `shots`, `holds`, optional `subtitles` & `sfx_cues`) as the **Single Source of Truth**;
   - When a voiceover `.srt/.vtt` transcript exists, run `sync_timeline_srt.py` (or pass `--srt voice.srt` directly to `render_motion.py`) so cuts snap to natural speaker breath pauses (`>= 0.35s`), visual beats anticipate speech by `60ms`, and SFX cues stay restrained (avoiding repetitive "ding-ding-ding" fatigue);
@@ -126,5 +130,6 @@ Follow the 3-tier waterfall:
 1. **Final Export** (for Track B, confirm Contact Sheet preview first unless user explicitly requested direct MP4 export):
    - Static `@2x` PNG + Vector PDF / Multi-Size: `render_and_audit.py ... --export png,pdf` or `--multi-size 16:9,9:16,3:4 --export png`
    - Motion MP4 / GIF (+ optional voiceover + `-16dB` SFX auto-mix): `build_voice_package.py --text "..."` → `render_motion.py ... --timeline-json timeline.json --audio voiceover.mp3 --mix-sfx --size 1920x1080 --fps 30 --export mp4,gif`
-2. Deliver files alongside a concise **《资产溯源与配色规范卡》** (deliverable paths, style anchor & brand token hexes, retrieved/generated asset URIs + safe zones + ΔE, audit status).
-3. If the user provides recurring aesthetic feedback in follow-up turns, ask whether to permanently append it to [anti_patterns.md](./references/anti_patterns.md) or save a new brand profile in `brands/<name>.json`.
+2. **Portable Delivery Verification (独立 HTML 便携交付核验)**: For any standalone HTML deliverable, verify all referenced local assets have been copied into the sibling `./assets/` folder and referenced via `./assets/<filename>` relative paths — zero machine-local absolute paths and zero cross-directory `../../../` references.
+3. Deliver files alongside a concise **《资产溯源与配色规范卡》** (deliverable paths, style anchor & brand token hexes, retrieved/generated asset URIs + safe zones + ΔE, audit status).
+4. If the user provides recurring aesthetic feedback in follow-up turns, ask whether to permanently append it to [anti_patterns.md](./references/anti_patterns.md) or save a new brand profile in `brands/<name>.json`.

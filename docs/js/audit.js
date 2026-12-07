@@ -1,4 +1,6 @@
-({ safeMarginPct, viewportW, viewportH, networkStatusMap }) => {
+({ safeMarginPct, viewportW, viewportH, networkStatusMap, layoutMode = 'poster' }) => {
+  const resolvedLayoutMode = String(layoutMode || 'poster').toLowerCase() === 'web' ? 'web' : 'poster';
+  const isWebMode = resolvedLayoutMode === 'web';
   const safeMarginPx = Math.min(viewportW, viewportH) * (safeMarginPct / 100.0);
   const errors = [];
   const warnings = [];
@@ -38,9 +40,176 @@
   // --- Color parsing & WCAG contrast math ---
   const parseRgba = (str) => {
     if (!str || str === 'transparent') return [0, 0, 0, 0];
-    const m = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)/);
+    const m = str.match(/rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+)(%)?)?\s*\)/);
     if (!m) return null;
-    return [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), m[4] !== undefined ? parseFloat(m[4]) : 1.0];
+    let alpha = 1.0;
+    if (m[4] !== undefined) {
+      alpha = parseFloat(m[4]);
+      if (m[5] === '%') alpha = alpha / 100.0;
+    }
+    return [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), alpha];
+  };
+
+  const isSvgTextNode = (el) => {
+    if (!el || el.nodeType !== 1) return false;
+    if (typeof SVGTextContentElement !== 'undefined' && el instanceof SVGTextContentElement) return true;
+    return el.namespaceURI === 'http://www.w3.org/2000/svg';
+  };
+
+  const resolveTextForeground = (el, cs, isSvgNode) => {
+    if (isSvgNode) {
+      const attrFill = (el.getAttribute('fill') || '').trim().toLowerCase();
+      const rawFill = (cs.fill || '').trim();
+      const lowerFill = rawFill.toLowerCase();
+      if (lowerFill === 'none') {
+        const rawStroke = (cs.stroke || '').trim();
+        if (rawStroke && rawStroke.toLowerCase() !== 'none') {
+          const strokeRgba = parseRgba(rawStroke);
+          if (strokeRgba) return { rgba: strokeRgba, raw: rawStroke };
+        }
+        return { rgba: null, raw: rawFill };
+      }
+      if (!rawFill || lowerFill === 'currentcolor' || (attrFill === 'currentcolor' && !parseRgba(rawFill))) {
+        return { rgba: parseRgba(cs.color), raw: cs.color };
+      }
+      const fillRgba = parseRgba(rawFill);
+      if (fillRgba) {
+        const fillOp = parseFloat(cs.fillOpacity);
+        if (!Number.isNaN(fillOp) && fillOp >= 0 && fillOp < 1) {
+          fillRgba[3] = Math.max(0, Math.min(1, fillRgba[3] * fillOp));
+        }
+        return { rgba: fillRgba, raw: rawFill };
+      }
+      return { rgba: null, raw: rawFill };
+    }
+    return { rgba: parseRgba(cs.color), raw: cs.color };
+  };
+
+  const isRisoOverprintEl = (el) => {
+    const host = el.closest('[data-riso-overprint]');
+    if (!host) return false;
+    const val = (host.getAttribute('data-riso-overprint') || '').trim().toLowerCase();
+    return val !== 'false' && val !== '0' && val !== 'off';
+  };
+
+  const getAuditRole = (el) => {
+    const host = el.closest('[data-audit-role]');
+    if (!host) return '';
+    return (host.getAttribute('data-audit-role') || '').trim().toLowerCase();
+  };
+
+  const computeClippedVisibleRect = (el, rawRect, elStyle) => {
+    let left = rawRect.left;
+    let top = rawRect.top;
+    let right = rawRect.right;
+    let bottom = rawRect.bottom;
+    let clippedByAncestor = false;
+    const isFixed = elStyle && elStyle.position === 'fixed';
+
+    let cur = el.parentElement;
+    while (cur && cur.nodeType === 1 && cur !== document.documentElement) {
+      const pcs = window.getComputedStyle(cur);
+      if (isFixed) {
+        const createsContainingBlock =
+          (pcs.transform && pcs.transform !== 'none') ||
+          (pcs.filter && pcs.filter !== 'none') ||
+          (pcs.perspective && pcs.perspective !== 'none') ||
+          (pcs.willChange && /\b(transform|filter|perspective)\b/.test(pcs.willChange));
+        if (!createsContainingBlock) {
+          cur = cur.parentElement;
+          continue;
+        }
+      }
+      const ox = (pcs.overflowX || pcs.overflow || '').toLowerCase();
+      const oy = (pcs.overflowY || pcs.overflow || '').toLowerCase();
+      const clipsX = ox === 'hidden' || ox === 'clip';
+      const clipsY = oy === 'hidden' || oy === 'clip';
+      if (clipsX || clipsY) {
+        const cr = cur.getBoundingClientRect();
+        if (clipsX) {
+          const nextL = Math.max(left, cr.left);
+          const nextR = Math.min(right, cr.right);
+          if (nextL > left + 0.5 || nextR < right - 0.5) clippedByAncestor = true;
+          left = nextL;
+          right = nextR;
+        }
+        if (clipsY) {
+          const nextT = Math.max(top, cr.top);
+          const nextB = Math.min(bottom, cr.bottom);
+          if (nextT > top + 0.5 || nextB < bottom - 0.5) clippedByAncestor = true;
+          top = nextT;
+          bottom = nextB;
+        }
+      }
+      cur = cur.parentElement;
+    }
+
+    const width = Math.max(0, right - left);
+    const height = Math.max(0, bottom - top);
+    const isFullyClipped = width <= 0.5 || height <= 0.5 || right <= 0 || left >= viewportW || bottom <= 0 || top >= viewportH;
+    return {
+      rect: { left, top, right, bottom, width, height },
+      clippedByAncestor,
+      isFullyClipped,
+    };
+  };
+
+  const checkSvgTextHorizontalOverflow = (el, rect) => {
+    const ownerSvg = el.ownerSVGElement || (el.closest ? el.closest('svg') : null);
+    if (!ownerSvg) return null;
+
+    const vbAttr = (ownerSvg.getAttribute('viewBox') || '').trim();
+    const vbNums = vbAttr ? vbAttr.split(/[\s,]+/).map(Number).filter((n) => !Number.isNaN(n)) : [];
+    if (vbNums.length === 4 && typeof el.getBBox === 'function') {
+      try {
+        const bbox = el.getBBox();
+        if (bbox && bbox.width > 0) {
+          let minX = bbox.x;
+          let maxX = bbox.x + bbox.width;
+          const svgCtm = typeof ownerSvg.getScreenCTM === 'function' ? ownerSvg.getScreenCTM() : null;
+          const elCtm = typeof el.getScreenCTM === 'function' ? el.getScreenCTM() : null;
+          if (svgCtm && elCtm) {
+            try {
+              const rel = svgCtm.inverse().multiply(elCtm);
+              const corners = [
+                [bbox.x, bbox.y],
+                [bbox.x + bbox.width, bbox.y],
+                [bbox.x, bbox.y + bbox.height],
+                [bbox.x + bbox.width, bbox.y + bbox.height],
+              ];
+              const xs = corners.map(([px, py]) => rel.a * px + rel.c * py + rel.e);
+              minX = Math.min(...xs);
+              maxX = Math.max(...xs);
+            } catch (_) {}
+          }
+          const vbMinX = vbNums[0];
+          const vbMaxX = vbNums[0] + vbNums[2];
+          const tol = Math.max(2, vbNums[2] * 0.002);
+          if (minX < vbMinX - tol || maxX > vbMaxX + tol) {
+            return {
+              basis: 'svg-viewBox',
+              minX: Number(minX.toFixed(1)),
+              maxX: Number(maxX.toFixed(1)),
+              viewBoxMinX: vbMinX,
+              viewBoxMaxX: vbMaxX,
+            };
+          }
+          return null;
+        }
+      } catch (_) {}
+    }
+
+    const svgRect = ownerSvg.getBoundingClientRect();
+    if (svgRect.width > 0 && (rect.left < svgRect.left - 2 || rect.right > svgRect.right + 2)) {
+      return {
+        basis: 'svg-rect',
+        left: Number(rect.left.toFixed(1)),
+        right: Number(rect.right.toFixed(1)),
+        svgLeft: Number(svgRect.left.toFixed(1)),
+        svgRight: Number(svgRect.right.toFixed(1)),
+      };
+    }
+    return null;
   };
 
   const compositeOver = (fg, bg) => {
@@ -290,7 +459,7 @@
   // Limit margin check to elements inside the primary viewport page (0 .. viewportH)
   for (const el of allEls) {
     if (!isVisible(el)) continue;
-    if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'PATH', 'META', 'LINK'].includes(el.tagName)) continue;
+    if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'PATH', 'META', 'LINK', 'TITLE', 'DESC', 'DEFS'].includes((el.tagName || '').toUpperCase())) continue;
     if (el.closest('[aria-hidden="true"]')) continue;
 
     // Check whether element owns direct non-empty text
@@ -305,14 +474,49 @@
     // Skip slides below the first viewport fold when auditing multi-slide HTML in single-viewport mode
     if (rect.top >= viewportH + 4 || rect.bottom <= -4) continue;
 
+    const cs = window.getComputedStyle(el);
+    // Measure tight text range bounds and intersect with any overflow:hidden|clip ancestor masks
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const tRect = range.getBoundingClientRect();
+    const rawBox = (tRect.width > 0 && tRect.height > 0) ? tRect : rect;
+    const clipInfo = computeClippedVisibleRect(el, rawBox, cs);
+    // Completely clipped outside overflow:hidden|clip marquee/reveal masks -> skip all geometric & contrast checks
+    if (clipInfo.isFullyClipped) continue;
+    const box = clipInfo.rect;
+
     checkedTextElements++;
     const sel = getSelector(el);
     const uid = ensureUid(el);
-    const cs = window.getComputedStyle(el);
+    const isSvgNode = isSvgTextNode(el);
+    const isInSvgSubtree = isSvgNode || Boolean(el.closest && el.closest('svg'));
+    const risoOverprint = isRisoOverprintEl(el);
+    const auditRole = getAuditRole(el);
+    const isStampRole = auditRole === 'stamp';
+    const isBadgeRole = auditRole === 'badge';
+    const isMetaRole = auditRole === 'meta';
+    const isFrameTickRole = auditRole === 'frame-tick' || auditRole === 'crop-mark';
+    const isPlayerControlsRole = auditRole === 'player-controls';
+    const isMicroRole = isStampRole || isBadgeRole || isMetaRole || isFrameTickRole || isPlayerControlsRole;
 
     // 3a. Horizontal overflow check
     const isBlockLike = cs.display !== 'inline';
-    if (isBlockLike && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2) {
+    if (isSvgNode || (isInSvgSubtree && typeof el.getBBox === 'function')) {
+      const svgOvf = checkSvgTextHorizontalOverflow(el, rect);
+      if (svgOvf) {
+        errors.push({
+          code: 'TEXT_HORIZONTAL_OVERFLOW',
+          category: 'layout',
+          selector: sel,
+          _uid: uid,
+          message:
+            svgOvf.basis === 'svg-viewBox'
+              ? `SVG text exceeds owner <svg> viewBox horizontal bounds ([${svgOvf.minX}, ${svgOvf.maxX}] outside [${svgOvf.viewBoxMinX}, ${svgOvf.viewBoxMaxX}]).`
+              : `SVG text exceeds owner <svg> rendered bounds ([${svgOvf.left}, ${svgOvf.right}] outside [${svgOvf.svgLeft}, ${svgOvf.svgRight}]).`,
+          details: { text: directText.slice(0, 60), ...svgOvf },
+        });
+      }
+    } else if (isBlockLike && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2) {
       errors.push({
         code: 'TEXT_HORIZONTAL_OVERFLOW',
         category: 'layout',
@@ -323,9 +527,9 @@
       });
     }
 
-    // 3b. Vertical clipped overflow check
+    // 3b. Vertical clipped overflow check (HTML box overflow only; not applicable to SVG text elements)
     const clipsY = ['hidden', 'clip', 'auto', 'scroll'].includes(cs.overflowY);
-    if (isBlockLike && clipsY && el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 3) {
+    if (!isSvgNode && isBlockLike && clipsY && el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 3) {
       errors.push({
         code: 'TEXT_VERTICAL_OVERFLOW',
         category: 'layout',
@@ -336,80 +540,97 @@
       });
     }
 
-    // 3c. Canvas safe-margin check (6% of short edge)
-    // Measure tight text range bounds so container padding doesn't falsely trigger
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const tRect = range.getBoundingClientRect();
-    const box = (tRect.width > 0 && tRect.height > 0) ? tRect : rect;
+    // 3c. Canvas safe-margin check (6% of short edge) — disabled in scrollable web mode,
+    // for CAD frame ticks / crop marks, and for interactive player-controls bars.
+    // Uses clipped visible intersection `box` so marquee / masked text is audited strictly by visible bounds.
+    if (!isWebMode && !isFrameTickRole && !isPlayerControlsRole) {
+      const marginViolations = [];
+      if (box.left < safeMarginPx - 1.5) marginViolations.push(`left=${box.left.toFixed(1)}px < ${safeMarginPx.toFixed(1)}px`);
+      if (box.right > viewportW - safeMarginPx + 1.5) marginViolations.push(`right=${box.right.toFixed(1)}px > ${(viewportW - safeMarginPx).toFixed(1)}px`);
+      if (box.top < safeMarginPx - 1.5) marginViolations.push(`top=${box.top.toFixed(1)}px < ${safeMarginPx.toFixed(1)}px`);
+      if (box.bottom > viewportH - safeMarginPx + 1.5) marginViolations.push(`bottom=${box.bottom.toFixed(1)}px > ${(viewportH - safeMarginPx).toFixed(1)}px`);
 
-    const marginViolations = [];
-    if (box.left < safeMarginPx - 1.5) marginViolations.push(`left=${box.left.toFixed(1)}px < ${safeMarginPx.toFixed(1)}px`);
-    if (box.right > viewportW - safeMarginPx + 1.5) marginViolations.push(`right=${box.right.toFixed(1)}px > ${(viewportW - safeMarginPx).toFixed(1)}px`);
-    if (box.top < safeMarginPx - 1.5) marginViolations.push(`top=${box.top.toFixed(1)}px < ${safeMarginPx.toFixed(1)}px`);
-    if (box.bottom > viewportH - safeMarginPx + 1.5) marginViolations.push(`bottom=${box.bottom.toFixed(1)}px > ${(viewportH - safeMarginPx).toFixed(1)}px`);
-
-    if (marginViolations.length > 0) {
-      errors.push({
-        code: 'SAFE_MARGIN_VIOLATION',
-        category: 'layout',
-        selector: sel,
-        _uid: uid,
-        message: `Text bounding box breaches ${safeMarginPct}% short-edge safe margin (${safeMarginPx.toFixed(1)}px): ${marginViolations.join(', ')}`,
-        details: {
-          text: directText.slice(0, 60),
-          rect: { left: Number(box.left.toFixed(1)), top: Number(box.top.toFixed(1)), right: Number(box.right.toFixed(1)), bottom: Number(box.bottom.toFixed(1)) },
-        },
-      });
+      if (marginViolations.length > 0) {
+        errors.push({
+          code: 'SAFE_MARGIN_VIOLATION',
+          category: 'layout',
+          selector: sel,
+          _uid: uid,
+          message: `Text bounding box breaches ${safeMarginPct}% short-edge safe margin (${safeMarginPx.toFixed(1)}px): ${marginViolations.join(', ')}`,
+          details: {
+            text: directText.slice(0, 60),
+            rect: { left: Number(box.left.toFixed(1)), top: Number(box.top.toFixed(1)), right: Number(box.right.toFixed(1)), bottom: Number(box.bottom.toFixed(1)) },
+          },
+        });
+      }
     }
 
-    textBoxes.push({ el, sel, uid, text: directText.slice(0, 50), rect: box });
+    textBoxes.push({ el, sel, uid, text: directText.slice(0, 50), rect: box, risoOverprint, isStamp: isStampRole });
 
     // 3d. WCAG Contrast estimation (AP-02 is a blocking error)
     const primaryFont = (cs.fontFamily || '').split(',')[0].replace(/['"]/g, '').trim();
     if (primaryFont) usedFontFamilies.add(primaryFont);
 
-    const fg = parseRgba(cs.color);
+    const { rgba: fg, raw: fgRaw } = resolveTextForeground(el, cs, isSvgNode);
     if (fg) {
-      const { rgba: bg, hasScrimOrGlass } = resolveEffectiveBackground(el, box);
-      const compositedFg = compositeOver(fg, bg);
-      const ratio = contrastRatio(compositedFg, bg);
       const fontSize = parseFloat(cs.fontSize) || 16;
       const fontWeight = parseInt(cs.fontWeight, 10) || 400;
       const isLargeText = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
       const minRatio = isLargeText ? 3.0 : 4.5;
 
       let alreadyFlaggedContrast = false;
-      if (ratio < minRatio) {
-        alreadyFlaggedContrast = true;
-        errors.push({
-          code: 'LOW_CONTRAST',
-          category: 'accessibility',
-          selector: sel,
-          _uid: uid,
-          message: `Estimated contrast ratio ${ratio.toFixed(2)}:1 is below WCAG AA ${minRatio}:1 (${isLargeText ? 'large' : 'normal'} text, AP-02).`,
-          details: {
-            text: directText.slice(0, 50),
-            contrast_ratio: Number(ratio.toFixed(2)),
-            required_ratio: minRatio,
-            fg_color: cs.color,
-            est_bg_rgb: bg.slice(0, 3).map((v) => Math.round(v)),
-          },
-        });
+      let bg = null;
+      let hasScrimOrGlass = false;
+      let compositedFg = fg;
+
+      // For SVG text nodes, skip DOM contrast against outer HTML container backgrounds
+      // and defer strictly to actual rendered pixel sampling in pixel.py.
+      if (!isSvgNode) {
+        const resolvedBg = resolveEffectiveBackground(el, box);
+        bg = resolvedBg.rgba;
+        hasScrimOrGlass = resolvedBg.hasScrimOrGlass;
+        compositedFg = compositeOver(fg, bg);
+
+        if (!risoOverprint && !isStampRole) {
+          const ratio = contrastRatio(compositedFg, bg);
+          if (ratio < minRatio) {
+            alreadyFlaggedContrast = true;
+            errors.push({
+              code: 'LOW_CONTRAST',
+              category: 'accessibility',
+              selector: sel,
+              _uid: uid,
+              message: `Estimated contrast ratio ${ratio.toFixed(2)}:1 is below WCAG AA ${minRatio}:1 (${isLargeText ? 'large' : 'normal'} text, AP-02).`,
+              details: {
+                text: directText.slice(0, 50),
+                contrast_ratio: Number(ratio.toFixed(2)),
+                required_ratio: minRatio,
+                fg_color: fgRaw,
+                est_bg_rgb: bg.slice(0, 3).map((v) => Math.round(v)),
+              },
+            });
+          }
+        }
       }
 
+      const sampleFg = isSvgNode ? fg : compositedFg;
       pixelTextSamples.push({
         selector: sel,
         _uid: uid,
         text: directText.slice(0, 50),
         rect: { left: box.left, top: box.top, right: box.right, bottom: box.bottom },
-        fg_rgb: [Math.round(compositedFg[0]), Math.round(compositedFg[1]), Math.round(compositedFg[2])],
+        fg_rgb: [Math.round(sampleFg[0]), Math.round(sampleFg[1]), Math.round(sampleFg[2])],
+        fg_alpha: isSvgNode ? Number(Math.max(0, Math.min(1, fg[3])).toFixed(3)) : 1.0,
+        font_size: Number(fontSize.toFixed(1)),
+        is_svg: isSvgNode,
+        riso_overprint: risoOverprint,
+        audit_role: auditRole || null,
         is_large_text: isLargeText,
         min_ratio: minRatio,
         already_warned: alreadyFlaggedContrast,
       });
 
-      if (!hasScrimOrGlass && imgs.length > 0) {
+      if (!isSvgNode && !risoOverprint && !isStampRole && !hasScrimOrGlass && imgs.length > 0) {
         // Check if text sits over a visible raster image without scrim/glass protection
         const overlapsImg = imgs.some((im) => {
           if (!isVisible(im)) return false;
@@ -429,58 +650,63 @@
       }
 
       // 3e-1. Refactoring UI §2.3 (AP-13): Grey text on saturated colored background
-      const [, bgSat, bgLight] = rgbToHsl(bg);
-      const [, fgSat, fgLight] = rgbToHsl(compositedFg);
-      if (bgSat >= 0.30 && bgLight >= 0.18 && bgLight <= 0.82 && fgSat < 0.08 && fgLight >= 0.25 && fgLight <= 0.78) {
-        warnings.push({
-          code: 'GREY_ON_COLORED_BG',
-          category: 'refactoring-ui',
-          selector: sel,
-          message: 'Neutral grey text detected on a colored background (Refactoring UI §2.3 / AP-13). Use a background-hue-tinted color instead.',
-          details: { text: directText.slice(0, 50), fg_color: cs.color, est_bg_rgb: bg.slice(0, 3).map((v) => Math.round(v)) },
-        });
+      if (!isSvgNode && !risoOverprint && !isStampRole && bg) {
+        const [, bgSat, bgLight] = rgbToHsl(bg);
+        const [, fgSat, fgLight] = rgbToHsl(compositedFg);
+        if (bgSat >= 0.30 && bgLight >= 0.18 && bgLight <= 0.82 && fgSat < 0.08 && fgLight >= 0.25 && fgLight <= 0.78) {
+          warnings.push({
+            code: 'GREY_ON_COLORED_BG',
+            category: 'refactoring-ui',
+            selector: sel,
+            message: 'Neutral grey text detected on a colored background (Refactoring UI §2.3 / AP-13). Use a background-hue-tinted color instead.',
+            details: { text: directText.slice(0, 50), fg_color: fgRaw, est_bg_rgb: bg.slice(0, 3).map((v) => Math.round(v)) },
+          });
+        }
       }
 
       // 3e-2. Refactoring UI §2.2 & §4.5 (AP-17): Proportional line-height & minimum UI font weight
-      const lineHeightPx = parseFloat(cs.lineHeight);
-      if (!Number.isNaN(lineHeightPx) && fontSize > 0) {
-        const lhRatio = lineHeightPx / fontSize;
-        if (fontSize >= 36 && lhRatio > 1.45) {
-          warnings.push({
-            code: 'HEADLINE_LOOSE_LEADING',
-            category: 'refactoring-ui',
-            selector: sel,
-            _uid: uid,
-            message: `Large display heading (${fontSize.toFixed(0)}px) has loose line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 / AP-17 recommends 1.0–1.25).`,
-            details: { text: directText.slice(0, 50), fontSize, lineHeightRatio: Number(lhRatio.toFixed(2)) },
-          });
+      if (!isSvgNode && !isStampRole) {
+        const lineHeightPx = parseFloat(cs.lineHeight);
+        if (!Number.isNaN(lineHeightPx) && fontSize > 0) {
+          const lhRatio = lineHeightPx / fontSize;
+          if (fontSize >= 36 && lhRatio > 1.45) {
+            warnings.push({
+              code: 'HEADLINE_LOOSE_LEADING',
+              category: 'refactoring-ui',
+              selector: sel,
+              _uid: uid,
+              message: `Large display heading (${fontSize.toFixed(0)}px) has loose line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 / AP-17 recommends 1.0–1.25).`,
+              details: { text: directText.slice(0, 50), fontSize, lineHeightRatio: Number(lhRatio.toFixed(2)) },
+            });
+          }
+          const isMultiline = box.height > lineHeightPx * 1.6;
+          const isRealBodyParagraph = directText.length >= 20 && !isMicroRole;
+          if (fontSize <= 18 && isMultiline && lhRatio < 1.35 && isRealBodyParagraph) {
+            warnings.push({
+              code: 'BODY_TIGHT_LEADING',
+              category: 'refactoring-ui',
+              selector: sel,
+              _uid: uid,
+              message: `Multi-line body text (${fontSize.toFixed(0)}px) has tight line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 / AP-17 recommends 1.45–1.75).`,
+              details: { text: directText.slice(0, 50), fontSize, lineHeightRatio: Number(lhRatio.toFixed(2)) },
+            });
+          }
         }
-        const isMultiline = box.height > lineHeightPx * 1.6;
-        if (fontSize <= 18 && isMultiline && lhRatio < 1.35) {
-          warnings.push({
-            code: 'BODY_TIGHT_LEADING',
-            category: 'refactoring-ui',
-            selector: sel,
-            _uid: uid,
-            message: `Multi-line body text (${fontSize.toFixed(0)}px) has tight line-height ${lhRatio.toFixed(2)} (Refactoring UI §4.5 / AP-17 recommends 1.45–1.75).`,
-            details: { text: directText.slice(0, 50), fontSize, lineHeightRatio: Number(lhRatio.toFixed(2)) },
-          });
-        }
-      }
 
-      if (fontSize <= 20 && fontWeight < 400) {
-        warnings.push({
-          code: 'ULTRA_THIN_WEIGHT',
-          category: 'refactoring-ui',
-          selector: sel,
-          _uid: uid,
-          message: `UI text uses thin weight ${fontWeight} (< 400), harming legibility (Refactoring UI §2.2 / AP-17).`,
-          details: { text: directText.slice(0, 50), fontSize, fontWeight },
-        });
+        if (fontSize <= 20 && fontWeight < 400) {
+          warnings.push({
+            code: 'ULTRA_THIN_WEIGHT',
+            category: 'refactoring-ui',
+            selector: sel,
+            _uid: uid,
+            message: `UI text uses thin weight ${fontWeight} (< 400), harming legibility (Refactoring UI §2.2 / AP-17).`,
+            details: { text: directText.slice(0, 50), fontSize, fontWeight },
+          });
+        }
       }
 
       // 3e-3. Refactoring UI §4.3 (AP-04): Line measure check on multi-line paragraphs
-      if (el.tagName === 'P' && directText.length >= 40 && fontSize <= 22) {
+      if (!isSvgNode && !isMicroRole && el.tagName === 'P' && directText.length >= 40 && fontSize <= 22) {
         const cjkCount = (directText.match(/[\u4e00-\u9fff]/g) || []).length;
         const isMostlyCjk = cjkCount / Math.max(directText.length, 1) > 0.45;
         const estCharsPerLine = isMostlyCjk ? (box.width / fontSize) : (box.width / (fontSize * 0.52));
@@ -569,8 +795,8 @@
     });
   }
 
-  // Multi-slide detection hint
-  const slidePages = Array.from(document.querySelectorAll('.slide-page[data-slide]'));
+  // Multi-slide detection hint (unified across slide-deck, social carousel, and generic [data-slide])
+  const slidePages = Array.from(document.querySelectorAll('.slide-page[data-slide], .carousel-slide[data-slide], [data-slide]'));
   const hiddenSlidesCount = slidePages.filter((sp) => {
     const r = sp.getBoundingClientRect();
     return isVisible(sp) && (r.top >= viewportH + 4 || r.bottom <= -4);
@@ -582,6 +808,7 @@
       const a = textBoxes[i];
       const b = textBoxes[j];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      if (a.risoOverprint || b.risoOverprint || a.isStamp || b.isStamp) continue;
       const xOverlap = Math.max(0, Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left));
       const yOverlap = Math.max(0, Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top));
       const interArea = xOverlap * yOverlap;
@@ -608,8 +835,10 @@
     viewport: {
       width: viewportW,
       height: viewportH,
+      layout_mode: resolvedLayoutMode,
       safe_margin_pct: safeMarginPct,
       safe_margin_px: Number(safeMarginPx.toFixed(1)),
+      safe_margin_enforced: !isWebMode,
     },
     summary: {
       error_count: errors.length,

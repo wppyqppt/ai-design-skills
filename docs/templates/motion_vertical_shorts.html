@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ads-template" content='{"id":"motion_vertical_shorts","title":"9:16 竖屏短视频动效（暗夜 / 包豪斯波普双主题）","subtitle":"抖音/小红书/Reels 1080×1920 竖屏 3 镜头动效，内置浅色包豪斯波普主题切换与防遮挡安全区参考线","tag":"9:16 MP4","category":"motion","default_width":1080,"default_height":1920,"ratio_label":"9:16","supported_ratios":["9:16"],"supports_slides":false,"slide_count":1,"supports_safe_zone":true,"is_motion":true,"media_requirement":"single_hero","style_anchors":["kinetic-campaign","linear-precision","swiss-editorial"],"tags":["motion","vertical","shorts","9:16","douyin","xiaohongshu","reels","bauhaus","pop","短视频","竖屏","抖音","小红书","包豪斯","波普","动效"]}' />
   <title>Vertical Shorts 9:16 Motion — Asset-Driven Designer</title>
   <style>
     :root {
       --bg-canvas: #070B14;
       --bg-surface: #0F172A;
       --bg-elevated: #162038;
-      --bg-glass: rgba(15, 23, 42, 0.78);
-      --bg-glass-strong: rgba(10, 16, 30, 0.90);
-      --border-subtle: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.42);
+      --bg-glass: rgba(15, 23, 42, 0.80);
+      --bg-glass-strong: rgba(10, 16, 30, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.44);
 
       --text-primary: #F8FAFC;
       --text-secondary: #CBD5E1;
@@ -21,6 +22,8 @@
 
       --accent-primary: #38BDF8;
       --accent-secondary: #818CF8;
+      --accent-secondary-fill: #EAB308;
+      --text-on-accent-secondary-fill: #100F0C;
       --accent-tertiary: #2DD4BF;
       --accent-soft: rgba(56, 189, 248, 0.16);
 
@@ -32,6 +35,36 @@
       --radius-lg: 26px;
       --radius-pill: 9999px;
       --elevation-4: 0 22px 48px rgba(2, 6, 23, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --stage-w: 1080px;
+      --stage-h: 1920px;
+    }
+
+    /* Light Bauhaus / Pop Editorial Theme Variant (?theme=bauhaus or one-click player toggle) */
+    body[data-theme="bauhaus"] {
+      --bg-canvas: #F5F1E8;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #EFE9DC;
+      --bg-glass: #FFFFFF;
+      --bg-glass-strong: #100F0C;
+      --border-subtle: #100F0C;
+      --border-strong: #100F0C;
+
+      --text-primary: #100F0C;
+      --text-secondary: #32302B;
+      --text-muted: #57534A;
+      --text-on-accent: #FFFFFF;
+
+      --accent-primary: #1D4ED8;
+      --accent-secondary: #B45309;
+      --accent-secondary-fill: #EAB308;
+      --text-on-accent-secondary-fill: #100F0C;
+      --accent-tertiary: #DC2626;
+      --accent-soft: #EAB308;
+
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-pill: 4px;
+      --elevation-4: 8px 8px 0 #100F0C;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,20 +73,126 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg-canvas);
+      background: #050810;
       color: var(--text-primary);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
     }
 
-    .stage {
+    body[data-theme="bauhaus"] {
+      background: #DFD8C8;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
       position: relative;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--stage-w);
+      height: var(--stage-h);
+      transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+      transform-origin: center center;
       overflow: hidden;
       background: var(--bg-canvas);
     }
 
+    /* Independent bottom-docked interactive player bar (hidden in ?manual=1 or ?t= mode) */
+    .motion-player-bar {
+      flex: 0 0 auto;
+      height: 50px;
+      width: 100%;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      background: #0B1120;
+      border-top: 1px solid rgba(148, 163, 184, 0.24);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #E2E8F0;
+      z-index: 60;
+      user-select: none;
+    }
+
+    html.is-headless-mode .motion-player-bar,
+    html.is-headless-mode .platform-safe-zone-overlay {
+      display: none !important;
+    }
+
+    .player-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.9);
+      color: #F8FAFC;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .player-btn:hover {
+      border-color: #38BDF8;
+      color: #38BDF8;
+    }
+
+    .player-btn.is-active {
+      background: #38BDF8;
+      border-color: #38BDF8;
+      color: #030712;
+    }
+
+    .player-btn.is-pop-active {
+      background: #EAB308;
+      border-color: #EAB308;
+      color: #100F0C;
+    }
+
+    .player-scrubber {
+      flex: 1 1 80px;
+      min-width: 56px;
+      accent-color: #38BDF8;
+      cursor: pointer;
+    }
+
+    .player-time {
+      flex: 0 0 auto;
+      font-variant-numeric: tabular-nums;
+      color: #CBD5E1;
+      min-width: 86px;
+      text-align: center;
+    }
+
+    .player-shots {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+
+    /* Background + Bauhaus Geometric Canvas */
     .stage-bg-layer {
       position: absolute;
       inset: 0;
@@ -66,6 +205,66 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    body[data-theme="bauhaus"] .stage-bg-layer img,
+    body[data-theme="bauhaus"] .stage-scrim {
+      display: none;
+    }
+
+    .bauhaus-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    body[data-theme="bauhaus"] .bauhaus-backdrop {
+      display: block;
+    }
+
+    .bauhaus-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(16, 15, 12, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 15, 12, 0.06) 1px, transparent 1px);
+      background-size: 90px 90px;
+    }
+
+    .bauhaus-orb {
+      position: absolute;
+      top: -110px;
+      right: -90px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: var(--accent-secondary-fill);
+      border: 4px solid #100F0C;
+    }
+
+    .bauhaus-bar-red {
+      position: absolute;
+      left: 0;
+      top: 1580px;
+      width: 260px;
+      height: 26px;
+      background: var(--accent-tertiary);
+      border-top: 3px solid #100F0C;
+      border-bottom: 3px solid #100F0C;
+      border-right: 3px solid #100F0C;
+    }
+
+    .bauhaus-block-blue {
+      position: absolute;
+      right: 76px;
+      bottom: 220px;
+      width: 124px;
+      height: 124px;
+      background: var(--accent-primary);
+      border: 4px solid #100F0C;
     }
 
     .stage-scrim {
@@ -82,27 +281,39 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 6px;
+      height: 8px;
       background: rgba(148, 163, 184, 0.16);
       z-index: 20;
     }
+
+    body[data-theme="bauhaus"] .top-progress {
+      height: 10px;
+      background: rgba(16, 15, 12, 0.12);
+      border-bottom: 2px solid #100F0C;
+    }
+
     .top-progress-fill {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
     }
 
+    body[data-theme="bauhaus"] .top-progress-fill {
+      background: var(--accent-tertiary);
+    }
+
     .hud-top {
       position: absolute;
-      top: 7.5%;
-      left: 7%;
-      right: 7%;
+      top: 146px;
+      left: 78px;
+      right: 78px;
       z-index: 12;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-family: var(--font-mono);
-      font-size: 16px;
+      font-size: 18px;
+      font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--text-muted);
@@ -112,7 +323,7 @@
       position: absolute;
       inset: 0;
       z-index: 5;
-      padding: 15% 7% 22% 7%;
+      padding: 270px 84px 390px 84px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -124,16 +335,23 @@
       align-items: center;
       gap: 10px;
       width: fit-content;
-      padding: 10px 20px;
+      padding: 12px 22px;
       border-radius: var(--radius-pill);
       background: var(--accent-soft);
-      border: 1px solid var(--border-strong);
+      border: 2px solid var(--border-strong);
       color: var(--accent-primary);
       font-family: var(--font-mono);
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 18px;
+      font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+    }
+
+    body[data-theme="bauhaus"] .eyebrow-chip {
+      background: var(--accent-secondary-fill);
+      color: var(--text-on-accent-secondary-fill);
+      border: 3px solid #100F0C;
+      box-shadow: 4px 4px 0 #100F0C;
     }
 
     /* SHOT 1: Punchy Vertical Hook */
@@ -145,7 +363,7 @@
 
     .hook-title {
       font-family: var(--font-display);
-      font-size: clamp(54px, 7.2vw, 82px);
+      font-size: 86px;
       font-weight: 900;
       line-height: 1.12;
       letter-spacing: -0.025em;
@@ -157,27 +375,33 @@
     }
 
     .hook-sub {
-      font-size: clamp(24px, 2.8vw, 32px);
+      font-size: 32px;
       line-height: 1.5;
       color: var(--text-secondary);
-      max-width: 30ch;
+      max-width: 28ch;
     }
 
     .hook-meta-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       margin-top: 8px;
     }
 
     .meta-pill {
-      padding: 10px 18px;
+      padding: 11px 20px;
       border-radius: var(--radius-md);
       background: var(--bg-glass);
-      border: 1px solid var(--border-subtle);
+      border: 2px solid var(--border-subtle);
       font-family: var(--font-mono);
-      font-size: 16px;
+      font-size: 18px;
+      font-weight: 700;
       color: var(--text-secondary);
+    }
+
+    body[data-theme="bauhaus"] .meta-pill {
+      color: var(--text-primary);
+      box-shadow: 4px 4px 0 #100F0C;
     }
 
     /* SHOT 2: 3 Staggered Value Cards */
@@ -189,8 +413,8 @@
 
     .section-kicker {
       font-family: var(--font-display);
-      font-size: clamp(36px, 4.5vw, 52px);
-      font-weight: 800;
+      font-size: 52px;
+      font-weight: 900;
       line-height: 1.18;
       color: var(--text-primary);
       margin-bottom: 6px;
@@ -201,13 +425,28 @@
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border-subtle);
-      border-left: 5px solid var(--accent-primary);
+      border-left: 6px solid var(--accent-primary);
       border-radius: var(--radius-lg);
-      padding: 28px 30px;
+      padding: 28px 32px;
       box-shadow: var(--elevation-4);
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    body[data-theme="bauhaus"] .short-card {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 3px solid #100F0C;
+      border-left: 12px solid var(--accent-primary);
+    }
+
+    body[data-theme="bauhaus"] #s2Card2 {
+      border-left-color: var(--accent-secondary-fill);
+    }
+
+    body[data-theme="bauhaus"] #s2Card3 {
+      border-left-color: var(--accent-tertiary);
     }
 
     .short-card-head {
@@ -219,32 +458,39 @@
 
     .short-card-num {
       font-family: var(--font-mono);
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
       color: var(--accent-primary);
       letter-spacing: 0.1em;
     }
 
     .short-card-title {
       font-family: var(--font-display);
-      font-size: clamp(26px, 3vw, 34px);
+      font-size: 34px;
       font-weight: 800;
       color: var(--text-primary);
       line-height: 1.25;
     }
 
     .short-card-desc {
-      font-size: clamp(20px, 2.2vw, 24px);
+      font-size: 24px;
       line-height: 1.5;
       color: var(--text-secondary);
     }
 
     .card-meter {
-      height: 6px;
+      height: 8px;
       border-radius: 9999px;
-      background: rgba(148, 163, 184, 0.18);
+      background: rgba(148, 163, 184, 0.22);
       overflow: hidden;
       margin-top: 6px;
+    }
+
+    body[data-theme="bauhaus"] .card-meter {
+      border-radius: 2px;
+      background: #E5DFD2;
+      border: 2px solid #100F0C;
+      height: 12px;
     }
 
     .card-meter-fill {
@@ -260,9 +506,9 @@
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--border-strong);
-      border-top: 5px solid var(--accent-primary);
+      border-top: 6px solid var(--accent-primary);
       border-radius: var(--radius-lg);
-      padding: 46px 38px;
+      padding: 48px 40px;
       box-shadow: var(--elevation-4);
       display: flex;
       flex-direction: column;
@@ -271,9 +517,16 @@
       gap: 24px;
     }
 
+    body[data-theme="bauhaus"] .outro-box {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 3.5px solid #100F0C;
+      border-top: 12px solid var(--accent-primary);
+    }
+
     .outro-metric {
       font-family: var(--font-mono);
-      font-size: clamp(64px, 9vw, 96px);
+      font-size: 98px;
       font-weight: 900;
       line-height: 1.0;
       color: var(--accent-primary);
@@ -282,14 +535,14 @@
 
     .outro-title {
       font-family: var(--font-display);
-      font-size: clamp(36px, 4.6vw, 52px);
+      font-size: 50px;
       font-weight: 800;
       line-height: 1.2;
       color: var(--text-primary);
     }
 
     .outro-sub {
-      font-size: clamp(20px, 2.4vw, 26px);
+      font-size: 26px;
       line-height: 1.5;
       color: var(--text-secondary);
       max-width: 28ch;
@@ -299,34 +552,41 @@
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      padding: 18px 34px;
+      padding: 20px 38px;
       border-radius: var(--radius-pill);
       background: var(--accent-primary);
       color: var(--text-on-accent);
       font-weight: 800;
-      font-size: 24px;
+      font-size: 26px;
+    }
+
+    body[data-theme="bauhaus"] .cta-pill {
+      background: var(--accent-secondary-fill);
+      color: var(--text-on-accent-secondary-fill);
+      border: 3px solid #100F0C;
+      box-shadow: 5px 5px 0 #100F0C;
     }
 
     .handle-tag {
       font-family: var(--font-mono);
-      font-size: 18px;
+      font-size: 20px;
       color: var(--text-muted);
     }
 
-    /* Vertical Shorts High-Contrast Subtitle (Safely above bottom 15% platform bar) */
+    /* Vertical Shorts High-Contrast Subtitle (Safely above bottom 19% platform bar) */
     .narration-caption {
       position: absolute;
       left: 50%;
-      bottom: 12.5%;
+      bottom: 390px;
       transform: translateX(-50%);
       z-index: 16;
-      width: 84%;
-      padding: 16px 26px;
+      width: 880px;
+      padding: 18px 28px;
       border-radius: var(--radius-md);
       background: var(--bg-glass-strong);
-      border: 1px solid var(--border-strong);
-      color: var(--text-primary);
-      font-size: 26px;
+      border: 2px solid var(--border-strong);
+      color: #F8FAFC;
+      font-size: 28px;
       font-weight: 700;
       line-height: 1.42;
       text-align: center;
@@ -335,109 +595,217 @@
 
     .hud-bottom {
       position: absolute;
-      bottom: 6.5%;
-      left: 7%;
-      right: 7%;
+      bottom: 136px;
+      left: 78px;
+      right: 78px;
       z-index: 12;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 17px;
+      font-weight: 700;
       color: var(--text-muted);
+    }
+
+    /* Toggleable Douyin / Xiaohongshu Anti-Occlusion Safe-Zone Guide Overlay */
+    .platform-safe-zone-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      display: none;
+      font-family: var(--font-mono);
+    }
+
+    .platform-safe-zone-overlay.is-visible {
+      display: block;
+    }
+
+    .sz-zone {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #FEF2F2;
+      background: rgba(220, 38, 38, 0.24);
+      border: 2px dashed rgba(248, 113, 113, 0.92);
+    }
+
+    .sz-top {
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 210px;
+    }
+
+    .sz-right {
+      top: 860px;
+      right: 0;
+      width: 162px;
+      height: 690px;
+      writing-mode: vertical-rl;
+    }
+
+    .sz-bottom {
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 365px;
+    }
+
+    .sz-safe-core {
+      position: absolute;
+      top: 218px;
+      left: 64px;
+      right: 170px;
+      bottom: 374px;
+      border: 3px dashed rgba(16, 185, 129, 0.92);
+      border-radius: 12px;
+    }
+
+    .sz-safe-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: rgba(6, 78, 59, 0.9);
+      color: #ECFDF5;
+      font-size: 16px;
+      font-weight: 700;
     }
   </style>
 </head>
-<body data-brand="default_tech" data-template="motion_vertical_shorts">
+<body data-brand="default_tech" data-template="motion_vertical_shorts" data-theme="dark">
   <script id="brand-tokens-override" type="application/json">{}</script>
 
-  <main class="stage">
-    <div class="top-progress"><div class="top-progress-fill" id="progressFill"></div></div>
-    <div class="stage-bg-layer">
-      <img id="bgImg" data-slot="hero-image" src="../assets/library/bg/apple_obsidian_orb_9x16.png" alt="Vertical shorts background" />
-    </div>
-    <div class="stage-scrim" aria-hidden="true"></div>
+  <div class="stage-viewport" id="stageViewport">
+    <main class="stage" id="stage">
+      <div class="top-progress"><div class="top-progress-fill" id="progressFill"></div></div>
 
-    <header class="hud-top">
-      <span data-slot="brand-header">AI DESIGN SKILLS // 9:16 SHORTS</span>
-      <span id="shotReadout">01 // HOOK</span>
-    </header>
+      <!-- Dark Photo Backdrop -->
+      <div class="stage-bg-layer">
+        <img id="bgImg" data-slot="hero-image" src="../assets/library/bg/apple_obsidian_orb_9x16.png" alt="Vertical shorts background" />
+      </div>
+      <div class="stage-scrim" aria-hidden="true"></div>
 
-    <!-- SHOT 1: Hook -->
-    <section class="scene" id="shot1" data-shot="1">
-      <div class="hook-stack">
-        <div class="eyebrow-chip" id="s1Eyebrow" data-slot="eyebrow">
-          <span>NEW RELEASE · 2026</span>
+      <!-- Light Bauhaus / Pop Geometric Backdrop -->
+      <div class="bauhaus-backdrop" aria-hidden="true">
+        <div class="bauhaus-grid-bg"></div>
+        <div class="bauhaus-orb" id="bhOrb"></div>
+        <div class="bauhaus-bar-red" id="bhBar"></div>
+        <div class="bauhaus-block-blue" id="bhBlock"></div>
+      </div>
+
+      <header class="hud-top">
+        <span data-slot="brand-header">AI DESIGN SKILLS // 9:16 SHORTS</span>
+        <span id="shotReadout">01 // HOOK</span>
+      </header>
+
+      <!-- SHOT 1: Hook -->
+      <section class="scene" id="shot1" data-shot="1">
+        <div class="hook-stack">
+          <div class="eyebrow-chip" id="s1Eyebrow" data-slot="eyebrow">
+            <span>NEW RELEASE · 2026</span>
+          </div>
+          <h1 class="hook-title" id="s1Title1" data-slot="headline-1">一行命令生成</h1>
+          <h2 class="hook-title accent" id="s1Title2" data-slot="headline-2">整套发布会物料</h2>
+          <p class="hook-sub" id="s1Lead" data-slot="subheadline">
+            告别手工对齐排版：自动提炼项目亮点，输出 OG 封面、架构图、可编辑 PPTX 与有声短视频。
+          </p>
+          <div class="hook-meta-bar" id="s1Meta">
+            <span class="meta-pill" data-slot="tag-1">100-VAR WCAG</span>
+            <span class="meta-pill" data-slot="tag-2">AUTO-FIX 0 ERR</span>
+            <span class="meta-pill" data-slot="tag-3">9:16 SHORTS</span>
+          </div>
         </div>
-        <h1 class="hook-title" id="s1Title1" data-slot="headline-1">一行命令生成</h1>
-        <h2 class="hook-title accent" id="s1Title2" data-slot="headline-2">整套发布会物料</h2>
-        <p class="hook-sub" id="s1Lead" data-slot="subheadline">
-          告别手工对齐排版：自动提炼项目亮点，输出 OG 封面、架构图、可编辑 PPTX 与有声短视频。
-        </p>
-        <div class="hook-meta-bar" id="s1Meta">
-          <span class="meta-pill" data-slot="tag-1">96-VAR WCAG</span>
-          <span class="meta-pill" data-slot="tag-2">AUTO-FIX 0 ERR</span>
-          <span class="meta-pill" data-slot="tag-3">9:16 SHORTS</span>
+      </section>
+
+      <!-- SHOT 2: 3 Staggered Highlights -->
+      <section class="scene" id="shot2" data-shot="2" style="display: none;">
+        <div class="cards-stack">
+          <div class="eyebrow-chip" data-slot="s2-eyebrow"><span>CORE HIGHLIGHTS</span></div>
+          <h2 class="section-kicker" data-slot="s2-headline">三大硬核效率升级</h2>
+
+          <article class="short-card" id="s2Card1">
+            <div class="short-card-head">
+              <h3 class="short-card-title" data-slot="feat-1-title">多维资产安全区检索</h3>
+              <span class="short-card-num">01 / 03</span>
+            </div>
+            <p class="short-card-desc" data-slot="feat-1-desc">自动识别背景留白区与主色，告别文字压图看不清。</p>
+            <div class="card-meter"><div class="card-meter-fill" id="s2Meter1"></div></div>
+          </article>
+
+          <article class="short-card" id="s2Card2">
+            <div class="short-card-head">
+              <h3 class="short-card-title" data-slot="feat-2-title">像素级 Auto-Fix 自愈</h3>
+              <span class="short-card-num">02 / 03</span>
+            </div>
+            <p class="short-card-desc" data-slot="feat-2-desc">自动拦截溢出、低对比与穿帮，多轮微调直达 0 报错。</p>
+            <div class="card-meter"><div class="card-meter-fill" id="s2Meter2"></div></div>
+          </article>
+
+          <article class="short-card" id="s2Card3">
+            <div class="short-card-head">
+              <h3 class="short-card-title" data-slot="feat-3-title">多格式一键交付</h3>
+              <span class="short-card-num">03 / 03</span>
+            </div>
+            <p class="short-card-desc" data-slot="feat-3-desc">同步导出 @2x PNG、矢量 PDF、可编辑 PPTX 与有声 MP4。</p>
+            <div class="card-meter"><div class="card-meter-fill" id="s2Meter3"></div></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SHOT 3: Outro Metric + CTA -->
+      <section class="scene" id="shot3" data-shot="3" style="display: none;">
+        <article class="outro-box" id="s3Card">
+          <div class="eyebrow-chip" data-slot="outro-eyebrow"><span>OPEN SOURCE · MIT</span></div>
+          <div class="outro-metric" id="s3Metric" data-slot="kpi-value">10x</div>
+          <h2 class="outro-title" data-slot="outro-headline">立即开启自动化视觉工作流</h2>
+          <p class="outro-sub" data-slot="outro-subheadline">支持本地命令行、Web Studio 与 Claude Code / Antigravity MCP。</p>
+          <div class="cta-pill" id="s3Cta" data-slot="cta">立即开源免费体验 →</div>
+          <div class="handle-tag" data-slot="repo-url">github.com/wppyqppt/ai-design-skills</div>
+        </article>
+      </section>
+
+      <div class="narration-caption" id="narrationCaption" data-slot="narration-caption"></div>
+
+      <footer class="hud-bottom">
+        <span id="timecode">00:00.00 / 00:09.00</span>
+        <span id="themeFooterLabel">9:16 VERTICAL MOTION</span>
+      </footer>
+
+      <!-- Douyin / Xiaohongshu Platform Safe-Zone Guide (interactive toggle only; auto-hidden on ?manual=1 or ?t=) -->
+      <div class="platform-safe-zone-overlay" id="platformSafeZoneOverlay" aria-hidden="true">
+        <div class="sz-zone sz-top" data-audit-role="frame-tick">顶部状态栏 / 搜索框避让区 (11%)</div>
+        <div class="sz-zone sz-right" data-audit-role="frame-tick">抖音 · 小红书右侧互动图标避让区 (15%)</div>
+        <div class="sz-zone sz-bottom" data-audit-role="frame-tick">底部账号文案 · 话题标签 · 进度条避让区 (19%)</div>
+        <div class="sz-safe-core">
+          <span class="sz-safe-badge" data-audit-role="frame-tick">DOUYIN / XHS SAFE CORE ZONE</span>
         </div>
       </div>
-    </section>
+    </main>
+  </div>
 
-    <!-- SHOT 2: 3 Staggered Highlights -->
-    <section class="scene" id="shot2" data-shot="2" style="display: none;">
-      <div class="cards-stack">
-        <div class="eyebrow-chip" data-slot="s2-eyebrow"><span>CORE HIGHLIGHTS</span></div>
-        <h2 class="section-kicker" data-slot="s2-headline">三大硬核效率升级</h2>
-
-        <article class="short-card" id="s2Card1">
-          <div class="short-card-head">
-            <h3 class="short-card-title" data-slot="feat-1-title">多维资产安全区检索</h3>
-            <span class="short-card-num">01 / 03</span>
-          </div>
-          <p class="short-card-desc" data-slot="feat-1-desc">自动识别背景留白区与主色，告别文字压图看不清。</p>
-          <div class="card-meter"><div class="card-meter-fill" id="s2Meter1"></div></div>
-        </article>
-
-        <article class="short-card" id="s2Card2">
-          <div class="short-card-head">
-            <h3 class="short-card-title" data-slot="feat-2-title">像素级 Auto-Fix 自愈</h3>
-            <span class="short-card-num">02 / 03</span>
-          </div>
-          <p class="short-card-desc" data-slot="feat-2-desc">自动拦截溢出、低对比与穿帮，多轮微调直达 0 报错。</p>
-          <div class="card-meter"><div class="card-meter-fill" id="s2Meter2"></div></div>
-        </article>
-
-        <article class="short-card" id="s2Card3">
-          <div class="short-card-head">
-            <h3 class="short-card-title" data-slot="feat-3-title">多格式一键交付</h3>
-            <span class="short-card-num">03 / 03</span>
-          </div>
-          <p class="short-card-desc" data-slot="feat-3-desc">同步导出 @2x PNG、矢量 PDF、可编辑 PPTX 与有声 MP4。</p>
-          <div class="card-meter"><div class="card-meter-fill" id="s2Meter3"></div></div>
-        </article>
-      </div>
-    </section>
-
-    <!-- SHOT 3: Outro Metric + CTA -->
-    <section class="scene" id="shot3" data-shot="3" style="display: none;">
-      <article class="outro-box" id="s3Card">
-        <div class="eyebrow-chip" data-slot="outro-eyebrow"><span>OPEN SOURCE · MIT</span></div>
-        <div class="outro-metric" id="s3Metric" data-slot="kpi-value">10x</div>
-        <h2 class="outro-title" data-slot="outro-headline">立即开启自动化视觉工作流</h2>
-        <p class="outro-sub" data-slot="outro-subheadline">支持本地命令行、Web Studio 与 Claude Code / Antigravity MCP。</p>
-        <div class="cta-pill" id="s3Cta" data-slot="cta">立即开源免费体验 →</div>
-        <div class="handle-tag" data-slot="repo-url">github.com/wppyqppt/ai-design-skills</div>
-      </article>
-    </section>
-
-    <div class="narration-caption" id="narrationCaption" data-slot="narration-caption"></div>
-
-    <footer class="hud-bottom">
-      <span id="timecode">00:00.00 / 00:09.00</span>
-      <span>9:16 VERTICAL MOTION</span>
-    </footer>
-  </main>
+  <!-- Independent docked playback bar (never occludes HUD; auto-hidden on ?manual=1 or ?t=) -->
+  <nav class="motion-player-bar" id="motionPlayerBar" data-audit-role="player-controls" aria-label="Motion playback controls">
+    <button type="button" class="player-btn" id="playerPlayBtn" data-audit-role="player-controls">PAUSE</button>
+    <input type="range" class="player-scrubber" id="playerScrubber" min="0" max="9" step="0.01" value="0" data-audit-role="player-controls" aria-label="Timeline scrubber" />
+    <span class="player-time" id="playerTimeReadout" data-audit-role="player-controls">0.00s / 9.00s</span>
+    <div class="player-shots" id="playerShots" data-audit-role="player-controls"></div>
+    <button type="button" class="player-btn" id="themeToggleBtn" data-audit-role="player-controls" title="切换浅色包豪斯/波普主题">包豪斯</button>
+    <button type="button" class="player-btn" id="safeZoneToggleBtn" data-audit-role="player-controls" title="切换抖音/小红书防遮挡安全区参考线">安全区</button>
+  </nav>
 
   <script>
+    const STAGE_W = 1080;
+    const STAGE_H = 1920;
+
     window.TIMELINE_SPEC = {
       duration: 9.0,
       fps: 30,
@@ -449,6 +817,12 @@
       holds: [
         { start: 1.4, end: 2.5, reason: 'Hook readability beat' },
         { start: 7.5, end: 9.0, reason: 'Outro CTA hold' }
+      ],
+      subtitles: [],
+      sfx_cues: [
+        { t: 0.0, type: 'soft_riser_in' },
+        { t: 3.0, type: 'air_whoosh_clean' },
+        { t: 6.2, type: 'warm_sub_resolve' }
       ]
     };
 
@@ -467,6 +841,104 @@
       return `${String(mins).padStart(2, '0')}:${rem.toFixed(2).padStart(5, '0')}`;
     };
 
+    function fitStage() {
+      const vp = document.getElementById('stageViewport');
+      const stage = document.getElementById('stage');
+      if (!vp || !stage) return;
+      const rect = vp.getBoundingClientRect();
+      const scale = Math.min(rect.width / STAGE_W, rect.height / STAGE_H);
+      stage.style.setProperty('--stage-scale', String(Math.max(0.05, scale)));
+    }
+    window.addEventListener('resize', fitStage);
+
+    let rafId = null;
+    let isPlaying = false;
+    let currentT = 0;
+    let playOriginTs = null;
+    let playStartOffset = 0;
+
+    function updatePlayerControlsUI(t, D, activeShotId) {
+      const scrubber = document.getElementById('playerScrubber');
+      const readout = document.getElementById('playerTimeReadout');
+      const playBtn = document.getElementById('playerPlayBtn');
+      if (scrubber) {
+        scrubber.max = String(D);
+        scrubber.value = String(t.toFixed(2));
+      }
+      if (readout) readout.textContent = `${t.toFixed(2)}s / ${D.toFixed(2)}s`;
+      if (playBtn) playBtn.textContent = isPlaying ? 'PAUSE' : 'PLAY';
+      document.querySelectorAll('#playerShots .player-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', Number(btn.getAttribute('data-shot-id')) === Number(activeShotId));
+      });
+    }
+
+    function rebuildShotButtons() {
+      const host = document.getElementById('playerShots');
+      if (!host) return;
+      host.innerHTML = '';
+      const shots = Array.isArray(window.TIMELINE_SPEC.shots) ? window.TIMELINE_SPEC.shots : [];
+      shots.forEach((sh, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'player-btn';
+        btn.setAttribute('data-audit-role', 'player-controls');
+        btn.setAttribute('data-shot-id', String(sh.id || idx + 1));
+        btn.textContent = `S${sh.id || idx + 1}`;
+        btn.title = sh.name || `Shot ${idx + 1}`;
+        btn.addEventListener('click', () => {
+          const targetT = sh.peak_t !== undefined ? Number(sh.peak_t) : Number(sh.start || 0);
+          window.renderAt(targetT);
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    window.setShortsTheme = function (themeName) {
+      const isBauhaus = String(themeName || '').toLowerCase() === 'bauhaus';
+      document.body.setAttribute('data-theme', isBauhaus ? 'bauhaus' : 'dark');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.classList.toggle('is-pop-active', isBauhaus);
+      const lbl = document.getElementById('themeFooterLabel');
+      if (lbl) lbl.textContent = isBauhaus ? 'BAUHAUS POP // 9:16' : '9:16 VERTICAL MOTION';
+    };
+
+    window.setPlatformSafeZone = function (visible) {
+      const overlay = document.getElementById('platformSafeZoneOverlay');
+      const btn = document.getElementById('safeZoneToggleBtn');
+      const on = Boolean(visible);
+      if (overlay) overlay.classList.toggle('is-visible', on);
+      if (btn) btn.classList.toggle('is-active', on);
+    };
+
+    window.pausePlayback = function () {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      isPlaying = false;
+      playOriginTs = null;
+      const playBtn = document.getElementById('playerPlayBtn');
+      if (playBtn) playBtn.textContent = 'PLAY';
+    };
+
+    window.startPlayback = function () {
+      window.pausePlayback();
+      isPlaying = true;
+      playStartOffset = currentT;
+      playOriginTs = null;
+      const playBtn = document.getElementById('playerPlayBtn');
+      if (playBtn) playBtn.textContent = 'PAUSE';
+      function tick(ts) {
+        if (!isPlaying) return;
+        if (playOriginTs === null) playOriginTs = ts;
+        const D = Math.max(0.1, Number(window.TIMELINE_SPEC.duration) || 9.0);
+        const elapsed = (playStartOffset + (ts - playOriginTs) / 1000) % D;
+        renderFrame(elapsed);
+        rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
     window.applyBrandTokens = function (tokenObj) {
       if (!tokenObj) return;
       const vars = tokenObj.css_variables || tokenObj;
@@ -479,12 +951,15 @@
     window.applyTimelineSpec = function (specObj) {
       if (!specObj) return;
       window.TIMELINE_SPEC = Object.assign({}, window.TIMELINE_SPEC, specObj);
+      rebuildShotButtons();
     };
 
-    window.renderAt = function (rawT) {
+    function renderFrame(rawT) {
       const spec = window.TIMELINE_SPEC;
       const D = Math.max(0.1, Number(spec.duration) || 9.0);
       const t = Math.max(0, Math.min(D, Number(rawT) || 0));
+      currentT = t;
+
       const shots = Array.isArray(spec.shots) && spec.shots.length >= 1
         ? spec.shots
         : [
@@ -507,10 +982,16 @@
       const sDur = Math.max(0.4, shEnd - shStart);
       const isLast = activeIdx === shots.length - 1;
 
-      // Subtle vertical Ken Burns zoom
-      const bgScale = 1.03 + 0.09 * (t / D);
-      document.getElementById('bgImg').style.transform = `scale(${bgScale.toFixed(4)}) translateY(${(-20 * (t / D)).toFixed(2)}px)`;
-      document.getElementById('progressFill').style.width = `${((t / D) * 100).toFixed(2)}%`;
+      // Subtle vertical Ken Burns zoom + Bauhaus geometric parallax
+      const progress = t / D;
+      const bgScale = 1.03 + 0.09 * progress;
+      document.getElementById('bgImg').style.transform = `scale(${bgScale.toFixed(4)}) translateY(${(-20 * progress).toFixed(2)}px)`;
+      const bhOrb = document.getElementById('bhOrb');
+      if (bhOrb) bhOrb.style.transform = `translate(${(-24 * progress).toFixed(1)}px, ${(30 * progress).toFixed(1)}px)`;
+      const bhBlock = document.getElementById('bhBlock');
+      if (bhBlock) bhBlock.style.transform = `rotate(${(12 * progress).toFixed(2)}deg)`;
+
+      document.getElementById('progressFill').style.width = `${(progress * 100).toFixed(2)}%`;
       document.getElementById('timecode').textContent = `${formatTimecode(t)} / ${formatTimecode(D)}`;
       document.getElementById('shotReadout').textContent = `${String(curShot.id || activeIdx + 1).padStart(2, '0')} // ${curShot.name || 'BEAT'}`;
 
@@ -582,18 +1063,55 @@
         cta.style.opacity = String(clamp01(pCta));
         cta.style.transform = `scale(${(0.90 + 0.10 * pCta).toFixed(4)})`;
       }
+
+      updatePlayerControlsUI(t, D, curShot.id || activeIdx + 1);
+    }
+
+    window.renderAt = function (rawT) {
+      window.pausePlayback();
+      renderFrame(rawT);
     };
+
+    document.getElementById('playerPlayBtn')?.addEventListener('click', () => {
+      if (isPlaying) window.pausePlayback();
+      else window.startPlayback();
+    });
+    document.getElementById('playerScrubber')?.addEventListener('input', (ev) => {
+      window.renderAt(parseFloat(ev.target.value));
+    });
+    document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+      const next = document.body.getAttribute('data-theme') === 'bauhaus' ? 'dark' : 'bauhaus';
+      window.setShortsTheme(next);
+    });
+    document.getElementById('safeZoneToggleBtn')?.addEventListener('click', () => {
+      const overlay = document.getElementById('platformSafeZoneOverlay');
+      window.setPlatformSafeZone(!(overlay && overlay.classList.contains('is-visible')));
+    });
 
     (async function init() {
       try {
+        const params = new URLSearchParams(window.location.search);
+        const isHeadless = params.get('manual') === '1' || params.get('t') !== null;
+        if (isHeadless) {
+          document.documentElement.classList.add('is-headless-mode');
+        }
+        if (params.get('theme') === 'bauhaus') {
+          window.setShortsTheme('bauhaus');
+        }
+        if (!isHeadless && params.get('safezone') === '1') {
+          window.setPlatformSafeZone(true);
+        }
+        rebuildShotButtons();
+        fitStage();
+
         const inlineRaw = document.getElementById('brand-tokens-override')?.textContent?.trim();
         if (inlineRaw && inlineRaw !== '{}') window.applyBrandTokens(JSON.parse(inlineRaw));
-        const params = new URLSearchParams(window.location.search);
         const brandParam = params.get('brand');
         if (brandParam) {
           const resp = await fetch(`../brands/${brandParam}.json`);
           if (resp.ok) window.applyBrandTokens(await resp.json());
         }
+
         const tParam = params.get('t');
         if (tParam !== null) {
           window.renderAt(parseFloat(tParam));
@@ -603,14 +1121,10 @@
           window.renderAt(0);
           return;
         }
-        let startTs = null;
-        function tick(ts) {
-          if (startTs === null) startTs = ts;
-          window.renderAt(((ts - startTs) / 1000) % window.TIMELINE_SPEC.duration);
-          requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
+        renderFrame(0);
+        window.startPlayback();
       } catch (e) {
+        fitStage();
         window.renderAt(0);
       }
     })();

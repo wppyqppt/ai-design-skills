@@ -51,8 +51,14 @@ def main() -> int:
     parser.add_argument("--out-dir", type=Path, default=None, help="Directory for exported files (default: <input_dir>/exports)")
     parser.add_argument("--prefix", type=str, default=None, help="Filename prefix for exports")
     parser.add_argument("--safe-margin-pct", type=float, default=6.0, help="Short-edge safe margin percentage (default: 6.0)")
-    parser.add_argument("--all-slides", action="store_true", help="Auto-detect .slide-page[data-slide] elements and audit/export every slide individually")
-    parser.add_argument("--full-page", action="store_true", help="Capture full scrollable page for PNG export")
+    parser.add_argument("--all-slides", action="store_true", help="Auto-detect .slide-page[data-slide], .carousel-slide[data-slide], or [data-slide] elements and audit/export every slide individually")
+    parser.add_argument("--full-page", action="store_true", help="Capture full scrollable page for PNG export (auto-switches --layout-mode to 'web' unless explicitly set)")
+    parser.add_argument(
+        "--layout-mode",
+        choices=["poster", "web"],
+        default=None,
+        help="Layout audit mode: 'poster' (enforce 6%% safe margin) or 'web' (disable fold safe-margin checks; default 'web' with --full-page, else 'poster')",
+    )
     parser.add_argument("--timeout-ms", type=int, default=15000, help="Navigation timeout in ms")
     parser.add_argument("--report-out", type=Path, default=None, help="Optional path to save audit JSON report")
     parser.add_argument("--auto-fix", action="store_true", help="Enable M10 multi-round self-healing Auto-Fix loop")
@@ -86,6 +92,7 @@ def main() -> int:
         max_fix_rounds=args.max_fix_rounds,
         fixed_html_out=args.fixed_html_out,
         use_pool=False,
+        layout_mode=args.layout_mode,
     )
 
     if args.report_out:

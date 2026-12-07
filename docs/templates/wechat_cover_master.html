@@ -213,6 +213,59 @@
       display: flex;
       justify-content: space-between;
     }
+
+    /* Pure Editorial Photography Variant (removes dark glass KPI card for documentary/monograph covers) */
+    body[data-variant="editorial-photo"] .canvas {
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 7% 7.5%;
+    }
+    body[data-variant="editorial-photo"] .side-badge,
+    body[data-variant="editorial-photo"] .accent-bar {
+      display: none;
+    }
+    body[data-variant="editorial-photo"] .bg-scrim {
+      background: linear-gradient(
+        0deg,
+        rgba(12, 11, 10, 0.86) 0%,
+        rgba(12, 11, 10, 0.50) 48%,
+        rgba(12, 11, 10, 0.08) 100%
+      );
+    }
+    body[data-variant="editorial-photo"] .content-col {
+      max-width: 78%;
+      gap: 10px;
+    }
+    body[data-variant="editorial-photo"] .eyebrow-pill {
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      color: #F2E9DF;
+      letter-spacing: 0.14em;
+    }
+    body[data-variant="editorial-photo"] .issue-tag {
+      color: #D6CFC4;
+    }
+    body[data-variant="editorial-photo"] .headline {
+      font-family: 'Playfair Display', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+      font-weight: 800;
+      color: #FAF8F4;
+      letter-spacing: -0.015em;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+    }
+    body[data-variant="editorial-photo"] .subheadline {
+      color: #E6E1D8;
+      max-width: 52ch;
+    }
+    body[data-variant="editorial-photo"] .footer-meta {
+      padding-top: 10px;
+      border-top: 1px solid rgba(250, 248, 244, 0.24);
+      color: #D6CFC4;
+    }
+    body[data-variant="editorial-photo"] .footer-dot {
+      background: #E6E1D8;
+    }
   </style>
 </head>
 <body data-brand="default_tech" data-template="wechat_cover_master">
@@ -256,6 +309,10 @@
         if (k.startsWith('--')) document.documentElement.style.setProperty(k, String(v));
       });
     };
+    (function initVariant() {
+      const v = new URLSearchParams(window.location.search).get('variant');
+      if (v) document.body.setAttribute('data-variant', v);
+    })();
   </script>
 </body>
 </html>

@@ -79,6 +79,9 @@ def query_design_assets(
     target_hex: Optional[str] = None,
     brightness: Optional[str] = None,
     current_color: bool = False,
+    include_brands: bool = False,
+    force_remote: bool = False,
+    icon_set: Optional[str] = None,
     fetch_iconify: bool = False,
     fetch_lobe_icon: bool = False,
     fetch_openverse: bool = False,
@@ -89,9 +92,11 @@ def query_design_assets(
     """
     Search the Asset-Driven Designer SQLite+FTS5 database using keywords, CIE Lab perceptual
     color distance, 3x3 safe-zone edge variance, aspect ratio, and brightness targeting.
-    Optionally auto-fetches & caches missing assets from Iconify, LobeHub AI Icons, Openverse CC0,
-    or configured stock APIs (Pexels/Pixabay/Unsplash).
-    Returns compact JSON with safe zones, dominant hex palettes, and recommended text tone.
+    Excludes third-party brand logos on `asset_type='icon'` unless `include_brands=True`.
+    Optionally auto-fetches & caches missing assets from Iconify (locked to `icon_set`:
+    lucide|tabler|phosphor for AP-10 stroke consistency), LobeHub AI Icons, Openverse CC0,
+    or configured stock APIs (Pexels/Pixabay/Unsplash). Use `force_remote=True` to bypass
+    the local >=0.65 shortcut.
     """
     res = api.query_design_assets(
         query=query,
@@ -101,6 +106,9 @@ def query_design_assets(
         target_hex=target_hex,
         brightness=brightness,
         current_color=current_color,
+        include_brands=include_brands,
+        force_remote=force_remote,
+        icon_set=icon_set,
         fetch_iconify=fetch_iconify,
         fetch_lobe_icon=fetch_lobe_icon,
         fetch_openverse=fetch_openverse,
@@ -180,10 +188,16 @@ def generate_brand_tokens(
     mode: Optional[str] = None,
     out_dir: Optional[str] = None,
     no_preview: bool = False,
+    neutral_temp: str = "auto",
+    neutral_tint: Optional[str] = None,
+    accent_hex: Optional[str] = None,
 ) -> str:
     """
     Generate a WCAG AA-verified 96-variable Brand Design Token JSON and HTML swatch preview
     from either an anchor Hex color (e.g. '#0D9488') or a local reference image path.
+    Supports decoupled substrate temperature (`neutral_temp`: auto|warm|paper|cool|stone|graphite),
+    neutral tint control (`neutral_tint`: none|low|medium), optional dual-accent contrast color
+    (`accent_hex`), and low-saturation (<20%) stone/monochrome protection.
     """
     res = api.generate_brand_tokens(
         name=name,
@@ -192,6 +206,9 @@ def generate_brand_tokens(
         mode=mode,
         out_dir=out_dir,
         no_preview=no_preview,
+        neutral_temp=neutral_temp,
+        neutral_tint=neutral_tint,
+        accent_hex=accent_hex,
     )
     return json.dumps(res, ensure_ascii=False, indent=2)
 
@@ -208,6 +225,9 @@ def render_and_audit_static(
     auto_fix: bool = False,
     max_fix_rounds: int = 3,
     fixed_html_out: Optional[str] = None,
+    all_slides: bool = False,
+    full_page: bool = False,
+    layout_mode: Optional[str] = None,
 ) -> str:
     """
     Render an HTML/SVG design in Playwright Chromium, run automated DOM + pixel-level contrast
@@ -225,6 +245,9 @@ def render_and_audit_static(
         auto_fix=auto_fix,
         max_fix_rounds=max_fix_rounds,
         fixed_html_out=fixed_html_out,
+        all_slides=all_slides,
+        full_page=full_page,
+        layout_mode=layout_mode,
     )
     return json.dumps(res, ensure_ascii=False, indent=2)
 
@@ -351,6 +374,8 @@ def render_wechat_article(
     account_name: str = "AI Design Skills",
     author: str = "编辑部",
     issue_label: Optional[str] = None,
+    cta_text: Optional[str] = None,
+    cover_variant: str = "auto",
     out_dir: Optional[str] = None,
     export_long_img: bool = True,
     export_cover: bool = True,
@@ -359,8 +384,9 @@ def render_wechat_article(
     """
     Convert a Markdown file path or raw Markdown article into a WeChat Official Account
     publishing kit: pure WeChat-compatible inline-style HTML (zero external CSS variables so
-    pasting into mp.weixin.qq.com keeps 100% styling), optional 750px full-page mobile long
-    image PNG, and optional paired 2.35:1 (900x383 @2x) headline cover PNG.
+    pasting into mp.weixin.qq.com keeps 100% styling), interactive multi-skin preview shell
+    (6 skins incl. stone_monograph & night_darkroom, ClipboardItem rich-HTML copy, 1:1 crop guide),
+    optional 750px full-page mobile long image PNG, and optional paired 2.35:1 (900x383 @2x) cover PNG.
     """
     res = api.render_wechat_article(
         markdown_source=markdown_source,
@@ -369,6 +395,8 @@ def render_wechat_article(
         account_name=account_name,
         author=author,
         issue_label=issue_label,
+        cta_text=cta_text,
+        cover_variant=cover_variant,
         out_dir=out_dir,
         export_long_img=export_long_img,
         export_cover=export_cover,

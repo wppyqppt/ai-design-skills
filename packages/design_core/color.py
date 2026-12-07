@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import colorsys
 import math
-from typing import Tuple
+from typing import Optional, Sequence, Tuple
 
 RGB = Tuple[float, float, float]
 
@@ -74,3 +75,142 @@ def rgb_to_hsl(rgb: RGB) -> Tuple[float, float, float]:
     else:
         h = ((r - g) / d + 4.0) / 6.0
     return h * 360.0, s, l
+
+
+def hsl_to_rgb(h_deg: float, s: float, l: float) -> Tuple[int, int, int]:
+    """Convert HSL (h in 0..360, s/l in 0..1) to 8-bit RGB."""
+    h_n = (h_deg % 360.0) / 360.0
+    s_n = max(0.0, min(1.0, float(s)))
+    l_n = max(0.0, min(1.0, float(l)))
+    r, g, b = colorsys.hls_to_rgb(h_n, l_n, s_n)
+    return int(round(r * 255)), int(round(g * 255)), int(round(b * 255))
+
+
+def hex_to_hsl(hex_str: str) -> Tuple[float, float, float]:
+    """Convert hex color to HSL with h in 0..360 and s/l in 0..100."""
+    h, s, l = rgb_to_hsl(parse_hex(hex_str))
+    return h, s * 100.0, l * 100.0
+
+
+def hsl_to_hex(h_deg: float, s_pct: float, l_pct: float) -> str:
+    """Convert HSL (h in 0..360, s_pct/l_pct in 0..100) to #RRGGBB."""
+    return rgb_to_hex(hsl_to_rgb(h_deg, s_pct / 100.0, l_pct / 100.0))
+
+
+def rgba_str(hex_str: str, alpha: float) -> str:
+    r, g, b = parse_hex(hex_str)
+    return f"rgba({r}, {g}, {b}, {alpha:.2f})"
+
+
+def hex_contrast_ratio(fg_hex: str, bg_hex: str) -> float:
+    return round(wcag_contrast_ratio(parse_hex(fg_hex), parse_hex(bg_hex)), 2)
+
+
+def composite_rgba_over_hex(fg_hex: str, alpha: float, bg_hex: str) -> str:
+    """Alpha-composite fg_hex at `alpha` over opaque bg_hex and return #RRGGBB."""
+    fr, fg, fb = parse_hex(fg_hex)
+    br, bg, bb = parse_hex(bg_hex)
+    a = max(0.0, min(1.0, float(alpha)))
+    return rgb_to_hex(
+        (
+            fr * a + br * (1.0 - a),
+            fg * a + bg * (1.0 - a),
+            fb * a + bb * (1.0 - a),
+        )
+    )
+
+
+def ensure_wcag_contrast_multi(
+    fg_hex: str,
+    bg_hexes: Sequence[str],
+    min_ratio: float = 5.0,
+    prefer_lighter: Optional[bool] = None,
+) -> Tuple[str, float]:
+    """Iteratively adjust foreground lightness until WCAG contrast >= min_ratio against ALL backgrounds."""
+    cur = rgb_to_hex(parse_hex(fg_hex))
+    bgs = [rgb_to_hex(parse_hex(b)) for b in bg_hexes]
+    if not bgs:
+        return cur, 21.0
+    min_r = min(hex_contrast_ratio(cur, b) for b in bgs)
+    if min_r >= min_ratio:
+        return cur, min_r
+
+    h, s, l = hex_to_hsl(cur)
+    avg_lum = sum(rel_luminance(parse_hex(b)) for b in bgs) / float(len(bgs))
+    go_light = prefer_lighter if prefer_lighter is not None else (avg_lum < 0.35)
+
+    for _ in range(48):
+        l = min(98.5, l + 2.0) if go_light else max(3.5, l - 2.0)
+        cand = hsl_to_hex(h, s, l)
+        r_new = min(hex_contrast_ratio(cand, b) for b in bgs)
+        if r_new >= min_ratio:
+            return cand, r_new
+        cur, min_r = cand, r_new
+        if (go_light and l >= 98.5) or (not go_light and l <= 3.5):
+            break
+    return cur, min_r
+
+
+def ensure_wcag_contrast(
+    fg_hex: str,
+    bg_hex: str,
+    min_ratio: float = 4.6,
+    prefer_lighter: Optional[bool] = None,
+) -> Tuple[str, float]:
+    """Iteratively adjust foreground lightness until WCAG contrast >= min_ratio."""
+    cur = rgb_to_hex(parse_hex(fg_hex))
+    ratio = hex_contrast_ratio(cur, bg_hex)
+    if ratio >= min_ratio:
+        return cur, ratio
+
+    h, s, l = hex_to_hsl(cur)
+    bg_lum = rel_luminance(parse_hex(bg_hex))
+    go_light = prefer_lighter if prefer_lighter is not None else (bg_lum < 0.35)
+
+    for _ in range(48):
+        l = min(98.5, l + 2.0) if go_light else max(3.5, l - 2.0)
+        cand = hsl_to_hex(h, s, l)
+        r_new = hex_contrast_ratio(cand, bg_hex)
+        if r_new >= min_ratio:
+            return cand, r_new
+        cur, ratio = cand, r_new
+        if (go_light and l >= 98.5) or (not go_light and l <= 3.5):
+            break
+    return cur, ratio
+
+
+def pick_high_contrast_ink(
+    bg_hex: str,
+    dark_ink: str = "#100F0C",
+    light_ink: str = "#FFFFFF",
+    min_ratio: float = 4.5,
+) -> Tuple[str, float]:
+    """Pick the highest-contrast foreground ink (`dark_ink` vs `light_ink`) over a vivid fill block."""
+    dark_clean = rgb_to_hex(parse_hex(dark_ink))
+    light_clean = rgb_to_hex(parse_hex(light_ink))
+    r_dark = hex_contrast_ratio(dark_clean, bg_hex)
+    r_light = hex_contrast_ratio(light_clean, bg_hex)
+    if r_dark >= r_light:
+        best_hex, best_ratio = dark_clean, r_dark
+    else:
+        best_hex, best_ratio = light_clean, r_light
+    if best_ratio >= min_ratio:
+        return best_hex, best_ratio
+    # Fallback to pure black vs pure white if custom inks ever dip below min_ratio
+    r_blk = hex_contrast_ratio("#000000", bg_hex)
+    r_wht = hex_contrast_ratio("#FFFFFF", bg_hex)
+    return ("#000000", r_blk) if r_blk >= r_wht else ("#FFFFFF", r_wht)
+
+
+def rotate_hue_toward(hue: float, targets: Tuple[float, ...], max_deg: float, factor: float) -> float:
+    if max_deg <= 0.0 or factor <= 0.0:
+        return hue % 360.0
+    best_delta = 0.0
+    best_dist = 999.0
+    for t in targets:
+        diff = ((t - hue + 540.0) % 360.0) - 180.0
+        if abs(diff) < best_dist:
+            best_dist = abs(diff)
+            best_delta = diff
+    shift = max(-max_deg, min(max_deg, best_delta * factor))
+    return (hue + shift) % 360.0

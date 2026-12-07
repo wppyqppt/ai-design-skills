@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ads-template" content='{"id":"motion_canvas_camera_master","title":"连续运镜 Canvas 2D 纪录片 / 数据故事动效","subtitle":"16:9 固定画幅 Canvas 2D 虚拟摄像机连续推拉摇移 + 同步 HUD 与字幕（适合纪录片/数据叙事/产品发布）","tag":"MP4","category":"motion","default_width":1920,"default_height":1080,"ratio_label":"16:9","supported_ratios":["16:9"],"supports_slides":false,"slide_count":1,"supports_safe_zone":false,"is_motion":true,"media_requirement":"none","style_anchors":["aerospace-cad","linear-precision","swiss-editorial"],"tags":["motion","canvas","camera","documentary","data-story","launch","pan","zoom","2d","16:9","连续运镜","纪录片","数据故事","产品发布","动效","摄像机","轨迹"]}' />
+  <title>Canvas 2D Continuous Camera Motion — Asset-Driven Designer</title>
+  <style>
+    :root {
+      --bg-canvas: #080D18;
+      --bg-surface: #0F172A;
+      --bg-elevated: #17223B;
+      --bg-glass: rgba(11, 18, 34, 0.84);
+      --bg-glass-strong: rgba(8, 13, 24, 0.94);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.44);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-on-accent: #030712;
+
+      --accent-primary: #38BDF8;
+      --accent-secondary: #F59E0B;
+      --accent-secondary-fill: #F59E0B;
+      --text-on-accent-secondary-fill: #100F0C;
+      --accent-tertiary: #2DD4BF;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+
+      --font-display: 'Space Grotesk', 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-pill: 9999px;
+      --elevation-4: 0 22px 52px rgba(2, 6, 23, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --safe-margin: 7%;
+      --stage-w: 1920px;
+      --stage-h: 1080px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050810;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #050810;
+    }
+
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--stage-w);
+      height: var(--stage-h);
+      transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+      transform-origin: center center;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    /* Independent bottom-docked interactive player bar (hidden in ?manual=1 or ?t= mode) */
+    .motion-player-bar {
+      flex: 0 0 auto;
+      height: 50px;
+      width: 100%;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      background: #0B1120;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #E2E8F0;
+      z-index: 50;
+      user-select: none;
+    }
+
+    html.is-headless-mode .motion-player-bar {
+      display: none !important;
+    }
+
+    .player-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.9);
+      color: #F8FAFC;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .player-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .player-btn.is-active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--text-on-accent);
+    }
+
+    .player-scrubber {
+      flex: 1 1 120px;
+      min-width: 72px;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .player-time {
+      flex: 0 0 auto;
+      font-variant-numeric: tabular-nums;
+      color: #CBD5E1;
+      min-width: 96px;
+      text-align: center;
+    }
+
+    .player-shots {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+
+    /* Full-Stage Continuous Camera Canvas 2D */
+    #cameraCanvas {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Synchronized HUD Rails */
+    .hud-rail-top,
+    .hud-rail-bottom {
+      position: absolute;
+      left: var(--safe-margin);
+      right: var(--safe-margin);
+      z-index: 12;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .hud-rail-top { top: var(--safe-margin); }
+    .hud-rail-bottom { bottom: var(--safe-margin); }
+
+    .hud-cam-telemetry {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cam-pill {
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 240px;
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-primary);
+    }
+
+    /* Synchronized Editorial Story HUD Cards (never hard-cut; smoothly ride camera beats) */
+    .hud-beat-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .story-panel {
+      position: absolute;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      box-shadow: var(--elevation-4);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      will-change: transform, opacity;
+    }
+
+    /* Beat 1: Lower-left establishing thesis */
+    #beat1Panel {
+      left: 134px;
+      bottom: 156px;
+      width: 780px;
+    }
+
+    /* Beat 2: Right-side focused telemetry insight during dolly-in */
+    #beat2Panel {
+      right: 134px;
+      top: 170px;
+      width: 620px;
+      border-left-color: var(--accent-secondary);
+    }
+
+    /* Beat 3: Centered synthesis lockup during camera pullback */
+    #beat3Panel {
+      left: 134px;
+      top: 170px;
+      width: 760px;
+      border-left-color: var(--accent-tertiary);
+    }
+
+    .beat-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-primary);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .beat-title {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .beat-body {
+      font-size: 20px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .beat-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .kpi-box {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--accent-primary);
+      line-height: 1.1;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 6px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: var(--text-on-accent);
+      font-weight: 800;
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    .narration-caption {
+      position: absolute;
+      left: 50%;
+      bottom: 132px;
+      transform: translateX(-50%);
+      z-index: 16;
+      max-width: 1220px;
+      padding: 14px 28px;
+      border-radius: var(--radius-md);
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body data-brand="default_tech" data-template="motion_canvas_camera_master">
+  <script id="brand-tokens-override" type="application/json">{}</script>
+
+  <div class="stage-viewport" id="stageViewport">
+    <main class="stage" id="stage">
+      <!-- Continuous Virtual-Camera Canvas 2D World -->
+      <canvas id="cameraCanvas" width="1920" height="1080" aria-label="Continuous camera data narrative canvas"></canvas>
+
+      <header class="hud-rail-top">
+        <span data-slot="brand-header">CANVAS 2D CAMERA // DATA STORYTELLING</span>
+        <div class="hud-cam-telemetry">
+          <span class="cam-pill" id="camReadout">CAM 1.00x · (960, 540)</span>
+          <span id="shotReadout">SHOT 01 // ESTABLISH_WIDE</span>
+        </div>
+      </header>
+
+      <div class="hud-beat-layer">
+        <!-- BEAT 1: Wide Establishing Shot -->
+        <article class="story-panel" id="beat1Panel">
+          <span class="beat-kicker" data-slot="eyebrow">ACT 01 // GLOBAL TRAJECTORY</span>
+          <h1 class="beat-title" data-slot="headline-1">连续运镜下的十年算力演进</h1>
+          <p class="beat-body" data-slot="subheadline">
+            单一 Canvas 2D 精密坐标世界承载全部数据曲线、空间节点与等高网格，虚拟摄像机平滑推拉摇移，零硬切呈现完整叙事。
+          </p>
+        </article>
+
+        <!-- BEAT 2: Dolly-In Inflection Insight -->
+        <article class="story-panel" id="beat2Panel" style="visibility: hidden; opacity: 0;">
+          <span class="beat-kicker" data-slot="s2-eyebrow" style="color: var(--accent-secondary); border-color: var(--accent-secondary);">ACT 02 // INFLECTION ZOOM</span>
+          <h2 class="beat-title" data-slot="s2-headline" style="font-size: 40px;">推理效率迎来 4.8× 拐点</h2>
+          <p class="beat-body" data-slot="s2-desc">
+            摄像机推进至 2024–2026 关键拐点坐标，同步高亮吞吐密度曲线与单位能耗下降区间。
+          </p>
+          <div class="beat-kpi-row">
+            <div class="kpi-box">
+              <span class="kpi-num" id="b2Kpi1" data-slot="kpi-1-val">4.8x</span>
+              <span class="kpi-label" data-slot="kpi-1-label">THROUGHPUT GAIN</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-num" id="b2Kpi2" data-slot="kpi-2-val" style="color: var(--accent-tertiary);">-68%</span>
+              <span class="kpi-label" data-slot="kpi-2-label">ENERGY PER TOKEN</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- BEAT 3: Pullback Synthesis & CTA -->
+        <article class="story-panel" id="beat3Panel" style="visibility: hidden; opacity: 0;">
+          <span class="beat-kicker" data-slot="outro-eyebrow" style="color: var(--accent-tertiary); border-color: var(--accent-tertiary);">ACT 03 // FULL HORIZON</span>
+          <h2 class="beat-title" data-slot="outro-headline" style="font-size: 42px;">从宏观格局直抵核心洞察</h2>
+          <p class="beat-body" data-slot="outro-subheadline">
+            支持任意品牌配色令牌实时重绘 Canvas 2D 与 HUD 层，逐帧位级确定性导出 1080p 30fps MP4。
+          </p>
+          <div class="cta-row">
+            <span style="font-family: var(--font-mono); font-size: 15px; color: var(--text-muted);" data-slot="footnote">DOCUMENTARY · DATA STORY · LAUNCH</span>
+            <span class="cta-pill" data-slot="cta">探索完整报告 →</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="narration-caption" id="narrationCaption" data-slot="narration-caption"></div>
+
+      <footer class="hud-rail-bottom">
+        <span id="timecode">00:00.00 / 00:10.00</span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Independent docked playback bar (never occludes HUD; auto-hidden on ?manual=1 or ?t=) -->
+  <nav class="motion-player-bar" id="motionPlayerBar" data-audit-role="player-controls" aria-label="Motion playback controls">
+    <button type="button" class="player-btn" id="playerPlayBtn" data-audit-role="player-controls">PAUSE</button>
+    <input type="range" class="player-scrubber" id="playerScrubber" min="0" max="10" step="0.01" value="0" data-audit-role="player-controls" aria-label="Timeline scrubber" />
+    <span class="player-time" id="playerTimeReadout" data-audit-role="player-controls">0.00s / 10.00s</span>
+    <div class="player-shots" id="playerShots" data-audit-role="player-controls"></div>
+  </nav>
+
+  <script>
+    const STAGE_W = 1920;
+    const STAGE_H = 1080;
+
+    window.TIMELINE_SPEC = {
+      duration: 10.0,
+      fps: 30,
+      shots: [
+        { id: 1, name: 'ESTABLISH_WIDE', start: 0.0, end: 3.3, peak_t: 1.6 },
+        { id: 2, name: 'CAMERA_PUSH_INSIGHT', start: 3.3, end: 6.7, peak_t: 5.0 },
+        { id: 3, name: 'PULLBACK_SYNTHESIS', start: 6.7, end: 10.0, peak_t: 8.4 }
+      ],
+      holds: [
+        { start: 1.5, end: 2.6, reason: 'Act 1 establishing headline hold' },
+        { start: 4.8, end: 6.1, reason: 'Act 2 camera zoom KPI hold' },
+        { start: 8.2, end: 10.0, reason: 'Act 3 pullback synthesis hold' }
+      ],
+      subtitles: [],
+      sfx_cues: [
+        { t: 0.0, type: 'soft_riser_in' },
+        { t: 3.3, type: 'air_whoosh_clean' },
+        { t: 6.7, type: 'warm_sub_resolve' }
+      ]
+    };
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp01(x)));
+    const easeInOutCubic = (x) => {
+      const t = clamp01(x);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+    const seg = (t, a, b) => clamp01((t - a) / Math.max(0.0001, b - a));
+    const formatTimecode = (sec) => {
+      const safe = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(safe / 60);
+      const rem = safe - mins * 60;
+      return `${String(mins).padStart(2, '0')}:${rem.toFixed(2).padStart(5, '0')}`;
+    };
+
+    function fitStage() {
+      const vp = document.getElementById('stageViewport');
+      const stage = document.getElementById('stage');
+      if (!vp || !stage) return;
+      const rect = vp.getBoundingClientRect();
+      const scale = Math.min(rect.width / STAGE_W, rect.height / STAGE_H);
+      stage.style.setProperty('--stage-scale', String(Math.max(0.05, scale)));
+    }
+    window.addEventListener('resize', fitStage);
+
+    // World-space trajectory waypoints (deterministic dataset rendered on Canvas 2D)
+    const WORLD_NODES = [
+      { x: 260,  y: 780, year: '2018', val: '1.0x', barH: 76 },
+      { x: 520,  y: 730, year: '2019', val: '1.3x', barH: 108 },
+      { x: 780,  y: 660, year: '2020', val: '1.7x', barH: 146 },
+      { x: 1040, y: 580, year: '2022', val: '2.4x', barH: 204 },
+      { x: 1290, y: 440, year: '2024', val: '3.6x', barH: 288, focal: true },
+      { x: 1540, y: 310, year: '2026', val: '4.8x', barH: 372, peak: true },
+      { x: 1760, y: 240, year: '2027E', val: '6.1x', barH: 430 }
+    ];
+
+    function hexToRgba(colorStr, alpha) {
+      const s = (colorStr || '#38BDF8').trim();
+      if (s.startsWith('#') && (s.length === 7 || s.length === 4)) {
+        const full = s.length === 4
+          ? `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}`
+          : s;
+        const r = parseInt(full.slice(1, 3), 16);
+        const g = parseInt(full.slice(3, 5), 16);
+        const b = parseInt(full.slice(5, 7), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+      return s;
+    }
+
+    function readThemePalette() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (name, fb) => (cs.getPropertyValue(name) || '').trim() || fb;
+      return {
+        bgCanvas: get('--bg-canvas', '#080D18'),
+        bgSurface: get('--bg-surface', '#0F172A'),
+        textPrimary: get('--text-primary', '#F8FAFC'),
+        textMuted: get('--text-muted', '#94A3B8'),
+        accentPrimary: get('--accent-primary', '#38BDF8'),
+        accentSecondary: get('--accent-secondary', '#F59E0B'),
+        accentTertiary: get('--accent-tertiary', '#2DD4BF')
+      };
+    }
+
+    // Compute smooth continuous virtual camera pose (cx, cy, zoom) as a pure function of t
+    function evaluateCamera(t, D) {
+      const u1 = easeInOutCubic(seg(t, 0.0, D * 0.33));
+      const u2 = easeInOutCubic(seg(t, D * 0.30, D * 0.56));
+      const u3 = easeInOutCubic(seg(t, D * 0.65, D * 0.90));
+
+      // Pose A (Establish): wide overview centered at (960, 540), zoom 0.94 -> 1.02
+      let cx = lerp(900, 1020, u1);
+      let cy = lerp(575, 525, u1);
+      let zoom = lerp(0.94, 1.02, u1);
+
+      // Pose B (Dolly-In): lock camera onto inflection cluster around (1360, 410), zoom 1.46
+      cx = lerp(cx, 1295, u2);
+      cy = lerp(cy, 430, u2);
+      zoom = lerp(zoom, 1.46, u2);
+
+      // Pose C (Pullback Synthesis): pull back to full horizon framed to leave left breathing room for Beat 3 card
+      cx = lerp(cx, 910, u3);
+      cy = lerp(cy, 515, u3);
+      zoom = lerp(zoom, 0.98, u3);
+
+      return { cx, cy, zoom };
+    }
+
+    function renderCanvasWorld(t, D, cam) {
+      const canvas = document.getElementById('cameraCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const pal = readThemePalette();
+      const prog = clamp01(t / D);
+
+      // 1. Clear full stage with tokenized background
+      ctx.save();
+      ctx.fillStyle = pal.bgCanvas;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+
+      // Soft ambient radial glow behind world trajectory
+      const rad = ctx.createRadialGradient(STAGE_W * 0.68, STAGE_H * 0.38, 40, STAGE_W * 0.62, STAGE_H * 0.45, 980);
+      rad.addColorStop(0, hexToRgba(pal.accentPrimary, 0.16));
+      rad.addColorStop(0.5, hexToRgba(pal.accentTertiary, 0.06));
+      rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+
+      // 2. Apply continuous virtual camera transform
+      ctx.translate(STAGE_W / 2, STAGE_H / 2);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-cam.cx, -cam.cy);
+
+      // 3. Precision topographic CAD grid in world coordinates
+      const gridStep = 80;
+      ctx.strokeStyle = hexToRgba(pal.textMuted, 0.10);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let gx = -240; gx <= 2240; gx += gridStep) {
+        ctx.moveTo(gx, -160);
+        ctx.lineTo(gx, 1280);
+      }
+      for (let gy = -160; gy <= 1280; gy += gridStep) {
+        ctx.moveTo(-240, gy);
+        ctx.lineTo(2240, gy);
+      }
+      ctx.stroke();
+
+      // Concentric orbital telemetry arcs anchored on the 2026 peak node
+      const peakNode = WORLD_NODES[5];
+      [120, 220, 340, 480].forEach((r, idx) => {
+        ctx.beginPath();
+        ctx.strokeStyle = hexToRgba(idx % 2 === 0 ? pal.accentPrimary : pal.accentSecondary, 0.14 - idx * 0.02);
+        ctx.lineWidth = idx === 0 ? 2 : 1.25;
+        ctx.setLineDash(idx % 2 === 1 ? [8, 10] : []);
+        const sweepStart = -Math.PI * 0.8 + prog * (idx % 2 === 0 ? 0.55 : -0.45);
+        ctx.arc(peakNode.x, peakNode.y, r, sweepStart, sweepStart + Math.PI * 1.45);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // 4. Vertical telemetry strata bars rising beneath trajectory nodes
+      const baseLineY = 850;
+      ctx.strokeStyle = hexToRgba(pal.textMuted, 0.28);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(180, baseLineY);
+      ctx.lineTo(1840, baseLineY);
+      ctx.stroke();
+
+      WORLD_NODES.forEach((node, idx) => {
+        const reveal = easeOutExpo(seg(t, 0.18 + idx * 0.22, 1.05 + idx * 0.22));
+        const bh = node.barH * reveal;
+        const bw = 44;
+        const bx = node.x - bw / 2;
+        const by = baseLineY - bh;
+
+        const barGrad = ctx.createLinearGradient(0, by, 0, baseLineY);
+        const col = node.peak ? pal.accentSecondary : (node.focal ? pal.accentTertiary : pal.accentPrimary);
+        barGrad.addColorStop(0, hexToRgba(col, 0.42));
+        barGrad.addColorStop(1, hexToRgba(col, 0.04));
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(bx, by, bw, bh);
+
+        ctx.fillStyle = col;
+        ctx.fillRect(bx, by, bw, 4);
+
+        // Year axis tick
+        ctx.fillStyle = hexToRgba(pal.textMuted, 0.85 * reveal);
+        ctx.font = '600 16px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(node.year, node.x, baseLineY + 28);
+      });
+
+      // 5. Progressive smooth data trajectory curve + luminous area fill
+      const drawProgress = easeOutExpo(seg(t, 0.25, D * 0.62));
+      const totalSegs = WORLD_NODES.length - 1;
+      const exactSeg = drawProgress * totalSegs;
+      const fullSegs = Math.floor(exactSeg);
+      const fracSeg = exactSeg - fullSegs;
+
+      const drawnPts = [];
+      for (let i = 0; i <= Math.min(fullSegs, totalSegs); i++) {
+        drawnPts.push({ x: WORLD_NODES[i].x, y: WORLD_NODES[i].y });
+      }
+      if (fullSegs < totalSegs && fracSeg > 0.001) {
+        const a = WORLD_NODES[fullSegs];
+        const b = WORLD_NODES[fullSegs + 1];
+        drawnPts.push({ x: lerp(a.x, b.x, fracSeg), y: lerp(a.y, b.y, fracSeg) });
+      }
+
+      if (drawnPts.length >= 2) {
+        // Subtle glow under-stroke
+        ctx.beginPath();
+        ctx.moveTo(drawnPts[0].x, drawnPts[0].y);
+        for (let i = 1; i < drawnPts.length; i++) {
+          const prev = drawnPts[i - 1];
+          const cur = drawnPts[i];
+          const midX = (prev.x + cur.x) / 2;
+          ctx.bezierCurveTo(midX, prev.y, midX, cur.y, cur.x, cur.y);
+        }
+        ctx.strokeStyle = hexToRgba(pal.accentPrimary, 0.26);
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Crisp primary curve
+        ctx.strokeStyle = pal.accentPrimary;
+        ctx.lineWidth = 4.5;
+        ctx.stroke();
+
+        // Leading tracer beacon
+        const head = drawnPts[drawnPts.length - 1];
+        const pulse = 1 + 0.35 * Math.sin(t * 5.0);
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 16 * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = hexToRgba(pal.accentSecondary, 0.24);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = pal.accentSecondary;
+        ctx.fill();
+      }
+
+      // 6. Node markers & coordinate callouts
+      WORLD_NODES.forEach((node, idx) => {
+        const appear = easeOutExpo(seg(exactSeg, idx - 0.15, idx + 0.15));
+        if (appear <= 0.02) return;
+        const col = node.peak ? pal.accentSecondary : (node.focal ? pal.accentTertiary : pal.accentPrimary);
+
+        // Precision crosshair on focal/peak nodes during dolly-in
+        if (node.focal || node.peak) {
+          const zoomFocus = seg(cam.zoom, 1.05, 1.38);
+          if (zoomFocus > 0.02) {
+            ctx.strokeStyle = hexToRgba(col, 0.45 * zoomFocus);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(node.x - 36, node.y);
+            ctx.lineTo(node.x + 36, node.y);
+            ctx.moveTo(node.x, node.y - 36);
+            ctx.lineTo(node.x, node.y + 36);
+            ctx.stroke();
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, (node.peak ? 11 : 8) * appear, 0, Math.PI * 2);
+        ctx.fillStyle = pal.bgCanvas;
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = col;
+        ctx.stroke();
+
+        ctx.fillStyle = hexToRgba(pal.textPrimary, appear);
+        ctx.font = '700 18px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(node.val, node.x, node.y - 22);
+      });
+
+      ctx.restore();
+    }
+
+    let rafId = null;
+    let isPlaying = false;
+    let currentT = 0;
+    let playOriginTs = null;
+    let playStartOffset = 0;
+
+    function updatePlayerControlsUI(t, D, activeShotId) {
+      const scrubber = document.getElementById('playerScrubber');
+      const readout = document.getElementById('playerTimeReadout');
+      const playBtn = document.getElementById('playerPlayBtn');
+      if (scrubber) {
+        scrubber.max = String(D);
+        scrubber.value = String(t.toFixed(2));
+      }
+      if (readout) readout.textContent = `${t.toFixed(2)}s / ${D.toFixed(2)}s`;
+      if (playBtn) playBtn.textContent = isPlaying ? 'PAUSE' : 'PLAY';
+      document.querySelectorAll('#playerShots .player-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', Number(btn.getAttribute('data-shot-id')) === Number(activeShotId));
+      });
+    }
+
+    function rebuildShotButtons() {
+      const host = document.getElementById('playerShots');
+      if (!host) return;
+      host.innerHTML = '';
+      const shots = Array.isArray(window.TIMELINE_SPEC.shots) ? window.TIMELINE_SPEC.shots : [];
+      shots.forEach((sh, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'player-btn';
+        btn.setAttribute('data-audit-role', 'player-controls');
+        btn.setAttribute('data-shot-id', String(sh.id || idx + 1));
+        btn.textContent = `S${sh.id || idx + 1}`;
+        btn.title = sh.name || `Shot ${idx + 1}`;
+        btn.addEventListener('click', () => {
+          const targetT = sh.peak_t !== undefined ? Number(sh.peak_t) : Number(sh.start || 0);
+          window.renderAt(targetT);
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    window.pausePlayback = function () {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      isPlaying = false;
+      playOriginTs = null;
+      const playBtn = document.getElementById('playerPlayBtn');
+      if (playBtn) playBtn.textContent = 'PLAY';
+    };
+
+    window.startPlayback = function () {
+      window.pausePlayback();
+      isPlaying = true;
+      playStartOffset = currentT;
+      playOriginTs = null;
+      const playBtn = document.getElementById('playerPlayBtn');
+      if (playBtn) playBtn.textContent = 'PAUSE';
+      function tick(ts) {
+        if (!isPlaying) return;
+        if (playOriginTs === null) playOriginTs = ts;
+        const D = Math.max(0.1, Number(window.TIMELINE_SPEC.duration) || 10.0);
+        const elapsed = (playStartOffset + (ts - playOriginTs) / 1000) % D;
+        renderFrame(elapsed);
+        rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    window.applyBrandTokens = function (tokenObj) {
+      if (!tokenObj) return;
+      const vars = tokenObj.css_variables || tokenObj;
+      const root = document.documentElement;
+      Object.entries(vars).forEach(([k, v]) => {
+        if (k.startsWith('--')) root.style.setProperty(k, String(v));
+      });
+      renderFrame(currentT);
+    };
+
+    window.applyTimelineSpec = function (specObj) {
+      if (!specObj) return;
+      window.TIMELINE_SPEC = Object.assign({}, window.TIMELINE_SPEC, specObj);
+      rebuildShotButtons();
+    };
+
+    function applyPanelEnvelope(el, t, enterA, enterB, exitA, exitB, enterDy) {
+      if (!el) return;
+      const inP = easeOutExpo(seg(t, enterA, enterB));
+      const outP = exitA !== null ? easeOutExpo(seg(t, exitA, exitB)) : 0;
+      const alpha = clamp01(inP * (1 - outP));
+      if (alpha <= 0.01) {
+        el.style.visibility = 'hidden';
+        el.style.opacity = '0';
+      } else {
+        el.style.visibility = 'visible';
+        el.style.opacity = String(alpha.toFixed(4));
+        const dy = enterDy * (1 - inP) - 18 * outP;
+        el.style.transform = `translateY(${dy.toFixed(2)}px)`;
+      }
+    }
+
+    function renderFrame(rawT) {
+      const spec = window.TIMELINE_SPEC;
+      const D = Math.max(0.1, Number(spec.duration) || 10.0);
+      const t = Math.max(0, Math.min(D, Number(rawT) || 0));
+      currentT = t;
+
+      const shots = Array.isArray(spec.shots) && spec.shots.length >= 1
+        ? spec.shots
+        : [
+            { id: 1, name: 'ESTABLISH_WIDE', start: 0.0, end: D * 0.33 },
+            { id: 2, name: 'CAMERA_PUSH_INSIGHT', start: D * 0.33, end: D * 0.67 },
+            { id: 3, name: 'PULLBACK_SYNTHESIS', start: D * 0.67, end: D }
+          ];
+
+      let activeIdx = shots.length - 1;
+      for (let i = 0; i < shots.length; i++) {
+        if (t < Number(shots[i].end) || i === shots.length - 1) {
+          activeIdx = i;
+          break;
+        }
+      }
+      const curShot = shots[activeIdx];
+
+      // 1. Evaluate & render continuous Canvas 2D virtual camera
+      const cam = evaluateCamera(t, D);
+      renderCanvasWorld(t, D, cam);
+
+      // 2. Sync HUD telemetry & rails
+      document.getElementById('camReadout').textContent = `CAM ${cam.zoom.toFixed(2)}x · (${Math.round(cam.cx)}, ${Math.round(cam.cy)})`;
+      document.getElementById('shotReadout').textContent = `SHOT ${String(curShot.id || activeIdx + 1).padStart(2, '0')} // ${curShot.name || 'BEAT'}`;
+      document.getElementById('progressFill').style.width = `${((t / D) * 100).toFixed(2)}%`;
+      document.getElementById('timecode').textContent = `${formatTimecode(t)} / ${formatTimecode(D)}`;
+
+      // 3. Synchronize Beat Panels with continuous camera timing (scaled to arbitrary duration D)
+      const s1End = Number(shots[0]?.end ?? D * 0.33);
+      const s2End = Number(shots[1]?.end ?? D * 0.67);
+      applyPanelEnvelope(document.getElementById('beat1Panel'), t, 0.10, Math.min(0.85, s1End * 0.35), Math.max(0.2, s1End - 0.35), s1End, 28);
+      applyPanelEnvelope(document.getElementById('beat2Panel'), t, s1End + 0.12, s1End + 0.80, Math.max(s1End + 0.4, s2End - 0.35), s2End, 26);
+      applyPanelEnvelope(document.getElementById('beat3Panel'), t, s2End + 0.14, s2End + 0.85, null, null, 28);
+
+      // Rolling numeric readout inside Beat 2 panel
+      const kpiP = easeOutExpo(seg(t, s1End + 0.15, s1End + 1.45));
+      document.getElementById('b2Kpi1').textContent = `${(1.0 + 3.8 * kpiP).toFixed(1)}x`;
+      document.getElementById('b2Kpi2').textContent = `-${Math.round(14 + 54 * kpiP)}%`;
+
+      // 4. Synchronized voiceover subtitle overlay
+      const capEl = document.getElementById('narrationCaption');
+      const subs = Array.isArray(spec.subtitles) ? spec.subtitles : [];
+      const activeSub = subs.find((sub) => {
+        const st = sub.visual_start !== undefined ? Number(sub.visual_start) : Number(sub.start);
+        return t >= st && t <= Number(sub.end);
+      });
+      if (activeSub) {
+        capEl.textContent = activeSub.text;
+        capEl.style.display = 'block';
+        const subStart = activeSub.visual_start !== undefined ? Number(activeSub.visual_start) : Number(activeSub.start);
+        const capIn = easeOutExpo(seg(t, subStart, subStart + 0.16));
+        capEl.style.opacity = String(capIn);
+        capEl.style.transform = `translate(-50%, ${(8 * (1 - capIn)).toFixed(1)}px)`;
+      } else {
+        capEl.style.display = 'none';
+      }
+
+      updatePlayerControlsUI(t, D, curShot.id || activeIdx + 1);
+    }
+
+    window.renderAt = function (rawT) {
+      window.pausePlayback();
+      renderFrame(rawT);
+    };
+
+    document.getElementById('playerPlayBtn')?.addEventListener('click', () => {
+      if (isPlaying) window.pausePlayback();
+      else window.startPlayback();
+    });
+    document.getElementById('playerScrubber')?.addEventListener('input', (ev) => {
+      window.renderAt(parseFloat(ev.target.value));
+    });
+
+    (async function init() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const isHeadless = params.get('manual') === '1' || params.get('t') !== null;
+        if (isHeadless) {
+          document.documentElement.classList.add('is-headless-mode');
+        }
+        rebuildShotButtons();
+        fitStage();
+
+        const inlineRaw = document.getElementById('brand-tokens-override')?.textContent?.trim();
+        if (inlineRaw && inlineRaw !== '{}') window.applyBrandTokens(JSON.parse(inlineRaw));
+        const brandParam = params.get('brand');
+        if (brandParam) {
+          const resp = await fetch(`../brands/${brandParam}.json`);
+          if (resp.ok) window.applyBrandTokens(await resp.json());
+        }
+
+        const tParam = params.get('t');
+        if (tParam !== null) {
+          window.renderAt(parseFloat(tParam));
+          return;
+        }
+        if (params.get('manual') === '1') {
+          window.renderAt(0);
+          return;
+        }
+        renderFrame(0);
+        window.startPlayback();
+      } catch (e) {
+        fitStage();
+        window.renderAt(0);
+      }
+    })();
+  </script>
+</body>
+</html>

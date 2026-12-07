@@ -8,6 +8,7 @@ database:
     raster: [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tiff"]
     vector: [".svg"]
     video: [".mp4", ".mov", ".webm", ".mkv"]
+    audio: [".mp3", ".wav", ".ogg", ".m4a", ".flac"]
 
 # ---------------------------------------------------------------------------
 # 1. Local Asset Directories (Scanned incrementally via MD5 file hash)
@@ -40,6 +41,20 @@ local_roots:
       character_sheet: "character_sheet"
       scene_design: "scene_design"
       video_ref: "video"
+      overlay: "overlay"
+      overlays: "overlay"
+      shape: "svg"
+      shapes: "svg"
+      moodboard: "moodboard"
+      moodboards: "moodboard"
+      audio: "audio"
+      music: "audio"
+      bgm: "audio"
+      sfx: "audio"
+      video: "video"
+      videos: "video"
+      character_sheet: "character_sheet"
+      scene_design: "scene_design"
 
   - name: "user-design-assets"
     path: "~/DesignAssets"
@@ -54,6 +69,20 @@ local_roots:
       illustrations: "illustration"
       brand: "icon"
       photos: "bg"
+      overlay: "overlay"
+      overlays: "overlay"
+      shape: "svg"
+      shapes: "svg"
+      moodboard: "moodboard"
+      moodboards: "moodboard"
+      audio: "audio"
+      music: "audio"
+      bgm: "audio"
+      sfx: "audio"
+      video: "video"
+      videos: "video"
+      character_sheet: "character_sheet"
+      scene_design: "scene_design"
 
 # ---------------------------------------------------------------------------
 # 2. GitHub Asset Repositories (Fetched via Git Trees API + raw content)

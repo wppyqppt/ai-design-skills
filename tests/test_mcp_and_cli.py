@@ -402,6 +402,803 @@ body { width: 1280px; height: 720px; background: #070B14; font-family: sans-seri
         finally:
             plugins.unregister_audit_rule("e2e_check_og")
 
+    def test_audit_all_slides_social_carousel_and_generic_data_slide(self) -> None:
+        from design_core import api
+
+        rep = api.render_and_audit_static(
+            html_path=str(TEMPLATES_DIR / "social_carousel_master.html"),
+            size="1200x1600",
+            scale=1.0,
+            all_slides=True,
+        )
+        self.assertEqual(rep["overall_status"], "PASS")
+        self.assertEqual(rep["total_errors"], 0)
+        self.assertEqual(len(rep["runs"]), 4)
+        self.assertEqual(
+            [r["ratio"] for r in rep["runs"]],
+            ["1200x1600_slide1", "1200x1600_slide2", "1200x1600_slide3", "1200x1600_slide4"],
+        )
+        self.assertEqual(rep["runs"][0]["summary"]["total_slides_in_doc"], 4)
+
+        generic_html = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 100vw; height: 100vh; background: #0F172A; color: #F8FAFC; font-family: sans-serif; }
+.card { display: none; width: 100vw; height: 100vh; padding: 80px; }
+.card.active { display: block; }
+</style></head><body>
+  <article class="card active" data-slide="1"><h1>通用第一页</h1></article>
+  <article class="card" data-slide="2"><h1>通用第二页</h1></article>
+  <script>
+    const s = new URLSearchParams(location.search).get('slide');
+    if (s) document.querySelectorAll('[data-slide]').forEach((el) => el.classList.toggle('active', el.getAttribute('data-slide') === s));
+  </script>
+</body></html>"""
+        with tempfile.TemporaryDirectory(prefix="ads_generic_slides_") as tmp:
+            p = Path(tmp) / "generic.html"
+            p.write_text(generic_html, encoding="utf-8")
+            rep2 = api.render_and_audit_static(html_path=str(p), size="800x600", scale=1.0, all_slides=True)
+            self.assertEqual(rep2["overall_status"], "PASS")
+            self.assertEqual(len(rep2["runs"]), 2)
+            self.assertEqual(rep2["runs"][0]["summary"]["total_slides_in_doc"], 2)
+
+    def test_audit_svg_text_fill_and_pixel_contrast(self) -> None:
+        from design_core import api
+
+        # Outer body is white with white CSS `color` so any naive DOM check reading `color`
+        # against outer HTML background would falsely fail or miss real SVG fill contrast.
+        svg_html = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 960px; height: 540px; background: #FFFFFF; color: #FFFFFF; padding: 60px; font-family: sans-serif; }
+</style></head><body>
+  <svg width="840" height="420" viewBox="0 0 840 420" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="840" height="420" rx="16" fill="#0F172A" />
+    <text id="goodFill" x="60" y="100" fill="#F8FAFC" font-size="24" font-weight="700">SVG Fill White On Dark</text>
+    <g style="color: #E2E8F0">
+      <text id="goodCurrent" x="60" y="180" fill="currentColor" font-size="20">SVG currentColor Fallback</text>
+    </g>
+    <text id="badFill" x="60" y="260" fill="#1E293B" font-size="18">SVG Low Contrast Fill</text>
+  </svg>
+</body></html>"""
+        with tempfile.TemporaryDirectory(prefix="ads_svg_contrast_") as tmp:
+            p = Path(tmp) / "svg_contrast.html"
+            p.write_text(svg_html, encoding="utf-8")
+            rep = api.render_and_audit_static(html_path=str(p), size="960x540", scale=1.0)
+            run0 = rep["runs"][0]
+            dom_low_contrast = [e for e in run0["errors"] if e["code"] == "LOW_CONTRAST"]
+            self.assertEqual(dom_low_contrast, [])
+            pixel_warns = [w for w in run0["warnings"] if w["code"] == "PIXEL_LOW_CONTRAST"]
+            warned_selectors = [w["selector"] for w in pixel_warns]
+            self.assertIn("text#badFill", warned_selectors)
+            self.assertNotIn("text#goodFill", warned_selectors)
+            self.assertNotIn("text#goodCurrent", warned_selectors)
+
+    def test_audit_layout_mode_web_and_full_page_cli(self) -> None:
+        web_html = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1280px; min-height: 2000px; background: #0F172A; color: #F8FAFC; font-family: sans-serif; }
+header { padding: 14px 24px; background: #1E293B; }
+main { padding: 40px 24px; }
+.fold-card { margin-top: 760px; padding: 20px; background: #1E293B; }
+</style></head><body>
+  <header><span>顶部导航栏</span></header>
+  <main>
+    <h1>可滚动网页首屏标题</h1>
+    <div class="fold-card"><p>跨越首屏折叠线的内容模块，不应在 web 模式下触发安全边距误报。</p></div>
+  </main>
+</body></html>"""
+
+        broken_web_html = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1280px; min-height: 1800px; background: #0F172A; color: #F8FAFC; font-family: sans-serif; }
+header { padding: 12px 20px; }
+.ovf { width: 140px; white-space: nowrap; overflow: hidden; font-size: 20px; }
+.low { color: #1E293B; font-size: 16px; }
+</style></head><body>
+  <header><span>顶栏</span></header>
+  <div class="ovf">这是一段在网页模式下依然必须被拦截的横向溢出文本</div>
+  <p class="low">低对比度正文依然要拦截</p>
+  <img src="file:///nonexistent_ads_broken_img.png" width="200" height="120" alt="broken" />
+</body></html>"""
+
+        with tempfile.TemporaryDirectory(prefix="ads_layout_mode_") as tmp:
+            web_path = Path(tmp) / "web_ok.html"
+            web_path.write_text(web_html, encoding="utf-8")
+            broken_path = Path(tmp) / "web_broken.html"
+            broken_path.write_text(broken_web_html, encoding="utf-8")
+
+            # --full-page without --layout-mode auto-switches to web mode
+            proc_web = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "skills/asset-driven-designer/scripts/render_and_audit.py"),
+                 str(web_path), "--size", "1280x900", "--scale", "1", "--full-page"],
+                capture_output=True, text=True, check=True,
+            )
+            data_web = json.loads(proc_web.stdout)
+            self.assertEqual(data_web["layout_mode"], "web")
+            self.assertEqual(data_web["overall_status"], "PASS")
+            self.assertNotIn("SAFE_MARGIN_VIOLATION", [e["code"] for e in data_web["runs"][0]["errors"]])
+
+            # Explicit --layout-mode poster still enforces 6% safe margin even with --full-page
+            proc_poster = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "skills/asset-driven-designer/scripts/render_and_audit.py"),
+                 str(web_path), "--size", "1280x900", "--scale", "1", "--full-page", "--layout-mode", "poster"],
+                capture_output=True, text=True, check=True,
+            )
+            data_poster = json.loads(proc_poster.stdout)
+            self.assertEqual(data_poster["layout_mode"], "poster")
+            self.assertIn("SAFE_MARGIN_VIOLATION", [e["code"] for e in data_poster["runs"][0]["errors"]])
+
+            # --layout-mode web preserves horizontal overflow, broken image, and contrast checks
+            proc_broken = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "skills/asset-driven-designer/scripts/render_and_audit.py"),
+                 str(broken_path), "--size", "1280x900", "--scale", "1", "--layout-mode", "web"],
+                capture_output=True, text=True, check=True,
+            )
+            data_broken = json.loads(proc_broken.stdout)
+            err_codes = {e["code"] for e in data_broken["runs"][0]["errors"]}
+            self.assertNotIn("SAFE_MARGIN_VIOLATION", err_codes)
+            self.assertIn("TEXT_HORIZONTAL_OVERFLOW", err_codes)
+            self.assertIn("BROKEN_IMAGE", err_codes)
+            self.assertIn("LOW_CONTRAST", err_codes)
+
+    def test_audit_cjk_display_riso_stamp_and_body_leading_narrowing(self) -> None:
+        from design_core import api
+
+        poster_html = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1440px; background: #F6F3EC; color: #1C1917; font-family: 'PingFang SC', 'Noto Sans SC', sans-serif; padding: 96px; position: relative; }
+.hero { font-size: 76px; font-weight: 900; line-height: 1.06; color: #1C1917; margin-bottom: 32px; }
+.riso-a { position: absolute; left: 100px; top: 360px; font-size: 40px; font-weight: 800; color: rgba(214, 72, 46, 0.55); mix-blend-mode: multiply; }
+.riso-b { position: absolute; left: 112px; top: 370px; font-size: 40px; font-weight: 800; color: rgba(29, 98, 178, 0.55); mix-blend-mode: multiply; }
+.stamp { position: absolute; right: 100px; top: 360px; width: 46px; border: 2px solid #C83E2B; color: #C83E2B; font-size: 13px; line-height: 1.05; text-align: center; padding: 3px; }
+.badge { display: inline-block; margin-top: 140px; width: 92px; padding: 6px 8px; background: #1C1917; color: #F6F3EC; font-size: 12px; line-height: 1.1; }
+.short-meta { margin-top: 20px; width: 64px; font-size: 14px; line-height: 1.1; color: #44403C; }
+.tight-body { margin-top: 28px; width: 260px; font-size: 15px; line-height: 1.15; color: #1C1917; }
+</style></head><body>
+  <h1 class="hero">东方活字印刷展</h1>
+  <div class="riso-a" data-riso-overprint>孔版叠印图层</div>
+  <div class="riso-b" data-riso-overprint>孔版叠印图层</div>
+  <div class="stamp" data-audit-role="stamp">特展印章</div>
+  <div class="badge" data-audit-role="badge">LIMITED EDITION 01</div>
+  <div class="short-meta" data-audit-role="meta">二零二六年春季刊</div>
+  <p class="tight-body">这是一段超过二十个字的真实正文段落文本，用来验证紧行高规则依然能准确捕捉真正正文排版问题。</p>
+</body></html>"""
+
+        with tempfile.TemporaryDirectory(prefix="ads_cjk_stamp_") as tmp:
+            p = Path(tmp) / "poster.html"
+            p.write_text(poster_html, encoding="utf-8")
+            rep = api.render_and_audit_static(html_path=str(p), size="1080x1440", scale=1.0)
+            run0 = rep["runs"][0]
+            self.assertEqual(run0["errors"], [])
+
+            pixel_low = [w for w in run0["warnings"] if w["code"] == "PIXEL_LOW_CONTRAST"]
+            self.assertEqual(pixel_low, [])
+
+            tight_warns = [w for w in run0["warnings"] if w["code"] == "BODY_TIGHT_LEADING"]
+            self.assertEqual(len(tight_warns), 1)
+            self.assertEqual(tight_warns[0]["selector"], "p.tight-body")
+
+    def test_mcp_brand_decoupled_temp_and_wechat_editorial_photo_and_templates(self) -> None:
+        from design_core import api
+
+        # 1. MCP generate_brand_tokens with --neutral-temp paper & --accent-hex
+        with tempfile.TemporaryDirectory(prefix="ads_mcp_brand_v24_") as tmp:
+            raw_b = asyncio.run(
+                mcp.call_tool(
+                    "generate_brand_tokens",
+                    {
+                        "name": "riso_prussian",
+                        "hex_color": "#1D3E6E",
+                        "mode": "light",
+                        "neutral_temp": "paper",
+                        "accent_hex": "#FF4D2E",
+                        "out_dir": tmp,
+                    },
+                )
+            )
+            b_data = _extract_json(raw_b)
+            self.assertEqual(b_data["status"], "PASS")
+            self.assertEqual(b_data["neutral_temp"], "paper")
+            self.assertEqual(b_data["accent_hex"], "#FF4D2E")
+            self.assertEqual(b_data["css_variable_count"], 100)
+
+            # 2. MCP render_wechat_article with stone_monograph + custom CTA + editorial-photo cover
+            md = "# 2026 建筑石材画册\n\n一段用于验证石材画册皮肤、交互式预览壳与纯摄影编辑风封面的正文。\n\n## I. 序言\n\n正文内容。\n"
+            raw_w = asyncio.run(
+                mcp.call_tool(
+                    "render_wechat_article",
+                    {
+                        "markdown_source": md,
+                        "theme": "stone_monograph",
+                        "cta_text": "欢迎转发给同好。",
+                        "cover_variant": "editorial-photo",
+                        "out_dir": tmp,
+                        "export_long_img": True,
+                        "export_cover": True,
+                        "scale": 1.0,
+                    },
+                )
+            )
+            w_data = _extract_json(raw_w)
+            self.assertEqual(w_data["status"], "PASS")
+            self.assertEqual(w_data["cover_variant"], "editorial-photo")
+            preview_txt = Path(w_data["artifacts"]["preview_html_path"]).read_text(encoding="utf-8")
+            self.assertIn("ClipboardItem", preview_txt)
+            self.assertIn("toggleCropGuideBtn", preview_txt)
+            self.assertIn("night_darkroom", preview_txt)
+            inline_txt = Path(w_data["artifacts"]["inline_html_path"]).read_text(encoding="utf-8")
+            self.assertIn("欢迎转发给同好。", inline_txt)
+            self.assertNotIn("转发给正在做视觉/效率自动化的朋友", inline_txt)
+            self.assertTrue(Path(w_data["artifacts"]["long_image_png"]).exists())
+            self.assertTrue(Path(w_data["artifacts"]["cover_235_png"]).exists())
+
+        # 3. Verify wechat_cover_master.html?variant=editorial-photo passes Playwright audit with 0 errors
+        cov_rep = api.render_and_audit_static(
+            html_path=str(TEMPLATES_DIR / "wechat_cover_master.html"),
+            size="900x383",
+            scale=1.0,
+            query_string="variant=editorial-photo",
+        )
+        self.assertEqual(cov_rep["overall_status"], "PASS")
+        self.assertEqual(cov_rep["total_errors"], 0)
+
+        # 4. Verify og_card_master.html and social_carousel_master.html have .stage & carousel nav controls
+        og_txt = (TEMPLATES_DIR / "og_card_master.html").read_text(encoding="utf-8")
+        self.assertIn('class="stage"', og_txt)
+        self.assertIn("--stage-scale", og_txt)
+        sc_txt = (TEMPLATES_DIR / "social_carousel_master.html").read_text(encoding="utf-8")
+        self.assertIn('class="stage"', sc_txt)
+        self.assertIn("carouselPrev", sc_txt)
+        self.assertIn("carouselNext", sc_txt)
+        self.assertIn("carouselDots", sc_txt)
+        # Also confirm social_carousel_master.html passes audit even without ?slide= (interactive mode)
+        sc_interactive = api.render_and_audit_static(
+            html_path=str(TEMPLATES_DIR / "social_carousel_master.html"),
+            size="1200x1600",
+            scale=1.0,
+            all_slides=False,
+        )
+        self.assertEqual(sc_interactive["overall_status"], "PASS")
+        self.assertEqual(sc_interactive["total_errors"], 0)
+
+    def test_audit_svg_scaled_overflow_cad_frame_ticks_and_thumbnail_1x(self) -> None:
+        from design_core import api
+
+        # 1. Native 1920x1080 CAD / SVG infographic audited in a half-size 960x540 @1x thumbnail viewport:
+        #    - Scaled SVG <text> must NOT trigger false TEXT_HORIZONTAL_OVERFLOW
+        #    - Outer CAD coordinate ticks (`frame-tick`) & crop marks (`crop-mark`) must be exempt from SAFE_MARGIN_VIOLATION
+        #    - Compact <14px scaled SVG node labels at @1x must NOT trigger false PIXEL_LOW_CONTRAST / PIXEL_HIGH_VARIANCE_BG
+        cad_ok_html = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #F4F5F7; overflow: hidden; font-family: monospace; }
+svg { display: block; width: 100vw; height: 100vh; }
+</style></head><body>
+  <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="1920" height="1080" fill="#F4F5F7" />
+    <rect x="32" y="32" width="1856" height="1016" fill="none" stroke="#1E293B" stroke-width="2" />
+    <g data-audit-role="frame-tick">
+      <text x="160" y="24" fill="#1E293B" font-size="18" font-weight="700">A</text>
+      <text x="960" y="24" fill="#1E293B" font-size="18" font-weight="700">F</text>
+      <text x="12" y="200" fill="#1E293B" font-size="18" font-weight="700">1</text>
+      <text x="12" y="880" fill="#1E293B" font-size="18" font-weight="700">6</text>
+    </g>
+    <text data-audit-role="crop-mark" x="1876" y="1072" fill="#1E293B" font-size="14">+</text>
+    <g transform="translate(220, 220)">
+      <rect x="0" y="0" width="320" height="56" rx="8" fill="#0F172A" />
+      <text x="24" y="35" fill="#F8FAFC" font-size="22" font-weight="700">TELEMETRY BUS 01</text>
+    </g>
+    <g transform="translate(220, 340)">
+      <rect x="0" y="0" width="320" height="56" rx="8" fill="#0F172A" />
+      <text x="24" y="35" fill="#F8FAFC" font-size="22" font-weight="700">PROPULSION CORE</text>
+    </g>
+  </svg>
+</body></html>"""
+
+        # 2. Negative case: SVG <text> genuinely overflows outside viewBox AND normal text violates safe margin
+        cad_bad_html = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #0F172A; overflow: hidden; font-family: sans-serif; }
+svg { display: block; width: 100vw; height: 100vh; }
+</style></head><body>
+  <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="800" height="400" fill="#0F172A" />
+    <text id="edgeUnmarked" x="12" y="18" fill="#F8FAFC" font-size="16">UNEXEMPT EDGE TEXT</text>
+    <text id="svgOverflow" x="720" y="200" fill="#F8FAFC" font-size="28" font-weight="700">OVERFLOWING_BEYOND_VIEWBOX_EDGE</text>
+  </svg>
+</body></html>"""
+
+        with tempfile.TemporaryDirectory(prefix="ads_svg_cad_") as tmp:
+            ok_path = Path(tmp) / "cad_ok.html"
+            ok_path.write_text(cad_ok_html, encoding="utf-8")
+            bad_path = Path(tmp) / "cad_bad.html"
+            bad_path.write_text(cad_bad_html, encoding="utf-8")
+
+            rep_ok = api.render_and_audit_static(html_path=str(ok_path), size="960x540", scale=1.0)
+            self.assertEqual(rep_ok["overall_status"], "PASS", f"Unexpected errors: {rep_ok['runs'][0]['errors']}")
+            self.assertEqual(rep_ok["total_errors"], 0)
+            self.assertEqual(rep_ok["total_warnings"], 0, f"Unexpected warnings: {rep_ok['runs'][0]['warnings']}")
+
+            rep_bad = api.render_and_audit_static(html_path=str(bad_path), size="800x400", scale=1.0)
+            err_codes = {e["code"] for e in rep_bad["runs"][0]["errors"]}
+            self.assertIn("TEXT_HORIZONTAL_OVERFLOW", err_codes)
+            self.assertIn("SAFE_MARGIN_VIOLATION", err_codes)
+
+    def test_brand_cli_out_json_file_and_stage_light_templates(self) -> None:
+        from design_core import api
+
+        # 1. Verify `ads brand --out /path/to/custom.json` writes directly to file (no nested folder)
+        with tempfile.TemporaryDirectory(prefix="ads_brand_out_json_") as tmp:
+            target_json = Path(tmp) / "custom_brand.json"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(REPO_ROOT / "skills/asset-driven-designer/scripts/generate_brand.py"),
+                    "--hex", "#1D3E6E",
+                    "--accent-hex", "#FF4D2E",
+                    "--mode", "light",
+                    "--neutral-temp", "paper",
+                    "--name", "custom_paper",
+                    "--out", str(target_json),
+                    "--no-preview",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            out_data = json.loads(proc.stdout)
+            self.assertEqual(out_data["status"], "PASS")
+            self.assertTrue(target_json.is_file(), f"Expected file at {target_json}, not directory")
+            self.assertEqual(Path(out_data["json_path"]).resolve(), target_json.resolve())
+            loaded = json.loads(target_json.read_text(encoding="utf-8"))
+            self.assertIn("--accent-secondary-soft", loaded["css_variables"])
+            self.assertIn("--accent-secondary-text", loaded["css_variables"])
+            self.assertIn("Baskerville", loaded["css_variables"]["--font-display"])
+
+        # 2. Verify all 4 upgraded templates have .stage scaling and slide_deck_master has nav & @media print
+        for fname in (
+            "data_chart_infographic.html",
+            "changelog_infographic.html",
+            "architecture_diagram_master.html",
+            "slide_deck_master.html",
+        ):
+            txt = (TEMPLATES_DIR / fname).read_text(encoding="utf-8")
+            self.assertIn('class="stage"', txt, f"{fname} missing .stage container")
+            self.assertIn("--stage-scale", txt, f"{fname} missing --stage-scale scaling")
+        deck_txt = (TEMPLATES_DIR / "slide_deck_master.html").read_text(encoding="utf-8")
+        self.assertIn("@media print", deck_txt)
+        self.assertIn("deckNavBar", deck_txt)
+
+        # 3. Audit both new non-dark light templates at native 1920x1080 AND half-scale 960x540 @1x
+        for fname in ("science_dual_axis_infographic.html", "cad_swimlane_architecture.html"):
+            for sz in ("1920x1080", "960x540"):
+                rep = api.render_and_audit_static(html_path=str(TEMPLATES_DIR / fname), size=sz, scale=1.0)
+                self.assertEqual(rep["overall_status"], "PASS", f"{fname} ({sz}) errors: {rep['runs'][0]['errors']}")
+                self.assertEqual(rep["total_errors"], 0)
+                self.assertEqual(rep["total_warnings"], 0, f"{fname} ({sz}) warnings: {rep['runs'][0]['warnings']}")
+
+    def test_audit_overflow_hidden_marquee_mask_and_player_controls(self) -> None:
+        """Overflow-hidden clipped marquee/mask text and `player-controls` bar must not trigger false positives."""
+        html = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .hero-mask {
+      position: absolute;
+      left: 120px;
+      top: 120px;
+      width: 1040px;
+      height: 72px;
+      overflow: hidden;
+    }
+    .hero-visible {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 72px;
+      color: #F8FAFC;
+    }
+    .hero-hidden-below {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 72px;
+      color: #F8FAFC;
+      transform: translateY(120px);
+    }
+    .marquee-window {
+      position: absolute;
+      left: 120px;
+      top: 280px;
+      width: 1040px;
+      height: 64px;
+      overflow: hidden;
+      background: #1E293B;
+    }
+    .marquee-offscreen-left {
+      position: absolute;
+      left: -420px;
+      top: 14px;
+      font-size: 28px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: #E2E8F0;
+    }
+    .marquee-partial-left {
+      position: absolute;
+      left: -90px;
+      top: 14px;
+      font-size: 28px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: #F8FAFC;
+    }
+    .marquee-visible-center {
+      position: absolute;
+      left: 420px;
+      top: 14px;
+      font-size: 28px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: #F8FAFC;
+    }
+    .marquee-offscreen-right {
+      position: absolute;
+      left: 1240px;
+      top: 14px;
+      font-size: 28px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: #E2E8F0;
+    }
+    .player-bar {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 8px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 14px;
+      background: #1E293B;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #F8FAFC;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero-mask">
+    <h1 class="hero-visible">Deterministic Motion Pipeline</h1>
+    <h1 class="hero-hidden-below">Next Shot Hidden Below Mask</h1>
+  </div>
+  <div class="marquee-window">
+    <span class="marquee-offscreen-left">OFFSCREEN-LEFT-ITEM</span>
+    <span class="marquee-partial-left">PARTIAL-CLIPPED-ITEM</span>
+    <span class="marquee-visible-center">VISIBLE-MARQUEE-TRACK</span>
+    <span class="marquee-offscreen-right">OFFSCREEN-RIGHT-ITEM</span>
+  </div>
+  <div class="player-bar" data-audit-role="player-controls">
+    <span data-audit-role="player-controls">PLAY / PAUSE</span>
+    <span data-audit-role="player-controls">00:02.4 / 00:06.0</span>
+  </div>
+</body>
+</html>
+"""
+        from design_core import api
+
+        with tempfile.TemporaryDirectory() as td:
+            html_p = Path(td) / "marquee_motion.html"
+            html_p.write_text(html, encoding="utf-8")
+            rep = api.render_and_audit_static(html_path=str(html_p), size="1280x720", scale=1.0)
+            self.assertEqual(rep["overall_status"], "PASS", f"Unexpected audit errors: {rep['runs'][0]['errors']}")
+            self.assertEqual(rep["total_errors"], 0, f"Unexpected audit errors: {rep['runs'][0]['errors']}")
+
+    def test_render_motion_legacy_sfx_time_key_rgb_determinism_and_error_handling(self) -> None:
+        """render_motion.py supports `time` alias in `sfx_cues`, passes RGB determinism, and fails cleanly on missing time."""
+        script_path = REPO_ROOT / "skills/asset-driven-designer/scripts/render_motion.py"
+        base_html = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .stage-title {
+      position: absolute;
+      left: 120px;
+      top: 240px;
+      font-size: 56px;
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+    .stage-bar {
+      position: absolute;
+      left: 120px;
+      top: 340px;
+      height: 12px;
+      width: 400px;
+      background: #38BDF8;
+      border-radius: 6px;
+      transform-origin: left center;
+    }
+    .controls {
+      position: fixed;
+      left: 20px;
+      bottom: 8px;
+      font-size: 13px;
+      color: #E2E8F0;
+      background: #1E293B;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1 class="stage-title" id="title">Track B Deterministic Scene</h1>
+  <div class="stage-bar" id="bar"></div>
+  <div class="controls" data-audit-role="player-controls">PREVIEW CONTROLS 00:00</div>
+  <script>
+    window.TIMELINE_SPEC = __SPEC_JSON__;
+    window.renderAt = function(t) {
+      const p = Math.max(0, Math.min(1, t / 3.0));
+      document.getElementById('bar').style.transform = 'scaleX(' + (0.2 + 0.8 * p).toFixed(4) + ')';
+    };
+    window.renderAt(0);
+  </script>
+</body>
+</html>
+"""
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            # 1. Valid spec using legacy `time` key in sfx_cues
+            valid_spec = {
+                "duration": 3.0,
+                "fps": 30,
+                "shots": [
+                    {"id": 1, "name": "intro", "start": 0.0, "end": 1.5, "peak_t": 0.75},
+                    {"id": 2, "name": "resolve", "start": 1.5, "end": 3.0, "peak_t": 2.25},
+                ],
+                "holds": [],
+                "subtitles": [],
+                "sfx_cues": [
+                    {"time": 0.0, "type": "soft_riser_in"},
+                    {"time": 1.6, "type": "warm_sub_resolve"},
+                ],
+            }
+            valid_html = td_path / "motion_valid.html"
+            valid_html.write_text(base_html.replace("__SPEC_JSON__", json.dumps(valid_spec)), encoding="utf-8")
+            out_dir = td_path / "out_valid"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(script_path),
+                    str(valid_html),
+                    "--out-dir",
+                    str(out_dir),
+                    "--size",
+                    "1280x720",
+                    "--samples",
+                    "3",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 0, f"render_motion failed: stdout={proc.stdout}\nstderr={proc.stderr}")
+            data = json.loads(proc.stdout)
+            self.assertEqual(data["overall_status"], "PASS", f"Unexpected motion QA failure: {data}")
+            self.assertTrue(data["determinism"]["passed"])
+            self.assertTrue(data["determinism"]["exact_sha256_match"])
+            self.assertEqual(data["determinism"]["hash_basis"], "decoded_rgb_bytes")
+            self.assertEqual(data["sfx_cue_count"], 2)
+            cue_sheet = json.loads(Path(data["sfx_cue_sheet"]).read_text(encoding="utf-8"))
+            self.assertEqual([c["t"] for c in cue_sheet["sfx_cues"]], [0.0, 1.6])
+
+            # 2. Malformed cue missing both `t` and `time` must return exit code 1 with clear JSON error (no KeyError)
+            bad_spec = dict(valid_spec, sfx_cues=[{"type": "soft_riser_in"}])
+            bad_html = td_path / "motion_bad.html"
+            bad_html.write_text(base_html.replace("__SPEC_JSON__", json.dumps(bad_spec)), encoding="utf-8")
+            proc_bad = subprocess.run(
+                [
+                    sys.executable,
+                    str(script_path),
+                    str(bad_html),
+                    "--out-dir",
+                    str(td_path / "out_bad"),
+                    "--size",
+                    "1280x720",
+                    "--samples",
+                    "3",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc_bad.returncode, 1)
+            self.assertNotIn("KeyError", proc_bad.stderr)
+            err_payload = json.loads(proc_bad.stderr.strip())
+            self.assertEqual(err_payload["status"], "ERROR")
+            self.assertIn("missing required timestamp key 't'", err_payload["message"])
+
+    def test_upgraded_motion_masters_stage_player_bar_raf_pause_and_canvas_camera(self) -> None:
+        """Verify unified .stage, docked .motion-player-bar, rAF pause, CLI continuity, Bauhaus shorts, and Canvas 2D camera master."""
+        from playwright.sync_api import sync_playwright
+
+        motion_templates = [
+            ("motion_showreel_master.html", 1280, 720),
+            ("motion_cli_product_demo.html", 1280, 720),
+            ("motion_vertical_shorts.html", 600, 960),
+            ("motion_canvas_camera_master.html", 1280, 720),
+        ]
+
+        with sync_playwright() as p:
+            try:
+                browser = p.chromium.launch(headless=True)
+            except Exception:
+                browser = p.chromium.launch(channel="chromium", headless=True)
+
+            # 1. Interactive preview mode checks across all 4 motion masters
+            for fname, vw, vh in motion_templates:
+                ctx = browser.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=1.0)
+                page = ctx.new_page()
+                uri = (TEMPLATES_DIR / fname).resolve().as_uri()
+                page.goto(uri, wait_until="domcontentloaded", timeout=15000)
+                page.wait_for_timeout(120)
+
+                geom = page.evaluate("""() => {
+                    const stage = document.getElementById('stage').getBoundingClientRect();
+                    const bar = document.getElementById('motionPlayerBar').getBoundingClientRect();
+                    const barStyle = getComputedStyle(document.getElementById('motionPlayerBar'));
+                    const barChildren = Array.from(document.querySelectorAll('#motionPlayerBar > *')).map(el => {
+                        const r = el.getBoundingClientRect();
+                        return { top: r.top, bottom: r.bottom, right: r.right };
+                    });
+                    return {
+                        scrollW: document.documentElement.scrollWidth,
+                        scrollH: document.documentElement.scrollHeight,
+                        innerW: window.innerWidth,
+                        innerH: window.innerHeight,
+                        stage: { left: stage.left, top: stage.top, right: stage.right, bottom: stage.bottom },
+                        bar: { display: barStyle.display, top: bar.top, bottom: bar.bottom, right: bar.right, height: bar.height },
+                        barChildren,
+                    };
+                }""")
+                self.assertLessEqual(geom["scrollW"], geom["innerW"] + 1, f"{fname} horizontal scrollbar detected")
+                self.assertLessEqual(geom["scrollH"], geom["innerH"] + 1, f"{fname} vertical scrollbar detected")
+                self.assertNotEqual(geom["bar"]["display"], "none", f"{fname} player bar should be visible in preview")
+                self.assertGreaterEqual(geom["bar"]["top"], geom["stage"]["bottom"] - 1.5, f"{fname} player bar occludes stage")
+                self.assertLessEqual(geom["bar"]["height"], 56, f"{fname} player bar wrapped vertically")
+                for ch in geom["barChildren"]:
+                    self.assertLessEqual(ch["right"], geom["innerW"] + 2, f"{fname} player bar overflowed width")
+
+                # Calling window.renderAt(t) must immediately pause rAF playback
+                page.evaluate("() => window.renderAt(2.4)")
+                t_after_call = page.evaluate("() => document.getElementById('playerTimeReadout').textContent")
+                btn_label = page.evaluate("() => document.getElementById('playerPlayBtn').textContent")
+                page.wait_for_timeout(180)
+                t_later = page.evaluate("() => document.getElementById('playerTimeReadout').textContent")
+                self.assertEqual(btn_label, "PLAY", f"{fname} renderAt() did not pause playback")
+                self.assertEqual(t_after_call, t_later, f"{fname} rAF kept advancing after renderAt()")
+
+                # Headless ?manual=1 and ?t= modes must hide .motion-player-bar
+                for q in ("?manual=1", "?t=1.5"):
+                    page.goto(f"{uri}{q}", wait_until="domcontentloaded", timeout=15000)
+                    disp = page.evaluate("() => getComputedStyle(document.getElementById('motionPlayerBar')).display")
+                    self.assertEqual(disp, "none", f"{fname}{q} must hide player bar")
+                ctx.close()
+
+            # 2. Verify motion_cli_product_demo Shot 2 -> Shot 3 continuous terminal glide (no display:none hard cut)
+            ctx = browser.new_context(viewport={"width": 1280, "height": 720}, device_scale_factor=1.0)
+            page = ctx.new_page()
+            cli_uri = (TEMPLATES_DIR / "motion_cli_product_demo.html").resolve().as_uri()
+            page.goto(f"{cli_uri}?manual=1", wait_until="domcontentloaded", timeout=15000)
+            page.evaluate("() => window.renderAt(4.7)")
+            s2_state = page.evaluate("""() => {
+                const term = document.getElementById('s2Terminal');
+                const res = document.getElementById('s3ResultPane');
+                return {
+                    termDisp: getComputedStyle(term).display,
+                    termLeft: term.getBoundingClientRect().left,
+                    resVis: getComputedStyle(res).visibility,
+                };
+            }""")
+            page.evaluate("() => window.renderAt(7.8)")
+            s3_state = page.evaluate("""() => {
+                const term = document.getElementById('s2Terminal');
+                const res = document.getElementById('s3ResultPane');
+                const tr = term.getBoundingClientRect();
+                const rr = res.getBoundingClientRect();
+                return {
+                    termDisp: getComputedStyle(term).display,
+                    termLeft: tr.left,
+                    termRight: tr.right,
+                    resVis: getComputedStyle(res).visibility,
+                    resLeft: rr.left,
+                };
+            }""")
+            self.assertNotEqual(s2_state["termDisp"], "none")
+            self.assertNotEqual(s3_state["termDisp"], "none")
+            self.assertEqual(s2_state["resVis"], "hidden")
+            self.assertEqual(s3_state["resVis"], "visible")
+            self.assertLess(s3_state["termLeft"], s2_state["termLeft"] - 180, "Terminal did not glide left into Shot 3")
+            self.assertGreaterEqual(s3_state["resLeft"], s3_state["termRight"] - 1, "Result pane overlapped terminal")
+            ctx.close()
+
+            # 3. Verify motion_vertical_shorts Bauhaus light theme & Douyin/XHS safe-zone toggle + ?manual=1 hiding
+            ctx = browser.new_context(viewport={"width": 540, "height": 960}, device_scale_factor=1.0)
+            page = ctx.new_page()
+            shorts_uri = (TEMPLATES_DIR / "motion_vertical_shorts.html").resolve().as_uri()
+            page.goto(shorts_uri, wait_until="domcontentloaded", timeout=15000)
+            page.click("#themeToggleBtn")
+            page.click("#safeZoneToggleBtn")
+            sh_state = page.evaluate("""() => ({
+                theme: document.body.getAttribute('data-theme'),
+                bg: getComputedStyle(document.getElementById('stage')).backgroundColor,
+                szDisp: getComputedStyle(document.getElementById('platformSafeZoneOverlay')).display,
+            })""")
+            self.assertEqual(sh_state["theme"], "bauhaus")
+            self.assertEqual(sh_state["szDisp"], "block")
+            page.goto(f"{shorts_uri}?manual=1&theme=bauhaus&safezone=1", wait_until="domcontentloaded", timeout=15000)
+            headless_sz = page.evaluate("() => getComputedStyle(document.getElementById('platformSafeZoneOverlay')).display")
+            self.assertEqual(headless_sz, "none", "Safe-zone guide must be hidden when ?manual=1")
+            ctx.close()
+
+            browser.close()
+
+        # 4. Run render_motion.py end-to-end on all 4 motion masters (including new Canvas 2D camera master)
+        script_path = REPO_ROOT / "skills/asset-driven-designer/scripts/render_motion.py"
+        with tempfile.TemporaryDirectory() as td:
+            for fname, sz in (
+                ("motion_showreel_master.html", "1280x720"),
+                ("motion_cli_product_demo.html", "1280x720"),
+                ("motion_vertical_shorts.html", "540x960"),
+                ("motion_canvas_camera_master.html", "1280x720"),
+            ):
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        str(script_path),
+                        str(TEMPLATES_DIR / fname),
+                        "--size",
+                        sz,
+                        "--samples",
+                        "3",
+                        "--out-dir",
+                        str(Path(td) / fname.replace(".html", "")),
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(proc.returncode, 0, f"{fname} render_motion failed: {proc.stderr}")
+                rep = json.loads(proc.stdout)
+                self.assertEqual(rep["overall_status"], "PASS", f"{fname} QA failed: {rep['keyframe_audits']}")
+                self.assertEqual(rep["total_errors"], 0, f"{fname} errors: {rep['keyframe_audits']}")
+                self.assertEqual(rep["total_warnings"], 0, f"{fname} warnings: {rep['keyframe_audits']}")
+                self.assertTrue(rep["determinism"]["exact_sha256_match"], f"{fname} determinism failed")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

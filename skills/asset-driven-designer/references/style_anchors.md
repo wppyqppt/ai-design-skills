@@ -30,8 +30,18 @@ Pick **one** concrete anchor (or combine at most two compatible ones) rather tha
 | **dieter-rams-braun** | Braun / Teenage Engineering | `editorial_minimal` | Warm off-white / matte grey surfaces, strict functional geometry, tactile inset/raised light-from-above controls, one surgical orange/red indicator accent. |
 | **muji-aesop-quiet** | MUJI (Kenya Hara) / Aesop | `editorial_minimal` | Warm parchment stone ramp, abundant unhurried whitespace, restrained photography with soft inner ring, zero decorative clutter. |
 | **kinetic-campaign** | Nike / Spotify Wrapped / Risograph | `vibrant_campaign` | Bold compressed/grotesk display type, electric coral/amber contrast, punchy spring overshoot motion (`stagger 65ms`), strong directional scrim over energetic visuals. |
+| **risograph-print** | Indie Zines / Riso Duotone Press | `--neutral-temp paper` + spot ink (e.g. Prussian `#1D3E6E` + vermilion `--accent-hex "#FF4D2E"`) | Uncoated warm cotton paper canvas, 2-color overprint layers (`data-riso-overprint`, `mix-blend-mode: multiply`), halftone grain, micro chop stamps (`data-audit-role="stamp"`), zero glossy glassmorphism. |
+| **gorpcore-editorial** | Arc'teryx Veilance / Snow Peak / POPEYE | `--hex "#4A5D3F" --accent-hex "#FF5500" --neutral-temp stone` (or `graphite`) | Outdoor technical earth-tone base (moss/slate/stone) punctured by surgical signal-orange callouts, topographic contour hairlines, gear-spec tables, rugged utilitarian badges. |
+| **neo-brutalism** | Gumroad / Brutalist Poster Archive | `--neutral-temp paper` or `graphite` + high-clash `--accent-hex` | Exposed 2–3px solid ink borders, zero-blur hard offset shadows (`4px 4px 0`), heavy grotesk display headlines, unapologetic primary color blocks and tabular stickers. |
+| **aerospace-cad** | NASA Mission Control / Braun Telemetry / CAD Drawings | `--neutral-temp graphite --neutral-tint none` (or deep Prussian blueprint) | Precision coordinate ticks, crosshairs, monospaced technical callouts, hairline orthographic diagrams, pure carbon/blueprint substrate with zero murky green/purple tint drift. |
+| **east-asian-monograph** | Sugiura / Japanese & Chinese Architecture Monographs | `--neutral-temp stone` + low-sat anchor (`S < 20%`, e.g. `#57534E`) | Restrained limestone/travertine tonal scale (protected from forced saturation boost), Songti/Mincho serif display, wide breathing margins, optional vertical rhythm & subtle vermilion seal (`data-audit-role="stamp"`). |
 
 *(Japanese 2D anime studio anchors — `anime-houbunsha`, `anime-mappa-cinema`, `anime-retro-ova` — live in sister skill `anime-2d-seedance`.)*
+
+### Multi-Slide Social Carousel Rhythm (暗封面 + 亮内页节奏)
+Multi-card carousels (Xiaohongshu / Instagram 3:4) do **not** need to lock every slide to a single dark or light polarity:
+- **Dark Cover + Light Interior (暗封面 + 亮内页)**: Use a high-contrast dark or full-bleed photographic cover on Slide 1 to stop scroll in dense feeds, then pivot Slides 2–4 to a warm paper or stone reading ground (`--bg-canvas: #F6F3EC` / `#FAF8F4`) via slide-scoped CSS variable overrides so dense takeaways, checklists, and diagrams remain effortless to read and save.
+- Preserve cross-slide continuity through shared top/bottom index rails, consistent typography pairing, and a single recurring accent color across both dark and light slides.
 
 ---
 

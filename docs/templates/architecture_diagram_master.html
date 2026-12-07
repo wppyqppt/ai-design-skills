@@ -45,11 +45,24 @@
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
+      position: relative;
+    }
+
+    /* Fixed 1920x1080 logical stage with proportional scaling for small viewports / iframes */
+    .stage {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+      transform-origin: center center;
     }
 
     .canvas {
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       padding: var(--safe-margin-y) var(--safe-margin-x);
       display: grid;
       grid-template-rows: auto 1fr auto;
@@ -271,6 +284,7 @@
   </style>
 </head>
 <body>
+  <div class="stage" id="archStage" data-design-width="1920" data-design-height="1080">
   <main class="canvas">
     <header class="header">
       <div class="header-left">
@@ -427,8 +441,15 @@
       </div>
     </footer>
   </main>
+  </div>
 
   <script>
+    function fitStage() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      document.documentElement.style.setProperty('--stage-scale', String(s > 0 ? s : 1));
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
     window.applyBrandTokens = function (tokens) {
       const vars = (tokens && tokens.css_variables) ? tokens.css_variables : (tokens || {});
       Object.entries(vars).forEach(([k, v]) => {

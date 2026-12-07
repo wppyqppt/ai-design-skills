@@ -43,12 +43,25 @@
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
+      position: relative;
+    }
+
+    /* Fixed 1200x630 logical stage with proportional scaling for small-iframe embeds */
+    .stage {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+      transform-origin: center center;
     }
 
     .og-canvas {
       position: relative;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       padding: var(--safe-margin);
       background:
         radial-gradient(ellipse 60% 70% at 88% 15%, var(--accent-soft), transparent 65%),
@@ -98,7 +111,7 @@
 
     .og-title {
       font-family: var(--font-display);
-      font-size: clamp(38px, 4.4vw, 56px);
+      font-size: 52px;
       font-weight: 800;
       line-height: 1.12;
       letter-spacing: -0.025em;
@@ -205,6 +218,7 @@
 <body data-brand="default_tech" data-template="og_card_master">
   <script id="brand-tokens-override" type="application/json">{}</script>
 
+  <div class="stage" id="ogStage" data-design-width="1200" data-design-height="630">
   <main class="og-canvas">
     <div class="og-grid-bg" aria-hidden="true"></div>
 
@@ -265,8 +279,15 @@
       </div>
     </aside>
   </main>
+  </div>
 
   <script>
+    function fitStage() {
+      const s = Math.min(window.innerWidth / 1200, window.innerHeight / 630);
+      document.documentElement.style.setProperty('--stage-scale', String(s > 0 ? s : 1));
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
     window.applyBrandTokens = function (tokenObj) {
       if (!tokenObj) return;
       const vars = tokenObj.css_variables || tokenObj;

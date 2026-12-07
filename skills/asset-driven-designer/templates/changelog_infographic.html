@@ -42,11 +42,24 @@
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
+      position: relative;
+    }
+
+    /* Fixed 1080x1920 9:16 logical stage with proportional scaling for small viewports / iframes */
+    .stage {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+      transform-origin: center center;
     }
 
     .changelog-canvas {
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       padding: var(--safe-margin);
       background:
         radial-gradient(ellipse 75% 32% at 50% 0%, var(--accent-soft), transparent 72%),
@@ -94,7 +107,7 @@
 
     .release-title {
       font-family: var(--font-display);
-      font-size: clamp(36px, 4.2vw, 54px);
+      font-size: 46px;
       font-weight: 800;
       line-height: 1.12;
       letter-spacing: -0.025em;
@@ -202,6 +215,7 @@
 <body data-brand="default_tech" data-template="changelog_infographic">
   <script id="brand-tokens-override" type="application/json">{}</script>
 
+  <div class="stage" id="changelogStage" data-design-width="1080" data-design-height="1920">
   <main class="changelog-canvas">
     <header class="release-hero">
       <div class="hero-top">
@@ -276,8 +290,15 @@
       <span>CHANGELOG · AUTO-AUDITED</span>
     </footer>
   </main>
+  </div>
 
   <script>
+    function fitStage() {
+      const s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+      document.documentElement.style.setProperty('--stage-scale', String(s > 0 ? s : 1));
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
     window.applyBrandTokens = function (tokenObj) {
       if (!tokenObj) return;
       const vars = tokenObj.css_variables || tokenObj;

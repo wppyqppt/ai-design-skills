@@ -227,6 +227,286 @@ class TestP01AndP02(unittest.TestCase):
             conn.close()
             self.assertEqual(json.loads(raw_sz)["remote_meta"]["license"], "Pexels License (Free commercial, no attribution required)")
 
+    def test_fts_prefix_cap_brand_filter_force_remote_and_icon_set(self) -> None:
+        sample_svg = (
+            b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+            b'stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></svg>'
+        )
+        with tempfile.TemporaryDirectory(prefix="ads_fts_prefix_") as tmp:
+            db_path = Path(tmp) / "assets.db"
+            icon_dir = Path(tmp) / "icon"
+            icon_dir.mkdir(parents=True, exist_ok=True)
+            conn = ingest_assets.init_db(db_path)
+
+            # Seed: (1) a brand logo `discord.svg`, (2) a non-brand prefix-collision icon `discovery.svg`,
+            # and (3) an exact match icon `star.svg`
+            for fname, src_type, tags in (
+                ("svgl-discord.svg", "github", "discord brand logo svgl icon svg"),
+                ("discovery.svg", "local", "discovery explore icon svg"),
+                ("star.svg", "local", "star favorite icon svg"),
+            ):
+                p = icon_dir / fname
+                p.write_bytes(sample_svg)
+                ingest_assets.upsert_asset(
+                    conn,
+                    {
+                        "source_type": src_type,
+                        "uri": str(p.resolve()),
+                        "file_hash": ingest_assets.md5_bytes(sample_svg + fname.encode()),
+                        "format": "svg",
+                        "width": 24,
+                        "height": 24,
+                        "aspect_ratio_label": "1:1",
+                        "dominant_hex_list": [],
+                        "brightness_score": 50.0,
+                        "safe_zones_json": {},
+                        "tags": tags,
+                        "folder_category": "icon",
+                        "asset_type": "icon",
+                        "svg_viewbox": "0 0 24 24",
+                        "supports_current_color": 1,
+                    },
+                )
+            conn.commit()
+            conn.close()
+
+            # 1. Default --type icon filters out svgl-discord.svg AND caps prefix-only `discovery.svg` <= 0.50
+            local_only = query_assets.query_assets(
+                db_path=db_path,
+                query="disc vinyl",
+                asset_type="icon",
+                top_k=5,
+            )
+            self.assertEqual(local_only["brand_logos_filtered"], 1)
+            self.assertTrue(all("discord" not in r["uri"].lower() for r in local_only["results"]))
+            self.assertLessEqual(local_only["max_score"], 0.50)
+            self.assertEqual(local_only["recommended_tier"], "tier2_or_tier3")
+
+            # 2. Explicit --include-brands reveals discord.svg, still capped <= 0.50 for prefix-only `disc vinyl`
+            with_brands = query_assets.query_assets(
+                db_path=db_path,
+                query="disc vinyl",
+                asset_type="icon",
+                include_brands=True,
+                top_k=5,
+            )
+            self.assertTrue(any("discord" in r["uri"].lower() for r in with_brands["results"]))
+            self.assertLessEqual(with_brands["max_score"], 0.50)
+
+            # 3. Federated query triggers Iconify locked to single prefix (lucide) instead of short-circuiting
+            seen_prefixes = []
+
+            def fake_iconify_get(url, **kwargs):
+                if "api.iconify.design/search" in url:
+                    seen_prefixes.append(kwargs["params"].get("prefix"))
+                    q = kwargs["params"].get("query", "")
+                    if q == "disc vinyl":
+                        return _FakeResp(200, json_data={"icons": []})
+                    pref = kwargs["params"].get("prefix", "lucide")
+                    return _FakeResp(200, json_data={"icons": [f"{pref}:disc", f"{pref}:disc-3", "coolicons:disc-bulk"]})
+                return _FakeResp(200, content=sample_svg)
+
+            with mock.patch("query_assets.requests.get", side_effect=fake_iconify_get):
+                fed = query_assets.query_assets_federated(
+                    db_path=db_path,
+                    query="disc vinyl",
+                    asset_type="icon",
+                    fetch_iconify=True,
+                    icon_set="lucide",
+                    iconify_dir=icon_dir,
+                    top_k=3,
+                )
+
+            self.assertIn("iconify_fallback", fed)
+            self.assertEqual(fed["iconify_fallback"]["icon_set"], "lucide")
+            self.assertEqual(fed["iconify_fallback"]["prefix"], "lucide")
+            self.assertTrue(all(p == "lucide" for p in seen_prefixes))
+            self.assertTrue(all("iconify_lucide_" in f for f in fed["iconify_fallback"]["fetched"]))
+            self.assertTrue("iconify_lucide_disc" in fed["results"][0]["uri"])
+            self.assertNotIn("discord", fed["results"][0]["uri"].lower())
+
+            # 4. --force-remote forces Iconify even when local exact match (`star.svg`) has score >= 0.90,
+            # and --icon-set phosphor maps to Iconify prefix `ph`.
+            seen_prefixes.clear()
+            with mock.patch("query_assets.requests.get", side_effect=fake_iconify_get):
+                forced = query_assets.query_assets_federated(
+                    db_path=db_path,
+                    query="star",
+                    asset_type="icon",
+                    fetch_iconify=True,
+                    force_remote=True,
+                    icon_set="phosphor",
+                    iconify_dir=icon_dir,
+                    top_k=3,
+                )
+            self.assertIn("iconify_fallback", forced)
+            self.assertEqual(forced["iconify_fallback"]["prefix"], "ph")
+            self.assertEqual(seen_prefixes, ["ph"])
+
+    def test_offline_24px_linear_icon_library_coverage(self) -> None:
+        icon_dir = REPO_ROOT / "skills" / "asset-driven-designer" / "assets" / "library" / "icon"
+        required = (
+            "star", "git_branch", "clock", "calendar", "flame", "sparkles",
+            "external_link", "heart", "bookmark", "copy", "compass", "map_pin",
+            "activity", "award", "layers",
+        )
+        for name in required:
+            p = icon_dir / f"{name}.svg"
+            self.assertTrue(p.exists(), f"Missing offline 24px linear icon: {p.name}")
+            txt = p.read_text(encoding="utf-8")
+            self.assertIn('viewBox="0 0 24 24"', txt)
+            self.assertIn('stroke-width="2"', txt)
+            self.assertIn("currentColor", txt)
+
+    def test_icon_set_filters_local_sqlite_families_and_prevents_iconify_shortcut(self) -> None:
+        svg_24 = (
+            b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+            b'stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg>'
+        )
+        svg_256 = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M0 0h256v256H0z"/></svg>'
+        svg_15 = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 15"><path d="M1 1h13v13H1z"/></svg>'
+
+        with tempfile.TemporaryDirectory(prefix="ads_icon_set_") as tmp:
+            db_path = Path(tmp) / "assets.db"
+            icon_dir = Path(tmp) / "icon"
+            icon_dir.mkdir(parents=True, exist_ok=True)
+            conn = ingest_assets.init_db(db_path)
+
+            seeded = [
+                (
+                    "https://raw.githubusercontent.com/phosphor-icons/core/main/assets/duotone/chart-line-up-duotone.svg",
+                    "github",
+                    "phosphor-duotone",
+                    "0 0 256 256",
+                    "phosphor duotone ui icon svg phosphor-icons core github phosphor-duotone chart line up",
+                ),
+                (
+                    "https://raw.githubusercontent.com/radix-ui/icons/master/packages/radix-icons/icons/component-1.svg",
+                    "github",
+                    "radix-icons",
+                    "0 0 15 15",
+                    "radix minimal linear ui icon svg radix-ui icons github radix-icons component 1",
+                ),
+                (
+                    str((icon_dir / "iconify_tabler_droplets.svg").resolve()),
+                    "local",
+                    "icon",
+                    "0 0 24 24",
+                    "local icon svg iconify tabler droplets",
+                ),
+                (
+                    "https://raw.githubusercontent.com/phosphor-icons/core/main/assets/regular/compass.svg",
+                    "github",
+                    "phosphor-regular",
+                    "0 0 256 256",
+                    "phosphor regular outline ui icon svg phosphor-icons core github phosphor-regular compass",
+                ),
+                (
+                    str((icon_dir / "arrow_right.svg").resolve()),
+                    "local",
+                    "icon",
+                    "0 0 24 24",
+                    "local icon svg 1:1 arrow right currentcolor",
+                ),
+            ]
+            (icon_dir / "iconify_tabler_droplets.svg").write_bytes(svg_24)
+            (icon_dir / "arrow_right.svg").write_bytes(svg_24)
+
+            for idx, (uri, src_type, folder_cat, vb, tags) in enumerate(seeded):
+                raw_b = svg_256 if "256" in vb else (svg_15 if "15" in vb else svg_24)
+                ingest_assets.upsert_asset(
+                    conn,
+                    {
+                        "source_type": src_type,
+                        "uri": uri,
+                        "file_hash": ingest_assets.md5_bytes(raw_b + f"{idx}".encode()),
+                        "format": "svg",
+                        "width": 256 if "256" in vb else (15 if "15" in vb else 24),
+                        "height": 256 if "256" in vb else (15 if "15" in vb else 24),
+                        "aspect_ratio_label": "1:1",
+                        "dominant_hex_list": [],
+                        "brightness_score": 50.0,
+                        "safe_zones_json": {},
+                        "tags": tags,
+                        "folder_category": folder_cat,
+                        "asset_type": "icon",
+                        "svg_viewbox": vb,
+                        "supports_current_color": 1,
+                    },
+                )
+            conn.commit()
+            conn.close()
+
+            # 1. Without --icon-set, phosphor-duotone & radix match with score 1.0
+            unfiltered = query_assets.query_assets(db_path=db_path, query="chart line up", asset_type="icon", top_k=3)
+            self.assertGreaterEqual(unfiltered["max_score"], 0.90)
+            self.assertEqual(unfiltered["results"][0]["icon_family"], "phosphor-duotone")
+
+            # 2. With --icon-set lucide, phosphor-duotone & radix are excluded -> triggers Iconify lucide fetch!
+            seen_prefixes = []
+
+            def fake_iconify(url, **kwargs):
+                if "api.iconify.design/search" in url:
+                    pref = kwargs["params"].get("prefix")
+                    seen_prefixes.append(pref)
+                    return _FakeResp(200, json_data={"icons": [f"{pref}:chart-line"]})
+                return _FakeResp(200, content=svg_24)
+
+            with mock.patch("query_assets.requests.get", side_effect=fake_iconify):
+                fed_lucide = query_assets.query_assets_federated(
+                    db_path=db_path,
+                    query="chart line up",
+                    asset_type="icon",
+                    icon_set="lucide",
+                    fetch_iconify=True,
+                    iconify_dir=icon_dir,
+                    top_k=3,
+                )
+            self.assertIn("iconify_fallback", fed_lucide)
+            self.assertEqual(seen_prefixes, ["lucide"])
+            self.assertGreaterEqual(fed_lucide["icon_set_filtered"], 4)
+            self.assertTrue(all(r["icon_family"] == "lucide" for r in fed_lucide["results"]))
+            self.assertTrue(any("iconify_lucide_chart-line" in r["uri"] for r in fed_lucide["results"]))
+
+            # 3. Radix (0 0 15 15) is excluded under --icon-set lucide
+            radix_excluded = query_assets.query_assets(
+                db_path=db_path,
+                query="component",
+                asset_type="icon",
+                icon_set="lucide",
+                top_k=3,
+            )
+            self.assertEqual(radix_excluded["returned"], 0)
+
+            # 4. --icon-set tabler returns only tabler; --icon-set phosphor excludes phosphor-duotone
+            tabler_only = query_assets.query_assets(
+                db_path=db_path,
+                query="droplets",
+                asset_type="icon",
+                icon_set="tabler",
+                top_k=3,
+            )
+            self.assertEqual(tabler_only["returned"], 1)
+            self.assertEqual(tabler_only["results"][0]["icon_family"], "tabler")
+
+            phosphor_only = query_assets.query_assets(
+                db_path=db_path,
+                query="compass",
+                asset_type="icon",
+                icon_set="phosphor",
+                top_k=3,
+            )
+            self.assertEqual(phosphor_only["returned"], 1)
+            self.assertEqual(phosphor_only["results"][0]["icon_family"], "phosphor")
+            phosphor_no_duotone = query_assets.query_assets(
+                db_path=db_path,
+                query="chart line up",
+                asset_type="icon",
+                icon_set="phosphor",
+                top_k=3,
+            )
+            self.assertEqual(phosphor_no_duotone["returned"], 0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
