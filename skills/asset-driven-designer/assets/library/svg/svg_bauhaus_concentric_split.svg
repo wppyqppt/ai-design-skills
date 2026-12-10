@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <path d="M 34 120 A 82 82 0 0 1 198 120 Z" fill="currentColor" />
+  <path d="M 58 120 A 58 58 0 0 1 174 120" fill="none" stroke="currentColor" stroke-width="4" transform="translate(0 16) rotate(180 116 120)" />
+  <rect x="34" y="138" width="76" height="62" fill="currentColor" />
+  <rect x="128" y="138" width="14" height="62" fill="currentColor" />
+  <rect x="154" y="138" width="14" height="62" fill="currentColor" />
+  <rect x="180" y="138" width="14" height="62" fill="currentColor" />
+</svg>

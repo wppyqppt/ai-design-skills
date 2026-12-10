@@ -202,6 +202,52 @@ def pick_high_contrast_ink(
     return ("#000000", r_blk) if r_blk >= r_wht else ("#FFFFFF", r_wht)
 
 
+def derive_surface_pair(bg_hex: str, is_dark: bool) -> Tuple[str, str]:
+    """Derive harmonized (bg_surface, bg_elevated) stops around a pinned `--bg-hex` canvas color."""
+    clean_bg = rgb_to_hex(parse_hex(bg_hex))
+    h, s, l = hex_to_hsl(clean_bg)
+    if is_dark:
+        surf = hsl_to_hex(h, min(32.0, s), min(24.0, l + 4.5))
+        elev = hsl_to_hex(h, min(32.0, s), min(32.0, l + 9.5))
+    else:
+        surf = hsl_to_hex(h, max(0.0, s * 0.65), min(99.2, l + 3.2)) if l < 97.5 else "#FFFFFF"
+        elev = hsl_to_hex(h, min(32.0, s * 1.05), max(78.0, l - 4.8))
+    return surf, elev
+
+
+def derive_ink_hierarchy(
+    ink_hex: str,
+    bg_canvas: str,
+    bg_surface: str,
+    is_dark: bool,
+) -> Tuple[str, str, str]:
+    """Pin `--text-primary` to `--ink-hex` (if WCAG AA compliant) and derive harmonized secondary/muted inks."""
+    pinned = rgb_to_hex(parse_hex(ink_hex))
+    min_r = min(hex_contrast_ratio(pinned, bg_canvas), hex_contrast_ratio(pinned, bg_surface))
+    if min_r >= 4.5:
+        text_primary = pinned
+    else:
+        text_primary, _ = ensure_wcag_contrast_multi(
+            pinned, (bg_canvas, bg_surface), min_ratio=4.6, prefer_lighter=is_dark
+        )
+
+    ih, isat, il = hex_to_hsl(text_primary)
+    if is_dark:
+        sec_seed = hsl_to_hex(ih, max(2.0, isat * 0.85), max(68.0, il - 14.0))
+        mut_seed = hsl_to_hex(ih, max(2.0, isat * 0.70), max(54.0, il - 26.0))
+    else:
+        sec_seed = hsl_to_hex(ih, max(2.0, isat * 0.85), min(42.0, il + 14.0))
+        mut_seed = hsl_to_hex(ih, max(2.0, isat * 0.70), min(52.0, il + 24.0))
+
+    text_secondary, _ = ensure_wcag_contrast_multi(
+        sec_seed, (bg_canvas, bg_surface), min_ratio=5.5, prefer_lighter=is_dark
+    )
+    text_muted, _ = ensure_wcag_contrast_multi(
+        mut_seed, (bg_canvas, bg_surface), min_ratio=4.6, prefer_lighter=is_dark
+    )
+    return text_primary, text_secondary, text_muted
+
+
 def rotate_hue_toward(hue: float, targets: Tuple[float, ...], max_deg: float, factor: float) -> float:
     if max_deg <= 0.0 or factor <= 0.0:
         return hue % 360.0

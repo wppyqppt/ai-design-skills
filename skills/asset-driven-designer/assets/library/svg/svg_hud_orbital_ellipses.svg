@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" fill="none">
+  <g stroke="currentColor" fill="none" stroke-width="1.4">
+    <ellipse cx="200" cy="200" rx="164" ry="62" transform="rotate(-28 200 200)" />
+    <ellipse cx="200" cy="200" rx="158" ry="74" transform="rotate(32 200 200)" />
+    <ellipse cx="200" cy="200" rx="146" ry="48" transform="rotate(86 200 200)" stroke-dasharray="5 5" />
+    <line x1="186" y1="200" x2="214" y2="200" />
+    <line x1="200" y1="186" x2="200" y2="214" />
+  </g>
+  <g stroke="currentColor" fill="none" stroke-width="1.8">
+    <circle cx="136" cy="160" r="5" />
+    <circle cx="264" cy="240" r="5" />
+    <circle cx="196" cy="116" r="4.5" />
+    <circle cx="204" cy="284" r="4.5" />
+    <circle cx="138" cy="238" r="4.5" />
+    <circle cx="262" cy="162" r="4.5" />
+  </g>
+</svg>

@@ -12,10 +12,10 @@ Distilled from *Refactoring UI* (Adam Wathan & Steve Schoger) as the **constrain
 5. **Space around a group > space within it**：组间间距必须显著大于组内间距，杜绝“歧义间距”。
 6. **Size is not the only lever**：用「2 种字重（400/500 + 600/700）× 3 级文字色（Primary / Secondary / Muted）」建立清晰层级；UI 正文禁止使用 `< 400` 极细字重。
 7. **Never put grey text on a colored background**：彩底次级文字必须采用**背景同色相、调高/调低明度**的色值（使用 `--text-on-colored-secondary`），禁止放中性灰或低透明度白字。
-8. **Semantics are secondary to hierarchy**：单画面最多 **1 个 Primary CTA**、少量 Secondary 按钮、其余降级为 Tertiary 文本/幽灵按钮。
+8. **Semantics are secondary to hierarchy**：单画面最多 **1 个 Primary CTA**、少量 Secondary 按钮、其余降级为 Tertiary 文本/幽灵按钮（**AP-18 豁免**：Design System 活文档与组件沙盒展示页允许并列演示 Primary/Secondary/Ghost/Danger 多态按钮矩阵）。
 9. **Choose elements semantically, style them hierarchically**：HTML 标签按语义选择，视觉大小按层级决定（小节标题常以小号大写眉标呈现）。
 10. **Light comes from above**：凸起元素 = 顶部 1px 亮高光边（`--bevel-raised-top`）+ 底部双层柔影；凹陷元素 = 顶部内影（`--bevel-inset-top`）。
-11. **Proportional typography**：行宽 45–75 字符（中文 ~28–36 字）；行高与字号成反比（大标题 `1.0–1.2`，正文 `1.5–1.75`）、与行宽成正比；大标题负字距（`-0.025em`），全大写眉标正字距（`+0.08–0.12em`）。
+11. **Proportional typography**：行宽 45–75 字符（中文 ~28–36 字）；行高与字号成反比（大标题 `1.0–1.2`，正文 `1.5–1.75`）、与行宽成正比；大标题字距按语种/字形区分（拉丁/几何无衬线使用 `-0.025em`，中文宋体/东方美学奢华展示主标推荐微正字距 `+0.02em` 至 `+0.06em`），全大写眉标正字距（`+0.08–0.12em`）。
 12. **Never rely on color alone**：状态与趋势必须同时具备图标、符号或文字标签。
 
 ---
@@ -52,3 +52,14 @@ When placing text over a photo/hero background whose `safe_zones_json` edge vari
   3. 明显拉大的组间留白（`--space-8` / `--space-12`）。
 - **Accent Border Highlight**：重点卡片或提示舱可仅在顶部/左侧加一条 `3px–4px` 的 `--accent-primary` 强调边条，克制提神。
 - **9-Shade Palette Synthesis Algorithm (§5.3–5.4)**：合成自定义品牌色时，先定 `500` 基准色 → 定 `900`（最暗）与 `100`（最亮）边界 → 补 `700/300` → 填 `800/600/400/200`；明度远离 50% 时适当提高饱和度，并向亮色相（60°/180°/300°）或暗色相（0°/120°/240°）旋转 ≤ 20–30° 避免发灰。
+
+---
+
+## 6. Style Anchor & Scenario Exemption Matrix (风格锚点与场景豁免表)
+以下场景属于合法设计语言或展示诉求，显式豁免对应 Refactoring UI / Anti-Pattern 规则，评审与审校不得误判：
+
+| 规则编号 | 默认基线要求 | 适用风格锚点 / 场景 | 显式豁免细则 |
+| :--- | :--- | :--- | :--- |
+| **AP-16** | 少用重边框，优先用底色差与柔影分区 | `neo-brutalism`（新粗野主义 / 包豪斯波普） | `2–3px` 纯黑实线边框与零模糊硬偏移实影（如 `6px 6px 0 #100F0C`）为核心视觉语言，显式豁免 AP-16 |
+| **AP-17** | 拉丁/几何无衬线大标题使用 `-0.025em` 负字距 | 中文宋体 / `east-asian-monograph` / 东方美学奢华展示主标 | 区分语种与字形：拉丁/几何无衬线大标题用 `-0.025em`，中文宋体/东方美学展示主标推荐微正字距 `+0.02em` 至 `+0.06em` |
+| **AP-18** | 单画面最多 1 个 Primary CTA | Design System 活文档 / 组件沙盒展示页（Component Sandbox） | 允许并列演示 `Primary` / `Secondary` / `Ghost` / `Danger` 等多态按钮矩阵，标注 `data-audit-role="component-sandbox"` 或 `data-audit-exempt="AP-18"` 时同步豁免自动化告警 |

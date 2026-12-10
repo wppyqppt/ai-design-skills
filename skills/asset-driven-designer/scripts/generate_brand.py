@@ -32,6 +32,8 @@ if REPO_PACKAGES.exists() and str(REPO_PACKAGES) not in sys.path:
 from design_core import color as _core_color  # noqa: E402
 from design_core import tokens as _core_tokens  # noqa: E402
 from design_core.tokens import (  # noqa: E402,F401
+    VALID_BRAND_STYLES,
+    VALID_FONT_STYLES,
     VALID_NEUTRAL_TEMPS,
     VALID_NEUTRAL_TINTS,
     build_neutral_ramp,
@@ -184,6 +186,38 @@ def main() -> int:
         default=None,
         help="Optional contrasting secondary accent Hex color for dual-accent systems (e.g. moss green + '#FF5500' signal orange)",
     )
+    parser.add_argument(
+        "--font-style",
+        dest="font_style",
+        choices=list(VALID_FONT_STYLES),
+        default="auto",
+        help="Explicitly lock --font-display stack: auto|sans|serif|mono (prevents day/night font jumps & paper/brutalism conflicts)",
+    )
+    parser.add_argument(
+        "--bg-hex",
+        dest="bg_hex",
+        type=str,
+        default=None,
+        help="Pin exact canvas background Hex color (e.g. '#F6F3EC') with harmonized surface/elevated derivation",
+    )
+    parser.add_argument(
+        "--ink-hex",
+        dest="ink_hex",
+        type=str,
+        default=None,
+        help="Pin exact primary ink Hex color (e.g. '#222726') with automatic WCAG AA verification",
+    )
+    parser.add_argument(
+        "--monochrome",
+        action="store_true",
+        help="Monochrome luxury mode: suppress clashing complementary accents and generate same-hue metallic/tonal scale",
+    )
+    parser.add_argument(
+        "--style",
+        choices=list(VALID_BRAND_STYLES),
+        default="default",
+        help="Visual surface style: default|neo-brutalism (pure-black heavy borders & zero-blur offset shadows 3px/5px/8px)",
+    )
     parser.add_argument("--name", required=True, type=str, help="Brand preset ID (e.g. 'emerald_saas')")
     parser.add_argument("--display-name", type=str, default=None, help="Human-friendly brand display title")
     parser.add_argument(
@@ -220,6 +254,11 @@ def main() -> int:
         neutral_temp=args.neutral_temp,
         neutral_tint=args.neutral_tint,
         accent_hex=args.accent_hex,
+        font_style=args.font_style,
+        bg_hex=args.bg_hex,
+        ink_hex=args.ink_hex,
+        monochrome=args.monochrome,
+        style=args.style,
     )
 
     target_out = args.out_path.expanduser().resolve()
@@ -249,6 +288,11 @@ def main() -> int:
         "accent_hex": args.accent_hex.upper() if args.accent_hex else None,
         "neutral_temp": brand_json["meta"]["neutral_temperature"],
         "neutral_tint": brand_json["meta"]["neutral_tint"],
+        "font_style": brand_json["meta"]["font_style"],
+        "style": brand_json["meta"]["style"],
+        "monochrome": brand_json["meta"]["monochrome"],
+        "pinned_bg_hex": brand_json["meta"]["pinned_bg_hex"],
+        "pinned_ink_hex": brand_json["meta"]["pinned_ink_hex"],
         "low_saturation_protected": brand_json["meta"]["low_saturation_protected"],
         "css_variable_count": len(brand_json["css_variables"]),
         "json_path": str(json_path),

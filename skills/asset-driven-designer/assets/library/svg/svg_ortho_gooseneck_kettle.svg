@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" fill="none">
+  <g stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Kettle Body -->
+    <path d="M 116 112 L 104 248 A 6 6 0 0 0 110 254 L 222 254 A 6 6 0 0 0 228 248 L 216 112 Z" />
+    <!-- Lid & Knob -->
+    <path d="M 116 112 Q 166 96 216 112" />
+    <line x1="158" y1="103" x2="158" y2="90" />
+    <line x1="174" y1="103" x2="174" y2="90" />
+    <rect x="148" y="80" width="36" height="10" rx="4" />
+    <!-- Gooseneck S-Curve Spout (left) -->
+    <path d="M 107 224 C 72 224 72 174 60 132 C 56 116 46 108 32 104" />
+    <path d="M 109 204 C 84 204 82 164 70 124 C 66 110 56 100 38 96 L 32 104" />
+    <!-- Counterbalanced Geometric Handle (right) -->
+    <path d="M 218 128 L 264 128 C 276 128 282 138 280 152 L 268 232 C 266 242 258 246 250 246 L 228 246" />
+    <path d="M 220 142 L 256 142 C 263 142 266 148 265 156 L 255 224 C 254 230 249 233 243 233 L 229 233" stroke-width="1.2" />
+    <!-- Base Plate -->
+    <rect x="102" y="254" width="128" height="12" rx="2" />
+    <line x1="166" y1="62" x2="166" y2="282" stroke-width="0.9" stroke-dasharray="6 5" />
+  </g>
+</svg>

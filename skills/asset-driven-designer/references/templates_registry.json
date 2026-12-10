@@ -1,6 +1,6 @@
 {
   "schema_version": "2.1",
-  "total_templates": 22,
+  "total_templates": 24,
   "categories": [
     "diagram",
     "infographic",
@@ -147,8 +147,8 @@
     {
       "id": "ui_bento_showcase",
       "filename": "ui_bento_showcase.html",
-      "title": "Bento Grid 产品看板",
-      "subtitle": "非对称 12 列特性模块 + KPI 指标与代码卡片组",
+      "title": "Bento Grid 产品看板（16:9 海报 / 响应式 Web 双模）",
+      "subtitle": "非对称 12 列特性模块 + KPI 指标与代码卡片组，支持 ?mode=web 响应式流式布局打破 100vh 裁切",
       "tag": "UI",
       "category": "ui_bento",
       "default_width": 1920,
@@ -156,7 +156,8 @@
       "ratio_label": "16:9",
       "supported_ratios": [
         "16:9",
-        "4:3"
+        "4:3",
+        "WEB"
       ],
       "supports_slides": false,
       "slide_count": 1,
@@ -198,13 +199,16 @@
         "kpi",
         "product",
         "showcase",
+        "web",
+        "responsive",
         "看板",
         "便当盒",
         "特性展示",
         "产品卖点",
         "功能矩阵",
         "SaaS",
-        "界面"
+        "界面",
+        "响应式"
       ],
       "style_anchors": [
         "linear-precision",
@@ -212,7 +216,7 @@
       ],
       "media_requirement": "none",
       "thumbnail": "docs/showcase/thumbs/ui_bento_showcase.png",
-      "sha256": "0ff8db6f64963225d44ff296db2691e72d6519e1e7cccaed16e7b122753c92c9"
+      "sha256": "d391414286483e86ff64c64120c95ca46bd4ff273d7aa866c652f992e6829b0e"
     },
     {
       "id": "slide_deck_master",
@@ -666,6 +670,60 @@
       "sha256": "fa99ef2c5bbe6c04c97fa3cc6a8c88f6c10d708e9f5cd310fdf998bb52fca12b"
     },
     {
+      "id": "brand_spec_living_doc",
+      "filename": "brand_spec_living_doc.html",
+      "title": "品牌规范活文档 / Design System 响应卡",
+      "subtitle": "支持昼/夜双模式无缝切换、点击复制色卡、实时 WCAG 2.1 对比度计算与多态组件沙盒",
+      "tag": "BRAND",
+      "category": "ui_bento",
+      "default_width": 1440,
+      "default_height": 960,
+      "ratio_label": "WEB",
+      "supported_ratios": [
+        "16:9",
+        "WEB"
+      ],
+      "supports_slides": false,
+      "slide_count": 1,
+      "supports_safe_zone": false,
+      "is_motion": false,
+      "supports_pptx": true,
+      "slots": [
+        "eyebrow",
+        "headline",
+        "subheadline",
+        "type-sample",
+        "type-body"
+      ],
+      "tags": [
+        "brand",
+        "spec",
+        "design-system",
+        "living-doc",
+        "tokens",
+        "wcag",
+        "swatch",
+        "day-night",
+        "sandbox",
+        "web",
+        "品牌规范",
+        "设计系统",
+        "活文档",
+        "色卡",
+        "昼夜切换",
+        "对比度",
+        "组件沙盒"
+      ],
+      "style_anchors": [
+        "swiss-editorial",
+        "dieter-rams-braun",
+        "linear-precision"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/brand_spec_living_doc.png",
+      "sha256": "7957ac0512d539dc7922d898186494c898f518183949f7efe477f3f688935716"
+    },
+    {
       "id": "cad_swimlane_architecture",
       "filename": "cad_swimlane_architecture.html",
       "title": "CAD 工程架构拓扑图（浅色三水平泳道）",
@@ -1084,6 +1142,76 @@
       "media_requirement": "single_hero",
       "thumbnail": "docs/showcase/thumbs/motion_vertical_shorts.png",
       "sha256": "9cb31c664976fae368d0f0aa0238b999dce907db71cd3d9027df5c25b9260447"
+    },
+    {
+      "id": "poster_luxury_monograph",
+      "filename": "poster_luxury_monograph.html",
+      "title": "奢品 / 艺术展跨页画册主视觉（无按钮大留白）",
+      "subtitle": "面向高定腕表、香氛与美术馆特展的 16:9 无毛玻璃无 CTA 跨页海报，内置等比缩放舞台",
+      "tag": "LUXURY",
+      "category": "poster",
+      "default_width": 1920,
+      "default_height": 1080,
+      "ratio_label": "16:9",
+      "supported_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "supports_slides": false,
+      "slide_count": 1,
+      "supports_safe_zone": false,
+      "is_motion": false,
+      "supports_pptx": true,
+      "slots": [
+        "maison",
+        "edition",
+        "eyebrow",
+        "headline",
+        "latin-subtitle",
+        "subheadline",
+        "spec-1-label",
+        "spec-1-val",
+        "spec-2-label",
+        "spec-2-val",
+        "spec-3-label",
+        "spec-3-val",
+        "exhibition-plate",
+        "plate-caption",
+        "plate-index",
+        "venue",
+        "colophon",
+        "seal"
+      ],
+      "tags": [
+        "luxury",
+        "monograph",
+        "watch",
+        "fragrance",
+        "exhibition",
+        "gallery",
+        "editorial",
+        "poster",
+        "serif",
+        "minimal",
+        "奢品",
+        "腕表",
+        "香氛",
+        "艺术展",
+        "画册",
+        "跨页",
+        "大留白",
+        "无按钮",
+        "东方美学",
+        "海报"
+      ],
+      "style_anchors": [
+        "east-asian-monograph",
+        "muji-aesop-quiet",
+        "swiss-editorial"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/poster_luxury_monograph.png",
+      "sha256": "494c238a84d1ab52bf61b37d253c7dd5242639342845bebbb43804f963532262"
     },
     {
       "id": "pricing_comparison_grid",

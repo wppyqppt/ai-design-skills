@@ -260,10 +260,36 @@ def build_neutral_ramp(
 FONT_DISPLAY_GEOMETRIC_SANS = "'Space Grotesk', 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif"
 FONT_DISPLAY_EDITORIAL_SERIF = "'Baskerville', 'Georgia', 'Songti SC', 'Noto Serif SC', serif"
 FONT_DISPLAY_TECH_SANS = "'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif"
+FONT_DISPLAY_MONO = "'JetBrains Mono', 'SF Mono', 'Fira Code', 'Noto Sans SC', ui-monospace, monospace"
+
+VALID_FONT_STYLES = ("auto", "sans", "serif", "mono")
+VALID_BRAND_STYLES = ("default", "neo-brutalism")
 
 
-def resolve_display_font_stack(neutral_temp: str, mode: str) -> str:
-    """Choose offline-friendly display font stack matching substrate temperature (CAD sans vs archival serif)."""
+def resolve_display_font_stack(
+    neutral_temp: str,
+    mode: str,
+    font_style: str = "auto",
+    style: str = "default",
+) -> str:
+    """Choose offline-friendly display font stack honoring explicit `--font-style` or substrate temperature."""
+    fs = (font_style or "auto").strip().lower()
+    if fs not in VALID_FONT_STYLES:
+        raise ValueError(f"Invalid font_style {font_style!r}: expected one of {VALID_FONT_STYLES}.")
+    st = (style or "default").strip().lower()
+    if st not in VALID_BRAND_STYLES:
+        raise ValueError(f"Invalid style {style!r}: expected one of {VALID_BRAND_STYLES}.")
+
+    if fs == "sans":
+        return FONT_DISPLAY_GEOMETRIC_SANS
+    if fs == "serif":
+        return FONT_DISPLAY_EDITORIAL_SERIF
+    if fs == "mono":
+        return FONT_DISPLAY_MONO
+
+    if st == "neo-brutalism":
+        return FONT_DISPLAY_GEOMETRIC_SANS
+
     temp = (neutral_temp or "auto").strip().lower()
     if temp in ("graphite", "cool"):
         return FONT_DISPLAY_GEOMETRIC_SANS
@@ -291,15 +317,21 @@ def synthesize_brand_tokens(
     neutral_temp: str = "auto",
     neutral_tint: Optional[str] = None,
     accent_hex: Optional[str] = None,
+    font_style: str = "auto",
+    bg_hex: Optional[str] = None,
+    ink_hex: Optional[str] = None,
+    monochrome: bool = False,
+    style: str = "default",
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """
-    Synthesize a WCAG AA-verified 100-variable Brand Design Token JSON with:
+    Synthesize a WCAG AA-verified 102-variable Brand Design Token JSON with:
       - Decoupled neutral substrate temperature (`--neutral-temp`) & tint control (`--neutral-tint`)
-      - Smart display font stack matching neutral temperature (`graphite`/`cool` vs `paper`/`warm`/`stone`)
-      - Dual-accent clash secondary color (`--accent-hex`) verified >= 5.0:1 against both bg-canvas & bg-elevated,
-        paired with `--accent-secondary-soft`, WCAG-verified `--accent-secondary-text`,
-        plus vivid geometric block fill `--accent-secondary-fill` and `--text-on-accent-secondary-fill`
-      - Ecological color-wheel complementary `--accent-tertiary` with WCAG verification
+      - Explicit display font locking (`--font-style`: auto|sans|serif|mono)
+      - Exact canvas & ink pinning (`--bg-hex`, `--ink-hex`) with automatic WCAG verification
+      - Monochrome luxury metallic scaling (`--monochrome`) suppressing clashing complementary accents
+      - Aesthetic style modes (`--style`: default|neo-brutalism) with pure-black heavy borders & zero-blur offset shadows
+      - Dual-accent clash secondary color (`--accent-hex`) paired with `--accent-secondary-soft`,
+        `--accent-secondary-text`, `--accent-secondary-fill`, and `--text-on-accent-secondary-fill`
       - Low-saturation (<20%) stone/monochrome protection
     """
     safe_id = re.sub(r"[^a-z0-9_]+", "_", name.strip().lower()).strip("_") or "custom_brand"
@@ -308,9 +340,20 @@ def synthesize_brand_tokens(
     norm_mode = (mode or "dark").strip().lower()
     is_dark = norm_mode == "dark"
     norm_temp = (neutral_temp or "auto").strip().lower()
+    norm_font_style = (font_style or "auto").strip().lower()
+    norm_style = (style or "default").strip().lower()
+    is_brutal = norm_style == "neo-brutalism"
 
+    if norm_font_style not in VALID_FONT_STYLES:
+        raise ValueError(f"Invalid font_style {font_style!r}: expected one of {VALID_FONT_STYLES}.")
+    if norm_style not in VALID_BRAND_STYLES:
+        raise ValueError(f"Invalid style {style!r}: expected one of {VALID_BRAND_STYLES}.")
     if accent_hex:
         color_math.parse_hex(accent_hex)  # Validate early
+    if bg_hex:
+        color_math.parse_hex(bg_hex)
+    if ink_hex:
+        color_math.parse_hex(ink_hex)
 
     primary = build_primary_ramp(base_hex)
     neutral, temp_label, eff_tint = build_neutral_ramp(
@@ -319,19 +362,34 @@ def synthesize_brand_tokens(
         neutral_temp=norm_temp,
         neutral_tint=neutral_tint,
     )
-    font_display = resolve_display_font_stack(norm_temp, norm_mode)
+    font_display = resolve_display_font_stack(norm_temp, norm_mode, font_style=norm_font_style, style=norm_style)
 
     if is_dark:
-        bg_canvas = neutral["--neutral-950"]
-        bg_surface = neutral["--neutral-900"]
-        bg_elevated = neutral["--neutral-800"]
+        if bg_hex:
+            bg_canvas = color_math.rgb_to_hex(color_math.parse_hex(bg_hex))
+            bg_surface, bg_elevated = color_math.derive_surface_pair(bg_canvas, is_dark=True)
+        else:
+            bg_canvas = neutral["--neutral-950"]
+            bg_surface = neutral["--neutral-900"]
+            bg_elevated = neutral["--neutral-800"]
         bg_glass = color_math.rgba_str(bg_surface, 0.76)
         bg_glass_strong = color_math.rgba_str(bg_canvas, 0.90)
         border_subtle = color_math.rgba_str(neutral["--neutral-400"], 0.14)
 
-        text_primary, _ = color_math.ensure_wcag_contrast(neutral["--neutral-50"], bg_surface, 7.0, prefer_lighter=True)
-        text_secondary, _ = color_math.ensure_wcag_contrast(neutral["--neutral-300"], bg_surface, 5.5, prefer_lighter=True)
-        text_muted, _ = color_math.ensure_wcag_contrast(neutral["--neutral-400"], bg_surface, 4.6, prefer_lighter=True)
+        if ink_hex:
+            text_primary, text_secondary, text_muted = color_math.derive_ink_hierarchy(
+                ink_hex, bg_canvas, bg_surface, is_dark=True
+            )
+        else:
+            text_primary, _ = color_math.ensure_wcag_contrast_multi(
+                neutral["--neutral-50"], (bg_canvas, bg_surface), 7.0, prefer_lighter=True
+            )
+            text_secondary, _ = color_math.ensure_wcag_contrast_multi(
+                neutral["--neutral-300"], (bg_canvas, bg_surface), 5.5, prefer_lighter=True
+            )
+            text_muted, _ = color_math.ensure_wcag_contrast_multi(
+                neutral["--neutral-400"], (bg_canvas, bg_surface), 4.6, prefer_lighter=True
+            )
 
         accent_primary, _ = color_math.ensure_wcag_contrast_multi(
             primary["--primary-400"], (bg_canvas, bg_surface, bg_elevated), min_ratio=4.7, prefer_lighter=True
@@ -342,10 +400,29 @@ def synthesize_brand_tokens(
             accent_secondary, _ = color_math.ensure_wcag_contrast_multi(
                 accent_seed, (bg_canvas, bg_surface, bg_elevated), min_ratio=5.0, prefer_lighter=True
             )
-            tert_h = _compute_ecological_tertiary_hue(h0, ah)
-            tert_seed = color_math.hsl_to_hex(tert_h, max(44.0, min(66.0, (s0 + asat) * 0.45)), 62.0)
+            if monochrome:
+                tert_seed = color_math.hsl_to_hex(h0, max(8.0, min(38.0, s0 * 0.55)), 62.0)
+            else:
+                tert_h = _compute_ecological_tertiary_hue(h0, ah)
+                tert_seed = color_math.hsl_to_hex(tert_h, max(44.0, min(66.0, (s0 + asat) * 0.45)), 62.0)
             accent_tertiary, _ = color_math.ensure_wcag_contrast_multi(
                 tert_seed, (bg_canvas, bg_surface, bg_elevated), min_ratio=4.6, prefer_lighter=True
+            )
+        elif monochrome:
+            # Same-hue restrained metallic scale (e.g. obsidian + champagne gold / brushed platinum)
+            metal_sat_sec = max(10.0, min(48.0, s0 * 0.72))
+            metal_sat_tert = max(6.0, min(34.0, s0 * 0.50))
+            accent_secondary, _ = color_math.ensure_wcag_contrast_multi(
+                color_math.hsl_to_hex(h0, metal_sat_sec, 78.0),
+                (bg_canvas, bg_surface, bg_elevated),
+                min_ratio=4.8,
+                prefer_lighter=True,
+            )
+            accent_tertiary, _ = color_math.ensure_wcag_contrast_multi(
+                color_math.hsl_to_hex(h0, metal_sat_tert, 62.0),
+                (bg_canvas, bg_surface, bg_elevated),
+                min_ratio=4.6,
+                prefer_lighter=True,
             )
         elif low_sat:
             stone_sat = min(14.0, max(s0, 4.0))
@@ -392,16 +469,31 @@ def synthesize_brand_tokens(
         scrim_base = bg_canvas
         radii = ("6px", "12px", "20px", "28px")
     else:
-        bg_canvas = neutral["--neutral-100"]
-        bg_surface = "#FFFFFF" if temp_label not in ("paper", "stone") else neutral["--neutral-50"]
-        bg_elevated = neutral["--neutral-200"]
+        if bg_hex:
+            bg_canvas = color_math.rgb_to_hex(color_math.parse_hex(bg_hex))
+            bg_surface, bg_elevated = color_math.derive_surface_pair(bg_canvas, is_dark=False)
+        else:
+            bg_canvas = neutral["--neutral-100"]
+            bg_surface = "#FFFFFF" if temp_label not in ("paper", "stone") else neutral["--neutral-50"]
+            bg_elevated = neutral["--neutral-200"]
         bg_glass = color_math.rgba_str(bg_canvas, 0.86)
         bg_glass_strong = "rgba(255, 255, 255, 0.94)"
         border_subtle = color_math.rgba_str(neutral["--neutral-900"], 0.11)
 
-        text_primary, _ = color_math.ensure_wcag_contrast(neutral["--neutral-900"], bg_canvas, 8.0, prefer_lighter=False)
-        text_secondary, _ = color_math.ensure_wcag_contrast(neutral["--neutral-700"], bg_canvas, 5.5, prefer_lighter=False)
-        text_muted, _ = color_math.ensure_wcag_contrast(neutral["--neutral-600"], bg_canvas, 4.7, prefer_lighter=False)
+        if ink_hex:
+            text_primary, text_secondary, text_muted = color_math.derive_ink_hierarchy(
+                ink_hex, bg_canvas, bg_surface, is_dark=False
+            )
+        else:
+            text_primary, _ = color_math.ensure_wcag_contrast_multi(
+                neutral["--neutral-900"], (bg_canvas, bg_surface), 8.0, prefer_lighter=False
+            )
+            text_secondary, _ = color_math.ensure_wcag_contrast_multi(
+                neutral["--neutral-700"], (bg_canvas, bg_surface), 5.5, prefer_lighter=False
+            )
+            text_muted, _ = color_math.ensure_wcag_contrast_multi(
+                neutral["--neutral-600"], (bg_canvas, bg_surface), 4.7, prefer_lighter=False
+            )
 
         accent_primary, _ = color_math.ensure_wcag_contrast_multi(
             primary["--primary-600"], (bg_canvas, bg_surface, bg_elevated), min_ratio=4.8, prefer_lighter=False
@@ -412,13 +504,30 @@ def synthesize_brand_tokens(
             accent_secondary, _ = color_math.ensure_wcag_contrast_multi(
                 accent_seed, (bg_canvas, bg_surface, bg_elevated), min_ratio=5.0, prefer_lighter=False
             )
-            tert_h = _compute_ecological_tertiary_hue(h0, ah)
-            tert_seed = color_math.hsl_to_hex(tert_h, max(42.0, min(60.0, (s0 + asat) * 0.45)), 34.0)
+            if monochrome:
+                tert_seed = color_math.hsl_to_hex(h0, max(6.0, min(34.0, s0 * 0.50)), 36.0)
+            else:
+                tert_h = _compute_ecological_tertiary_hue(h0, ah)
+                tert_seed = color_math.hsl_to_hex(tert_h, max(42.0, min(60.0, (s0 + asat) * 0.45)), 34.0)
             accent_tertiary, _ = color_math.ensure_wcag_contrast_multi(
                 tert_seed, (bg_canvas, bg_surface, bg_elevated), min_ratio=4.6, prefer_lighter=False
             )
+        elif monochrome:
+            metal_sat_sec = max(10.0, min(46.0, s0 * 0.72))
+            metal_sat_tert = max(6.0, min(32.0, s0 * 0.50))
+            accent_secondary, _ = color_math.ensure_wcag_contrast_multi(
+                color_math.hsl_to_hex(h0, metal_sat_sec, 28.0),
+                (bg_canvas, bg_surface, bg_elevated),
+                min_ratio=5.0,
+                prefer_lighter=False,
+            )
+            accent_tertiary, _ = color_math.ensure_wcag_contrast_multi(
+                color_math.hsl_to_hex(h0, metal_sat_tert, 36.0),
+                (bg_canvas, bg_surface, bg_elevated),
+                min_ratio=4.6,
+                prefer_lighter=False,
+            )
         elif low_sat:
-            stone_sat = min(14.0, max(s0, 3.0))
             accent_secondary, _ = color_math.ensure_wcag_contrast_multi(
                 neutral["--neutral-800"], (bg_canvas, bg_surface, bg_elevated), min_ratio=5.0, prefer_lighter=False
             )
@@ -457,6 +566,29 @@ def synthesize_brand_tokens(
         scrim_base = bg_canvas
         radii = ("4px", "8px", "14px", "20px")
 
+    # Border & shadow style overrides for `--style neo-brutalism` (AP-16 exempt)
+    border_strong = color_math.rgba_str(accent_primary, 0.40)
+    border_card = f"1px solid {border_subtle}"
+    border_heavy = f"2px solid {border_strong}"
+    shadow_glow = f"0 0 40px {color_math.rgba_str(accent_primary, 0.24)}"
+    if is_brutal:
+        border_subtle = "#000000"
+        border_strong = "#000000"
+        border_card = "2px solid #000000"
+        border_heavy = "3px solid #000000"
+        bevel_top = "none"
+        bevel_inset = "none"
+        bleed_ring = "inset 0 0 0 2px #000000"
+        elev = {
+            "--elevation-1": "3px 3px 0 #000000",
+            "--elevation-2": "3px 3px 0 #000000",
+            "--elevation-3": "5px 5px 0 #000000",
+            "--elevation-4": "8px 8px 0 #000000",
+            "--elevation-5": "8px 8px 0 #000000",
+        }
+        shadow_glow = "none"
+        radii = ("0px", "2px", "4px", "6px")
+
     # Paired soft capsule background + WCAG-verified text color for secondary accent pills
     sec_soft_alpha = 0.14 if is_dark else 0.10
     accent_secondary_soft = color_math.rgba_str(accent_secondary, sec_soft_alpha)
@@ -490,7 +622,9 @@ def synthesize_brand_tokens(
         "--bg-glass": bg_glass,
         "--bg-glass-strong": bg_glass_strong,
         "--border-subtle": border_subtle,
-        "--border-strong": color_math.rgba_str(accent_primary, 0.40),
+        "--border-strong": border_strong,
+        "--border-card": border_card,
+        "--border-heavy": border_heavy,
         "--text-primary": text_primary,
         "--text-secondary": text_secondary,
         "--text-muted": text_muted,
@@ -545,7 +679,7 @@ def synthesize_brand_tokens(
         **elev,
         "--shadow-card": elev["--elevation-3"],
         "--shadow-elevated": elev["--elevation-5"],
-        "--shadow-glow": f"0 0 40px {color_math.rgba_str(accent_primary, 0.24)}",
+        "--shadow-glow": shadow_glow,
         "--scrim-left": f"linear-gradient(90deg, {color_math.rgba_str(scrim_base, 0.95)} 0%, {color_math.rgba_str(scrim_base, 0.78)} 45%, {color_math.rgba_str(scrim_base, 0.14)} 100%)",
         "--scrim-right": f"linear-gradient(270deg, {color_math.rgba_str(scrim_base, 0.95)} 0%, {color_math.rgba_str(scrim_base, 0.78)} 45%, {color_math.rgba_str(scrim_base, 0.14)} 100%)",
         "--scrim-top": f"linear-gradient(180deg, {color_math.rgba_str(scrim_base, 0.94)} 0%, {color_math.rgba_str(scrim_base, 0.68)} 45%, {color_math.rgba_str(scrim_base, 0.12)} 100%)",
@@ -573,6 +707,11 @@ def synthesize_brand_tokens(
             "mode": norm_mode,
             "neutral_temperature": temp_label,
             "neutral_tint": eff_tint,
+            "font_style": norm_font_style,
+            "style": norm_style,
+            "monochrome": bool(monochrome),
+            "pinned_bg_hex": bg_canvas if bg_hex else None,
+            "pinned_ink_hex": text_primary if ink_hex else None,
             "low_saturation_protected": low_sat,
             "recommended_asset_brightness": "dark" if is_dark else "light",
             "primary_hue_hex": bg_canvas,

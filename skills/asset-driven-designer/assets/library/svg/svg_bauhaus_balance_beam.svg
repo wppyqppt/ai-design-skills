@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <polygon points="120,126 78,204 162,204" fill="currentColor" />
+  <line x1="32" y1="146" x2="208" y2="102" stroke="currentColor" stroke-width="6" />
+  <circle cx="174" cy="76" r="28" fill="currentColor" />
+  <rect x="44" y="128" width="26" height="14" fill="currentColor" transform="rotate(-14 57 135)" />
+</svg>

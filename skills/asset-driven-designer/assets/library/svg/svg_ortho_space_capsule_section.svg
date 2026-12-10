@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" fill="none">
+  <g stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Vertical Centerline -->
+    <line x1="160" y1="20" x2="160" y2="300" stroke-width="0.9" stroke-dasharray="6 5" />
+    <!-- Docking Probe & Nose Cap -->
+    <rect x="148" y="38" width="24" height="12" />
+    <path d="M 136 56 Q 160 44 184 56" />
+    <!-- Conical Crewed Re-Entry Capsule -->
+    <polygon points="136,56 184,56 218,162 102,162" />
+    <!-- Internal Pressure Vessel Outline (dashed) -->
+    <polygon points="142,66 178,66 206,154 114,154" stroke-dasharray="4 3" stroke-width="1.1" />
+    <!-- Capsule Porthole & Hatch -->
+    <circle cx="160" cy="108" r="11" stroke-width="1.5" />
+    <circle cx="160" cy="108" r="6" stroke-width="1" />
+    <line x1="112" y1="138" x2="208" y2="138" stroke-width="1.2" />
+    <!-- Heat Shield Ring -->
+    <path d="M 102 162 Q 160 174 218 162" stroke-width="2.2" />
+    <!-- Cylindrical Service Trunk -->
+    <rect x="108" y="168" width="104" height="94" />
+    <line x1="134" y1="168" x2="134" y2="262" stroke-width="1.1" />
+    <line x1="186" y1="168" x2="186" y2="262" stroke-width="1.1" />
+    <line x1="108" y1="215" x2="212" y2="215" stroke-width="1.1" />
+    <!-- Side Solar Fins -->
+    <polygon points="108,196 76,208 76,258 108,258" />
+    <polygon points="212,196 244,208 244,258 212,258" />
+    <!-- Rear Engine Nozzle -->
+    <polygon points="144,262 176,262 184,284 136,284" />
+  </g>
+</svg>

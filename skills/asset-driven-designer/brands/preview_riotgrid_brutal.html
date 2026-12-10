@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Brand Preview — Riotgrid Brutal (Light)</title>
+  <style>
+    :root {
+      --neutral-50: #FBFBF9;
+      --neutral-100: #F7F5F1;
+      --neutral-200: #EDE9E1;
+      --neutral-300: #DCD4C4;
+      --neutral-400: #BCAD8F;
+      --neutral-500: #877F6E;
+      --neutral-600: #675F51;
+      --neutral-700: #484337;
+      --neutral-800: #302C24;
+      --neutral-900: #1F1C17;
+      --neutral-950: #100F0C;
+      --primary-100: #E1F1FE;
+      --primary-200: #BBDCFC;
+      --primary-300: #82B7F8;
+      --primary-400: #4184F1;
+      --primary-500: #2563EB;
+      --primary-600: #0E45D4;
+      --primary-700: #0A32AF;
+      --primary-800: #07248F;
+      --primary-900: #051A6D;
+      --bg-canvas: #F7F5F1;
+      --bg-surface: #FBFBF9;
+      --bg-elevated: #EDE9E1;
+      --bg-glass: rgba(247, 245, 241, 0.86);
+      --bg-glass-strong: rgba(255, 255, 255, 0.94);
+      --border-subtle: rgba(31, 28, 23, 0.11);
+      --border-strong: rgba(14, 69, 212, 0.40);
+      --text-primary: #1F1C17;
+      --text-secondary: #484337;
+      --text-muted: #675F51;
+      --text-on-accent: #FFFFFF;
+      --text-on-colored-primary: #E1F1FE;
+      --text-on-colored-secondary: #BBDCFC;
+      --accent-primary: #0E45D4;
+      --accent-secondary: #665C00;
+      --accent-secondary-soft: rgba(102, 92, 0, 0.10);
+      --accent-secondary-text: #665C00;
+      --accent-secondary-fill: #FFE500;
+      --text-on-accent-secondary-fill: #100F0C;
+      --accent-tertiary: #8B236C;
+      --accent-soft: rgba(14, 69, 212, 0.09);
+      --accent-glow: rgba(14, 69, 212, 0.16);
+      --font-display: 'Baskerville', 'Georgia', 'Songti SC', 'Noto Serif SC', serif;
+      --font-sans: 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+      --text-xs: 12px;
+      --text-sm: 14px;
+      --text-base: 16px;
+      --text-md: 18px;
+      --text-lg: 20px;
+      --text-xl: 24px;
+      --text-2xl: 30px;
+      --text-3xl: 36px;
+      --text-4xl: 48px;
+      --text-5xl: 60px;
+      --text-hero: clamp(42px, 4.6vw, 70px);
+      --leading-display: 1.08;
+      --leading-title: 1.22;
+      --leading-body: 1.6;
+      --tracking-display: -0.025em;
+      --tracking-caps: 0.10em;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+      --space-16: 64px;
+      --space-24: 96px;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+      --radius-pill: 9999px;
+      --bevel-raised-top: inset 0 1px 0 rgba(255, 255, 255, 0.90);
+      --bevel-inset-top: inset 0 2px 4px rgba(31, 28, 23, 0.08);
+      --img-bleed-ring: inset 0 0 0 1px rgba(31, 28, 23, 0.12);
+      --elevation-1: 0 1px 3px rgba(31, 28, 23, 0.08), 0 1px 2px rgba(31, 28, 23, 0.05);
+      --elevation-2: 0 4px 10px rgba(31, 28, 23, 0.07), 0 2px 4px rgba(31, 28, 23, 0.05);
+      --elevation-3: 0 10px 22px rgba(31, 28, 23, 0.09), 0 3px 6px rgba(31, 28, 23, 0.05);
+      --elevation-4: 0 18px 36px rgba(31, 28, 23, 0.11), 0 6px 12px rgba(31, 28, 23, 0.06);
+      --elevation-5: 0 26px 56px rgba(31, 28, 23, 0.15), 0 8px 18px rgba(31, 28, 23, 0.08);
+      --shadow-card: 0 10px 22px rgba(31, 28, 23, 0.09), 0 3px 6px rgba(31, 28, 23, 0.05);
+      --shadow-elevated: 0 26px 56px rgba(31, 28, 23, 0.15), 0 8px 18px rgba(31, 28, 23, 0.08);
+      --shadow-glow: 0 0 40px rgba(14, 69, 212, 0.24);
+      --scrim-left: linear-gradient(90deg, rgba(247, 245, 241, 0.95) 0%, rgba(247, 245, 241, 0.78) 45%, rgba(247, 245, 241, 0.14) 100%);
+      --scrim-right: linear-gradient(270deg, rgba(247, 245, 241, 0.95) 0%, rgba(247, 245, 241, 0.78) 45%, rgba(247, 245, 241, 0.14) 100%);
+      --scrim-top: linear-gradient(180deg, rgba(247, 245, 241, 0.94) 0%, rgba(247, 245, 241, 0.68) 45%, rgba(247, 245, 241, 0.12) 100%);
+      --scrim-bottom: linear-gradient(0deg, rgba(247, 245, 241, 0.95) 0%, rgba(247, 245, 241, 0.74) 45%, rgba(247, 245, 241, 0.10) 100%);
+      --scrim-radial: radial-gradient(circle at 50% 50%, rgba(247, 245, 241, 0.85) 0%, rgba(247, 245, 241, 0.48) 65%, rgba(247, 245, 241, 0.20) 100%);
+      --grid-line: rgba(31, 28, 23, 0.11);
+      --safe-margin: 7%;
+      --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+      --dur-fast: 240ms;
+      --dur-base: 480ms;
+      --dur-slow: 820ms;
+      --stagger-step: 80ms;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      padding: 48px 64px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px; }
+    h1 { font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.15; }
+    .badge { padding: 6px 14px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-primary); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--elevation-3); }
+    h2 { font-size: 15px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+    .tile { border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-subtle); background: var(--bg-elevated); }
+    .sw { height: 48px; }
+    .meta { padding: 6px 8px; font-family: var(--font-mono); font-size: 11px; display: flex; flex-direction: column; gap: 2px; }
+    .meta span { color: var(--text-muted); font-size: 10px; }
+    .elev-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+    .elev { background: var(--bg-surface); border-radius: var(--radius-md); padding: 22px 12px; text-align: center; font-family: var(--font-mono); font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); }
+    .ok { color: var(--accent-primary); font-family: var(--font-mono); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="badge">riotgrid_brutal · LIGHT · paper · tint=medium · 100 VARS</span>
+        <h1 style="margin-top:10px;">Riotgrid Brutal (Light)</h1>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="badge" style="background:var(--accent-primary);color:var(--text-on-accent);">Primary Accent</div>
+        <div class="badge" style="background:var(--accent-secondary);color:var(--bg-canvas);">Secondary Accent</div>
+      </div>
+    </header>
+    <section class="card"><h2>Neutral Tinted Ramp (50–950)</h2><div class="grid"><div class="tile"><div class="sw" style="background:#FBFBF9"></div><div class="meta"><b>neutral-50</b><span>#FBFBF9</span></div></div><div class="tile"><div class="sw" style="background:#F7F5F1"></div><div class="meta"><b>neutral-100</b><span>#F7F5F1</span></div></div><div class="tile"><div class="sw" style="background:#EDE9E1"></div><div class="meta"><b>neutral-200</b><span>#EDE9E1</span></div></div><div class="tile"><div class="sw" style="background:#DCD4C4"></div><div class="meta"><b>neutral-300</b><span>#DCD4C4</span></div></div><div class="tile"><div class="sw" style="background:#BCAD8F"></div><div class="meta"><b>neutral-400</b><span>#BCAD8F</span></div></div><div class="tile"><div class="sw" style="background:#877F6E"></div><div class="meta"><b>neutral-500</b><span>#877F6E</span></div></div><div class="tile"><div class="sw" style="background:#675F51"></div><div class="meta"><b>neutral-600</b><span>#675F51</span></div></div><div class="tile"><div class="sw" style="background:#484337"></div><div class="meta"><b>neutral-700</b><span>#484337</span></div></div><div class="tile"><div class="sw" style="background:#302C24"></div><div class="meta"><b>neutral-800</b><span>#302C24</span></div></div><div class="tile"><div class="sw" style="background:#1F1C17"></div><div class="meta"><b>neutral-900</b><span>#1F1C17</span></div></div><div class="tile"><div class="sw" style="background:#100F0C"></div><div class="meta"><b>neutral-950</b><span>#100F0C</span></div></div></div></section>
+    <section class="card"><h2>Primary Brand Ramp (100–900)</h2><div class="grid"><div class="tile"><div class="sw" style="background:#E1F1FE"></div><div class="meta"><b>primary-100</b><span>#E1F1FE</span></div></div><div class="tile"><div class="sw" style="background:#BBDCFC"></div><div class="meta"><b>primary-200</b><span>#BBDCFC</span></div></div><div class="tile"><div class="sw" style="background:#82B7F8"></div><div class="meta"><b>primary-300</b><span>#82B7F8</span></div></div><div class="tile"><div class="sw" style="background:#4184F1"></div><div class="meta"><b>primary-400</b><span>#4184F1</span></div></div><div class="tile"><div class="sw" style="background:#2563EB"></div><div class="meta"><b>primary-500</b><span>#2563EB</span></div></div><div class="tile"><div class="sw" style="background:#0E45D4"></div><div class="meta"><b>primary-600</b><span>#0E45D4</span></div></div><div class="tile"><div class="sw" style="background:#0A32AF"></div><div class="meta"><b>primary-700</b><span>#0A32AF</span></div></div><div class="tile"><div class="sw" style="background:#07248F"></div><div class="meta"><b>primary-800</b><span>#07248F</span></div></div><div class="tile"><div class="sw" style="background:#051A6D"></div><div class="meta"><b>primary-900</b><span>#051A6D</span></div></div></div></section>
+    <section class="card"><h2>5-Level Dual-Part Elevation</h2><div class="elev-row"><div class="elev" style="box-shadow:var(--elevation-1);">--elevation-1</div><div class="elev" style="box-shadow:var(--elevation-2);">--elevation-2</div><div class="elev" style="box-shadow:var(--elevation-3);">--elevation-3</div><div class="elev" style="box-shadow:var(--elevation-4);">--elevation-4</div><div class="elev" style="box-shadow:var(--elevation-5);">--elevation-5</div></div></section>
+    <section class="card"><h2>WCAG AA Contrast Verification</h2><table><thead><tr><th>Pair</th><th>Foreground</th><th>Background</th><th>Ratio</th><th>Status</th></tr></thead><tbody><tr><td>text-primary / bg-canvas</td><td><code>#1F1C17</code></td><td><code>#F7F5F1</code></td><td><b>15.59:1</b></td><td class="ok">PASS</td></tr><tr><td>text-primary / bg-surface</td><td><code>#1F1C17</code></td><td><code>#FBFBF9</code></td><td><b>16.39:1</b></td><td class="ok">PASS</td></tr><tr><td>text-secondary / bg-surface</td><td><code>#484337</code></td><td><code>#FBFBF9</code></td><td><b>9.5:1</b></td><td class="ok">PASS</td></tr><tr><td>text-muted / bg-surface</td><td><code>#675F51</code></td><td><code>#FBFBF9</code></td><td><b>6.08:1</b></td><td class="ok">PASS</td></tr><tr><td>accent-primary / bg-surface</td><td><code>#0E45D4</code></td><td><code>#FBFBF9</code></td><td><b>7.19:1</b></td><td class="ok">PASS</td></tr><tr><td>text-on-accent / accent-primary</td><td><code>#FFFFFF</code></td><td><code>#0E45D4</code></td><td><b>7.45:1</b></td><td class="ok">PASS</td></tr><tr><td>text-on-colored-secondary / primary-800</td><td><code>#BBDCFC</code></td><td><code>#07248F</code></td><td><b>8.9:1</b></td><td class="ok">PASS</td></tr><tr><td>accent-secondary / bg-canvas</td><td><code>#665C00</code></td><td><code>#F7F5F1</code></td><td><b>6.23:1</b></td><td class="ok">PASS</td></tr><tr><td>accent-secondary / bg-elevated</td><td><code>#665C00</code></td><td><code>#EDE9E1</code></td><td><b>5.6:1</b></td><td class="ok">PASS</td></tr><tr><td>accent-secondary-text / accent-secondary-soft</td><td><code>#665C00</code></td><td><code>#E0DBCA</code></td><td><b>4.9:1</b></td><td class="ok">PASS</td></tr><tr><td>text-on-accent-secondary-fill / accent-secondary-fill</td><td><code>#100F0C</code></td><td><code>#FFE500</code></td><td><b>15.02:1</b></td><td class="ok">PASS</td></tr><tr><td>accent-tertiary / bg-surface</td><td><code>#8B236C</code></td><td><code>#FBFBF9</code></td><td><b>7.93:1</b></td><td class="ok">PASS</td></tr></tbody></table></section>
+  </div>
+</body>
+</html>

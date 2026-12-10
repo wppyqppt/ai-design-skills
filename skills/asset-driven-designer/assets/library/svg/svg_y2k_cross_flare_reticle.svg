@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="none">
+  <path d="M 100 12 L 103.5 84 L 100 88 L 96.5 84 Z" fill="currentColor" />
+  <path d="M 100 188 L 103.5 116 L 100 112 L 96.5 116 Z" fill="currentColor" />
+  <path d="M 12 100 L 84 96.5 L 88 100 L 84 103.5 Z" fill="currentColor" />
+  <path d="M 188 100 L 116 96.5 L 112 100 L 116 103.5 Z" fill="currentColor" />
+  <polygon points="100,86 114,100 100,114 86,100" fill="none" stroke="currentColor" stroke-width="2.5" />
+  <circle cx="100" cy="100" r="2.2" fill="currentColor" />
+</svg>

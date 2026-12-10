@@ -106,6 +106,9 @@ def run_pixel_level_audit(
     for item in text_samples:
         if item.get("already_warned"):
             continue
+        eff_opacity = float(item.get("effective_opacity", 1.0))
+        if eff_opacity < 0.05 or item.get("hidden"):
+            continue
         audit_role = str(item.get("audit_role") or "").strip().lower()
         if item.get("riso_overprint") or audit_role == "stamp":
             continue

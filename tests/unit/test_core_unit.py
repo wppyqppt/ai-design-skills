@@ -35,7 +35,7 @@ class TestDesignCoreUnit(unittest.TestCase):
         brands = tokens.list_brands()
         self.assertGreaterEqual(len(brands), 3)
         for b in brands:
-            self.assertEqual(b["variable_count"], 96)
+            self.assertGreaterEqual(b["variable_count"], 96)
             loaded = tokens.load_brand_tokens(b["id"])
             self.assertIn("--bg-canvas", loaded["css_variables"])
 
@@ -96,7 +96,7 @@ class TestDesignCoreUnit(unittest.TestCase):
         self.assertEqual(res["status"], "PASS")
         self.assertEqual(res["template"], "pricing_comparison_grid.html")
         self.assertEqual(res["brand_hex"], "#0D9488")
-        self.assertEqual(len(res["brand_tokens"]["css_variables"]), 100)
+        self.assertEqual(len(res["brand_tokens"]["css_variables"]), 102)
         self.assertGreaterEqual(res["slot_count"], 2)
         self.assertNotIn("做一张", res["slots"].get("headline", ""))
 
@@ -285,7 +285,7 @@ class TestDesignCoreUnit(unittest.TestCase):
             mode="light",
             neutral_temp="paper",
         )
-        self.assertEqual(len(paper_json["css_variables"]), 100)
+        self.assertEqual(len(paper_json["css_variables"]), 102)
         self.assertTrue(all(w["pass"] for w in paper_wcag))
         self.assertIn("Baskerville", paper_json["css_variables"]["--font-display"])
         self.assertIn("Songti SC", paper_json["css_variables"]["--font-display"])
@@ -607,6 +607,166 @@ class TestDesignCoreUnit(unittest.TestCase):
         self.assertTrue(by_id["motion_canvas_camera_master"]["supports_motion"])
         self.assertEqual(by_id["motion_vertical_shorts"]["width"], 1080)
         self.assertEqual(by_id["motion_vertical_shorts"]["height"], 1920)
+
+    def test_pixel_audit_skips_low_effective_opacity_and_style_exemptions_documented(self) -> None:
+        import io
+        import numpy as np
+        from PIL import Image
+        from design_core.audit.pixel import run_pixel_level_audit
+
+        arr = np.full((240, 400, 3), (15, 23, 42), dtype=np.uint8)
+        buf = io.BytesIO()
+        Image.fromarray(arr, mode="RGB").save(buf, format="PNG")
+        png_bytes = buf.getvalue()
+
+        report = {
+            "viewport": {"device_scale_factor": 1.0},
+            "warnings": [],
+            "summary": {"warning_count": 0},
+            "_pixel_text_samples": [
+                {
+                    "selector": "div.toast > span",
+                    "text": "Hidden toast",
+                    "rect": {"left": 40, "top": 40, "right": 180, "bottom": 64},
+                    "fg_rgb": [15, 23, 42],
+                    "effective_opacity": 0.0,
+                    "font_size": 14.0,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+                {
+                    "selector": "g.inactive > text",
+                    "text": "Inactive SVG layer",
+                    "rect": {"left": 40, "top": 90, "right": 180, "bottom": 114},
+                    "fg_rgb": [15, 23, 42],
+                    "effective_opacity": 0.04,
+                    "is_svg": True,
+                    "font_size": 14.0,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+                {
+                    "selector": "p.real-low",
+                    "text": "Visible low contrast",
+                    "rect": {"left": 40, "top": 150, "right": 200, "bottom": 174},
+                    "fg_rgb": [24, 34, 52],
+                    "effective_opacity": 1.0,
+                    "font_size": 14.0,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+            ],
+            "_pixel_img_samples": [],
+        }
+        run_pixel_level_audit(png_bytes, logical_w=400, logical_h=240, report=report)
+        self.assertEqual(report["summary"]["pixel_contrast_checked"], 1)
+        self.assertEqual(len(report["warnings"]), 1)
+        self.assertEqual(report["warnings"][0]["selector"], "p.real-low")
+
+        # Verify AP-16, AP-17, AP-18 style anchor exemptions in both reference docs & audit.js
+        ap_txt = (REPO_ROOT / "skills/asset-driven-designer/references/anti_patterns.md").read_text(encoding="utf-8")
+        rui_txt = (REPO_ROOT / "skills/asset-driven-designer/references/refactoring_ui_rules.md").read_text(encoding="utf-8")
+        for doc_txt in (ap_txt, rui_txt):
+            self.assertIn("neo-brutalism", doc_txt)
+            self.assertIn("+0.02em", doc_txt)
+            self.assertIn("+0.06em", doc_txt)
+            self.assertIn("-0.025em", doc_txt)
+            self.assertIn("Design System", doc_txt)
+            self.assertIn("AP-16", doc_txt)
+            self.assertIn("AP-18", doc_txt)
+
+        audit_js = load_js("audit.js")
+        self.assertIn("getEffectiveVisibility", audit_js)
+        self.assertIn("component-sandbox", audit_js)
+
+    def test_brand_font_style_pinned_bg_ink_monochrome_and_neo_brutalism(self) -> None:
+        # 1. --font-style locks display font stack across paper/stone and day/night dual modes
+        day_brand, day_wcag = tokens.synthesize_brand_tokens(
+            name="celadon_day",
+            base_hex="#2F6F66",
+            mode="light",
+            neutral_temp="paper",
+            bg_hex="#F6F3EC",
+            ink_hex="#222726",
+            font_style="serif",
+        )
+        night_brand, night_wcag = tokens.synthesize_brand_tokens(
+            name="celadon_night",
+            base_hex="#2F6F66",
+            mode="dark",
+            neutral_temp="graphite",
+            font_style="serif",
+        )
+        self.assertEqual(day_brand["css_variables"]["--bg-canvas"], "#F6F3EC")
+        self.assertEqual(day_brand["css_variables"]["--text-primary"], "#222726")
+        self.assertEqual(
+            day_brand["css_variables"]["--font-display"],
+            night_brand["css_variables"]["--font-display"],
+        )
+        self.assertTrue(all(r["pass"] for r in day_wcag))
+        self.assertTrue(all(r["pass"] for r in night_wcag))
+
+        braun_sans, _ = tokens.synthesize_brand_tokens(
+            name="braun_paper_sans",
+            base_hex="#EA580C",
+            mode="light",
+            neutral_temp="paper",
+            font_style="sans",
+        )
+        self.assertIn("Space Grotesk", braun_sans["css_variables"]["--font-display"])
+
+        mono_font_brand, _ = tokens.synthesize_brand_tokens(
+            name="cad_mono",
+            base_hex="#38BDF8",
+            mode="dark",
+            font_style="mono",
+        )
+        self.assertIn("JetBrains Mono", mono_font_brand["css_variables"]["--font-display"])
+
+        # 2. --monochrome suppresses clashing complementary hue on dark luxury champagne gold
+        lux_brand, lux_wcag = tokens.synthesize_brand_tokens(
+            name="champagne_lux",
+            base_hex="#C8A96A",
+            mode="dark",
+            monochrome=True,
+            font_style="serif",
+        )
+        lux_vars = lux_brand["css_variables"]
+        h_pri, _, _ = color.hex_to_hsl(lux_vars["--accent-primary"])
+        h_sec, s_sec, _ = color.hex_to_hsl(lux_vars["--accent-secondary"])
+        h_ter, s_ter, _ = color.hex_to_hsl(lux_vars["--accent-tertiary"])
+        hue_diff_sec = abs(((h_sec - h_pri + 540.0) % 360.0) - 180.0)
+        hue_diff_ter = abs(((h_ter - h_pri + 540.0) % 360.0) - 180.0)
+        self.assertLessEqual(hue_diff_sec, 15.0)
+        self.assertLessEqual(hue_diff_ter, 15.0)
+        self.assertLessEqual(s_sec, 55.0)
+        self.assertLessEqual(s_ter, 45.0)
+        self.assertTrue(all(r["pass"] for r in lux_wcag))
+
+        # 3. --style neo-brutalism emits pure-black heavy borders & zero-blur offset shadows (3px / 5px / 8px)
+        brutal_brand, brutal_wcag = tokens.synthesize_brand_tokens(
+            name="riot_brutal",
+            base_hex="#1D4ED8",
+            accent_hex="#EAB308",
+            mode="light",
+            neutral_temp="paper",
+            style="neo-brutalism",
+        )
+        bv = brutal_brand["css_variables"]
+        self.assertEqual(bv["--border-subtle"], "#000000")
+        self.assertEqual(bv["--border-card"], "2px solid #000000")
+        self.assertEqual(bv["--border-heavy"], "3px solid #000000")
+        self.assertEqual(bv["--elevation-1"], "3px 3px 0 #000000")
+        self.assertEqual(bv["--elevation-3"], "5px 5px 0 #000000")
+        self.assertEqual(bv["--elevation-4"], "8px 8px 0 #000000")
+        self.assertIn("Space Grotesk", bv["--font-display"])
+        self.assertTrue(all(r["pass"] for r in brutal_wcag))
+
+        # 4. New templates registered in manifest.json
+        manifest = registry.load_template_manifest()
+        ids = {t["id"] for t in manifest["templates"]}
+        self.assertIn("poster_luxury_monograph", ids)
+        self.assertIn("brand_spec_living_doc", ids)
 
 
 if __name__ == "__main__":

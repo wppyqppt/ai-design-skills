@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ads-template" content='{"id":"ui_bento_showcase","title":"Bento Grid 产品看板（16:9 海报 / 响应式 Web 双模）","subtitle":"非对称 12 列特性模块 + KPI 指标与代码卡片组，支持 ?mode=web 响应式流式布局打破 100vh 裁切","tag":"UI","category":"ui_bento","default_width":1920,"default_height":1080,"ratio_label":"16:9","supported_ratios":["16:9","4:3","WEB"],"supports_slides":false,"slide_count":1,"supports_safe_zone":false,"is_motion":false,"media_requirement":"none","style_anchors":["linear-precision","apple-keynote"],"tags":["bento","ui","dashboard","saas","feature","kpi","product","showcase","web","responsive","看板","便当盒","特性展示","产品卖点","功能矩阵","SaaS","界面","响应式"]}' />
   <title>UI Bento Showcase — Asset-Driven Designer</title>
   <style>
     /* =========================================================================
@@ -188,6 +189,107 @@
       .cell-kpi-side    { grid-column: 4 / span 3; grid-row: 4 / span 2; }
       .cell-feature-a   { grid-column: 1 / span 3; grid-row: 6 / span 3; }
       .cell-feature-b   { grid-column: 4 / span 3; grid-row: 6 / span 3; }
+    }
+
+    /* Responsive Web Mode Variant (?mode=web / data-layout="web" / narrow screens <= 1024px):
+       breaks fixed 100vh viewport clipping so cards expand naturally without vertical overflow */
+    html.layout-web,
+    body[data-layout="web"] {
+      height: auto;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body[data-layout="web"] .bento-canvas {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      height: auto;
+      min-height: 100vh;
+      padding: 48px 40px 64px;
+      overflow: visible;
+      grid-template-rows: auto auto;
+      gap: 28px;
+    }
+
+    body[data-layout="web"] .bento-header {
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    body[data-layout="web"] .bento-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: none;
+      grid-auto-rows: minmax(220px, auto);
+    }
+
+    body[data-layout="web"] .bento-card {
+      overflow: visible;
+    }
+
+    body[data-layout="web"] .cell-hero-visual {
+      grid-column: 1 / span 5;
+      grid-row: 1 / span 2;
+      min-height: 460px;
+      overflow: hidden;
+    }
+
+    body[data-layout="web"] .cell-kpi-primary { grid-column: 6 / span 4; grid-row: auto; }
+    body[data-layout="web"] .cell-kpi-side    { grid-column: 10 / span 3; grid-row: auto; }
+    body[data-layout="web"] .cell-feature-a   { grid-column: 6 / span 3; grid-row: auto; }
+    body[data-layout="web"] .cell-feature-b   { grid-column: 9 / span 4; grid-row: auto; }
+
+    @media (max-width: 1024px) {
+      html, body {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .bento-canvas {
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        padding: 36px 24px 56px;
+        overflow: visible;
+        grid-template-rows: auto auto;
+      }
+      .bento-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .bento-subtitle { text-align: left; }
+      .bento-grid,
+      body[data-layout="web"] .bento-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+        grid-auto-rows: auto;
+      }
+      .cell-hero-visual,
+      body[data-layout="web"] .cell-hero-visual { grid-column: 1 / -1; grid-row: auto; min-height: 320px; overflow: hidden; }
+      .cell-kpi-primary,
+      body[data-layout="web"] .cell-kpi-primary { grid-column: span 1; grid-row: auto; }
+      .cell-kpi-side,
+      body[data-layout="web"] .cell-kpi-side { grid-column: span 1; grid-row: auto; }
+      .cell-feature-a,
+      body[data-layout="web"] .cell-feature-a { grid-column: span 1; grid-row: auto; }
+      .cell-feature-b,
+      body[data-layout="web"] .cell-feature-b { grid-column: 1 / -1; grid-row: auto; }
+    }
+
+    @media (max-width: 640px) {
+      .bento-grid,
+      body[data-layout="web"] .bento-grid {
+        grid-template-columns: 1fr;
+      }
+      .cell-kpi-primary,
+      .cell-kpi-side,
+      .cell-feature-a,
+      .cell-feature-b,
+      body[data-layout="web"] .cell-kpi-primary,
+      body[data-layout="web"] .cell-kpi-side,
+      body[data-layout="web"] .cell-feature-a,
+      body[data-layout="web"] .cell-feature-b {
+        grid-column: 1 / -1;
+      }
     }
 
     .hero-visual-img {
@@ -445,6 +547,11 @@
           window.applyBrandTokens(JSON.parse(inlineRaw));
         }
         const params = new URLSearchParams(window.location.search);
+        const layoutParam = (params.get('mode') || params.get('layout') || '').toLowerCase();
+        if (layoutParam === 'web' || layoutParam === 'responsive') {
+          document.documentElement.classList.add('layout-web');
+          document.body.setAttribute('data-layout', 'web');
+        }
         // Note: ?brand= fetch requires an HTTP server (file:// blocks cross-file fetch via CORS);
         // for local file:// rendering, prefer render_and_audit.py --brand <preset>.
         const brandParam = params.get('brand');

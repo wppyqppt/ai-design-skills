@@ -73,6 +73,7 @@ def atomic_blocks_catalog_resource() -> str:
 @mcp.tool()
 def query_design_assets(
     query: Optional[str] = None,
+    icons: Optional[str] = None,
     asset_type: str = "any",
     ratio: Optional[str] = None,
     prefer_zone: Optional[str] = None,
@@ -100,6 +101,7 @@ def query_design_assets(
     """
     res = api.query_design_assets(
         query=query,
+        icons=icons,
         asset_type=asset_type,
         ratio=ratio,
         prefer_zone=prefer_zone,
@@ -191,13 +193,20 @@ def generate_brand_tokens(
     neutral_temp: str = "auto",
     neutral_tint: Optional[str] = None,
     accent_hex: Optional[str] = None,
+    font_style: str = "auto",
+    bg_hex: Optional[str] = None,
+    ink_hex: Optional[str] = None,
+    monochrome: bool = False,
+    style: str = "default",
 ) -> str:
     """
-    Generate a WCAG AA-verified 96-variable Brand Design Token JSON and HTML swatch preview
+    Generate a WCAG AA-verified 102-variable Brand Design Token JSON and HTML swatch preview
     from either an anchor Hex color (e.g. '#0D9488') or a local reference image path.
     Supports decoupled substrate temperature (`neutral_temp`: auto|warm|paper|cool|stone|graphite),
     neutral tint control (`neutral_tint`: none|low|medium), optional dual-accent contrast color
-    (`accent_hex`), and low-saturation (<20%) stone/monochrome protection.
+    (`accent_hex`), explicit display font locking (`font_style`: auto|sans|serif|mono), exact canvas/ink
+    pinning (`bg_hex`, `ink_hex`), luxury same-hue metallic mode (`monochrome=True`), and surface style
+    presets (`style`: default|neo-brutalism).
     """
     res = api.generate_brand_tokens(
         name=name,
@@ -209,6 +218,11 @@ def generate_brand_tokens(
         neutral_temp=neutral_temp,
         neutral_tint=neutral_tint,
         accent_hex=accent_hex,
+        font_style=font_style,
+        bg_hex=bg_hex,
+        ink_hex=ink_hex,
+        monochrome=monochrome,
+        style=style,
     )
     return json.dumps(res, ensure_ascii=False, indent=2)
 

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" fill="none">
+  <g stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="160" y1="24" x2="160" y2="294" stroke-width="0.9" stroke-dasharray="6 5" />
+    <!-- Dripper -->
+    <polygon points="104,54 216,54 180,124 140,124" />
+    <rect x="118" y="124" width="84" height="7" rx="1.5" />
+    <path d="M 206 68 C 232 68 232 112 194 118" />
+    <!-- Server Carafe -->
+    <path d="M 124 131 L 104 228 A 8 8 0 0 0 112 236 L 208 236 A 8 8 0 0 0 216 228 L 196 131" />
+    <path d="M 202 144 L 234 144 C 244 144 244 212 228 216 L 214 216" />
+    <line x1="112" y1="202" x2="208" y2="202" stroke-dasharray="4 4" stroke-width="1.2" />
+    <!-- Slim Digital Scale Platform -->
+    <rect x="64" y="236" width="192" height="8" rx="1.5" />
+    <rect x="52" y="244" width="216" height="24" rx="4" />
+    <!-- Scale Rubber Feet -->
+    <rect x="68" y="268" width="20" height="6" />
+    <rect x="232" y="268" width="20" height="6" />
+    <!-- Minimalist Display Bar & Indicator Dots (no numbers) -->
+    <rect x="80" y="252" width="56" height="8" rx="1.5" stroke-width="1.2" />
+    <circle cx="222" cy="256" r="2.5" fill="currentColor" />
+    <circle cx="236" cy="256" r="2.5" stroke-width="1.2" />
+  </g>
+</svg>

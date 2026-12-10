@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="none">
+  <g stroke="currentColor" fill="none" stroke-width="2.2">
+    <circle cx="100" cy="100" r="56" />
+    <ellipse cx="100" cy="100" rx="28" ry="56" />
+    <line x1="100" y1="44" x2="100" y2="156" />
+    <line x1="44" y1="100" x2="156" y2="100" />
+    <path d="M 52 72 Q 100 84 148 72" />
+    <path d="M 52 128 Q 100 116 148 128" />
+    <ellipse cx="100" cy="100" rx="84" ry="26" stroke-width="2.8" transform="rotate(-24 100 100)" />
+  </g>
+  <path d="M 164.00 34.00 Q 166.88 49.12 182.00 52.00 Q 166.88 54.88 164.00 70.00 Q 161.12 54.88 146.00 52.00 Q 161.12 49.12 164.00 34.00 Z" fill="currentColor" />
+  <path d="M 36.00 133.00 Q 38.34 143.66 49.00 146.00 Q 38.34 148.34 36.00 159.00 Q 33.66 148.34 23.00 146.00 Q 33.66 143.66 36.00 133.00 Z" fill="currentColor" />
+</svg>

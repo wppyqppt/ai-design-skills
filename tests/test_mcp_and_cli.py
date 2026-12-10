@@ -604,7 +604,7 @@ body { width: 1080px; height: 1440px; background: #F6F3EC; color: #1C1917; font-
             self.assertEqual(b_data["status"], "PASS")
             self.assertEqual(b_data["neutral_temp"], "paper")
             self.assertEqual(b_data["accent_hex"], "#FF4D2E")
-            self.assertEqual(b_data["css_variable_count"], 100)
+            self.assertEqual(b_data["css_variable_count"], 102)
 
             # 2. MCP render_wechat_article with stone_monograph + custom CTA + editorial-photo cover
             md = "# 2026 建筑石材画册\n\n一段用于验证石材画册皮肤、交互式预览壳与纯摄影编辑风封面的正文。\n\n## I. 序言\n\n正文内容。\n"
@@ -1198,6 +1198,266 @@ svg { display: block; width: 100vw; height: 100vh; }
                 self.assertEqual(rep["total_errors"], 0, f"{fname} errors: {rep['keyframe_audits']}")
                 self.assertEqual(rep["total_warnings"], 0, f"{fname} warnings: {rep['keyframe_audits']}")
                 self.assertTrue(rep["determinism"]["exact_sha256_match"], f"{fname} determinism failed")
+
+    def test_audit_skips_hidden_opacity_ancestors_svg_layers_and_sandbox_ap18(self) -> None:
+        """Nodes under opacity<0.05 or visibility:hidden ancestors (DOM & SVG) must be skipped by DOM & pixel audit."""
+        from design_core import api
+
+        clean_html = """<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .canvas {
+      padding: 96px 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    h1 { font-size: 48px; line-height: 1.15; font-weight: 800; color: #F8FAFC; }
+    .toast-hidden {
+      position: fixed;
+      left: 6px;
+      bottom: 6px;
+      opacity: 0;
+      padding: 8px 14px;
+      background: #0F172A;
+      color: #0F172A;
+      font-size: 14px;
+    }
+    .nested-op-a { opacity: 0.2; }
+    .nested-op-b { opacity: 0.2; }
+    .nested-hidden-text { color: #0F172A; font-size: 14px; }
+    .vis-hidden-ancestor { visibility: hidden; }
+    .vis-child { visibility: visible; color: #0F172A; font-size: 14px; }
+    .sandbox-row { display: flex; gap: 16px; }
+    .btn-primary {
+      padding: 12px 22px;
+      border-radius: 8px;
+      background: #38BDF8;
+      color: #030712;
+      font-size: 15px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <h1>Visible Editorial Heading</h1>
+
+    <svg width="520" height="140" viewBox="0 0 520 140" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="520" height="140" rx="12" fill="#1E293B" />
+      <g class="inactive-palette-layer" style="opacity: 0">
+        <text x="24" y="42" fill="#1E293B" font-size="16" font-weight="700">Inactive Opacity-0 SVG Layer</text>
+      </g>
+      <g class="hidden-svg-layer" style="visibility: hidden">
+        <text x="24" y="76" fill="#1E293B" font-size="16" font-weight="700">Visibility-Hidden SVG Layer</text>
+      </g>
+      <g class="active-svg-layer" style="opacity: 1">
+        <text x="24" y="108" fill="#F8FAFC" font-size="18" font-weight="700">Active High-Contrast SVG Layer</text>
+      </g>
+    </svg>
+
+    <div class="sandbox-row" data-audit-role="component-sandbox">
+      <span class="btn-primary">Primary Default</span>
+      <span class="btn-primary">Primary Loading</span>
+    </div>
+
+    <div class="nested-op-a">
+      <div class="nested-op-b">
+        <span class="nested-hidden-text">Cumulative Opacity 0.04 Hidden</span>
+      </div>
+    </div>
+
+    <div class="vis-hidden-ancestor">
+      <span class="vis-child">Child Under Visibility-Hidden Ancestor</span>
+    </div>
+  </div>
+
+  <div class="toast-hidden"><span>Hidden Toast Edge Low Contrast</span></div>
+</body>
+</html>
+"""
+        visible_bad_svg_html = clean_html.replace(
+            '<g class="inactive-palette-layer" style="opacity: 0">',
+            '<g class="inactive-palette-layer" style="opacity: 0.95">',
+        )
+
+        with tempfile.TemporaryDirectory() as td:
+            p_clean = Path(td) / "hidden_layers.html"
+            p_clean.write_text(clean_html, encoding="utf-8")
+            rep_clean = api.render_and_audit_static(html_path=str(p_clean), size="1280x720", scale=1.0)
+            self.assertEqual(rep_clean["overall_status"], "PASS", f"Unexpected errors: {rep_clean['runs'][0]['errors']}")
+            self.assertEqual(rep_clean["total_errors"], 0, f"Unexpected errors: {rep_clean['runs'][0]['errors']}")
+            self.assertEqual(rep_clean["total_warnings"], 0, f"Unexpected warnings: {rep_clean['runs'][0]['warnings']}")
+
+            # Control check: making that exact SVG layer visible MUST still catch PIXEL_LOW_CONTRAST
+            p_bad = Path(td) / "visible_bad_svg.html"
+            p_bad.write_text(visible_bad_svg_html, encoding="utf-8")
+            rep_bad = api.render_and_audit_static(html_path=str(p_bad), size="1280x720", scale=1.0)
+            warn_codes = [w["code"] for w in rep_bad["runs"][0]["warnings"]]
+            self.assertIn("PIXEL_LOW_CONTRAST", warn_codes)
+
+    def test_brand_cli_extended_flags_and_new_luxury_living_doc_bento_web_templates(self) -> None:
+        """Verify ads brand new flags (--font-style/--bg-hex/--ink-hex/--monochrome/--style) and 3 brand/visual templates."""
+        from design_core import api
+        from playwright.sync_api import sync_playwright
+
+        # 1. Verify `ads brand` CLI end-to-end with pinned bg/ink, monochrome, font-style, and neo-brutalism
+        with tempfile.TemporaryDirectory() as td:
+            out_brutal = Path(td) / "brutal.json"
+            proc_b = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "design_core.cli",
+                    "brand",
+                    "--hex",
+                    "#1D4ED8",
+                    "--accent-hex",
+                    "#EAB308",
+                    "--mode",
+                    "light",
+                    "--bg-hex",
+                    "#F6F3EC",
+                    "--ink-hex",
+                    "#222726",
+                    "--font-style",
+                    "sans",
+                    "--style",
+                    "neo-brutalism",
+                    "--name",
+                    "brutal_cli",
+                    "--out",
+                    str(out_brutal),
+                    "--no-preview",
+                ],
+                cwd=str(REPO_ROOT),
+                env={**dict(__import__("os").environ), "PYTHONPATH": str(REPO_ROOT / "packages")},
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            b_summary = json.loads(proc_b.stdout)
+            self.assertEqual(b_summary["status"], "PASS")
+            self.assertEqual(b_summary["style"], "neo-brutalism")
+            self.assertEqual(b_summary["pinned_bg_hex"], "#F6F3EC")
+            self.assertEqual(b_summary["pinned_ink_hex"], "#222726")
+            b_loaded = json.loads(out_brutal.read_text(encoding="utf-8"))
+            self.assertEqual(b_loaded["css_variables"]["--elevation-3"], "5px 5px 0 #000000")
+            self.assertEqual(b_loaded["css_variables"]["--border-heavy"], "3px solid #000000")
+
+            out_mono = Path(td) / "lux.json"
+            proc_m = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "design_core.cli",
+                    "brand",
+                    "--hex",
+                    "#C8A96A",
+                    "--mode",
+                    "dark",
+                    "--monochrome",
+                    "--font-style",
+                    "serif",
+                    "--name",
+                    "lux_cli",
+                    "--out",
+                    str(out_mono),
+                    "--no-preview",
+                ],
+                cwd=str(REPO_ROOT),
+                env={**dict(__import__("os").environ), "PYTHONPATH": str(REPO_ROOT / "packages")},
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            m_summary = json.loads(proc_m.stdout)
+            self.assertEqual(m_summary["status"], "PASS")
+            self.assertTrue(m_summary["monochrome"])
+
+        # 2. Audit poster_luxury_monograph.html (1920x1080 & 960x540): 0 errors, 0 warnings, no CTA, no frosted glass
+        lux_txt = (TEMPLATES_DIR / "poster_luxury_monograph.html").read_text(encoding="utf-8")
+        self.assertNotIn("backdrop-filter", lux_txt)
+        self.assertNotIn('data-slot="cta"', lux_txt)
+        self.assertIn("--stage-scale", lux_txt)
+        for sz in ("1920x1080", "960x540"):
+            rep = api.render_and_audit_static(html_path=str(TEMPLATES_DIR / "poster_luxury_monograph.html"), size=sz, scale=1.0)
+            self.assertEqual(rep["overall_status"], "PASS", f"luxury ({sz}) errors: {rep['runs'][0]['errors']}")
+            self.assertEqual(rep["total_errors"], 0)
+            self.assertEqual(rep["total_warnings"], 0, f"luxury ({sz}) warnings: {rep['runs'][0]['warnings']}")
+
+        # 3. Audit brand_spec_living_doc.html (Day & Night full-page web mode) + interactive toggle & copy toast
+        for qs in (None, "mode=dark"):
+            rep = api.render_and_audit_static(
+                html_path=str(TEMPLATES_DIR / "brand_spec_living_doc.html"),
+                size="1440x900",
+                scale=1.0,
+                query_string=qs,
+                full_page=True,
+            )
+            self.assertEqual(rep["overall_status"], "PASS", f"living_doc ({qs}) errors: {rep['runs'][0]['errors']}")
+            self.assertEqual(rep["total_errors"], 0)
+            self.assertEqual(rep["total_warnings"], 0, f"living_doc ({qs}) warnings: {rep['runs'][0]['warnings']}")
+
+        with sync_playwright() as p:
+            try:
+                browser = p.chromium.launch(headless=True)
+            except Exception:
+                browser = p.chromium.launch(channel="chromium", headless=True)
+            ctx = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1.0)
+            page = ctx.new_page()
+            page.goto((TEMPLATES_DIR / "brand_spec_living_doc.html").resolve().as_uri(), wait_until="domcontentloaded")
+            day_font = page.evaluate("() => getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim()")
+            day_rows = page.locator("#wcagTableBody tr").count()
+            self.assertGreaterEqual(day_rows, 6)
+            page.click("#btnNightMode")
+            night_mode = page.evaluate("() => document.body.getAttribute('data-mode')")
+            night_font = page.evaluate("() => getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim()")
+            self.assertEqual(night_mode, "dark")
+            self.assertEqual(day_font, night_font)
+            page.locator(".swatch-card").first.click()
+            toast_vis = page.evaluate("() => document.getElementById('copyToast').classList.contains('is-visible')")
+            self.assertTrue(toast_vis)
+            ctx.close()
+
+            # 4. Verify ui_bento_showcase.html responsive Web mode breaks fixed 100vh clipping
+            ctx2 = browser.new_context(viewport={"width": 768, "height": 640}, device_scale_factor=1.0)
+            page2 = ctx2.new_page()
+            page2.goto(f"{(TEMPLATES_DIR / 'ui_bento_showcase.html').resolve().as_uri()}?mode=web", wait_until="domcontentloaded")
+            web_geom = page2.evaluate("""() => ({
+                layout: document.body.getAttribute('data-layout'),
+                overflowY: getComputedStyle(document.body).overflowY,
+                scrollH: document.documentElement.scrollHeight,
+                innerH: window.innerHeight,
+            })""")
+            self.assertEqual(web_geom["layout"], "web")
+            self.assertNotEqual(web_geom["overflowY"], "hidden")
+            self.assertGreater(web_geom["scrollH"], web_geom["innerH"])
+            ctx2.close()
+            browser.close()
+
+        for sz, qs, fp in (("1920x1080", None, False), ("1440x900", "mode=web", True), ("768x900", "mode=web", True)):
+            rep = api.render_and_audit_static(
+                html_path=str(TEMPLATES_DIR / "ui_bento_showcase.html"),
+                size=sz,
+                scale=1.0,
+                query_string=qs,
+                full_page=fp,
+            )
+            self.assertEqual(rep["overall_status"], "PASS", f"bento ({sz}, {qs}) errors: {rep['runs'][0]['errors']}")
+            self.assertEqual(rep["total_errors"], 0)
+            self.assertEqual(rep["total_warnings"], 0, f"bento ({sz}, {qs}) warnings: {rep['runs'][0]['warnings']}")
 
 
 if __name__ == "__main__":

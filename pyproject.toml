@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-design-skills"
-version = "2.3.0"
+version = "2.4.0"
 description = "Asset-driven visual design, deterministic code motion, Auto-Fix auditor, editable PPTX exporter, and MCP server (`ads`)."
 readme = "README.md"
 license = { file = "LICENSE" }

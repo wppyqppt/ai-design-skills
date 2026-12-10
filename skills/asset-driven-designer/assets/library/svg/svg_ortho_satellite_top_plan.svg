@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" fill="none">
+  <g stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="24" y1="135" x2="456" y2="135" stroke-width="0.9" stroke-dasharray="6 5" />
+    <line x1="240" y1="24" x2="240" y2="246" stroke-width="0.9" stroke-dasharray="6 5" />
+    <!-- Central Optical Payload Bus -->
+    <rect x="206" y="92" width="68" height="86" rx="4" stroke-width="2" />
+    <circle cx="240" cy="135" r="22" stroke-width="1.8" />
+    <circle cx="240" cy="135" r="11" stroke-width="1.2" />
+    <!-- Top & Bottom Sensor Modules -->
+    <rect x="222" y="68" width="36" height="24" />
+    <rect x="226" y="178" width="28" height="18" />
+    <!-- Solar Wing Yokes -->
+    <line x1="176" y1="135" x2="206" y2="135" stroke-width="2.2" />
+    <line x1="274" y1="135" x2="304" y2="135" stroke-width="2.2" />
+    <!-- Left Solar Array Wing -->
+    <rect x="34" y="88" width="142" height="94" stroke-width="2" />
+    <!-- Right Solar Array Wing -->
+    <rect x="304" y="88" width="142" height="94" stroke-width="2" />
+    <line x1="70" y1="88" x2="70" y2="182" stroke-width="1.1" />
+    <line x1="105" y1="88" x2="105" y2="182" stroke-width="1.1" />
+    <line x1="141" y1="88" x2="141" y2="182" stroke-width="1.1" />
+    <line x1="339" y1="88" x2="339" y2="182" stroke-width="1.1" />
+    <line x1="375" y1="88" x2="375" y2="182" stroke-width="1.1" />
+    <line x1="410" y1="88" x2="410" y2="182" stroke-width="1.1" />
+    <line x1="34" y1="112" x2="176" y2="112" stroke-width="1.1" />
+    <line x1="304" y1="112" x2="446" y2="112" stroke-width="1.1" />
+    <line x1="34" y1="135" x2="176" y2="135" stroke-width="1.1" />
+    <line x1="304" y1="135" x2="446" y2="135" stroke-width="1.1" />
+    <line x1="34" y1="158" x2="176" y2="158" stroke-width="1.1" />
+    <line x1="304" y1="158" x2="446" y2="158" stroke-width="1.1" />
+  </g>
+</svg>

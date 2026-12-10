@@ -34,7 +34,7 @@ Commands:
   wechat      Format Markdown into WeChat inline-style HTML + 750px long-image PNG + 2.35:1 headline cover
   ingest      Incrementally scan local/GitHub/video assets into SQLite + FTS5
   query       Multi-dimensional asset retrieval (FTS5 + CIE Lab ΔE + safe zones + Iconify)
-  brand       Synthesize WCAG-verified 98-var Brand Tokens (--hex/--accent-hex/--neutral-temp/--neutral-tint/--out)
+  brand       Synthesize WCAG-verified 102-var Brand Tokens (--hex/--accent-hex/--bg-hex/--ink-hex/--font-style/--monochrome/--style)
   audit       Playwright DOM + pixel audit (--layout-mode poster|web, --all-slides, --auto-fix) & PNG/PDF/PPTX export
   pptx        Export HTML/CSS designs or multi-slide decks into natively editable .pptx
   motion      Deterministic code-motion renderer, Contact Sheet & -16dB SFX MP4/GIF export
@@ -57,6 +57,8 @@ Examples:
   ads brand --hex "#0D9488" --mode dark --name emerald_saas
   ads brand --hex "#1D3E6E" --mode light --neutral-temp paper --name riso_prussian_paper
   ads brand --hex "#4A5D3F" --accent-hex "#FF5500" --mode dark --neutral-temp graphite --name gorpcore_trail
+  ads brand --hex "#C8A96A" --mode dark --monochrome --font-style serif --name luxury_champagne
+  ads brand --hex "#1D4ED8" --accent-hex "#EAB308" --mode light --bg-hex "#F6F3EC" --ink-hex "#222726" --font-style sans --style neo-brutalism --name brutal_pop
   ads audit ./poster.html --size 1920x1080 --scale 2 --auto-fix --export png,pdf
   ads audit ./landing.html --size 1440x900 --full-page --layout-mode web --export png
   ads pptx ./slide_deck_master.html --brand editorial_minimal --out ./deck.pptx

@@ -507,6 +507,123 @@ class TestP01AndP02(unittest.TestCase):
             )
             self.assertEqual(phosphor_no_duotone["returned"], 0)
 
+    def test_compound_icon_score_cap_and_batch_icons_retrieval(self) -> None:
+        svg_24 = (
+            b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+            b'stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/></svg>'
+        )
+        with tempfile.TemporaryDirectory(prefix="ads_batch_icons_") as tmp:
+            db_path = Path(tmp) / "assets.db"
+            icon_dir = Path(tmp) / "icon"
+            icon_dir.mkdir(parents=True, exist_ok=True)
+            conn = ingest_assets.init_db(db_path)
+
+            # Seed only compound matches for sun/moon/check, and exact matches for copy/zap
+            seeded = [
+                ("iconify_lucide_thermometer-sun.svg", "local icon svg iconify lucide thermometer sun"),
+                ("cloud-moon.svg", "lucide outline ui icon svg cloud moon"),
+                ("check_circle.svg", "local icon svg check circle"),
+                ("copy.svg", "local icon svg copy"),
+                ("zap.svg", "local icon svg zap"),
+            ]
+            for fname, tags in seeded:
+                p = icon_dir / fname
+                p.write_bytes(svg_24)
+                ingest_assets.upsert_asset(
+                    conn,
+                    {
+                        "source_type": "local",
+                        "uri": str(p.resolve()),
+                        "file_hash": ingest_assets.md5_bytes(svg_24 + fname.encode()),
+                        "format": "svg",
+                        "width": 24,
+                        "height": 24,
+                        "aspect_ratio_label": "1:1",
+                        "dominant_hex_list": [],
+                        "brightness_score": 50.0,
+                        "safe_zones_json": {},
+                        "tags": tags,
+                        "folder_category": "icon",
+                        "asset_type": "icon",
+                        "svg_viewbox": "0 0 24 24",
+                        "supports_current_color": 1,
+                    },
+                )
+            conn.commit()
+            conn.close()
+
+            # 1. Compound partial matches (`thermometer-sun`, `cloud-moon`, `check_circle`) are capped <= 0.55
+            for q_name in ("sun", "moon", "check"):
+                res = query_assets.query_assets(db_path=db_path, query=q_name, asset_type="icon", icon_set="lucide", top_k=3)
+                self.assertLessEqual(res["max_score"], 0.55, f"{q_name} compound match exceeded 0.55: {res['results']}")
+                self.assertEqual(res["recommended_tier"], "tier2_or_tier3")
+                self.assertEqual(res["results"][0]["score_breakdown"]["match_tier"], "compound_partial")
+
+            # 2. Batch `--icons sun,moon,copy,check,zap` fetches missing exact icons via Iconify lucide and caches them
+            fetched_queries = []
+
+            def fake_iconify(url, **kwargs):
+                if "api.iconify.design/search" in url:
+                    q = kwargs["params"]["query"]
+                    pref = kwargs["params"]["prefix"]
+                    fetched_queries.append((pref, q))
+                    # Return compound distractors BEFORE exact icon to also test exact-slug ranking in Iconify fetcher
+                    return _FakeResp(200, json_data={"icons": [f"{pref}:cloud-{q}", f"{pref}:{q}-dim", f"{pref}:{q}"]})
+                return _FakeResp(200, content=svg_24)
+
+            with mock.patch("query_assets.requests.get", side_effect=fake_iconify):
+                batch = query_assets.query_icons_batch(
+                    icons=["sun", "moon", "copy", "check", "zap"],
+                    db_path=db_path,
+                    icon_set="lucide",
+                    iconify_dir=icon_dir,
+                    top_k=3,
+                )
+
+            self.assertEqual(batch["mode"], "batch_icons")
+            self.assertEqual(batch["icon_set"], "lucide")
+            self.assertEqual(batch["found_count"], 5)
+            self.assertEqual(batch["exact_count"], 5)
+            self.assertEqual(batch["remote_fetched_count"], 3)
+            self.assertEqual(batch["missing"], [])
+            self.assertEqual(fetched_queries, [("lucide", "sun"), ("lucide", "moon"), ("lucide", "check")])
+
+            for name in ("sun", "moon", "check"):
+                info = batch["icons"][name]
+                self.assertTrue(info["exact_match"])
+                self.assertTrue(info["fetched_remote"])
+                self.assertEqual(info["match_tier"], "exact_stem")
+                self.assertIn(f"iconify_lucide_{name}.svg", info["uri"])
+            for name in ("copy", "zap"):
+                info = batch["icons"][name]
+                self.assertTrue(info["exact_match"])
+                self.assertFalse(info["fetched_remote"])
+                self.assertEqual(info["match_tier"], "exact_stem")
+
+            # 3. Second run resolves all 5 locally from cache with zero remote fetches
+            fetched_queries.clear()
+            with mock.patch("query_assets.requests.get", side_effect=fake_iconify):
+                batch2 = query_assets.query_icons_batch(
+                    icons=["sun", "moon", "copy", "check", "zap"],
+                    db_path=db_path,
+                    icon_set="lucide",
+                    iconify_dir=icon_dir,
+                    top_k=3,
+                )
+            self.assertEqual(batch2["remote_fetched_count"], 0)
+            self.assertEqual(batch2["exact_count"], 5)
+            self.assertEqual(fetched_queries, [])
+
+        # 4. Verify newly added offline brand-visual 24px linear icons exist in library
+        icon_lib = REPO_ROOT / "skills" / "asset-driven-designer" / "assets" / "library" / "icon"
+        for name in ("sun", "moon", "check", "contrast", "type", "droplet", "swatch_book", "ruler", "frame", "grid"):
+            p = icon_lib / f"{name}.svg"
+            self.assertTrue(p.exists(), f"Missing brand-visual 24px icon: {p.name}")
+            txt = p.read_text(encoding="utf-8")
+            self.assertIn('viewBox="0 0 24 24"', txt)
+            self.assertIn('stroke-width="2"', txt)
+            self.assertIn("currentColor", txt)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

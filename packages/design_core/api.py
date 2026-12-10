@@ -29,6 +29,7 @@ def _run_script_json(script_name: str, args: List[str], timeout: int = 180) -> D
 
 def query_design_assets(
     query: Optional[str] = None,
+    icons: Optional[str] = None,
     asset_type: str = "any",
     ratio: Optional[str] = None,
     prefer_zone: Optional[str] = None,
@@ -50,6 +51,8 @@ def query_design_assets(
     args += ["--db", db_path or str(DEFAULT_DB_PATH)]
     if query:
         args += ["--query", query]
+    if icons:
+        args += ["--icons", icons]
     if ratio:
         args += ["--ratio", ratio]
     if prefer_zone:
@@ -76,7 +79,7 @@ def query_design_assets(
         args.append("--fetch-stock")
     if fetch_remote:
         args.append("--fetch-remote")
-    timeout = 90 if any((force_remote, fetch_iconify, fetch_lobe_icon, fetch_openverse, fetch_stock, fetch_remote)) else 45
+    timeout = 90 if any((icons, force_remote, fetch_iconify, fetch_lobe_icon, fetch_openverse, fetch_stock, fetch_remote)) else 45
     return _run_script_json("query_assets.py", args, timeout=timeout)
 
 
@@ -193,6 +196,11 @@ def generate_brand_tokens(
     neutral_temp: str = "auto",
     neutral_tint: Optional[str] = None,
     accent_hex: Optional[str] = None,
+    font_style: str = "auto",
+    bg_hex: Optional[str] = None,
+    ink_hex: Optional[str] = None,
+    monochrome: bool = False,
+    style: str = "default",
 ) -> Dict[str, Any]:
     args: List[str] = ["--name", name]
     if from_image:
@@ -209,6 +217,16 @@ def generate_brand_tokens(
         args += ["--neutral-tint", neutral_tint]
     if accent_hex:
         args += ["--accent-hex", accent_hex]
+    if font_style and font_style != "auto":
+        args += ["--font-style", font_style]
+    if bg_hex:
+        args += ["--bg-hex", bg_hex]
+    if ink_hex:
+        args += ["--ink-hex", ink_hex]
+    if monochrome:
+        args.append("--monochrome")
+    if style and style != "default":
+        args += ["--style", style]
     if out_dir:
         args += ["--out-dir", out_dir]
     if no_preview:

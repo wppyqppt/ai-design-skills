@@ -27,15 +27,32 @@
     return cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
   };
 
-  const isVisible = (el) => {
-    if (!el || el.nodeType !== 1) return false;
-    const style = window.getComputedStyle(el);
-    if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) {
-      return false;
+  const getEffectiveVisibility = (el) => {
+    if (!el || el.nodeType !== 1) return { visible: false, effectiveOpacity: 0 };
+    let effectiveOpacity = 1.0;
+    let cur = el;
+    while (cur && cur.nodeType === 1) {
+      const style = window.getComputedStyle(cur);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') {
+        return { visible: false, effectiveOpacity: 0 };
+      }
+      const op = parseFloat(style.opacity);
+      if (!Number.isNaN(op)) {
+        effectiveOpacity *= Math.max(0, Math.min(1, op));
+        if (effectiveOpacity < 0.05) {
+          return { visible: false, effectiveOpacity };
+        }
+      }
+      cur = cur.parentElement || (cur.parentNode && cur.parentNode.nodeType === 1 ? cur.parentNode : null);
     }
     const rect = el.getBoundingClientRect();
-    return rect.width > 0.5 && rect.height > 0.5;
+    return {
+      visible: rect.width > 0.5 && rect.height > 0.5,
+      effectiveOpacity,
+    };
   };
+
+  const isVisible = (el) => getEffectiveVisibility(el).visible;
 
   // --- Color parsing & WCAG contrast math ---
   const parseRgba = (str) => {
@@ -458,7 +475,8 @@
 
   // Limit margin check to elements inside the primary viewport page (0 .. viewportH)
   for (const el of allEls) {
-    if (!isVisible(el)) continue;
+    const visInfo = getEffectiveVisibility(el);
+    if (!visInfo.visible || visInfo.effectiveOpacity < 0.05) continue;
     if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'PATH', 'META', 'LINK', 'TITLE', 'DESC', 'DEFS'].includes((el.tagName || '').toUpperCase())) continue;
     if (el.closest('[aria-hidden="true"]')) continue;
 
@@ -621,6 +639,7 @@
         rect: { left: box.left, top: box.top, right: box.right, bottom: box.bottom },
         fg_rgb: [Math.round(sampleFg[0]), Math.round(sampleFg[1]), Math.round(sampleFg[2])],
         fg_alpha: isSvgNode ? Number(Math.max(0, Math.min(1, fg[3])).toFixed(3)) : 1.0,
+        effective_opacity: Number(visInfo.effectiveOpacity.toFixed(3)),
         font_size: Number(fontSize.toFixed(1)),
         is_svg: isSvgNode,
         riso_overprint: risoOverprint,
@@ -779,9 +798,10 @@
     });
   }
 
-  // AP-18: Single Primary CTA discipline per viewport frame
+  // AP-18: Single Primary CTA discipline per viewport frame (exempt in component sandboxes / living design systems)
   const primaryCtas = Array.from(document.querySelectorAll('[data-slot="cta"], .btn-primary, .cta-btn, .cta-pill')).filter((el) => {
     if (!isVisible(el)) return false;
+    if (el.closest('[data-audit-role="component-sandbox"], [data-audit-exempt*="AP-18"]')) return false;
     const r = el.getBoundingClientRect();
     return r.top < viewportH + 4 && r.bottom > -4;
   });
