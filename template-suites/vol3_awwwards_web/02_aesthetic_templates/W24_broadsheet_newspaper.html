@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W24｜经典宽幅报纸排版新闻 / 博客站（Broadsheet Editorial）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#f3eedf;color:#1c1917;font-family:var(--font-serif);transition:background .3s,color .3s}
+    body.night{background:#181614;color:#e7e2d5}
+    .wrap{max-width:1120px;margin:0 auto;padding:24px 24px 80px}
+    .masthead{text-align:center;border-top:4px double currentColor;border-bottom:2px solid currentColor;padding:16px 0;margin-bottom:20px}
+    .masthead h1{font-size:clamp(34px,6vw,64px);margin:4px 0;letter-spacing:0.06em}
+    .cols{display:grid;grid-template-columns:2fr 1fr;gap:28px}
+    .lead-txt{column-count:2;column-gap:24px;column-rule:1px solid rgba(128,128,128,0.35);font-size:15px;line-height:1.8}
+    .drop::first-letter{float:left;font-size:48px;line-height:0.85;padding-right:8px;font-weight:700}
+    .bw-photo{height:180px;background:linear-gradient(135deg,#0f766e,#b45309);filter:grayscale(100%) contrast(1.2);transition:filter .4s;display:grid;place-items:center;color:#fff;margin-bottom:14px}
+    .bw-photo:hover{filter:none}
+    @media(max-width:768px){.cols{grid-template-columns:1fr}.lead-txt{column-count:1}}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <header class="masthead">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-family:var(--font-sans)">
+          <span id="ed-date">VOL. CXXIV · NO. 42</span>
+          <button id="ed-mode" style="background:none;border:1px solid currentColor;color:inherit;padding:3px 10px;cursor:pointer">切换午夜特刊</button>
+        </div>
+        <h1>THE CHRONICLE</h1>
+      </header>
+      <div class="cols">
+        <article>
+          <h2 style="font-size:34px;margin:0 0 12px;line-height:1.15">数字出版复兴：为何慢阅读与宽幅报版重获青睐</h2>
+          <div class="bw-photo">悬停显影原色摄影配图</div>
+          <div class="lead-txt">
+            <p class="drop">在信息流无限下拉的时代，越来越多的独立作者与深度媒体正回归宽幅报纸的编辑秩序：清晰的头版层级、舒朗的多栏竖线与首字下沉，重新赋予长文应有的仪式感。</p>
+            <p>读者不再被无休止的弹窗打断，而是以纸质早报的节奏完成每日深度阅读。悬停于黑白高对比配图之上，画面随之温和显影出原始色彩。</p>
+          </div>
+        </article>
+        <aside style="border-left:1px solid rgba(128,128,128,0.35);padding-left:20px">
+          <h3 style="margin-top:0;border-bottom:1px solid currentColor;padding-bottom:6px">今日快讯</h3>
+          <p><strong>08:30</strong> · 全球开源字体联盟发布新版可变衬线字族。</p>
+          <p><strong>10:15</strong> · 东京独立书展公布年度最美书籍入选名单。</p>
+          <p><strong>14:00</strong> · 浏览器原生视图过渡 API 实现跨文档平滑切换。</p>
+        </aside>
+      </div>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    document.getElementById('ed-date').textContent = new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'}) + ' · 头版';
+    document.getElementById('ed-mode').onclick = function(){
+      const n = document.body.classList.toggle('night');
+      this.textContent = n ? '切换今日早报' : '切换午夜特刊';
+    };
+    
+</script>
+</body>
+</html>

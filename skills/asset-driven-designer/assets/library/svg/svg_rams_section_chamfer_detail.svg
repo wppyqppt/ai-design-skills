@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter">
+  <circle cx="160" cy="160" r="126" stroke-width="1" stroke-dasharray="6 4"/>
+  <polyline points="68,216 68,140 140,68 252,68" stroke-width="1.5"/>
+  <line x1="68" y1="68" x2="140" y2="68" stroke-width="0.75" stroke-dasharray="4 3"/>
+  <line x1="68" y1="68" x2="68" y2="140" stroke-width="0.75" stroke-dasharray="4 3"/>
+  <path d="M 104 104 A 51 51 0 0 1 140 119" stroke-width="0.75"/>
+  <line x1="140" y1="68" x2="140" y2="180" stroke-width="0.75" stroke-dasharray="4 3"/>
+  <line x1="68" y1="140" x2="180" y2="140" stroke-width="0.75" stroke-dasharray="4 3"/>
+  <circle cx="140" cy="68" r="2.5" fill="currentColor" stroke="none"/>
+  <circle cx="68" cy="140" r="2.5" fill="currentColor" stroke="none"/>
+</svg>

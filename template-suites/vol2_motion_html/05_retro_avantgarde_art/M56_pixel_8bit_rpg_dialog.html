@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M56｜8-Bit 像素风游戏开场与对话框</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #121024; font-family: var(--font-mono); image-rendering: pixelated; position:relative; overflow:hidden; }
+.rpg-box { position:absolute; left:8%; right:8%; bottom:10%; background:#0b1026; border: 4px solid #ffffff; box-shadow: inset 0 0 0 4px #3b82f6; padding: 24px 28px; min-height: 150px; }
+.rpg-name { display:inline-block; background:#fbbf24; color:#090b10; font-weight:900; padding:4px 12px; font-size:14px; margin-bottom:12px; }
+.rpg-txt { font-size: 22px; line-height: 1.55; color: #f8fafc; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<canvas class="stage-canvas" id="cv" width="640" height="360"></canvas>
+<div class="rpg-box">
+  <div class="rpg-name">SYSTEM WIZARD</div>
+  <div class="rpg-txt" id="rpgTxt"></div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M56',
+  title: '8-Bit 像素风游戏开场与对话框动效 (8-Bit RPG Dialog)',
+  duration: 5.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.6, end: 5.0, label: '对话完成闪烁箭头' }],
+  beats: [0.3, 3.5]
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const rng = window.MotionCore.seededRandom(8088);
+const STARS = Array.from({ length: 60 }, () => ({ x: rng() * 640, y: rng() * 210, s: rng() > 0.7 ? 4 : 2, v: 18 + rng() * 30 }));
+const LINE = '▶ 欢迎来到 HACKATHON 2026！全部 60 套确定性动效技能树已解锁。';
+
+window.renderAt = function (t) {
+  const { interpolate } = window.MotionCore;
+  ctx.fillStyle = '#121024';
+  ctx.fillRect(0, 0, 640, 360);
+  // Quantized pixel scroll
+  const qt = Math.floor(t * 15) / 15;
+  STARS.forEach((st) => {
+    const x = ((st.x - qt * st.v) % 640 + 640) % 640;
+    ctx.fillStyle = st.s === 4 ? '#fde047' : '#93c5fd';
+    ctx.fillRect(Math.floor(x / 4) * 4, Math.floor(st.y / 4) * 4, st.s, st.s);
+  });
+
+  // Pixel skyline
+  ctx.fillStyle = '#1e1b4b';
+  for (let i = 0; i < 16; i++) {
+    const h = 40 + ((i * 37) % 70);
+    ctx.fillRect(i * 44, 240 - h, 40, h);
+  }
+
+  const len = Math.floor(interpolate(t, [0.3, 3.4], [0, LINE.length]));
+  const blink = t >= 3.4 && Math.floor(t * 3) % 2 === 0 ? ' ▼' : '';
+  document.getElementById('rpgTxt').textContent = LINE.slice(0, len) + blink;
+};
+
+</script>
+</body>
+</html>

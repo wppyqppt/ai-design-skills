@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P19｜1200×630 GitHub / 技术博客 OG 分享卡</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 240mm 126mm; margin: 0; }
+    .poster {
+      width: 960px; height: 504px;
+      background: #0B0F17; color: #F8FAFC;
+      display: grid; grid-template-columns: 62% 38%;
+      border: 1px solid #1E293B;
+    }
+    .og-left {
+      padding: 48px 40px 48px 52px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .repo-path { font-family: var(--font-mono); font-size: 16px; color: #38BDF8; }
+    .og-left h1 { margin: 14px 0 12px; font-size: 52px; line-height: 1.08; font-weight: 900; letter-spacing: -0.03em; }
+    .og-left p { margin: 0; font-size: 19px; line-height: 1.55; color: #94A3B8; }
+    .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+    .badge {
+      font-family: var(--font-mono); font-size: 13px; padding: 6px 12px;
+      background: #151C2C; border: 1px solid #2A364F; border-radius: 8px; color: #E2E8F0;
+    }
+    .og-author { display: flex; align-items: center; gap: 12px; font-size: 15px; color: #CBD5E1; }
+    .og-right {
+      background: linear-gradient(145deg, #111827 0%, #090D16 100%);
+      border-left: 1px solid #1E293B; padding: 36px 28px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .term {
+      width: 100%; background: #05080F; border: 1px solid #26324A; border-radius: 12px;
+      overflow: hidden; font-family: var(--font-mono); font-size: 12.5px;
+    }
+    .term-bar {
+      background: #131B2E; padding: 10px 14px; display: flex; gap: 6px;
+    }
+    .term-bar i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .term-body { padding: 18px; line-height: 1.85; color: #CBD5E1; }
+    
+</style>
+</head>
+<body data-template-id="P19">
+<div class="v5-stage">
+
+    <div class="v5-canvas poster">
+      <div class="og-left">
+        <div>
+          <div class="repo-path" data-slot="repo_org">antigravity-labs / asset-driven-designer</div>
+          <h1 data-slot="repo_title">Asset-Driven<br>Design Engine</h1>
+          <p data-slot="repo_desc">60 套全美学海报、PPT 与印刷出版 HTML/CSS/SVG 母版库，支持 Brand Token 一键换肤。</p>
+          <div class="badges">
+            <span class="badge" data-slot="badge_stars">★ 12.4k Stars</span>
+            <span class="badge" data-slot="badge_license">MIT License</span>
+            <span class="badge" data-slot="badge_ver">v5.0.0</span>
+          </div>
+        </div>
+        <div class="og-author">
+          <div style="width:32px;height:32px;border-radius:50%;background:#38BDF8;color:#0B0F17;display:flex;align-items:center;justify-content:center;font-weight:900;">A</div>
+          <span data-slot="author_info">antigravity.dev · Open Source Design Tooling</span>
+        </div>
+      </div>
+      <div class="og-right">
+        <div class="term">
+          <div class="term-bar">
+            <i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#10B981"></i>
+          </div>
+          <div class="term-body" data-slot="terminal_snippet">
+            <span style="color:#38BDF8">$</span> npx design-kit init<br>
+            <span style="color:#94A3B8">→ Loading brands/swiss.json</span><br>
+            <span style="color:#94A3B8">→ Mounting 60 templates...</span><br>
+            <span style="color:#34D399">✓ Ready in 140ms</span><br>
+            <span style="color:#34D399">✓ WCAG AA+ Verified</span><br>
+            <span style="color:#34D399">✓ Print @page PDF OK</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

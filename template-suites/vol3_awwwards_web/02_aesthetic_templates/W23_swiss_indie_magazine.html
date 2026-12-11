@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W23｜瑞士国际主义出版 / 独立杂志官网</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#f4f4f2;color:#111;background-image:linear-gradient(to right,rgba(0,0,0,0.06) 1px,transparent 1px);background-size:calc(100%/12) 100%}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    .head{display:grid;grid-template-columns:repeat(12,1fr);border-bottom:2px solid #111;padding-bottom:16px;align-items:end}
+    .red{color:#e11d48}
+    .cols3{column-count:3;column-gap:28px;margin-top:24px;font-size:14px;line-height:1.75}
+    .issue-btn{padding:6px 12px;border:1px solid #111;background:transparent;cursor:pointer;font-weight:700;margin-right:6px}
+    .issue-btn.active{background:#e11d48;color:#fff;border-color:#e11d48}
+    @media(max-width:768px){.cols3{column-count:1}}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <header class="head">
+        <div style="grid-column:span 8"><span class="red" style="font-weight:700;font-size:12px">● ZÜRICH GRID QUARTERLY</span><h1 style="font-size:clamp(36px,6vw,72px);letter-spacing:-0.05em;margin:6px 0 0;line-height:.95">NEUE FORM</h1></div>
+        <div style="grid-column:span 4;text-align:right">
+          <button class="issue-btn active" data-i="0">NO.14</button><button class="issue-btn" data-i="1">NO.15</button>
+        </div>
+      </header>
+      <h2 id="ititle" style="font-size:28px;margin:24px 0 6px">NO.14｜网格的纪律与自由：12 列排版如何重塑数字阅读</h2>
+      <div class="cols3" id="ibody">
+        <p>约瑟夫·米勒-布罗克曼在《平面设计中的网格系统》中指出，网格并非束缚创造力的牢笼，而是让复杂信息瞬间获得清晰秩序的精密骨架。</p>
+        <p>在多终端响应式的今天，12 列显性参考线与严格的字号模数依然能让读者在 0.3 秒内建立视觉锚点，消除多余装饰带来的认知摩擦。</p>
+        <p>本期精选 6 篇来自苏黎世、东京与巴塞尔的排版实验手记，探讨无衬线字体在屏幕高密度像素下的字距微调方法。</p>
+      </div>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const ISS = [
+      {t:'NO.14｜网格的纪律与自由：12 列排版如何重塑数字阅读', b:'<p>约瑟夫·米勒-布罗克曼指出，网格是让复杂信息获得秩序的骨架。</p><p>在多终端时代，12 列网格与字号模数让读者瞬间建立视觉锚点。</p><p>本期精选 6 篇来自苏黎世与巴塞尔的排版手记。</p>'},
+      {t:'NO.15｜朱红与留白：单一强调色的视觉张力', b:'<p>当整个版面克制在纯黑、暖白与 1px 灰线之间，唯一一抹朱红索引便拥有压倒性的信息引导力。</p><p>本刊测试了 18 组瑞士海报在 Web 视口下的比例映射。</p><p>所有图表均遵循等宽数字对齐与左对齐基准轴。</p>'}
+    ];
+    document.querySelectorAll('.issue-btn').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('.issue-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+      const d=ISS[+b.dataset.i]; document.getElementById('ititle').textContent=d.t; document.getElementById('ibody').innerHTML=d.b;
+    });
+    
+</script>
+</body>
+</html>

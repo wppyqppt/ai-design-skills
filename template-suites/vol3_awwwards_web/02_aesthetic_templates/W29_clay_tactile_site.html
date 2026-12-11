@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W29｜陶土 / 毛毡 / 折纸手工拟物温暖独立站</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#f3ece4;color:#433831}
+    .wrap{max-width:1020px;margin:0 auto;padding:48px 24px 80px}
+    .clay{background:#faf5ef;border-radius:30px;padding:28px;box-shadow:14px 14px 28px rgba(138,116,98,0.22),-10px -10px 24px rgba(255,255,255,0.9),inset 0 -4px 10px rgba(138,116,98,0.12);transition:transform .2s var(--ease-bounce)}
+    .clay:active{transform:scale(0.97)}
+    .clay-btn{border:0;border-radius:999px;padding:14px 28px;background:#d97757;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 10px 20px rgba(217,119,87,0.35),inset 0 -4px 8px rgba(0,0,0,0.18),inset 0 4px 8px rgba(255,255,255,0.35);transition:transform .18s var(--ease-bounce)}
+    .clay-btn:active{transform:scale(0.93) translateY(2px)}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:32px}
+    @media(max-width:768px){.grid{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <section class="clay" style="text-align:center;padding:48px 28px">
+        <span style="display:inline-block;padding:6px 14px;border-radius:999px;background:#dce6dc;color:#3d5a45;font-size:12px;font-weight:700">HANDCRAFTED CERAMICS & CALM</span>
+        <h1 style="font-size:clamp(32px,5vw,52px);margin:14px 0">把陶土的温度带进日常</h1>
+        <p style="color:#78695e;max-width:48ch;margin:0 auto 24px">柔和哑光陶土、燕麦与鼠尾草色系，每一张卡片都如厚实手工卡纸般带有细腻按压触感。</p>
+        <button class="clay-btn" onclick="this.textContent='已加入手作工作坊 ✓'">预约周末陶艺课</button>
+      </section>
+      <section class="grid">
+        <div class="clay"><h3>拉坯体验</h3><p style="color:#78695e;font-size:14px">零基础 2 小时完成专属马克杯。</p></div>
+        <div class="clay" style="background:#edf2ec"><h3>自然植物釉</h3><p style="color:#556b5a;font-size:14px">草木灰与矿物原料手工调配。</p></div>
+        <div class="clay" style="background:#f7ebe4"><h3>亲子手作角</h3><p style="color:#78695e;font-size:14px">安全无毒软陶与折纸启蒙。</p></div>
+      </section>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+</script>
+</body>
+</html>

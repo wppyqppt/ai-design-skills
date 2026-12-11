@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D19｜极简工业仪表盘与半圆弧进度表</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D19 · DATA VISUALIZATION</div>
+      <h1 class="title">极简工业仪表盘与半圆弧进度表</h1>
+      <p class="subtitle">Precision Gauge & Arc Meter · Dieter Rams 240° 刻度 · 指针与光弧双样式</p>
+    </div>
+    <div class="controls">
+      
+    <div class="seg" id="styleSeg">
+      <button class="active" onclick="gaugeStyle='needle';setSeg(this);render()">复古机械指针</button>
+      <button onclick="gaugeStyle='arc';setSeg(this);render()">实心光弧模式</button>
+    </div>
+    
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">暗色大屏</button>
+    </div>
+  </header>
+  
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:18px;">
+      <svg id="gauge" viewBox="0 0 420 320" style="width:100%;max-width:420px;height:auto;"></svg>
+      <div style="display:flex;align-items:center;gap:14px;width:100%;max-width:380px;">
+        <span style="font-size:12px;color:var(--text-muted);">负载模拟</span>
+        <input type="range" id="valSlider" min="0" max="100" value="68" style="flex:1;" oninput="val=+this.value;render()">
+        <strong class="num" id="valLbl" style="width:42px;text-align:right;">68%</strong>
+      </div>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+let val = 68, gaugeStyle = 'needle';
+function setSeg(el) { document.querySelectorAll('#styleSeg button').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
+const CX=210, CY=195, R=138, startDeg=150, sweepDeg=240;
+const rad = d => d * Math.PI / 180;
+const pt = (r, d) => [CX + r*Math.cos(rad(d)), CY + r*Math.sin(rad(d))];
+function arcPath(r, d0, d1) {
+  const [x0,y0]=pt(r,d0), [x1,y1]=pt(r,d1);
+  return `M${x0} ${y0} A${r} ${r} 0 ${(d1-d0)>180?1:0} 1 ${x1} ${y1}`;
+}
+function render() {
+  document.getElementById('valLbl').textContent = val + '%';
+  const curDeg = startDeg + (val/100)*sweepDeg;
+  const status = val < 60 ? ['安全运行','#059669'] : (val < 85 ? ['负载预警','#d97706'] : ['告警阈值','#e11d48']);
+  let html = '';
+  // Base track + threshold zones
+  html += `<path d="${arcPath(R, startDeg, startDeg+sweepDeg)}" fill="none" stroke="var(--surface-2)" stroke-width="18" stroke-linecap="round"/>`;
+  html += `<path d="${arcPath(R, startDeg, startDeg+sweepDeg*0.6)}" fill="none" stroke="#059669" stroke-width="4" opacity="0.55"/>`;
+  html += `<path d="${arcPath(R, startDeg+sweepDeg*0.6, startDeg+sweepDeg*0.85)}" fill="none" stroke="#d97706" stroke-width="4" opacity="0.65"/>`;
+  html += `<path d="${arcPath(R, startDeg+sweepDeg*0.85, startDeg+sweepDeg)}" fill="none" stroke="#e11d48" stroke-width="4" opacity="0.75"/>`;
+
+  if (gaugeStyle === 'arc') {
+    html += `<path d="${arcPath(R, startDeg, curDeg)}" fill="none" stroke="${status[1]}" stroke-width="16" stroke-linecap="round"/>`;
+  }
+  // Fine Dieter Rams ticks
+  for (let i=0;i<=40;i++) {
+    const d = startDeg + (i/40)*sweepDeg;
+    const major = i % 5 === 0;
+    const [x0,y0] = pt(R - (major?22:16), d), [x1,y1] = pt(R - 10, d);
+    html += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="var(--text-muted)" stroke-width="${major?1.6:0.9}" opacity="${major?0.8:0.4}"/>`;
+  }
+  if (gaugeStyle === 'needle') {
+    const [nx,ny] = pt(R-26, curDeg);
+    html += `<line x1="${CX}" y1="${CY}" x2="${nx}" y2="${ny}" stroke="${status[1]}" stroke-width="3.2" stroke-linecap="round"/>`;
+    html += `<circle cx="${CX}" cy="${CY}" r="8" fill="var(--text)"/><circle cx="${CX}" cy="${CY}" r="3.5" fill="var(--surface)"/>`;
+  }
+  html += `<text x="${CX}" y="${CY+44}" text-anchor="middle" fill="var(--text)" font-size="38" font-weight="800" class="num">${val}<tspan font-size="16" fill="var(--text-muted)">%</tspan></text>`;
+  html += `<text x="${CX}" y="${CY+68}" text-anchor="middle" fill="${status[1]}" font-size="12" font-weight="700">${status[0]} · GPU 集群利用率</text>`;
+  document.getElementById('gauge').innerHTML = html;
+}
+render();
+
+</script>
+</body>
+</html>

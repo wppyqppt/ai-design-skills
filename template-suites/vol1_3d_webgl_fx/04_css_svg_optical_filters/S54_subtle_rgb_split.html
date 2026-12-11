@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S54｜红青光学色差与微故障瞬闪</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+body { display:grid; place-items:center; background:#07090f; }
+.glitch {
+  position:relative; font-size:clamp(40px, 8vw, 88px); font-weight:800; letter-spacing:0.06em;
+  cursor:pointer; user-select:none;
+}
+.glitch.flash::before, .glitch.flash::after {
+  content: attr(data-text); position:absolute; inset:0; pointer-events:none;
+}
+.glitch.flash::before { color:#ff2a6d; transform:translate(-2px, 0); clip-path: inset(18% 0 42% 0); }
+.glitch.flash::after { color:#05d9e8; transform:translate(2px, 0); clip-path: inset(56% 0 12% 0); }
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S54</span><span>红青光学色差与微故障瞬闪</span></div>
+  <div style="text-align:center;">
+    <div class="glitch" id="g" data-text="SIGNAL LOCK">SIGNAL LOCK</div>
+    <div style="margin-top:14px;color:#94a3b8;font-size:13px;">悬停或点击触发 180ms 克制 2px 红青色散瞬闪（静止态绝对清晰）</div>
+  </div>
+  <script>
+
+const g = document.getElementById('g');
+function trigger() { g.classList.add('flash'); setTimeout(() => g.classList.remove('flash'), 180); }
+g.addEventListener('pointerenter', trigger);
+g.addEventListener('click', trigger);
+setTimeout(trigger, 350);
+  </script>
+</body>
+</html>

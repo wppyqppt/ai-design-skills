@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M37｜Luma Matte 黑白遮罩转场引擎</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #000; position:relative; }
+.m37-tag { position:absolute; top:18px; left:22px; z-index:10; font-family:var(--font-mono); font-size:12px; background:rgba(0,0,0,0.65); padding:5px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.16); }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m37-tag" id="modeTag">MATTE: BAUHAUS CIRCLE EXPAND</div>
+<canvas class="stage-canvas" id="cv" width="1280" height="720"></canvas>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M37',
+  title: 'Luma Matte 黑白遮罩转场引擎 (Luma Matte Transition Engine)',
+  duration: 4.8,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.6, end: 4.8, label: '转场完成定格' }],
+  beats: [0.4, 1.6, 2.8]
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+function drawScene(bg, title, sub, accent) {
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1280, 720);
+  ctx.fillStyle = accent;
+  ctx.font = '700 18px ui-monospace, monospace';
+  ctx.fillText(sub, 120, 290);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '900 74px sans-serif';
+  ctx.fillText(title, 120, 380);
+}
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  // Cycle 3 matte modes across 4.8s: Diagonal Wipe, Bauhaus Circle, Swiss Grid Blocks
+  const seg = Math.min(2, Math.floor(t / 1.6));
+  const localP = interpolate(t - seg * 1.6, [0.25, 1.05], [0, 1], { easing: Easings.easeInOutExpo });
+
+  if (seg === 0) {
+    document.getElementById('modeTag').textContent = '01/03 MATTE: DIAGONAL WIPE (matte_wipe_diagonal)';
+    drawScene('#0f172a', 'SCENE A · 瑞士蓝场', 'INCOMING SOURCE', '#38bdf8');
+    ctx.save();
+    ctx.beginPath();
+    const x = interpolate(localP, [0, 1], [-300, 1580]);
+    ctx.moveTo(0, 0); ctx.lineTo(x, 0); ctx.lineTo(x - 280, 720); ctx.lineTo(0, 720); ctx.closePath();
+    ctx.clip();
+    drawScene('#18181b', 'SCENE B · 极简暗场', 'MATTE REVEAL', '#fbbf24');
+    ctx.restore();
+  } else if (seg === 1) {
+    document.getElementById('modeTag').textContent = '02/03 MATTE: BAUHAUS CIRCLE (matte_wipe_circle)';
+    drawScene('#18181b', 'SCENE B · 极简暗场', 'INCOMING SOURCE', '#fbbf24');
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(640, 360, localP * 820, 0, Math.PI * 2);
+    ctx.clip();
+    drawScene('#064e3b', 'SCENE C · 翡翠画廊', 'BAUHAUS MATTE', '#34d399');
+    ctx.restore();
+  } else {
+    document.getElementById('modeTag').textContent = '03/03 MATTE: SWISS GRID BLOCKS (matte_wipe_grid)';
+    drawScene('#064e3b', 'SCENE C · 翡翠画廊', 'INCOMING SOURCE', '#34d399');
+    ctx.save();
+    ctx.beginPath();
+    const cols = 8, rows = 4;
+    const cw = 1280 / cols, ch = 720 / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const delay = (c + r) / (cols + rows);
+        const bp = interpolate(localP, [delay * 0.55, delay * 0.55 + 0.45], [0, 1]);
+        if (bp > 0) ctx.rect(c * cw, r * ch, cw * bp + 1, ch + 1);
+      }
+    }
+    ctx.clip();
+    drawScene('#1e1b4b', 'SCENE D · 靛蓝终章', 'GRID LUMA MATTE', '#a78bfa');
+    ctx.restore();
+  }
+};
+
+</script>
+</body>
+</html>

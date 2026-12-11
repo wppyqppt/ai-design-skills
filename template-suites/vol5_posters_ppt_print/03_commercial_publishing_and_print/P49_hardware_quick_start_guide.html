@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P49｜极简硬件产品说明书与快速上手卡</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 148mm; margin: 0; }
+    .qsg {
+      width: 210mm; height: 148mm;
+      background: #ECEAE5; color: #1C1C1A;
+      padding: 10mm 12mm; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .q-head { display: flex; justify-content: space-between; border-bottom: 2px solid #1C1C1A; padding-bottom: 6px; font-family: var(--font-mono); font-size: 9pt; font-weight: 700; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8mm; margin: 8mm 0; flex: 1; }
+    .step { background: #F6F5F1; border: 1px solid rgba(28,28,26,0.2); padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .step-n { font-family: var(--font-mono); font-size: 16pt; font-weight: 900; color: #EA580C; }
+    .step h3 { margin: 4px 0; font-size: 10pt; }
+    .step p { margin: 0; font-size: 8.2pt; color: #62605A; line-height: 1.5; }
+    .q-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(28,28,26,0.25); padding-top: 6px; font-size: 8pt; font-family: var(--font-mono); color: #62605A; }
+    
+</style>
+</head>
+<body data-template-id="P49" data-default-brand="rams_industrial">
+<div class="v5-stage">
+
+    <div class="v5-canvas qsg">
+      <div class="q-head">
+        <span data-slot="prod_model">TP-01 FIELD MONITOR · QUICK START GUIDE</span>
+        <span data-slot="doc_code">MANUAL REV 2.4</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-n">01</div>
+          <svg viewBox="0 0 120 80" width="100%" height="68" fill="none" stroke="#1C1C1A" stroke-width="1.8">
+            <rect x="20" y="16" width="80" height="48" rx="6"/><line x1="100" y1="40" x2="116" y2="40" stroke="#EA580C" stroke-width="2.5"/>
+          </svg>
+          <div><h3>连接 USB-C 供电</h3><p>使用随附编织线接入 5V/2A 电源，橙色指示灯常亮即充电中。</p></div>
+        </div>
+        <div class="step">
+          <div class="step-n">02</div>
+          <svg viewBox="0 0 120 80" width="100%" height="68" fill="none" stroke="#1C1C1A" stroke-width="1.8">
+            <circle cx="60" cy="40" r="22"/><circle cx="60" cy="40" r="7" fill="#EA580C" stroke="none"/>
+          </svg>
+          <div><h3>长按 2 秒开机</h3><p>按下右侧橙色物理按键，听到提示音后进入蓝牙 5.3 配对状态。</p></div>
+        </div>
+        <div class="step">
+          <div class="step-n">03</div>
+          <svg viewBox="0 0 120 80" width="100%" height="68" fill="none" stroke="#1C1C1A" stroke-width="1.8">
+            <circle cx="42" cy="40" r="16"/><line x1="42" y1="40" x2="52" y2="28"/>
+            <circle cx="82" cy="40" r="16"/><line x1="82" y1="40" x2="82" y2="24"/>
+          </svg>
+          <div><h3>阻尼旋钮调校</h3><p>左旋钮调节监听增益，右旋钮在 FLAT / WARM 声场模式间切换。</p></div>
+        </div>
+        <div class="step">
+          <div class="step-n">04</div>
+          <svg viewBox="0 0 120 80" width="100%" height="68" fill="none" stroke="#1C1C1A" stroke-width="1.8">
+            <rect x="34" y="12" width="52" height="56" rx="4"/><path d="M46 40 L56 50 L74 30" stroke="#EA580C" stroke-width="2.5"/>
+          </svg>
+          <div><h3>固件更新与质保</h3><p>扫码注册序列号，享 2 年全球联保与桌面控制套件下载。</p></div>
+        </div>
+      </div>
+      <div class="q-foot">
+        <span data-slot="safety_note">SAFETY: 远离潮湿与 45°C 以上高温环境 · CE / FCC / RoHS CERTIFIED</span>
+        <span data-slot="support_url">SUPPORT: BRAUNFORM.DE/TP01</span>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

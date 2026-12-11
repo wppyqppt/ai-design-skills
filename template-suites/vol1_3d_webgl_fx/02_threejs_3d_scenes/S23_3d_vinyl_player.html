@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S23｜3D 黑胶唱片机与实时声波可视化</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S23</span><span>3D 黑胶唱片机与实时声波可视化</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <button id="playBtn" class="active">暂停唱盘</button>
+    <button id="themeBtn">切换暖木主题</button>
+  </div>
+  <script>
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (typeof THREE === 'undefined') {
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:14px;">需要联网加载 Three.js CDN（three@0.147.0）以运行 3D 场景</div>');
+  throw new Error('Three.js not loaded');
+}
+function createRenderer(canvas, alpha=false) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(window.innerWidth, window.innerHeight);
+  return r;
+}
+
+const canvas = document.getElementById('c');
+const renderer = createRenderer(canvas);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090a0f);
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 4.6, 5.2);
+camera.lookAt(0, 0, 0);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const key = new THREE.DirectionalLight(0xfff4e0, 1.3); key.position.set(4, 7, 4); scene.add(key);
+
+const baseMat = new THREE.MeshStandardMaterial({ color: 0x161922, roughness: 0.45, metalness: 0.35 });
+const plinth = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.42, 4.4), baseMat);
+plinth.position.y = -0.22; scene.add(plinth);
+
+const vinylGroup = new THREE.Group();
+scene.add(vinylGroup);
+const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.85, 0.06, 64), new THREE.MeshPhysicalMaterial({ color: 0x111114, roughness: 0.25, metalness: 0.4, clearcoat: 0.9 }));
+vinylGroup.add(disc);
+const label = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.07, 48), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5 }));
+vinylGroup.add(label);
+
+// Tonearm
+const armPivot = new THREE.Group();
+armPivot.position.set(2.05, 0.25, -1.55);
+scene.add(armPivot);
+const armRod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.5, 12), new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.9, roughness: 0.2 }));
+armRod.rotation.x = Math.PI / 2; armRod.position.z = 1.25;
+armPivot.add(armRod);
+
+// 3D spectrum ring (64 bars)
+const BARS = 64, bars = [];
+const barGroup = new THREE.Group();
+scene.add(barGroup);
+for (let i = 0; i < BARS; i++) {
+  const a = (i / BARS) * Math.PI * 2;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.04), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+  m.position.set(Math.cos(a) * 2.35, 0.1, Math.sin(a) * 2.35);
+  barGroup.add(m);
+  bars.push(m);
+}
+
+let playing = true, warm = false;
+document.getElementById('playBtn').onclick = (e) => {
+  playing = !playing;
+  e.target.textContent = playing ? '暂停唱盘' : '播放唱盘';
+  e.target.classList.toggle('active', playing);
+};
+document.getElementById('themeBtn').onclick = (e) => {
+  warm = !warm;
+  scene.background.set(warm ? 0x1c1410 : 0x090a0f);
+  baseMat.color.set(warm ? 0x5c3a21 : 0x161922);
+  e.target.textContent = warm ? '切换暗黑爵士' : '切换暖木主题';
+};
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+function animate(t) {
+  const targetArm = playing ? 0.36 : 0.0;
+  armPivot.rotation.y += (targetArm - armPivot.rotation.y) * 0.07;
+  if (playing && !REDUCED) vinylGroup.rotation.y -= 0.018;
+  bars.forEach((b, i) => {
+    const wave = playing ? (0.25 + Math.abs(Math.sin(t * 0.004 + i * 0.35) * Math.cos(t * 0.0023 - i * 0.18)) * 1.15) : 0.12;
+    b.scale.y += (wave - b.scale.y) * 0.18;
+    b.position.y = b.scale.y * 0.1;
+  });
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+  </script>
+</body>
+</html>

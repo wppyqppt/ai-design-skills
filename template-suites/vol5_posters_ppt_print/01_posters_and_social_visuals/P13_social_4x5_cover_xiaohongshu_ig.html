@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P13｜4:5 小红书 / Instagram 高转化单图封面</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 120mm 150mm; margin: 0; }
+    .poster {
+      width: 640px; height: 800px;
+      background: var(--bg); color: var(--ink);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 28px 34px;
+    }
+    .corner-row {
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 11px; color: var(--ink-muted); letter-spacing: 0.08em;
+    }
+    .top-hook {
+      height: 55%; display: flex; flex-direction: column; justify-content: center;
+      padding: 12px 0;
+    }
+    .top-hook .kicker {
+      font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 14px;
+      letter-spacing: 0.08em;
+    }
+    .top-hook h1 {
+      margin: 0; font-size: 56px; line-height: 1.15; font-weight: 900; letter-spacing: -0.02em;
+    }
+    .hl-mark {
+      background: linear-gradient(transparent 58%, rgba(250, 204, 21, 0.72) 58%);
+      padding: 0 6px;
+    }
+    .top-hook p {
+      margin: 18px 0 0; font-size: 17px; color: var(--ink-muted); line-height: 1.6;
+    }
+    .bottom-visual {
+      height: 41%; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border-subtle); background: var(--surface-alt);
+      display: flex; align-items: center; justify-content: center;
+    }
+    
+</style>
+</head>
+<body data-template-id="P13" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas poster">
+      <div class="corner-row">
+        <span data-slot="mag_no">NO. 042 · DESIGN PLAYBOOK</span>
+        <span data-slot="platform_tag">XHS / IG 4:5 COVER</span>
+      </div>
+      <div class="top-hook">
+        <div class="kicker" data-slot="eyebrow">效率翻倍 · 2026 实测干货</div>
+        <h1 data-slot="main_title">别再手调排版了！<br>这 <span class="hl-mark">60 套母版</span> 直接出图</h1>
+        <p data-slot="sub_hook">涵盖海报 / PPT / 印刷 PDF · 支持一键换肤与矢量导出</p>
+      </div>
+      <div class="bottom-visual">
+        <svg viewBox="0 0 580 310" width="100%" height="100%">
+          <rect width="580" height="310" fill="var(--surface)"/>
+          <rect x="28" y="28" width="160" height="254" rx="10" fill="var(--ink)"/>
+          <circle cx="108" cy="120" r="42" fill="var(--accent)"/>
+          <rect x="52" y="190" width="112" height="12" rx="4" fill="var(--bg)"/>
+          <rect x="52" y="214" width="80" height="8" rx="4" fill="var(--ink-muted)"/>
+          <rect x="210" y="28" width="342" height="118" rx="10" fill="var(--surface-alt)" stroke="var(--border-subtle)"/>
+          <text x="234" y="80" fill="var(--ink)" font-size="22" font-weight="800">brands/*.json</text>
+          <text x="234" y="114" fill="var(--ink-muted)" font-size="14">1-Click Theme Switching · WCAG AA+</text>
+          <rect x="210" y="164" width="162" height="118" rx="10" fill="var(--accent)"/>
+          <text x="234" y="232" fill="var(--accent-contrast)" font-size="28" font-weight="900">100%</text>
+          <rect x="390" y="164" width="162" height="118" rx="10" fill="var(--surface-alt)" stroke="var(--border-subtle)"/>
+          <text x="414" y="232" fill="var(--ink)" font-size="24" font-weight="800">⌘P PDF</text>
+        </svg>
+      </div>
+      <div class="corner-row" style="margin-top:12px;">
+        <span data-slot="author_handle">@STUDIO_DESIGN_LAB</span>
+        <span data-slot="engage_hint">★ 点赞收藏 · 评论区领模板</span>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

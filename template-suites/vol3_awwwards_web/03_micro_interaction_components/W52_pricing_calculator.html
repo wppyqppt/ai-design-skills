@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W52｜用量滑块与月/年平滑翻牌计费器（Interactive Pricing Calculator）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+    .pc{padding:20px;border-radius:14px;border:1px solid var(--border);background:var(--bg)}
+    .pc.rec{border-color:var(--accent)}
+    .pnum{font-size:34px;font-weight:700;margin:8px 0;transition:transform .2s var(--ease-spring)}
+    @media(max-width:700px){.pgrid{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W52 · MICRO-INTERACTION COMPONENT</span><h1>用量滑块与月/年平滑翻牌计费器（Interactive Pricing Calculator）</h1><p>拖动自定义刻度滑块实时联动计算 3 档方案价格，支持月付/年付翻牌动画。</p></header>
+    <section class="playground">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <label>月活跃用户：<strong id="uv" class="tabular">20,000</strong> MAU</label>
+      <div><button class="cbtn active" id="bm">月付</button><button class="cbtn" id="by">年付 (-20%)</button></div>
+    </div>
+    <input id="ur" type="range" min="1" max="100" value="20" style="width:100%;margin-top:12px">
+    <div class="pgrid tabular">
+      <div class="pc"><strong>Starter</strong><div class="pnum" id="p1">$29</div></div>
+      <div class="pc rec"><strong>Growth · 推荐</strong><div class="pnum" id="p2">$89</div></div>
+      <div class="pc"><strong>Scale</strong><div class="pnum" id="p3">$249</div></div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    let mult=1;
+    function calc(){
+      const k=+document.getElementById('ur').value;
+      document.getElementById('uv').textContent=(k*1000).toLocaleString();
+      const vals=[Math.round((15+k*0.7)*mult), Math.round((49+k*2)*mult), Math.round((149+k*5)*mult)];
+      ['p1','p2','p3'].forEach((id,i)=>{ const el=document.getElementById(id); el.style.transform='translateY(-5px)'; el.textContent='$'+vals[i]; setTimeout(()=>el.style.transform='none',120); });
+    }
+    document.getElementById('ur').oninput=calc;
+    document.getElementById('bm').onclick=function(){ mult=1; this.classList.add('active'); document.getElementById('by').classList.remove('active'); calc(); };
+    document.getElementById('by').onclick=function(){ mult=0.8; this.classList.add('active'); document.getElementById('bm').classList.remove('active'); calc(); };
+    calc();
+    </script>
+</body>
+</html>

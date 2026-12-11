@@ -1,0 +1,59 @@
+{
+  "brand": {
+    "brandName": "SOLSTICE LABS CAREERS",
+    "tagline": "与一群热爱把复杂问题做到极致的工程师同行",
+    "website": "careers.solsticelabs.io",
+    "accentColor": "#2563EB",
+    "secondaryColor": "#10B981",
+    "ctaText": "扫码直投研发 / 设计 / 产品岗位"
+  },
+  "variant": "16:9",
+  "hookHeadline": "BUILD TOOLS THAT MILLIONS LOVE EVERY DAY",
+  "acts": [
+    {
+      "label": "01 · MISSION",
+      "headline": "高密度小团队 · 扁平透明 · 工程师文化",
+      "sub": "拒绝内耗，让好想法 48 小时上线验证"
+    },
+    {
+      "label": "02 · OPEN ROLES",
+      "headline": "AI 算法 · 前端图形 · 分布式后端 · 产品设计",
+      "sub": "上海 / 深圳 / 远程混合办公"
+    },
+    {
+      "label": "03 · CULTURE & PERKS",
+      "headline": "顶配设备 · 年度学习基金 · 弹性假期 · 期权激励",
+      "sub": "投递后 5 个工作日内必有反馈"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "热招岗位",
+      "value": 18,
+      "suffix": "个",
+      "delta": "校招 & 社招"
+    },
+    {
+      "label": "反馈时效",
+      "value": 5,
+      "suffix": "天",
+      "delta": "面试官直评"
+    },
+    {
+      "label": "工程师占比",
+      "value": 76,
+      "suffix": "%",
+      "delta": "技术驱动"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "团队留存率",
+      "score": 95
+    },
+    {
+      "label": "内部满意度",
+      "score": 94
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Design Skills · 520 套模板与特效总览台</title>
+  <style>
+    :root {
+      --bg: #070B14;
+      --surface: #0F172A;
+      --surface-hover: #162038;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(56, 189, 248, 0.35);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #38BDF8;
+      --accent-2: #34D399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      line-height: 1.5;
+      padding: 48px 32px 80px;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    header { margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 28px; }
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 10px;
+    }
+    h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .sub { color: var(--muted); font-size: 15px; max-width: 760px; }
+    .stats { display: flex; gap: 28px; margin-top: 22px; flex-wrap: wrap; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 18px; }
+    .stat b { font-size: 22px; display: block; font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--border-hi); background: var(--surface-hover); }
+    .tag {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); color: var(--accent); margin-bottom: 12px;
+    }
+    .tag.remotion { background: rgba(52, 211, 153, 0.14); color: var(--accent-2); }
+    .card h2 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    a.btn {
+      text-decoration: none; font-size: 13px; font-weight: 600; padding: 8px 14px;
+      border-radius: 8px; background: var(--accent); color: #04101B;
+    }
+    a.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    code.cmd {
+      display: block; width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+      padding: 8px 10px; border-radius: 8px; color: #CBD5E1; overflow-x: auto; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">AI DESIGN SKILLS · TEMPLATE SUITES HUB</div>
+      <h1>520 套模板、视觉特效与 Remotion 工程总览台</h1>
+      <p class="sub">覆盖 7 卷完整套件（300 套可直接浏览器打开的 HTML 模板/特效/网页/可视化/出版物 + 220 套 Remotion TypeScript 视频模块），全部经清单校验零缺文件。</p>
+      <div class="stats">
+        <div class="stat"><b>7</b><span>专项套件</span></div>
+        <div class="stat"><b>520</b><span>总模块数</span></div>
+        <div class="stat"><b>300</b><span>HTML 离线直览</span></div>
+        <div class="stat"><b>220</b><span>Remotion TS 模块</span></div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div>
+          <span class="tag">HTML FX · 60 ITEMS</span>
+          <h2>卷一 · 3D / WebGL 着色器与创意编程</h2>
+          <p>GLSL 流体/极光/焦散着色器 (15) · Three.js 3D 交互场景 (15) · Canvas 生成艺术 (15) · CSS/SVG 光学与先锋滤镜 (15)。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="vol1_3d_webgl_fx/index.html" target="_blank">打开画廊</a>
+          <a class="btn ghost" href="vol1_3d_webgl_fx/manifest.json" target="_blank">manifest.json</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">HTML MOTION · 60 ITEMS</span>
+          <h2>卷二 · 确定性代码动效与视频编排</h2>
+          <p>动能文字 (12) · 产品/SaaS 演示 (12) · 数据故事与竞速榜 (12) · 转场/音画/竖屏 (12) · 复古与先锋风格 (12)。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="vol2_motion_html/index.html" target="_blank">打开画廊</a>
+          <a class="btn ghost" href="vol2_motion_html/manifest.json" target="_blank">manifest.json</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">HTML WEB · 60 ITEMS</span>
+          <h2>卷三 · Awwwards 级网页与微交互组件</h2>
+          <p>旗舰商业官网 (15) · 15 大美学流派特色网站 (15) · 高定微交互 UI 组件库 (30，含灵动岛/⌘K/拖拽看板等)。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="vol3_awwwards_web/index.html" target="_blank">打开画廊</a>
+          <a class="btn ghost" href="vol3_awwwards_web/manifest.json" target="_blank">manifest.json</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">HTML DATA & APP · 60 ITEMS</span>
+          <h2>卷四 · 高级数据可视化与 App 原型</h2>
+          <p>桑基/力导向/K线/地图/Cohort 可视化 (30) · B 端专业工作台 (15) · 移动端 App / 小程序原型 (15)。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="vol4_dataviz_app/index.html" target="_blank">打开画廊</a>
+          <a class="btn ghost" href="vol4_dataviz_app/manifest.json" target="_blank">manifest.json</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">HTML PRINT & PPT · 60 ITEMS</span>
+          <h2>卷五 · 全风格海报、PPT 与出版文档</h2>
+          <p>24 套全流派海报与社媒母版 · 12 套 PPT 全页型母版 · 24 套简历/邮件/菜单/折页/门票/手册/学术海报。</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="vol5_posters_ppt_print/index.html" target="_blank">打开画廊</a>
+          <a class="btn ghost" href="vol5_posters_ppt_print/manifest.json" target="_blank">manifest.json</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag remotion">REMOTION TS · 120 MODULES</span>
+          <h2>卷六 · Remotion 专项全场景工程</h2>
+          <p>工程底座 (15) · 动态 PPT/Keynote 视频 (20) · 产品宣传片 (20) · 数据叙事 (25) · 社媒与风格片 (20) · 3D/Shader 组件 (20)。</p>
+        </div>
+        <div class="actions">
+          <code class="cmd">cd template-suites/vol6_remotion_120 && npm i && npm start</code>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag remotion">REMOTION TS · 100 MODULES</span>
+          <h2>卷七 · Remotion 行业剧本与 AI 管线</h2>
+          <p>25 行业整片剧本 (25) · 电影镜头语言原语 (20) · AI 多模态自动化管线 (20) · 叙事模拟组件 (20) · 调色混音交付 (15)。</p>
+        </div>
+        <div class="actions">
+          <code class="cmd">cd template-suites/vol7_remotion_cinema_ai && npm i && npm start</code>
+        </div>
+      </article>
+    </section>
+  </div>
+</body>
+</html>

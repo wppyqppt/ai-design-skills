@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M13｜连续虚拟摄像机运镜</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #07090f; overflow:hidden; }
+.cam-world { position:absolute; width: 2400px; height: 1400px; left: 50%; top: 50%; transform-origin: 0 0; will-change: transform; background-image: radial-gradient(rgba(148,163,184,0.14) 1px, transparent 1px); background-size: 40px 40px; }
+.zone { position:absolute; border-radius: 20px; border: 1px solid rgba(255,255,255,0.12); background: rgba(15,23,42,0.86); padding: 36px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+.zone h2 { font-size: 36px; font-weight: 800; margin-bottom: 12px; }
+.zone p { font-size: 16px; color: #94a3b8; line-height: 1.5; }
+.zone-tag { font-family:var(--font-mono); font-size:12px; color:#38bdf8; margin-bottom:10px; }
+.cam-hud { position:absolute; top:18px; left:22px; font-family:var(--font-mono); font-size:11px; color:#64748b; z-index:10; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="cam-hud" id="camHud">CAM // X:0 Y:0 Z:1.00</div>
+<div class="cam-world" id="world">
+  <div class="zone" style="left:160px;top:140px;width:540px;">
+    <div class="zone-tag">01 // OPENING</div>
+    <h2>One Canvas. Zero Cuts.</h2>
+    <p>连续虚拟摄像机在一张 4K 展板上平滑推拉摇移，彻底消除生硬切镜。</p>
+  </div>
+  <div class="zone" style="left:1080px;top:160px;width:560px;border-color:rgba(56,189,248,0.35);">
+    <div class="zone-tag">02 // ARCHITECTURE</div>
+    <h2>Deterministic Pipeline</h2>
+    <p>React + TypeScript 驱动统一世界坐标系 (cameraX, cameraY, zoom, rotation)。</p>
+  </div>
+  <div class="zone" style="left:1080px;top:760px;width:560px;border-color:rgba(52,211,153,0.35);">
+    <div class="zone-tag">03 // LIVE TELEMETRY</div>
+    <h2 style="color:#34d399;">99.98% Frame Sync</h2>
+    <p>60fps 物理曲线插值，支持 4K 离线逐帧导出与音频卡点对齐。</p>
+  </div>
+  <div class="zone" style="left:180px;top:780px;width:540px;border-color:rgba(167,139,250,0.4);">
+    <div class="zone-tag">04 // CALL TO ACTION</div>
+    <h2>Start Building Today</h2>
+    <p>npx create-motion-studio@latest</p>
+  </div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M13',
+  title: '连续虚拟摄像机运镜 (Continuous Virtual Camera)',
+  duration: 12.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [
+    { start: 0.0, end: 2.0, label: '区域1 开场' },
+    { start: 3.4, end: 5.2, label: '区域2 架构' },
+    { start: 6.6, end: 8.4, label: '区域3 看板' },
+    { start: 9.8, end: 12.0, label: '区域4 CTA' }
+  ],
+  beats: [2.0, 5.2, 8.4, 9.8]
+};
+
+const WAYPOINTS = [
+  { t: 0.0, x: 430, y: 260, zoom: 1.05, rot: 0 },
+  { t: 2.0, x: 430, y: 260, zoom: 1.08, rot: 0 },
+  { t: 3.4, x: 1360, y: 280, zoom: 1.12, rot: -1.2 },
+  { t: 5.2, x: 1360, y: 280, zoom: 1.12, rot: -1.2 },
+  { t: 6.6, x: 1360, y: 880, zoom: 1.16, rot: 1.0 },
+  { t: 8.4, x: 1360, y: 880, zoom: 1.16, rot: 1.0 },
+  { t: 9.8, x: 450, y: 900, zoom: 1.08, rot: 0 },
+  { t: 12.0, x: 900, y: 580, zoom: 0.56, rot: 0 }
+];
+
+window.renderAt = function (t) {
+  const { lerp, Easings } = window.MotionCore;
+  let i = 0;
+  while (i < WAYPOINTS.length - 2 && t > WAYPOINTS[i + 1].t) i++;
+  const a = WAYPOINTS[i];
+  const b = WAYPOINTS[i + 1];
+  const p = b.t === a.t ? 1 : Easings.easeInOutCubic((t - a.t) / (b.t - a.t));
+  const x = lerp(a.x, b.x, p);
+  const y = lerp(a.y, b.y, p);
+  const z = lerp(a.zoom, b.zoom, p);
+  const rot = lerp(a.rot, b.rot, p);
+
+  const world = document.getElementById('world');
+  world.style.transform = `scale(${z.toFixed(4)}) rotate(${rot.toFixed(2)}deg) translate(${(-x).toFixed(1)}px, ${(-y).toFixed(1)}px)`;
+  document.getElementById('camHud').textContent = `CAM // X:${Math.round(x)} Y:${Math.round(y)} Z:${z.toFixed(2)}x`;
+};
+
+</script>
+</body>
+</html>

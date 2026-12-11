@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S32｜动态 Voronoi 细胞晶格分割场</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S32</span><span>动态 Voronoi 细胞晶格分割场</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <button data-m="wire" class="active">纯线框模式</button>
+    <button data-m="glass">玻璃面片填充</button>
+  </div>
+  <script>
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, mode = 'wire', mx = -999, my = -999;
+const N = 42;
+let seeds = [];
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  W = c.width = Math.floor(innerWidth * dpr * 0.5);
+  H = c.height = Math.floor(innerHeight * dpr * 0.5);
+  c.style.imageRendering = 'auto';
+  seeds = Array.from({ length: N }, (_, i) => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.7, vy: (Math.random() - 0.5) * 0.7,
+    shade: 16 + (i % 7) * 5
+  }));
+}
+resize();
+window.addEventListener('resize', resize);
+window.addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth * W; my = e.clientY / innerHeight * H; });
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+  mode = b.dataset.m;
+  document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('active', x === b));
+});
+
+function loop() {
+  for (const s of seeds) {
+    if (!REDUCED) { s.x += s.vx; s.y += s.vy; }
+    const dx = s.x - mx, dy = s.y - my, d2 = dx * dx + dy * dy;
+    if (d2 < 3600 && d2 > 1) { s.x += dx / Math.sqrt(d2) * 1.4; s.y += dy / Math.sqrt(d2) * 1.4; }
+    if (s.x < 0 || s.x > W) s.vx *= -1;
+    if (s.y < 0 || s.y > H) s.vy *= -1;
+  }
+  const img = ctx.createImageData(W, H), d = img.data;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let d1 = 1e9, d2 = 1e9, best = 0;
+      for (let i = 0; i < N; i++) {
+        const dx = x - seeds[i].x, dy = y - seeds[i].y, dist = dx * dx + dy * dy;
+        if (dist < d1) { d2 = d1; d1 = dist; best = i; }
+        else if (dist < d2) { d2 = dist; }
+      }
+      const edge = Math.sqrt(d2) - Math.sqrt(d1) < 1.35;
+      const p = (y * W + x) * 4;
+      if (edge) { d[p] = 56; d[p+1] = 189; d[p+2] = 248; d[p+3] = 255; }
+      else if (mode === 'glass') {
+        const sh = seeds[best].shade;
+        d[p] = sh; d[p+1] = sh + 10; d[p+2] = sh + 26; d[p+3] = 255;
+      } else { d[p] = 7; d[p+1] = 9; d[p+2] = 15; d[p+3] = 255; }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+  </script>
+</body>
+</html>

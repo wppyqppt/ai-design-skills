@@ -1,0 +1,961 @@
+{
+  "name": "remotion-vol7-cinema-ai-suite",
+  "version": "1.0.0",
+  "sourceDocument": "卷七-Remotion行业全案镜头语言与AI自动化工作流100条.md",
+  "range": "R121-R220",
+  "totalItems": 100,
+  "categories": [
+    {
+      "directory": "src/01-industry-films",
+      "label": "垂直行业 30-60s 整片商业成片剧本模板",
+      "count": 25
+    },
+    {
+      "directory": "src/02-cinema-camera",
+      "label": "电影级镜头语言、运镜与视觉叙事原语",
+      "count": 20
+    },
+    {
+      "directory": "src/03-ai-workflows",
+      "label": "Remotion × AI 多模态与自动化生产工作流",
+      "count": 20
+    },
+    {
+      "directory": "src/04-narrative-components",
+      "label": "高复用叙事模拟与交互微动效组件",
+      "count": 20
+    },
+    {
+      "directory": "src/05-grading-audio-delivery",
+      "label": "商业级调色、声音设计与导出交付规范",
+      "count": 15
+    }
+  ],
+  "items": [
+    {
+      "id": "R121",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "AI 大模型发版 45s 旗舰大片（`<AIModelLaunchFilm>`）",
+      "slug": "AIModelLaunchFilm",
+      "file": "src/01-industry-films/R121-AIModelLaunchFilm.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R121-AIModelLaunchFilm.props.json"
+    },
+    {
+      "id": "R122",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "B2B SaaS 获客转化 30s 信息流广告（`<SaaSPerfAd>`）",
+      "slug": "SaaSPerfAd",
+      "file": "src/01-industry-films/R122-SaaSPerfAd.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R122-SaaSPerfAd.props.json"
+    },
+    {
+      "id": "R123",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "开发者工具 / SDK 开源发布 30s 短片（`<DevToolRelease>`）",
+      "slug": "DevToolRelease",
+      "file": "src/01-industry-films/R123-DevToolRelease.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R123-DevToolRelease.props.json"
+    },
+    {
+      "id": "R124",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "医疗健康 / 生物医药 45s 科研科普片（`<BiotechExplainer>`）",
+      "slug": "BiotechExplainer",
+      "file": "src/01-industry-films/R124-BiotechExplainer.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R124-BiotechExplainer.props.json"
+    },
+    {
+      "id": "R125",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "新能源汽车 / 智能驾驶 45s 发布大片（`<EVLaunchFilm>`）",
+      "slug": "EVLaunchFilm",
+      "file": "src/01-industry-films/R125-EVLaunchFilm.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R125-EVLaunchFilm.props.json"
+    },
+    {
+      "id": "R126",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "智能硬件 / 消费电子 30s 工业美学短片（`<HardwareShowcase>`）",
+      "slug": "HardwareShowcase",
+      "file": "src/01-industry-films/R126-HardwareShowcase.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R126-HardwareShowcase.props.json"
+    },
+    {
+      "id": "R127",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "精品咖啡 / 茶饮 20s 生活方式情绪片（`<CafeMoodReel>`）",
+      "slug": "CafeMoodReel",
+      "file": "src/01-industry-films/R127-CafeMoodReel.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R127-CafeMoodReel.props.json"
+    },
+    {
+      "id": "R128",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "美妆护肤「成分党」25s 竖屏种草片（`<SkincareIngredientReel>`）",
+      "slug": "SkincareIngredientReel",
+      "file": "src/01-industry-films/R128-SkincareIngredientReel.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R128-SkincareIngredientReel.props.json"
+    },
+    {
+      "id": "R129",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "高奢腕表 / 珠宝 30s 暗场微电影（`<LuxuryHorologyFilm>`）",
+      "slug": "LuxuryHorologyFilm",
+      "file": "src/01-industry-films/R129-LuxuryHorologyFilm.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R129-LuxuryHorologyFilm.props.json"
+    },
+    {
+      "id": "R130",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "金融投研 / 私人银行 45s 季度展望视频（`<FinanceOutlookVideo>`）",
+      "slug": "FinanceOutlookVideo",
+      "file": "src/01-industry-films/R130-FinanceOutlookVideo.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R130-FinanceOutlookVideo.props.json"
+    },
+    {
+      "id": "R131",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "在线教育 / 训练营 30s 招生宣传片（`<CoursePromoReel>`）",
+      "slug": "CoursePromoReel",
+      "file": "src/01-industry-films/R131-CoursePromoReel.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R131-CoursePromoReel.props.json"
+    },
+    {
+      "id": "R132",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "建筑设计 / 高端地产 45s 空间画册片（`<ArchMonographFilm>`）",
+      "slug": "ArchMonographFilm",
+      "file": "src/01-industry-films/R132-ArchMonographFilm.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R132-ArchMonographFilm.props.json"
+    },
+    {
+      "id": "R133",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "文旅酒店 / 民宿 30s 治愈系宣传片（`<TravelResortReel>`）",
+      "slug": "TravelResortReel",
+      "file": "src/01-industry-films/R133-TravelResortReel.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R133-TravelResortReel.props.json"
+    },
+    {
+      "id": "R134",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "潮流运动 / 跑鞋科技 20s 高能短片（`<SportKineticAd>`）",
+      "slug": "SportKineticAd",
+      "file": "src/01-industry-films/R134-SportKineticAd.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R134-SportKineticAd.props.json"
+    },
+    {
+      "id": "R135",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "电竞赛事 / 游戏新赛季 30s 预告片（`<EsportsSeasonTeaser>`）",
+      "slug": "EsportsSeasonTeaser",
+      "file": "src/01-industry-films/R135-EsportsSeasonTeaser.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R135-EsportsSeasonTeaser.props.json"
+    },
+    {
+      "id": "R136",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "音乐节 / Livehouse 25s 阵容官宣片（`<FestivalLineupReel>`）",
+      "slug": "FestivalLineupReel",
+      "file": "src/01-industry-films/R136-FestivalLineupReel.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R136-FestivalLineupReel.props.json"
+    },
+    {
+      "id": "R137",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "独立播客季度预告与精华合集片（`<PodcastTrailer>`）",
+      "slug": "PodcastTrailer",
+      "file": "src/01-industry-films/R137-PodcastTrailer.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R137-PodcastTrailer.props.json"
+    },
+    {
+      "id": "R138",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "连锁餐饮新品上市 15s 竖屏爆款广告（`<FoodLaunchShorts>`）",
+      "slug": "FoodLaunchShorts",
+      "file": "src/01-industry-films/R138-FoodLaunchShorts.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R138-FoodLaunchShorts.props.json"
+    },
+    {
+      "id": "R139",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "B2B 供应链 / 物流数字化 45s 解说动画（`<LogisticsExplainer>`）",
+      "slug": "LogisticsExplainer",
+      "file": "src/01-industry-films/R139-LogisticsExplainer.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R139-LogisticsExplainer.props.json"
+    },
+    {
+      "id": "R140",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "企业环保 ESG 年度影响力报告 60s 短片（`<ESGImpactFilm>`）",
+      "slug": "ESGImpactFilm",
+      "file": "src/01-industry-films/R140-ESGImpactFilm.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R140-ESGImpactFilm.props.json"
+    },
+    {
+      "id": "R141",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "律所 / 咨询机构专业形象 30s 宣传片（`<ConsultingBrandFilm>`）",
+      "slug": "ConsultingBrandFilm",
+      "file": "src/01-industry-films/R141-ConsultingBrandFilm.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R141-ConsultingBrandFilm.props.json"
+    },
+    {
+      "id": "R142",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "宠物品牌萌系种草 20s 竖屏广告（`<PetBrandReel>`）",
+      "slug": "PetBrandReel",
+      "file": "src/01-industry-films/R142-PetBrandReel.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R142-PetBrandReel.props.json"
+    },
+    {
+      "id": "R143",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "艺术展 / 文化沙龙 20s 电子邀请函视频（`<ExhibitionInviteVideo>`）",
+      "slug": "ExhibitionInviteVideo",
+      "file": "src/01-industry-films/R143-ExhibitionInviteVideo.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R143-ExhibitionInviteVideo.props.json"
+    },
+    {
+      "id": "R144",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "雇主品牌校招 / 社招 35s 宣传片（`<HiringBrandFilm>`）",
+      "slug": "HiringBrandFilm",
+      "file": "src/01-industry-films/R144-HiringBrandFilm.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R144-HiringBrandFilm.props.json"
+    },
+    {
+      "id": "R145",
+      "category": "01-industry-films",
+      "categoryLabel": "垂直行业 30-60s 整片商业成片剧本模板",
+      "title": "开源社区 / 黑客松 40s 活动回顾大片（`<HackathonRecap>`）",
+      "slug": "HackathonRecap",
+      "file": "src/01-industry-films/R145-HackathonRecap.tsx",
+      "kind": "react-component",
+      "sampleProps": "src/01-industry-films/sample-props/R145-HackathonRecap.props.json"
+    },
+    {
+      "id": "R146",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "希区柯克滑动变焦（`<DollyZoom>`）",
+      "slug": "DollyZoom",
+      "file": "src/02-cinema-camera/R146-DollyZoom.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R147",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "一镜到底高速甩镜转场（`<WhipPanTransition>`）",
+      "slug": "WhipPanTransition",
+      "file": "src/02-cinema-camera/R147-WhipPanTransition.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R148",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "Z 轴穿透大字转场（`<FlyThroughText>`）",
+      "slug": "FlyThroughText",
+      "file": "src/02-cinema-camera/R148-FlyThroughText.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R149",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "有机模拟手持摄影微晃（`<OrganicHandheld>`）",
+      "slug": "OrganicHandheld",
+      "file": "src/02-cinema-camera/R149-OrganicHandheld.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R150",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "电影焦平面前后切换（`<RackFocus>`）",
+      "slug": "RackFocus",
+      "file": "src/02-cinema-camera/R150-RackFocus.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R151",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "动态黄金分割与构图辅助网格（`<DynamicGridOverlay>`）",
+      "slug": "DynamicGridOverlay",
+      "file": "src/02-cinema-camera/R151-DynamicGridOverlay.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R152",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "双焦分屏构图（`<SplitDiopterFrame>`）",
+      "slug": "SplitDiopterFrame",
+      "file": "src/02-cinema-camera/R152-SplitDiopterFrame.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R153",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "电影级变速抽帧（`<SpeedRamp>`）",
+      "slug": "SpeedRamp",
+      "file": "src/02-cinema-camera/R153-SpeedRamp.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R154",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "极速缩放冲击（`<CrashZoom>`）",
+      "slug": "CrashZoom",
+      "file": "src/02-cinema-camera/R154-CrashZoom.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R155",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "画中画空间折纸转换（`<SpatialOrigami>`）",
+      "slug": "SpatialOrigami",
+      "file": "src/02-cinema-camera/R155-SpatialOrigami.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R156",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "360° 虚拟轨道环绕镜头（`<OrbitalCameraRig>`）",
+      "slug": "OrbitalCameraRig",
+      "file": "src/02-cinema-camera/R156-OrbitalCameraRig.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R157",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "前景虚化遮挡视差（`<ForegroundParallax>`）",
+      "slug": "ForegroundParallax",
+      "file": "src/02-cinema-camera/R157-ForegroundParallax.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R158",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "电影宽银幕黑边动态开合（`<AnamorphicLetterbox>`）",
+      "slug": "AnamorphicLetterbox",
+      "file": "src/02-cinema-camera/R158-AnamorphicLetterbox.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R159",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "静帧定格 + 工程标注弹出（`<FreezeFrameCallout>`）",
+      "slug": "FreezeFrameCallout",
+      "file": "src/02-cinema-camera/R159-FreezeFrameCallout.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R160",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "时间倒流磁带回溯效果（`<RewindEffect>`）",
+      "slug": "RewindEffect",
+      "file": "src/02-cinema-camera/R160-RewindEffect.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R161",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "双屏平行蒙太奇（`<ParallelMontage>`）",
+      "slug": "ParallelMontage",
+      "file": "src/02-cinema-camera/R161-ParallelMontage.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R162",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "微距平移扫掠（`<MacroGlide>`）",
+      "slug": "MacroGlide",
+      "file": "src/02-cinema-camera/R162-MacroGlide.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R163",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "暗角呼吸聚焦（`<BreathingVignette>`）",
+      "slug": "BreathingVignette",
+      "file": "src/02-cinema-camera/R163-BreathingVignette.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R164",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "变形宽银幕眩光呼吸（`<AnamorphicLensBreath>`）",
+      "slug": "AnamorphicLensBreath",
+      "file": "src/02-cinema-camera/R164-AnamorphicLensBreath.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R165",
+      "category": "02-cinema-camera",
+      "categoryLabel": "电影级镜头语言、运镜与视觉叙事原语",
+      "title": "电影级片尾滚动演职员表（`<CinemaCreditsRoll>`）",
+      "slug": "CinemaCreditsRoll",
+      "file": "src/02-cinema-camera/R165-CinemaCreditsRoll.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R166",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "TTS 配音 + Whisper 词级对齐自动分镜管线",
+      "slug": "tts-whisper-pipeline",
+      "file": "src/03-ai-workflows/R166-tts-whisper-pipeline.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R167",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "AI 静图序列 → 自动 Ken Burns 电影故事片管线",
+      "slug": "stills-kenburns-pipeline",
+      "file": "src/03-ai-workflows/R167-stills-kenburns-pipeline.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R168",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "Markdown / 公众号长文一键转 60s 讲解短视频",
+      "slug": "markdown-to-shorts",
+      "file": "src/03-ai-workflows/R168-markdown-to-shorts.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R169",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "GitHub Release / PR 自动生成每周发版视频",
+      "slug": "github-release-video",
+      "file": "src/03-ai-workflows/R169-github-release-video.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R170",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "Notion / 飞书文档一键转高管汇报视频 Deck",
+      "slug": "doc-to-exec-deck",
+      "file": "src/03-ai-workflows/R170-doc-to-exec-deck.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R171",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "播客长音频智能切片 + 金句字幕批量包装器",
+      "slug": "podcast-clipper-batch",
+      "file": "src/03-ai-workflows/R171-podcast-clipper-batch.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R172",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "财报 CSV / Excel 自动生成季度数据解说视频",
+      "slug": "financial-csv-explainer",
+      "file": "src/03-ai-workflows/R172-financial-csv-explainer.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R173",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "电商 SKU 表格批量生产 100 条带货短视频",
+      "slug": "ecommerce-sku-batch",
+      "file": "src/03-ai-workflows/R173-ecommerce-sku-batch.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R174",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "小红书静态轮播套图一键升级为动态视频",
+      "slug": "xhs-carousel-to-video",
+      "file": "src/03-ai-workflows/R174-xhs-carousel-to-video.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R175",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "Figma 设计稿节点 JSON 自动转产品演示片",
+      "slug": "figma-json-demo",
+      "file": "src/03-ai-workflows/R175-figma-json-demo.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R176",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "每日自动资讯 / 天气 / 行情播报视频机器人",
+      "slug": "daily-briefing-bot",
+      "file": "src/03-ai-workflows/R176-daily-briefing-bot.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R177",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "千人千面个性化用户欢迎 / 周年纪念视频",
+      "slug": "personalized-user-video",
+      "file": "src/03-ai-workflows/R177-personalized-user-video.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R178",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "多语种自动翻译配音 + 字幕重排管线",
+      "slug": "multilingual-retime",
+      "file": "src/03-ai-workflows/R178-multilingual-retime.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R179",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "AI 角色立绘微动 + 对话剧场生成器（联动 `character_sheet/`）",
+      "slug": "character-dialogue-theater",
+      "file": "src/03-ai-workflows/R179-character-dialogue-theater.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R180",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "PPTX 解析 → 自动加动效与旁白视频转换器",
+      "slug": "pptx-to-video-pipeline",
+      "file": "src/03-ai-workflows/R180-pptx-to-video-pipeline.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R181",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "长视频高光自动二次包装器（横转竖 + 字幕 + 标题栏）",
+      "slug": "long-to-vertical-repackager",
+      "file": "src/03-ai-workflows/R181-long-to-vertical-repackager.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R182",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "投放素材 A/B 测试多版本批量渲染器",
+      "slug": "ab-test-matrix-renderer",
+      "file": "src/03-ai-workflows/R182-ab-test-matrix-renderer.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R183",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "品牌合规角标、水印与免责声明自动注入中间件",
+      "slug": "BrandComplianceWrapper",
+      "file": "src/03-ai-workflows/R183-BrandComplianceWrapper.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R184",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "Remotion Lambda / 多核并发分布式渲染调度模板",
+      "slug": "distributed-render",
+      "file": "src/03-ai-workflows/R184-distributed-render.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R185",
+      "category": "03-ai-workflows",
+      "categoryLabel": "Remotion × AI 多模态与自动化生产工作流",
+      "title": "视频成片自动化质检门禁脚本（Video QA Gate）",
+      "slug": "video-qa-gate",
+      "file": "src/03-ai-workflows/R185-video-qa-gate.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R186",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<FlipBook3D>` 3D 翻页书本 / 画册组件",
+      "slug": "FlipBook3D",
+      "file": "src/04-narrative-components/R186-FlipBook3D.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R187",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<OSNotificationStack>` 仿 iOS / macOS 通知堆叠弹出组件",
+      "slug": "OSNotificationStack",
+      "file": "src/04-narrative-components/R187-OSNotificationStack.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R188",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<ChatThreadFlow>` 仿微信 / Slack / Discord 群聊对话流组件",
+      "slug": "ChatThreadFlow",
+      "file": "src/04-narrative-components/R188-ChatThreadFlow.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R189",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<SocialPostViralCard>` 社媒帖子与点赞暴涨动画卡",
+      "slug": "SocialPostViralCard",
+      "file": "src/04-narrative-components/R189-SocialPostViralCard.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R190",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<BrowserAddressDemo>` 拟真浏览器地址栏输入与加载条",
+      "slug": "BrowserAddressDemo",
+      "file": "src/04-narrative-components/R190-BrowserAddressDemo.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R191",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<TerminalProgressCLI>` 终端进度条与 ASCII Spinner 组件",
+      "slug": "TerminalProgressCLI",
+      "file": "src/04-narrative-components/R191-TerminalProgressCLI.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R192",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<CalendarPageFlip>` 复古日历高速翻页组件",
+      "slug": "CalendarPageFlip",
+      "file": "src/04-narrative-components/R192-CalendarPageFlip.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R193",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<MapRouteTrace>` 地图路径轨迹动态描边组件",
+      "slug": "MapRouteTrace",
+      "file": "src/04-narrative-components/R193-MapRouteTrace.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R194",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<EnergyChargeMeter>` 精密电量 / 算力 / 进度充能条",
+      "slug": "EnergyChargeMeter",
+      "file": "src/04-narrative-components/R194-EnergyChargeMeter.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R195",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<BalanceScaleCompare>` 天平杠杆动态称重隐喻组件",
+      "slug": "BalanceScaleCompare",
+      "file": "src/04-narrative-components/R195-BalanceScaleCompare.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R196",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<DominoChainReaction>` 多米诺骨牌连锁反应隐喻动画",
+      "slug": "DominoChainReaction",
+      "file": "src/04-narrative-components/R196-DominoChainReaction.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R197",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<MagneticSnapGrid>` 磁吸卡片自动归位拼图动画",
+      "slug": "MagneticSnapGrid",
+      "file": "src/04-narrative-components/R197-MagneticSnapGrid.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R198",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<StampImpactFX>` 实体印章 / 钢印盖章冲击特效",
+      "slug": "StampImpactFX",
+      "file": "src/04-narrative-components/R198-StampImpactFX.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R199",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<StickyNotePeel>` 便签纸贴上与撕下动画组件",
+      "slug": "StickyNotePeel",
+      "file": "src/04-narrative-components/R199-StickyNotePeel.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R200",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<LoupeInspector>` 光学放大镜巡检文档 / 网页组件",
+      "slug": "LoupeInspector",
+      "file": "src/04-narrative-components/R200-LoupeInspector.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R201",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<TargetLockHUD>` 雷达扫描与目标锁定框组件",
+      "slug": "TargetLockHUD",
+      "file": "src/04-narrative-components/R201-TargetLockHUD.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R202",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<MathFormulaReveal>` 科学公式与推导逐项显现组件",
+      "slug": "MathFormulaReveal",
+      "file": "src/04-narrative-components/R202-MathFormulaReveal.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R203",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<DiffLineToggle>` 代码 Diff 红绿逐行演变组件",
+      "slug": "DiffLineToggle",
+      "file": "src/04-narrative-components/R203-DiffLineToggle.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R204",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<UrgencyCountdownRing>` 环形倒计时紧迫感组件",
+      "slug": "UrgencyCountdownRing",
+      "file": "src/04-narrative-components/R204-UrgencyCountdownRing.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R205",
+      "category": "04-narrative-components",
+      "categoryLabel": "高复用叙事模拟与交互微动效组件",
+      "title": "`<QRCodeScanCard>` 带激光扫描光束的二维码引导卡",
+      "slug": "QRCodeScanCard",
+      "file": "src/04-narrative-components/R205-QRCodeScanCard.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R206",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "电影级调色预设组件（`<ColorGradeLayer>`）",
+      "slug": "ColorGradeLayer",
+      "file": "src/05-grading-audio-delivery/R206-ColorGradeLayer.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R207",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "人声优先智能闪避混音组件（`<AutoDuckingAudio>`）",
+      "slug": "AutoDuckingAudio",
+      "file": "src/05-grading-audio-delivery/R207-AutoDuckingAudio.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R208",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "转场与微交互音效自动映射表（`sfx-mapper.ts`）",
+      "slug": "sfx-mapper",
+      "file": "src/05-grading-audio-delivery/R208-sfx-mapper.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R209",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "广播级音频响度标准化后处理（`-14 LUFS`）",
+      "slug": "loudness-normalize",
+      "file": "src/05-grading-audio-delivery/R209-loudness-normalize.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R210",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "自适应亮度颗粒与暗角控制（`<AdaptiveFilmFinish>`）",
+      "slug": "AdaptiveFilmFinish",
+      "file": "src/05-grading-audio-delivery/R210-AdaptiveFilmFinish.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R211",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "离线中英文字体预加载与防闪烁守卫（`font-loader.ts`）",
+      "slug": "font-loader",
+      "file": "src/05-grading-audio-delivery/R211-font-loader.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R212",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "多平台黄金编码导出预设集（`export-presets.ts`）",
+      "slug": "export-presets",
+      "file": "src/05-grading-audio-delivery/R212-export-presets.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R213",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "透明通道贴片素材渲染模式（Alpha Overlay Export）",
+      "slug": "alpha-overlay",
+      "file": "src/05-grading-audio-delivery/R213-alpha-overlay.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R214",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "Studio 调试时间线叠加层（`<DebugTimelineHUD>`）",
+      "slug": "DebugTimelineHUD",
+      "file": "src/05-grading-audio-delivery/R214-DebugTimelineHUD.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R215",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "帧级视觉回归快照测试（Deterministic Frame Test）",
+      "slug": "frame-regression",
+      "file": "src/05-grading-audio-delivery/R215-frame-regression.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R216",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "本地资产离线化与路径校验守卫（`preflight-check.ts`）",
+      "slug": "preflight-check",
+      "file": "src/05-grading-audio-delivery/R216-preflight-check.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R217",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "横屏 16:9 自动智能裁切竖屏 9:16 管线",
+      "slug": "smart-reframe",
+      "file": "src/05-grading-audio-delivery/R217-smart-reframe.tsx",
+      "kind": "react-component"
+    },
+    {
+      "id": "R218",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "字幕文件（SRT / VTT）自动同步导出器",
+      "slug": "subtitle-exporter",
+      "file": "src/05-grading-audio-delivery/R218-subtitle-exporter.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R219",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "长视频分段并行渲染与无损拼接脚本",
+      "slug": "parallel-concat",
+      "file": "src/05-grading-audio-delivery/R219-parallel-concat.ts",
+      "kind": "typescript-workflow"
+    },
+    {
+      "id": "R220",
+      "category": "05-grading-audio-delivery",
+      "categoryLabel": "商业级调色、声音设计与导出交付规范",
+      "title": "商业项目一键交付打包器（`deliver-pack.ts`）",
+      "slug": "deliver-pack",
+      "file": "src/05-grading-audio-delivery/R220-deliver-pack.ts",
+      "kind": "typescript-workflow"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W20｜赛博机能 HUD 科技装备 / 硬件官网</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#05070a;color:#e2e8f0;font-family:var(--font-mono)}
+    .hud-corners{position:fixed;inset:12px;pointer-events:none;border:1px solid rgba(34,211,238,0.2);z-index:10}
+    .coord{position:fixed;top:18px;right:24px;font-size:11px;color:#22d3ee;z-index:20}
+    .wrap{max-width:1100px;margin:0 auto;padding:56px 24px 80px}
+    .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+    .stage{border:1px solid rgba(34,211,238,0.35);padding:28px;background:rgba(8,14,22,0.8);position:relative}
+    .wire svg rect,.wire svg circle,.wire svg polygon{fill:none !important;stroke:#22d3ee !important;stroke-dasharray:4 3}
+    .tele{display:grid;gap:12px}
+    .tbar{height:8px;background:#0f172a;border:1px solid rgba(34,211,238,0.3)}
+    .tbar span{display:block;height:100%;background:#22d3ee}
+    @media(max-width:768px){.grid{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+
+    <div class="hud-corners"></div>
+    <div class="coord tabular" id="coord">X:0000 · Y:0000 · SYS:NOMINAL</div>
+    <main class="wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px">
+        <div><span style="color:#f59e0b;font-size:12px">UNIT // MK-IV RECON DRONE</span><h1 style="margin:6px 0;font-size:clamp(28px,5vw,48px)">VANGUARD X-04</h1></div>
+        <button id="wf" style="padding:9px 16px;border:1px solid #22d3ee;background:transparent;color:#22d3ee;font-family:inherit;cursor:pointer">切换工程线框透视图</button>
+      </div>
+      <div class="grid">
+        <section class="stage" id="st">
+          <svg viewBox="0 0 420 260" style="width:100%;height:260px">
+            <polygon points="210,30 340,130 210,230 80,130" fill="#0f2937" stroke="#22d3ee" stroke-width="2"/>
+            <circle cx="210" cy="130" r="42" fill="#164e63" stroke="#f59e0b" stroke-width="1.5"/>
+            <rect x="180" y="100" width="60" height="60" fill="none" stroke="#22d3ee"/>
+          </svg>
+        </section>
+        <section class="tele tabular">
+          <h3 style="margin:0;color:#22d3ee">TELEMETRY & RADAR SPEC</h3>
+          <div>续航半径 92%<div class="tbar"><span style="width:92%"></span></div></div>
+          <div>碳纤维抗风载荷 88%<div class="tbar"><span style="width:88%"></span></div></div>
+          <div>热成像传感精度 96%<div class="tbar"><span style="width:96%;background:#f59e0b"></span></div></div>
+          <svg viewBox="0 0 200 180" style="width:180px;height:160px;margin-top:8px">
+            <polygon points="100,15 170,65 145,150 55,150 30,65" fill="none" stroke="rgba(34,211,238,0.3)"/>
+            <polygon points="100,32 156,72 136,136 68,140 48,74" fill="rgba(34,211,238,0.22)" stroke="#22d3ee" stroke-width="2"/>
+          </svg>
+        </section>
+      </div>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    document.addEventListener('mousemove', e => {
+      document.getElementById('coord').textContent = `X:${String(e.clientX).padStart(4,'0')} · Y:${String(e.clientY).padStart(4,'0')} · SYS:NOMINAL`;
+    });
+    document.getElementById('wf').onclick = () => document.getElementById('st').classList.toggle('wire');
+    
+</script>
+</body>
+</html>

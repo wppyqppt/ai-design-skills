@@ -604,7 +604,7 @@ body { width: 1080px; height: 1440px; background: #F6F3EC; color: #1C1917; font-
             self.assertEqual(b_data["status"], "PASS")
             self.assertEqual(b_data["neutral_temp"], "paper")
             self.assertEqual(b_data["accent_hex"], "#FF4D2E")
-            self.assertEqual(b_data["css_variable_count"], 102)
+            self.assertEqual(b_data["css_variable_count"], 118)
 
             # 2. MCP render_wechat_article with stone_monograph + custom CTA + editorial-photo cover
             md = "# 2026 建筑石材画册\n\n一段用于验证石材画册皮肤、交互式预览壳与纯摄影编辑风封面的正文。\n\n## I. 序言\n\n正文内容。\n"
@@ -1355,6 +1355,42 @@ svg { display: block; width: 100vw; height: 100vh; }
             b_loaded = json.loads(out_brutal.read_text(encoding="utf-8"))
             self.assertEqual(b_loaded["css_variables"]["--elevation-3"], "5px 5px 0 #000000")
             self.assertEqual(b_loaded["css_variables"]["--border-heavy"], "3px solid #000000")
+            self.assertIn("--status-success-text", b_loaded["css_variables"])
+            self.assertIn("--status-danger-surface", b_loaded["css_variables"])
+
+            out_story = Path(td) / "storybook.json"
+            proc_s = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "design_core.cli",
+                    "brand",
+                    "--hex",
+                    "#2563EB",
+                    "--mode",
+                    "light",
+                    "--bg-hex",
+                    "#FFFBF0",
+                    "--palette-extra",
+                    "#F59E0B,#10B981",
+                    "--name",
+                    "storybook_cli",
+                    "--out",
+                    str(out_story),
+                    "--no-preview",
+                ],
+                cwd=str(REPO_ROOT),
+                env={**dict(__import__("os").environ), "PYTHONPATH": str(REPO_ROOT / "packages")},
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            s_summary = json.loads(proc_s.stdout)
+            self.assertEqual(s_summary["status"], "PASS")
+            self.assertEqual(s_summary["palette_extra_hexes"], ["#F59E0B", "#10B981"])
+            s_loaded = json.loads(out_story.read_text(encoding="utf-8"))
+            self.assertIn("--accent-3-text", s_loaded["css_variables"])
+            self.assertIn("--accent-4-fill", s_loaded["css_variables"])
 
             out_mono = Path(td) / "lux.json"
             proc_m = subprocess.run(
@@ -1458,6 +1494,293 @@ svg { display: block; width: 100vw; height: 100vh; }
             self.assertEqual(rep["overall_status"], "PASS", f"bento ({sz}, {qs}) errors: {rep['runs'][0]['errors']}")
             self.assertEqual(rep["total_errors"], 0)
             self.assertEqual(rep["total_warnings"], 0, f"bento ({sz}, {qs}) warnings: {rep['runs'][0]['warnings']}")
+
+    def test_web_full_page_below_fold_pinned_overlap_ap10_ap18_and_click_selectors(self) -> None:
+        """Verify full-page web below-fold DOM+pixel audit, fixed/sticky overlap skip, AP-10/AP-18, and --click-selectors."""
+        from design_core import api
+
+        # 1. Clean multi-screen web page with sticky nav, fixed bottom taskbar, brand/pixel SVGs,
+        #    and dual-entry CTAs (1 in <header>/<nav> + 1 in <main> hero), PLUS below-the-fold defects.
+        tall_web_html = """<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+    }
+    header.top-nav {
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1E293B;
+      z-index: 20;
+    }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 18px;
+      border-radius: 8px;
+      background: #38BDF8;
+      color: #030712;
+      font-weight: 700;
+      font-size: 14px;
+      border: 0;
+      cursor: pointer;
+    }
+    main { padding: 32px 48px 120px; display: flex; flex-direction: column; gap: 48px; }
+    .hero {
+      min-height: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: flex-start;
+    }
+    .hero h1 { font-size: 46px; line-height: 1.15; font-weight: 800; }
+    .below-fold-section {
+      margin-top: 640px;
+      padding: 36px;
+      border-radius: 14px;
+      background: #111827;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .below-low-contrast { color: #1F2937; font-size: 16px; }
+    .below-overflow {
+      width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      color: #F8FAFC;
+      font-size: 18px;
+    }
+    .fixed-taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 52px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1E293B;
+      color: #F8FAFC;
+      font-size: 14px;
+      z-index: 30;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="brand-group">
+      <!-- AP-10 exempt brand mark, multicolor icon, and crispEdges pixel icon -->
+      <svg data-brand-mark viewBox="0 0 24 24" width="24" height="24"><rect width="24" height="24" rx="4" fill="#FF5500"/><circle cx="12" cy="12" r="5" fill="#10B981"/></svg>
+      <svg data-multicolor viewBox="0 0 24 24" width="20" height="20"><circle cx="9" cy="12" r="6" fill="#38BDF8"/><circle cx="15" cy="12" r="6" fill="#F59E0B"/></svg>
+      <svg shape-rendering="crispEdges" viewBox="0 0 16 16" width="16" height="16"><rect x="2" y="2" width="12" height="12" fill="#EAB308"/></svg>
+      <span>ACME STUDIO</span>
+    </div>
+    <nav>
+      <button type="button" class="cta-btn">预约演示</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>多屏官网全页审计测试页</h1>
+      <p>首屏清晰排版，包含吸顶导航与底部任务栏，不产生跨层重叠误报。</p>
+      <button type="button" class="cta-btn">立即开始</button>
+      <p style="margin-top: 460px;">这一段文档流正文刚好落在底部 fixed 任务栏的 y 坐标附近用于验证不误报跨层重叠。</p>
+    </section>
+
+    <section class="below-fold-section">
+      <h2>折叠以下深层内容区</h2>
+      <p class="below-low-contrast">折叠以下隐藏的低对比度文本应当在 full-page web 模式下被检出</p>
+      <div class="below-overflow">折叠以下故意横向溢出的超长单行文本测试内容</div>
+      <svg width="360" height="60" viewBox="0 0 360 60" xmlns="http://www.w3.org/2000/svg">
+        <rect width="360" height="60" rx="8" fill="#111827" />
+        <text x="16" y="36" fill="#1B2433" font-size="16" font-weight="700">BELOW FOLD LOW CONTRAST SVG</text>
+      </svg>
+    </section>
+  </main>
+
+  <footer class="fixed-taskbar">
+    <span>SYSTEM STATUS: ONLINE</span>
+    <span>TASKBAR DOCK</span>
+  </footer>
+</body>
+</html>
+"""
+
+        # 2. Interactive page for `--click-selectors`: clean initial state, #openCartBtn opens clean drawer,
+        #    #openRiskBtn opens drawer with hidden-until-opened LOW_CONTRAST + internal TEXT_OVERLAP!
+        interactive_html = """<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    main { padding: 48px 56px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+    h1 { font-size: 40px; line-height: 1.15; }
+    .btn-row { display: flex; gap: 14px; }
+    .trigger {
+      padding: 10px 18px;
+      border-radius: 8px;
+      background: #38BDF8;
+      color: #030712;
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 420px;
+      height: 100vh;
+      padding: 36px 28px;
+      background: #1E293B;
+      color: #F8FAFC;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 40;
+    }
+    .drawer.is-open { display: flex; }
+    .risk-bad-contrast { color: #293548; font-size: 15px; }
+    .overlap-wrap { position: relative; height: 44px; }
+    .ov-a, .ov-b { position: absolute; left: 0; top: 0; font-size: 18px; color: #F8FAFC; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>交互式抽屉审计测试</h1>
+    <p>首轮画面零报错；点击触发器后逐个复检展开的抽屉弹层。</p>
+    <div class="btn-row">
+      <button type="button" id="openCartBtn" class="trigger">打开购物车抽屉</button>
+      <button type="button" id="openRiskBtn" class="trigger">打开风控详情抽屉</button>
+    </div>
+  </main>
+
+  <aside class="drawer" id="cartDrawer">
+    <h2>购物车抽屉</h2>
+    <p>共 2 件商品，高对比度正常排版。</p>
+  </aside>
+
+  <aside class="drawer" id="riskDrawer">
+    <h2>风控详情抽屉</h2>
+    <p class="risk-bad-contrast">弹层内低对比度风险说明文本</p>
+    <div class="overlap-wrap">
+      <span class="ov-a">弹层内部重叠标题 A</span>
+      <span class="ov-b">弹层内部重叠标题 B</span>
+    </div>
+  </aside>
+
+  <script>
+    document.getElementById('openCartBtn').addEventListener('click', () => {
+      document.getElementById('riskDrawer').classList.remove('is-open');
+      document.getElementById('cartDrawer').classList.add('is-open');
+    });
+    document.getElementById('openRiskBtn').addEventListener('click', () => {
+      document.getElementById('cartDrawer').classList.remove('is-open');
+      document.getElementById('riskDrawer').classList.add('is-open');
+    });
+  </script>
+</body>
+</html>
+"""
+
+        with tempfile.TemporaryDirectory() as td:
+            p_tall = Path(td) / "tall_web.html"
+            p_tall.write_text(tall_web_html, encoding="utf-8")
+            rep_tall = api.render_and_audit_static(
+                html_path=str(p_tall),
+                size="1280x720",
+                scale=1.0,
+                full_page=True,
+                layout_mode="web",
+            )
+            run0 = rep_tall["runs"][0]
+            err_codes = [e["code"] for e in run0["errors"]]
+            warn_codes = [w["code"] for w in run0["warnings"]]
+            self.assertTrue(run0["viewport"]["full_page"])
+            self.assertGreater(run0["viewport"]["audit_height"], 1200)
+            self.assertIn("LOW_CONTRAST", err_codes)
+            self.assertIn("TEXT_HORIZONTAL_OVERFLOW", err_codes)
+            self.assertIn("PIXEL_LOW_CONTRAST", warn_codes)
+            self.assertNotIn("TEXT_OVERLAP", err_codes)
+            self.assertNotIn("SAFE_MARGIN_VIOLATION", err_codes)
+            self.assertNotIn("ICON_HARDCODED_COLOR", warn_codes)
+            self.assertNotIn("MULTIPLE_PRIMARY_CTAS", warn_codes)
+
+            # Control: 2 Primary CTAs inside <main> hero must still trigger MULTIPLE_PRIMARY_CTAS
+            p_dual_hero = Path(td) / "dual_hero_cta.html"
+            p_dual_hero.write_text(
+                tall_web_html.replace(
+                    '<button type="button" class="cta-btn">立即开始</button>',
+                    '<button type="button" class="cta-btn">立即开始</button><button type="button" class="cta-btn">次级主按钮</button>',
+                ),
+                encoding="utf-8",
+            )
+            rep_dual = api.render_and_audit_static(html_path=str(p_dual_hero), size="1280x720", scale=1.0, layout_mode="web")
+            self.assertIn("MULTIPLE_PRIMARY_CTAS", [w["code"] for w in rep_dual["runs"][0]["warnings"]])
+
+            # Interactive `--click-selectors` CLI end-to-end check
+            p_inter = Path(td) / "interactive_drawers.html"
+            p_inter.write_text(interactive_html, encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "design_core.cli",
+                    "audit",
+                    str(p_inter),
+                    "--size",
+                    "1280x720",
+                    "--scale",
+                    "1.0",
+                    "--layout-mode",
+                    "web",
+                    "--click-selectors",
+                    "#openCartBtn,#openRiskBtn",
+                ],
+                cwd=str(REPO_ROOT),
+                env={**dict(__import__("os").environ), "PYTHONPATH": str(REPO_ROOT / "packages")},
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            inter_rep = json.loads(proc.stdout)
+            inter_run = inter_rep["runs"][0]
+            self.assertEqual(len(inter_run["interactive_audits"]), 2)
+            self.assertEqual(inter_run["interactive_audits"][0]["selector"], "#openCartBtn")
+            self.assertEqual(inter_run["interactive_audits"][0]["status"], "PASS")
+            self.assertEqual(inter_run["interactive_audits"][1]["selector"], "#openRiskBtn")
+            self.assertEqual(inter_run["interactive_audits"][1]["status"], "FAIL")
+            risk_err_codes = [e["code"] for e in inter_run["interactive_audits"][1]["errors"]]
+            self.assertIn("LOW_CONTRAST", risk_err_codes)
+            self.assertIn("TEXT_OVERLAP", risk_err_codes)
+            self.assertEqual(inter_rep["overall_status"], "FAIL")
+            self.assertTrue(any(e.get("interaction_selector") == "#openRiskBtn" for e in inter_run["errors"]))
 
 
 if __name__ == "__main__":

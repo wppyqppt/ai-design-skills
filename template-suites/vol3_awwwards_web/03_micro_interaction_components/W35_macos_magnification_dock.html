@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W35｜macOS 风格物理磁吸 Dock 栏（Magnification Dock）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .dock-stage{min-height:240px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:24px}
+    .dock{display:flex;align-items:flex-end;gap:12px;padding:12px 18px;border-radius:22px;border:1px solid var(--border);background:color-mix(in srgb,var(--surface-2) 78%,transparent);backdrop-filter:blur(16px)}
+    .ditem{position:relative;width:52px;height:52px;border-radius:14px;border:1px solid rgba(255,255,255,0.18);display:grid;place-items:center;font-size:24px;cursor:pointer;transform-origin:bottom center;transition:transform .12s ease-out;background:var(--surface)}
+    .ditem.active::after{content:"";position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:var(--accent-2)}
+    @keyframes hop{0%,100%{translate:0 0}50%{translate:0 -18px}}
+    .ditem.hop{animation:hop .42s var(--ease-bounce)}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W35 · MICRO-INTERACTION COMPONENT</span><h1>macOS 风格物理磁吸 Dock 栏（Magnification Dock）</h1><p>鼠标滑过时相邻图标按高斯曲线平滑放大，点击触发优雅弹跳与活跃指示圆点。</p></header>
+    <section class="playground">
+    <div class="dock-stage"><div class="dock" id="dock">
+      <button class="ditem active" title="Finder">🧭</button><button class="ditem" title="Design">🎨</button>
+      <button class="ditem" title="Terminal">💻</button><button class="ditem" title="Music">🎵</button>
+      <button class="ditem" title="Notes">📝</button><button class="ditem" title="Settings">⚙️</button>
+    </div></div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const dock=document.getElementById('dock'), items=[...dock.querySelectorAll('.ditem')];
+    dock.onmousemove=e=>{
+      items.forEach(it=>{
+        const r=it.getBoundingClientRect(), cx=r.left+r.width/2, dist=Math.abs(e.clientX-cx);
+        const scale=1+0.65*Math.exp(-(dist*dist)/7000);
+        it.style.transform=`scale(${scale.toFixed(3)})`;
+      });
+    };
+    dock.onmouseleave=()=>items.forEach(it=>it.style.transform='scale(1)');
+    items.forEach(it=>it.onclick=()=>{ it.classList.add('active','hop'); setTimeout(()=>it.classList.remove('hop'),450); });
+    </script>
+</body>
+</html>

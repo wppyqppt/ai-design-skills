@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P52｜战略 OKR 与项目一页纸看板（A4）</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 297mm; margin: 0; }
+    .a4 {
+      width: 210mm; min-height: 297mm; background: var(--surface); color: var(--ink);
+      padding: 14mm 16mm; display: flex; flex-direction: column; gap: 14px; font-size: 9.8pt;
+    }
+    .okr-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+    .status-pill { padding: 4px 12px; border-radius: 999px; font-family: var(--font-mono); font-size: 9pt; font-weight: 800; background: #DCFCE7; color: #166534; }
+    .obj-box { background: var(--bg); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 6px; }
+    .kr-card { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+    .kr-bar { height: 8px; background: var(--surface-alt); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+    .kr-fill { height: 100%; background: var(--accent); }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 9pt; }
+    .tbl th, .tbl td { border: 1px solid var(--border-subtle); padding: 7px 10px; text-align: left; }
+    .tbl th { background: var(--surface-alt); }
+    
+</style>
+</head>
+<body data-template-id="P52" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas a4">
+      <div class="okr-top">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:8.5pt;color:var(--ink-muted);">EXECUTIVE ONE-PAGER · Q4 2026</div>
+          <h1 style="margin:4px 0 0;font-size:20pt;font-weight:900;" data-slot="doc_title">设计引擎商业化 Q4 战略 OKR 看板</h1>
+        </div>
+        <span class="status-pill" data-slot="health_status">● ON TRACK (82%)</span>
+      </div>
+      <div class="obj-box">
+        <div style="font-family:var(--font-mono);font-size:8.5pt;color:var(--accent);font-weight:700;">OBJECTIVE · 核心战略目标</div>
+        <strong style="font-size:12pt;display:block;margin-top:4px;" data-slot="objective_text">完成 Vol.5 全品类商业母版体系交付，驱动 Q4 企业订阅新增 ARR 突破 $5.6M。</strong>
+      </div>
+      <div>
+        <h2 style="font-size:11pt;margin:0 0 8px;">KEY RESULTS · 关键结果进度</h2>
+        <div class="kr-card"><div style="display:flex;justify-content:space-between;"><strong>KR1：交付 60 套可一键换肤的商业母版并通过 WCAG 验收</strong><span class="tabular-nums">100%</span></div><div class="kr-bar"><div class="kr-fill" style="width:100%"></div></div></div>
+        <div class="kr-card"><div style="display:flex;justify-content:space-between;"><strong>KR2：签约 40 家中大型企业客户，平均客单价 ≥ $38K</strong><span class="tabular-nums">85%</span></div><div class="kr-bar"><div class="kr-fill" style="width:85%"></div></div></div>
+        <div class="kr-card"><div style="display:flex;justify-content:space-between;"><strong>KR3：PDF/PPTX 自动化导出管线 P95 耗时压缩至 1.5s 内</strong><span class="tabular-nums">72%</span></div><div class="kr-bar"><div class="kr-fill" style="width:72%"></div></div></div>
+      </div>
+      <div>
+        <h2 style="font-size:11pt;margin:0 0 8px;">RISKS &amp; DEPENDENCIES · 核心风险与依赖</h2>
+        <table class="tbl">
+          <thead><tr><th>风险项</th><th>等级</th><th>应对措施</th><th>负责人</th></tr></thead>
+          <tbody>
+            <tr><td>印厂 CMYK 专色映射差异</td><td>中</td><td>在 Brand JSON 中新增 CMYK 显式字段并提供校样清单</td><td>苏清扬</td></tr>
+            <tr><td>大客户 SSO 私有化集成排期</td><td>高</td><td>下周抽调 2 名后端优先完成 SAML 2.0 适配</td><td>陈明远</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h2 style="font-size:11pt;margin:0 0 8px;">NEXT WEEK PRIORITIES · 下周行动项</h2>
+        <ul style="margin:0;padding-left:18px;line-height:1.8;">
+          <li>周二前完成 Vol.5 公开文档站点发布与 3 家种子客户灰度迁移。</li>
+          <li>周四评审 2027 Q1 研发预算与海外渠道合作协议。</li>
+        </ul>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

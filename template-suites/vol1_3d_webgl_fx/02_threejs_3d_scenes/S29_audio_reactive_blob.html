@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S29｜3D 音频驱动变形波纹球</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S29</span><span>3D 音频驱动变形波纹球</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <button data-s="listen" class="active">聆听态</button>
+    <button data-s="think">思考态</button>
+    <button data-s="speak">播报态</button>
+  </div>
+  <script>
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (typeof THREE === 'undefined') {
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:14px;">需要联网加载 Three.js CDN（three@0.147.0）以运行 3D 场景</div>');
+  throw new Error('Three.js not loaded');
+}
+function createRenderer(canvas, alpha=false) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(window.innerWidth, window.innerHeight);
+  return r;
+}
+
+const canvas = document.getElementById('c');
+const renderer = createRenderer(canvas);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060810);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+camera.position.z = 4.6;
+
+const uniforms = {
+  u_time: { value: 0 },
+  u_amp: { value: 0.18 },
+  u_c1: { value: new THREE.Color(0x22d3ee) },
+  u_c2: { value: new THREE.Color(0x4f46e5) }
+};
+const mat = new THREE.ShaderMaterial({
+  uniforms,
+  vertexShader: `
+    uniform float u_time; uniform float u_amp;
+    varying vec3 vNormal; varying float vDisp;
+    void main() {
+      float n = sin(position.x * 3.5 + u_time * 2.2) * cos(position.y * 3.2 - u_time * 1.8) * sin(position.z * 3.8 + u_time * 1.5);
+      vDisp = n;
+      vNormal = normalize(normalMatrix * normal);
+      vec3 p = position + normal * (n * u_amp);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    }`,
+  fragmentShader: `
+    uniform vec3 u_c1; uniform vec3 u_c2;
+    varying vec3 vNormal; varying float vDisp;
+    void main() {
+      float fres = pow(1.0 - abs(vNormal.z), 2.4);
+      vec3 col = mix(u_c2, u_c1, clamp(vDisp * 0.6 + 0.5, 0.0, 1.0));
+      col += vec3(0.85, 0.95, 1.0) * fres * 0.75;
+      gl_FragColor = vec4(col, 1.0);
+    }`
+});
+const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1.45, 5), mat);
+scene.add(blob);
+
+const states = {
+  listen: { c1: 0x22d3ee, c2: 0x1d4ed8, amp: 0.14 },
+  think:  { c1: 0xa855f7, c2: 0x312e81, amp: 0.24 },
+  speak:  { c1: 0xf59e0b, c2: 0xe11d48, amp: 0.34 }
+};
+let cur = states.listen;
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+  cur = states[b.dataset.s];
+  document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('active', x === b));
+});
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+function animate(t) {
+  if (!REDUCED) uniforms.u_time.value = t * 0.001;
+  uniforms.u_amp.value += (cur.amp + Math.sin(t * 0.006) * 0.04 - uniforms.u_amp.value) * 0.08;
+  uniforms.u_c1.value.lerp(new THREE.Color(cur.c1), 0.06);
+  uniforms.u_c2.value.lerp(new THREE.Color(cur.c2), 0.06);
+  blob.rotation.y += 0.004;
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+  </script>
+</body>
+</html>

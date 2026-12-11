@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="acid">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W17｜Y2K / Acid Graphics 酸性音乐节官网</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#050507;color:#e5e7eb;background-image:linear-gradient(rgba(163,230,53,0.12) 1px,transparent 1px),linear-gradient(90deg,rgba(163,230,53,0.12) 1px,transparent 1px);background-size:44px 44px}
+    .wrap{max-width:1100px;margin:0 auto;padding:40px 24px 80px}
+    .y2k-h1{font-size:clamp(42px,9vw,96px);line-height:.9;letter-spacing:-0.05em;transform:scaleY(1.18);background:linear-gradient(180deg,#fff,#9ca3af,#a3e635);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:20px 0}
+    .lineup{display:grid;gap:10px;margin:32px 0}
+    .act{padding:18px 22px;border:1px solid #a3e635;background:rgba(5,5,7,0.86);display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .2s,background .2s}
+    .act:hover{transform:skewX(-6deg) scale(1.01);background:#a3e635;color:#050507}
+    .pass{border:2px solid #22d3ee;padding:24px;background:linear-gradient(135deg,#0f172a,#050507);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <div style="font-family:var(--font-mono);color:#a3e635">✦ CHROME RAVE 2026 · AUG 22–24 · OSAKA BAY ✦</div>
+      <h1 class="y2k-h1">ACID//WAVE</h1>
+      <p style="font-family:var(--font-mono);color:#94a3b8">电子音乐 / 液态金属视觉 / 72 小时不间断声场</p>
+      <section class="lineup">
+        <div class="act" data-info="22:00 MAIN STAGE · HYPERPOP / BREAKBEAT"><strong>KIRA-99 (LIVE A/V)</strong><span>FRI 22:00</span></div>
+        <div class="act" data-info="23:30 CHROME DOME · ACID TECHNO"><strong>SYNTHETIX 303</strong><span>FRI 23:30</span></div>
+        <div class="act" data-info="01:00 SUB BASS · DRUM & BASS"><strong>NEON VORTEX</strong><span>SAT 01:00</span></div>
+      </section>
+      <div id="act-note" style="font-family:var(--font-mono);color:#22d3ee;margin-bottom:24px">悬停任意阵容查看舞台与曲风</div>
+      <section class="pass">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:12px;color:#22d3ee">E-TICKET GENERATOR</div>
+          <input id="t-name" placeholder="输入你的昵称生成专属电子票根" style="margin-top:8px;padding:10px;background:#000;border:1px solid #a3e635;color:#fff;width:260px">
+        </div>
+        <div id="t-out" style="font-family:var(--font-mono);border:1px dashed #a3e635;padding:14px 20px">PASS // GUEST · #ACID-2026</div>
+      </section>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    document.querySelectorAll('.act').forEach(a=>a.onmouseenter=()=>document.getElementById('act-note').textContent='▶ '+a.dataset.info);
+    document.getElementById('t-name').oninput = function(){ document.getElementById('t-out').textContent = `PASS // ${(this.value||'GUEST').toUpperCase()} · #ACID-${Math.floor(1000+Math.random()*9000)}`; };
+    
+</script>
+</body>
+</html>

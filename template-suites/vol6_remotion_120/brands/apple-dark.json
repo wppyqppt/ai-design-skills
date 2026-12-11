@@ -1,0 +1,28 @@
+{
+  "id": "apple-dark",
+  "name": "Apple Keynote Dark",
+  "mode": "dark",
+  "colors": {
+    "bg": "#090B10",
+    "surface": "#141821",
+    "surfaceElevated": "#1D2432",
+    "textPrimary": "#F5F7FA",
+    "textSecondary": "#9BA5B4",
+    "accent": "#3B82F6",
+    "accentSecondary": "#22D3EE",
+    "positive": "#10B981",
+    "negative": "#F43F5E",
+    "border": "rgba(255,255,255,0.12)"
+  },
+  "typography": {
+    "display": "'SF Pro Display', 'Noto Sans SC', -apple-system, sans-serif",
+    "body": "'SF Pro Text', 'Noto Sans SC', -apple-system, sans-serif",
+    "mono": "'JetBrains Mono', 'SF Mono', monospace",
+    "serif": "'Songti SC', 'Noto Serif SC', Georgia, serif"
+  },
+  "radii": {
+    "card": 20,
+    "pill": 999,
+    "sm": 8
+  }
+}

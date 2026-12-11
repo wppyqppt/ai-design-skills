@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P26｜PPT 02：大字章节过渡页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .div-center {
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      position: relative; padding-left: 16px;
+    }
+    .ghost-num {
+      font-family: var(--font-mono); font-size: 220px; font-weight: 900; line-height: 0.85;
+      color: var(--ink); opacity: 0.08; position: absolute; right: 20px; top: 50%;
+      transform: translateY(-54%); user-select: none;
+    }
+    .div-center h1 {
+      margin: 14px 0 0; font-size: 62px; font-weight: 900; line-height: 1.12; max-width: 780px;
+      letter-spacing: -0.03em;
+    }
+    .div-center p { margin: 18px 0 0; font-size: 20px; color: var(--ink-muted); max-width: 620px; }
+    .prog-segments {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding-top: 24px;
+    }
+    .prog-seg { height: 4px; background: var(--border-subtle); border-radius: 2px; }
+    .prog-seg.active { background: var(--accent); }
+    
+</style>
+</head>
+<body data-template-id="P26" data-slide-master="true" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide">
+      <div class="slide-eyebrow" data-slot="deck_section_tag">CHAPTER 02 / 05</div>
+      <div class="div-center">
+        <div class="ghost-num" data-slot="chapter_number">02</div>
+        <div style="width:48px;height:4px;background:var(--accent);"></div>
+        <h1 data-slot="chapter_title">核心产品架构与<br>一键换肤工作流</h1>
+        <p data-slot="chapter_summary">如何将品牌规范转化为可编程的 JSON Token，实现 60 套母版跨端零误差同步。</p>
+      </div>
+      <div>
+        <div class="prog-segments">
+          <div class="prog-seg"></div>
+          <div class="prog-seg active"></div>
+          <div class="prog-seg"></div>
+          <div class="prog-seg"></div>
+          <div class="prog-seg"></div>
+        </div>
+        <div class="slide-foot" style="border-top:none;margin-top:8px;">
+          <span data-slot="foot_left">ATELIER DESIGN ENGINE · 2026</span>
+          <span data-slot="foot_page">02 / 12</span>
+        </div>
+      </div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

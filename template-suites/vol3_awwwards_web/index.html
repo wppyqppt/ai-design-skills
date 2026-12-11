@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卷三｜Awwwards 级网页与高定微交互组件库（60 套可运行作品）</title>
+<link rel="stylesheet" href="shared/tokens.css">
+<style>
+  .hero {
+    max-width: 1280px; margin: 0 auto; padding: 64px 24px 36px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+    border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+    font: 500 12px/1 var(--font-mono); color: var(--accent-2);
+  }
+  .hero h1 {
+    margin: 14px 0 10px; font-size: clamp(32px, 5vw, 54px); letter-spacing: -0.04em; line-height: 1.06;
+  }
+  .hero p { margin: 0; color: var(--muted); max-width: 640px; font-size: 15px; }
+  .stats { display: flex; gap: 18px; flex-wrap: wrap; }
+  .stat {
+    padding: 14px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface);
+    min-width: 112px;
+  }
+  .stat strong { display: block; font-size: 26px; letter-spacing: -0.03em; }
+  .stat span { font-size: 12px; color: var(--muted); }
+
+  .toolbar {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(16px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .toolbar-inner {
+    max-width: 1280px; margin: 0 auto; padding: 14px 24px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 500;
+    transition: all 0.2s var(--ease-spring);
+  }
+  .tab.active, .tab:hover { color: var(--accent-contrast); background: var(--accent); border-color: transparent; }
+  .search-wrap { position: relative; min-width: 240px; flex: 1; max-width: 340px; }
+  .search-wrap input {
+    width: 100%; padding: 9px 38px 9px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px;
+  }
+  .search-wrap kbd {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font: 500 11px/1 var(--font-mono); color: var(--muted); padding: 3px 6px;
+    border: 1px solid var(--border); border-radius: 6px;
+  }
+
+  .grid {
+    max-width: 1280px; margin: 0 auto; padding: 28px 24px 96px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px;
+  }
+  .card {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    padding: 20px; border-radius: 16px; border: 1px solid var(--border);
+    background: var(--surface); transition: transform 0.25s var(--ease-spring), border-color 0.25s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .badge {
+    font: 600 12px/1 var(--font-mono); padding: 5px 8px; border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-2);
+  }
+  .cat-pill { font-size: 11px; color: var(--muted); }
+  .card h3 { margin: 0; font-size: 16px; letter-spacing: -0.02em; line-height: 1.35; }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); }
+  .card-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .btn {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    text-decoration: none; cursor: pointer; transition: all 0.2s ease;
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-contrast); border-color: transparent; }
+  .btn:hover { filter: brightness(1.1); }
+
+  /* Preview Modal */
+  .modal {
+    position: fixed; inset: 0; z-index: 200; background: rgba(3, 6, 14, 0.82);
+    backdrop-filter: blur(10px); display: none; flex-direction: column; padding: 16px;
+  }
+  .modal.open { display: flex; }
+  .modal-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px; border-radius: 12px 12px 0 0; background: var(--surface);
+    border: 1px solid var(--border); border-bottom: 0; flex-wrap: wrap;
+  }
+  .vp-btns { display: flex; gap: 6px; }
+  .vp-btn {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 12px;
+  }
+  .vp-btn.active { background: var(--accent); color: var(--accent-contrast); border-color: transparent; }
+  .modal-stage {
+    flex: 1; display: flex; justify-content: center; align-items: stretch;
+    background: #04060c; border: 1px solid var(--border); border-radius: 0 0 12px 12px; overflow: auto; padding: 12px;
+  }
+  .modal-stage iframe {
+    width: 100%; height: 100%; border: 1px solid var(--border); border-radius: 10px; background: #fff;
+    transition: width 0.3s var(--ease-spring);
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <span class="eyebrow">● VOL.3 · 60 OFFLINE INTERACTIVE DELIVERABLES</span>
+      <h1>Awwwards 级网页与高定微交互组件库</h1>
+      <p>60 套零外链、可离线运行的独立 HTML/CSS/JS 作品：涵盖 15 套旗舰商业官网、15 套全美学流派模板与 30 套高定微交互 UI 组件。按 <kbd>Shift + D</kbd> 可随时唤出全局 Design Token 调试浮窗。</p>
+    </div>
+    <div class="stats tabular">
+      <div class="stat"><strong>15</strong><span>旗舰商业官网</span></div>
+      <div class="stat"><strong>15</strong><span>美学流派模板</span></div>
+      <div class="stat"><strong>30</strong><span>微交互 UI 组件</span></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-cat="all">全部 (60)</button>
+        <button class="tab" data-cat="01_flagship_websites">旗舰商业官网 (W01–W15)</button>
+        <button class="tab" data-cat="02_aesthetic_templates">美学流派模板 (W16–W30)</button>
+        <button class="tab" data-cat="03_micro_interaction_components">微交互组件库 (W31–W60)</button>
+      </div>
+      <div class="search-wrap">
+        <input id="q" type="search" placeholder="搜索编号、风格或组件名…" aria-label="搜索作品">
+        <kbd>⌘K</kbd>
+      </div>
+    </div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="响应式实时预览">
+    <div class="modal-bar">
+      <strong id="modal-title">预览</strong>
+      <div class="vp-btns">
+        <button class="vp-btn active" data-w="100%">Desktop 1440</button>
+        <button class="vp-btn" data-w="768px">Tablet 768</button>
+        <button class="vp-btn" data-w="390px">Mobile 390</button>
+        <a class="vp-btn" id="modal-newtab" href="#" target="_blank" rel="noopener">新标签打开 ↗</a>
+        <button class="vp-btn" id="modal-close">关闭 (Esc)</button>
+      </div>
+    </div>
+    <div class="modal-stage">
+      <iframe id="modal-frame" title="实时作品预览"></iframe>
+    </div>
+  </div>
+
+  <script src="shared/inspector.js"></script>
+  <script>
+    const ITEMS = [{"id": "W01", "cat": "01_flagship_websites", "file": "01_flagship_websites/W01_linear_vercel_saas.html", "title": "Linear / Vercel 级极简 SaaS 官网落地页", "desc": "深空曜石底 + 1px 顶光倒角 + Spotlight Bento + 翻牌定价"}, {"id": "W02", "cat": "01_flagship_websites", "file": "01_flagship_websites/W02_awwwards_creative_agency.html", "title": "Awwwards 级创意机构视觉叙事站", "desc": "磁吸圆点光标 + 横向作品陈列廊 + 悬停缩略图 + 全屏菜单"}, {"id": "W03", "cat": "01_flagship_websites", "file": "01_flagship_websites/W03_apple_hardware_flagship.html", "title": "Apple 式粘性滚动硬件旗舰独立站", "desc": "暗场硬件 Hero + 粘性滚动拆解 + SKU 实时联动 + 吸底加购条"}, {"id": "W04", "cat": "01_flagship_websites", "file": "01_flagship_websites/W04_scrollytelling_journalism.html", "title": "Scrollytelling 滚动叙事长文 / 数据新闻页", "desc": "55:45 粘性分栏 + IntersectionObserver 驱动 SVG 图形变形"}, {"id": "W05", "cat": "01_flagship_websites", "file": "01_flagship_websites/W05_minimal_studio_portfolio.html", "title": "极简设计工作室 / 个人作品集官网", "desc": "瑞士网格 + 非对称瀑布流实时过滤 + 全屏案例详情抽屉"}, {"id": "W06", "cat": "01_flagship_websites", "file": "01_flagship_websites/W06_ai_developer_platform.html", "title": "AI 大模型 / API 开发者平台官网", "desc": "交互式 Prompt 流式沙盒 + 跑分柱图 + 多语言 SDK + Token 计费器"}, {"id": "W07", "cat": "01_flagship_websites", "file": "01_flagship_websites/W07_tech_summit_microsite.html", "title": "大型科技峰会 / 发布会专题微站", "desc": "实时倒计时 + 嘉宾弹窗 + 多日/标签议程筛选 + 票务报名校验"}, {"id": "W08", "cat": "01_flagship_websites", "file": "01_flagship_websites/W08_luxury_haute_brand.html", "title": "奢品高定 / 独立制表 / 香氛品牌官网", "desc": "无按钮大留白电影感 + 材质放大镜 + 1px 极细下划线私享预约"}, {"id": "W09", "cat": "01_flagship_websites", "file": "01_flagship_websites/W09_architecture_monograph.html", "title": "建筑设计事务所画册官网", "desc": "清水混凝土画册 + 索引行悬停预览 + CAD 平面/剖面切换器"}, {"id": "W10", "cat": "01_flagship_websites", "file": "01_flagship_websites/W10_specialty_coffee_brand.html", "title": "精品咖啡 / 有机餐饮生活方式品牌站", "desc": "暖米纸底 + 风味指标条 + 豆盒订阅配置器 + 冲煮指南"}, {"id": "W11", "cat": "01_flagship_websites", "file": "01_flagship_websites/W11_podcast_newsletter_hub.html", "title": "播客 / 独立创作者个人主页与 Newsletter 站", "desc": "吸底全局音频播放器 + 曲目无缝切换 + 邮件订阅动效"}, {"id": "W12", "cat": "01_flagship_websites", "file": "01_flagship_websites/W12_opensource_docs_portal.html", "title": "开源项目文档与交互演示门户", "desc": "多级折叠目录 + 实时组件预览 + TOC 高亮 + ⌘K 模糊搜索"}, {"id": "W13", "cat": "01_flagship_websites", "file": "01_flagship_websites/W13_fintech_private_bank.html", "title": "金融科技 / 私人银行机构官网", "desc": "深松墨绿 + 香槟金细线 + 资产规模翻牌 + 交互式复利曲线"}, {"id": "W14", "cat": "01_flagship_websites", "file": "01_flagship_websites/W14_online_art_exhibition.html", "title": "线上艺术特展 / 美术馆导览专题页", "desc": "45%+ 画廊留白 + 3 组展厅陈列 + 缩放观展灯箱与语音导览"}, {"id": "W15", "cat": "01_flagship_websites", "file": "01_flagship_websites/W15_waitlist_launch_page.html", "title": "产品发布倒计时与候补名单页", "desc": "流体极光背景 + 实时翻牌倒计时 + 专属排队号卡片生成"}, {"id": "W16", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W16_neo_brutalism.html", "title": "新粗野主义（Neo-Brutalism）潮牌 / 活动官网", "desc": "2.5px 纯黑边框 + 硬投影按压位移 + 无限跑马灯 + 积木网格"}, {"id": "W17", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W17_y2k_acid_festival.html", "title": "Y2K / Acid Graphics 酸性音乐节官网", "desc": "银黑荧光酸绿 + 透视网格 + 液态阵容悬停 + 电子票根生成器"}, {"id": "W18", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W18_retro_macos9_desktop.html", "title": "复古 Mac OS 9 / Win95 桌面交互式个人站", "desc": "真实双击图标 + 可自由拖拽/置顶/最小化/关闭的多窗口桌面"}, {"id": "W19", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W19_cli_terminal_resume.html", "title": "纯终端 CLI 交互式极客简历 / 主页", "desc": "真实命令行交互 + ↑/↓ 历史回溯 + Tab 自动补全 + 快捷胶囊"}, {"id": "W20", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W20_cyber_tactical_hud.html", "title": "赛博机能 HUD 科技装备 / 硬件官网", "desc": "动态鼠标坐标遥测 + 雷达图 + 普通/工程线框透视图切换"}, {"id": "W21", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W21_song_dynasty_museum.html", "title": "宋韵新中式茶器 / 文博数字展馆官网", "desc": "宣纸天青朱红印章 + 横向卷轴浏览 + 节气时令配色切换"}, {"id": "W22", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W22_muji_zen_shop.html", "title": "日式无印 / 枯山水极简生活方式电商站", "desc": "亚麻暖白超大留白 + 悬停切换细节图 + 极简抽屉购物车"}, {"id": "W23", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W23_swiss_indie_magazine.html", "title": "瑞士国际主义出版 / 独立杂志官网", "desc": "12 列显性 1px 网格线 + 期号/时长筛选 + 三栏杂志正文视图"}, {"id": "W24", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W24_broadsheet_newspaper.html", "title": "经典宽幅报纸排版新闻 / 博客站", "desc": "再生报底 + 多栏竖分割线 + 首字下沉 + 今日早报/午夜特刊"}, {"id": "W25", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W25_dieter_rams_gallery.html", "title": "Dieter Rams 博朗工业设计线上展厅", "desc": "8px 网格 + 真实可旋转博朗圆旋钮按年代过滤展品"}, {"id": "W26", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W26_scrapbook_collage.html", "title": "手账 / 剪贴簿拼贴风创作者站", "desc": "和纸胶带 + 可拖拽重排拍立得照片 + 贴纸弹跳故事气泡"}, {"id": "W27", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W27_film_darkroom_gallery.html", "title": "胶片摄影师暗房画廊站", "desc": "35mm 齿孔接触印相条 ↔ 全屏暗房灯箱 + EXIF 参数 + 空格纯净模式"}, {"id": "W28", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W28_bauhaus_interactive_lab.html", "title": "包豪斯几何互动实验网站", "desc": "五色几何切割版面 + 点击旋转色块 + 切换栏目重组构图"}, {"id": "W29", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W29_clay_tactile_site.html", "title": "陶土 / 毛毡 / 折纸手工拟物温暖独立站", "desc": "多层柔和内外投影 + 黏土按陷弹性按钮与手作卡纸触感"}, {"id": "W30", "cat": "02_aesthetic_templates", "file": "02_aesthetic_templates/W30_pixel_indie_game.html", "title": "像素风独立游戏 / 创意工作室官网", "desc": "8-bit 像素视差 + 首屏可玩收集星币小游戏 + 8-bit 音效开关"}, {"id": "W31", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W31_dynamic_island.html", "title": "灵动岛多态变形胶囊", "desc": "静默 / 音乐 / 上传 / 成功 / 展开面板 5 态弹簧形变"}, {"id": "W32", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W32_swipe_card_stack.html", "title": "卡片堆栈物理拖拽切换", "desc": "5 张卡片拖拽倾角阻力 + 惯性飞出 + 撤回 + 键盘左右键"}, {"id": "W33", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W33_cmdk_command_palette.html", "title": "⌘K 全局模糊命令面板", "desc": "模糊过滤 + 分组快捷键 + 二级嵌套菜单 + Focus Trap"}, {"id": "W34", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W34_vinyl_audio_player.html", "title": "黑胶唱片机 / 悬浮迷你音频播放器", "desc": "旋转黑胶 + 唱臂抬落 + 拖拽进度 + 实时声波柱 + 折叠角标"}, {"id": "W35", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W35_macos_magnification_dock.html", "title": "macOS 风格物理磁吸 Dock 栏", "desc": "高斯曲线平滑放大推挤 + 点击弹跳 + 活跃指示圆点"}, {"id": "W36", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W36_spotlight_bento_grid.html", "title": "Bento 鼠标追随光效卡片组", "desc": "12 列非对称网格 + 1px 渐变边框追踪 + 内部光斑"}, {"id": "W37", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W37_multi_step_wizard.html", "title": "多步骤丝滑向导表单", "desc": "4 步方向感知滑入 + 平滑高度过渡 + 校验错误微抖动"}, {"id": "W38", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W38_kanban_board.html", "title": "可拖拽多泳道任务看板", "desc": "4 列泳道 Pointer Events 跨列拖拽 + 占位虚影 + 优先级筛选"}, {"id": "W39", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W39_zoomable_timeline.html", "title": "可缩放交互时间轴", "desc": "年 / 季 / 月平滑缩放 + 惯性拖拽 + 点击节点居中展开浮卡"}, {"id": "W40", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W40_liquid_glass_modal_drawer.html", "title": "液态玻璃模态弹窗与底部抽屉", "desc": "桌面居中弹窗 / 移动端下拉手势 Bottom Sheet + 背景缩放景深"}, {"id": "W41", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W41_spring_segmented_control.html", "title": "弹性滑块分段控制器", "desc": "物理弹簧滑块自适应宽度 + 反色文字 + Tablist 键盘支持"}, {"id": "W42", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W42_tactile_industrial_controls.html", "title": "Dieter Rams 物理阻尼旋钮与拨动开关", "desc": "可拖拽/滚轮金属拉丝旋钮 + 机械弹跳拨动开关 + 实时读数"}, {"id": "W43", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W43_code_diff_viewer.html", "title": "代码 Diff 对比器与一键复制块", "desc": "并排 Split / 行内 Unified 切换 + 折叠未改动行 + 行号高亮"}, {"id": "W44", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W44_image_compare_slider.html", "title": "图片 Before / After 拖拽对比滑块", "desc": "水平/垂直方向切换 + clip-path 玻璃手柄 + 双击居中复位"}, {"id": "W45", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W45_infinite_dual_marquee.html", "title": "无缝双行反向平滑跑马灯", "desc": "纯 CSS 双行反向无缝循环 + 边缘渐隐遮罩 + 悬停减速暂停"}, {"id": "W46", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W46_floating_context_bar.html", "title": "悬浮快捷工具栏", "desc": "底部悬浮玻璃条 + Tooltip 快捷键 + 向上弹性展开子面板"}, {"id": "W47", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W47_file_explorer_tree.html", "title": "可折叠多级文件资源树", "desc": "无限层级平滑折叠 + 右键重命名/新建 + 关键词过滤 + 方向键"}, {"id": "W48", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W48_smart_filter_bar.html", "title": "智能标签输入与多维组合筛选器", "desc": "回车生成胶囊 + 退格连删 + 多维下拉筛选 + 条件汇总重置"}, {"id": "W49", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W49_sonner_toast_center.html", "title": "Sonner 级堆叠 Toast 通知中心", "desc": "3D 阶梯卡片堆叠 + 悬停展开 + 右划关闭 + 五态图标与撤销"}, {"id": "W50", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W50_shimmer_skeleton_states.html", "title": "高质感流光骨架屏与状态切换器", "desc": "斜向柔光扫过骨架屏 + CLS=0 平滑交叉淡入真实内容"}, {"id": "W51", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W51_pro_context_menu.html", "title": "自定义右键上下文菜单", "desc": "视口边界防裁切 + Safe Triangle 二级悬浮子菜单 + 快捷键"}, {"id": "W52", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W52_pricing_calculator.html", "title": "用量滑块与月/年平滑翻牌计费器", "desc": "刻度滑块跟随气泡 + 3 档联动计算 + 滚轮翻牌数字动画"}, {"id": "W53", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W53_lightbox_gallery.html", "title": "全屏灯箱画廊与手势缩放器", "desc": "平滑放大过渡 + 2× 缩放拖拽 + 键盘切图 + 底部胶片缩略条"}, {"id": "W54", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W54_selection_popover.html", "title": "选中文字悬浮富文本工具栏", "desc": "划选文字精准定位浮现 + 加粗/斜体/高亮/批注/复制金句"}, {"id": "W55", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W55_delightful_rating_widget.html", "title": "微交互星级与表情反馈评价器", "desc": "半星精度 + 5 级表情波浪缩放 + 确认微粒子脉冲 + 留言展开"}, {"id": "W56", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W56_resizable_split_pane.html", "title": "可自由拖宽双栏/三栏分屏器", "desc": "1px 分隔把手实时拖宽 + 双击复位 + 一键折叠侧栏"}, {"id": "W57", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W57_radial_pie_menu.html", "title": "长按唤出环形径向快捷菜单", "desc": "6 扇区 360° 弹簧绽放 + 指针方向扇区高亮 + 中心操作提示"}, {"id": "W58", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W58_mini_sketch_canvas.html", "title": "轻量手绘批注与自由白板画布", "desc": "平滑贝塞尔压感笔迹 + 荧光笔/箭头 + 撤销重做 + 导出透明 PNG"}, {"id": "W59", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W59_empty_state_404.html", "title": "智能空状态与趣味 404 互动彩蛋页", "desc": "可切换空状态模板 + 跟随鼠标星际罗盘 / 几何积木互动 404"}, {"id": "W60", "cat": "03_micro_interaction_components", "file": "03_micro_interaction_components/W60_live_token_fx_inspector.html", "title": "全局设计系统实时调试浮窗", "desc": "6 套品牌 JSON 切换 + 昼夜/纸纹/颗粒/安全区网格 + WCAG 实时检测"}];
+    const CAT_NAMES = {
+      '01_flagship_websites': '旗舰官网',
+      '02_aesthetic_templates': '美学流派',
+      '03_micro_interaction_components': '微交互组件'
+    };
+    let activeCat = 'all';
+    const grid = document.getElementById('grid');
+    const qInput = document.getElementById('q');
+    const modal = document.getElementById('modal');
+    const frame = document.getElementById('modal-frame');
+    const mTitle = document.getElementById('modal-title');
+    const mNewTab = document.getElementById('modal-newtab');
+
+    function render() {
+      const kw = qInput.value.trim().toLowerCase();
+      const filtered = ITEMS.filter(it => {
+        const okCat = activeCat === 'all' || it.cat === activeCat;
+        const okKw = !kw || (it.id + ' ' + it.title + ' ' + it.desc).toLowerCase().includes(kw);
+        return okCat && okKw;
+      });
+      grid.innerHTML = filtered.map(it => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="badge">${it.id}</span>
+              <span class="cat-pill">${CAT_NAMES[it.cat]}</span>
+            </div>
+            <h3 style="margin-top:10px">${it.title}</h3>
+            <p style="margin-top:6px">${it.desc}</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn primary" data-preview="${it.file}" data-title="${it.id}｜${it.title}">三端预览</button>
+            <a class="btn" href="${it.file}" target="_blank" rel="noopener">独立打开 ↗</a>
+          </div>
+        </article>
+      `).join('') || '<p style="color:var(--muted)">未找到匹配项。</p>';
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        render();
+      });
+    });
+    qInput.addEventListener('input', render);
+
+    grid.addEventListener('click', e => {
+      const btn = e.target.closest('[data-preview]');
+      if (!btn) return;
+      mTitle.textContent = btn.dataset.title;
+      frame.src = btn.dataset.preview;
+      mNewTab.href = btn.dataset.preview;
+      modal.classList.add('open');
+    });
+
+    document.querySelectorAll('.vp-btn[data-w]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.vp-btn[data-w]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        frame.style.width = btn.dataset.w;
+      });
+    });
+
+    function closeModal() {
+      modal.classList.remove('open');
+      frame.src = 'about:blank';
+    }
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); qInput.focus(); }
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W26｜手账 / 剪贴簿拼贴风创作者站（Scrapbook Collage）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#faf4e8;color:#332b24;background-image:radial-gradient(rgba(51,43,36,0.12) 1px,transparent 1px);background-size:20px 20px}
+    .board{position:relative;max-width:1080px;min-height:86vh;margin:24px auto;padding:24px}
+    .polaroid{position:absolute;width:220px;background:#fff;padding:12px 12px 32px;box-shadow:0 12px 24px rgba(0,0,0,0.14);cursor:grab;user-select:none;transition:box-shadow .2s}
+    .polaroid:active{cursor:grabbing;box-shadow:0 20px 36px rgba(0,0,0,0.22)}
+    .tape{position:absolute;top:-10px;left:50%;width:72px;height:20px;margin-left:-36px;background:rgba(251,191,36,0.65);transform:rotate(-3deg)}
+    .pic{height:150px;display:grid;place-items:center;color:#fff;font-weight:700}
+    .sticker-btn{position:absolute;padding:8px 14px;border-radius:999px;border:2px dashed #ea580c;background:#fff7ed;color:#c2410c;font-weight:700;cursor:pointer}
+    
+</style>
+</head>
+<body>
+
+    <main class="board">
+      <h1 style="font-family:var(--font-serif);margin-top:0">Momo's Analog Scrapbook ✂️</h1>
+      <p style="color:#786a5e">自由拖拽桌面上的拍立得照片重排构图，点击贴纸查看隐藏小故事！</p>
+      <div class="polaroid" style="top:130px;left:30px;transform:rotate(-5deg)"><div class="tape"></div><div class="pic" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">KYOTO AUTUMN</div><div style="margin-top:10px;font-size:13px">鸭川边喝到最好喝的抹茶</div></div>
+      <div class="polaroid" style="top:160px;left:290px;transform:rotate(4deg)"><div class="tape" style="background:rgba(52,211,153,0.6)"></div><div class="pic" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)">BLUE HOUR</div><div style="margin-top:10px;font-size:13px">镰仓海边的胶片第 24 张</div></div>
+      <div class="polaroid" style="top:140px;left:550px;transform:rotate(-2deg)"><div class="tape" style="background:rgba(244,114,182,0.6)"></div><div class="pic" style="background:linear-gradient(135deg,#10b981,#14b8a6)">STUDIO DESK</div><div style="margin-top:10px;font-size:13px">手绘草图与和纸胶带收藏</div></div>
+      <button class="sticker-btn" style="top:420px;left:180px" onclick="alert('✨ 隐藏彩蛋：这本手账已持续记录 412 天！')">★ 点击看小故事</button>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    let z=5;
+    document.querySelectorAll('.polaroid').forEach(el => {
+      el.onpointerdown = e => {
+        el.style.zIndex = ++z;
+        const sx=e.clientX, sy=e.clientY, ox=el.offsetLeft, oy=el.offsetTop;
+        const mv = ev => { el.style.left=(ox+ev.clientX-sx)+'px'; el.style.top=(oy+ev.clientY-sy)+'px'; };
+        const up = () => { window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); };
+        window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up);
+      };
+    });
+    
+</script>
+</body>
+</html>

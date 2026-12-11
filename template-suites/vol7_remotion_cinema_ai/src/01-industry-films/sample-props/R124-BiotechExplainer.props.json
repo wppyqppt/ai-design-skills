@@ -1,0 +1,61 @@
+{
+  "brand": {
+    "brandName": "Aurelia BioLabs",
+    "tagline": "靶向分子递送与精准临床转化研究",
+    "website": "aureliabio.org/clinical",
+    "accentColor": "#0891B2",
+    "secondaryColor": "#0D9488",
+    "ctaText": "查阅 III 期临床研究白皮书"
+  },
+  "variant": "16:9",
+  "hookHeadline": "精准靶向递送 · 重塑细胞级治疗窗口",
+  "acts": [
+    {
+      "label": "01 · MICROSCOPIC FIELD",
+      "headline": "纯净硼硅玻璃微观视野",
+      "sub": "冰白浅青视觉秩序 · 严谨科研表达"
+    },
+    {
+      "label": "02 · MOLECULAR ORTHO",
+      "headline": "分子结构正交线稿逐帧描边",
+      "sub": "纳米脂质体包封效率达 94.8%"
+    },
+    {
+      "label": "03 · CLINICAL DATA",
+      "headline": "多中心临床双轴疗效对比",
+      "sub": "生物利用度显著提升且安全性一致"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "包封效率",
+      "value": 94.8,
+      "decimals": 1,
+      "suffix": "%",
+      "delta": "p < 0.001"
+    },
+    {
+      "label": "靶向富集比",
+      "value": 6.4,
+      "decimals": 1,
+      "suffix": "×",
+      "delta": "临床前验证"
+    },
+    {
+      "label": "受试中心",
+      "value": 42,
+      "suffix": "家",
+      "delta": "全球多中心"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "新一代靶向递送",
+      "score": 94.8
+    },
+    {
+      "label": "常规对照方案",
+      "score": 61.2
+    }
+  ]
+}

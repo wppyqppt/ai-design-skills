@@ -59,6 +59,12 @@ def main() -> int:
         default=None,
         help="Layout audit mode: 'poster' (enforce 6%% safe margin) or 'web' (disable fold safe-margin checks; default 'web' with --full-page, else 'poster')",
     )
+    parser.add_argument(
+        "--click-selectors",
+        type=str,
+        default=None,
+        help="Comma-separated CSS selectors to click sequentially after initial pass (e.g. '#cartBtn,.risk-drawer-btn') and re-audit opened drawers/modals for contrast & overlap",
+    )
     parser.add_argument("--timeout-ms", type=int, default=15000, help="Navigation timeout in ms")
     parser.add_argument("--report-out", type=Path, default=None, help="Optional path to save audit JSON report")
     parser.add_argument("--auto-fix", action="store_true", help="Enable M10 multi-round self-healing Auto-Fix loop")
@@ -93,6 +99,7 @@ def main() -> int:
         fixed_html_out=args.fixed_html_out,
         use_pool=False,
         layout_mode=args.layout_mode,
+        click_selectors=args.click_selectors,
     )
 
     if args.report_out:

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M26｜巨型 KPI 翻牌计数器</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #07090e; display:grid; grid-template-columns: repeat(3, 1fr); align-items:center; padding: 0 6%; gap: 28px; }
+.kpi-col { text-align:center; position:relative; padding: 36px 14px; border-radius: 18px; border:1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); }
+.kpi-glow { position:absolute; inset:0; border-radius:18px; background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.28), transparent 65%); opacity:0; pointer-events:none; }
+.kpi-num { font-size: clamp(46px, 6.2vw, 96px); font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color:#f8fafc; line-height:1.05; }
+.kpi-foot { margin-top: 14px; font-size: 14px; color: #94a3b8; letter-spacing:0.06em; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="kpi-col"><div class="kpi-glow" id="g0"></div><div class="kpi-num" id="v0">0</div><div class="kpi-foot" id="f0">本地精品资产总数</div></div>
+<div class="kpi-col"><div class="kpi-glow" id="g1"></div><div class="kpi-num" id="v1" style="color:#38bdf8;">0%</div><div class="kpi-foot" id="f1">确定性锁帧通过率</div></div>
+<div class="kpi-col"><div class="kpi-glow" id="g2"></div><div class="kpi-num" id="v2" style="color:#34d399;">0ms</div><div class="kpi-foot" id="f2">单帧平均渲染耗时</div></div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M26',
+  title: '巨型 KPI 翻牌计数器与里程碑冲击 (Monumental KPI Counter)',
+  duration: 4.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 2.5, end: 4.5, label: '三指标锁定展示' }],
+  beats: [1.3, 1.85, 2.4]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const specs = [
+    { start: 0.15, end: 1.35, target: 2610, fmt: (v) => `${Math.round(v).toLocaleString()}+` },
+    { start: 0.65, end: 1.85, target: 98.4, fmt: (v) => `${v.toFixed(1)}%` },
+    { start: 1.15, end: 2.35, target: 12, fmt: (v) => `${Math.round(v)}ms` }
+  ];
+  specs.forEach((s, i) => {
+    const p = interpolate(t, [s.start, s.end], [0, 1], { easing: Easings.easeOutExpo });
+    document.getElementById('v' + i).textContent = s.fmt(s.target * p);
+    const pulse = t >= s.end && t <= s.end + 0.55 ? Math.sin(((t - s.end) / 0.55) * Math.PI) : 0;
+    document.getElementById('g' + i).style.opacity = pulse.toFixed(3);
+    document.getElementById('f' + i).style.opacity = interpolate(t, [s.end - 0.15, s.end + 0.3], [0, 1]).toFixed(3);
+  });
+};
+
+</script>
+</body>
+</html>

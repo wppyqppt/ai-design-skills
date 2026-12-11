@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W54｜选中文字悬浮富文本工具栏（Medium / Notion Selection Popover）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .prose{font-family:var(--font-serif);font-size:19px;line-height:1.9;max-width:60ch;margin:20px auto}
+    .pop{position:fixed;z-index:110;display:none;gap:4px;padding:6px;border-radius:10px;background:#090d16;border:1px solid rgba(255,255,255,0.2);box-shadow:var(--shadow)}
+    .pop.open{display:flex}
+    .pop button{border:0;background:transparent;color:#fff;padding:6px 10px;border-radius:7px;cursor:pointer;font-size:12px}
+    .pop button:hover{background:var(--accent)}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W54 · MICRO-INTERACTION COMPONENT</span><h1>选中文字悬浮富文本工具栏（Medium / Notion Selection Popover）</h1><p>在下方正文区域划选任意文字，选区正上方平滑浮现深色玻璃工具栏并可执行复制或高亮。</p></header>
+    <section class="playground">
+    <article class="prose" id="pr">优秀的设计是尽可能少的设计。请在当前段落中用鼠标拖选任意一句话，上方会精准浮现富文本悬浮工具栏，支持一键复制金句或记录批注。</article>
+    <p id="pmsg" style="text-align:center;color:var(--accent-2);font-size:13px"></p>
+    <div class="pop" id="pop"><button data-op="bold">B 加粗</button><button data-op="hl">✦ 高亮</button><button data-op="copy">📋 复制金句</button></div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const pop=document.getElementById('pop'), pmsg=document.getElementById('pmsg');
+    document.addEventListener('mouseup',()=>{
+      const sel=window.getSelection(); const txt=sel.toString().trim();
+      if(!txt){ pop.classList.remove('open'); return; }
+      const r=sel.getRangeAt(0).getBoundingClientRect();
+      pop.style.left=Math.max(12, r.left+r.width/2-95)+'px';
+      pop.style.top=Math.max(12, r.top-48)+'px';
+      pop.classList.add('open');
+    });
+    pop.onclick=e=>{
+      const b=e.target.closest('button'); if(!b) return;
+      const txt=window.getSelection().toString().trim();
+      if(b.dataset.op==='copy') navigator.clipboard?.writeText(txt);
+      pmsg.textContent=`已对选区「${txt.slice(0,24)}…」执行：${b.textContent}`;
+      pop.classList.remove('open');
+    };
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P39｜2:3 电子书 / 白皮书 / 行业报告竖版封面</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 200mm 300mm; margin: 0; }
+    .cover {
+      width: 680px; height: 1020px;
+      background: var(--bg); color: var(--ink);
+      position: relative; padding: 48px 54px 48px 72px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      font-family: var(--font-serif);
+    }
+    .spine-crease {
+      position: absolute; left: 26px; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.18), rgba(255,255,255,0.4));
+    }
+    .pub-bar {
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 11px; letter-spacing: 0.14em; border-bottom: 1.5px solid var(--border);
+      padding-bottom: 12px; color: var(--ink-muted);
+    }
+    .book-title { margin-top: 28px; }
+    .book-title h1 { margin: 0; font-size: 54px; line-height: 1.15; font-weight: 900; letter-spacing: -0.01em; }
+    .book-title p { margin: 16px 0 0; font-size: 18px; color: var(--ink-muted); line-height: 1.6; font-family: var(--font-display); }
+    .book-plate {
+      flex: 1; margin: 34px 0; border: 1px solid var(--border);
+      background: var(--surface); display: flex; align-items: center; justify-content: center;
+    }
+    .book-foot {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-top: 1px solid var(--border-subtle); padding-top: 16px;
+      font-family: var(--font-mono); font-size: 12px;
+    }
+    
+</style>
+</head>
+<body data-template-id="P39" data-default-brand="celadon_day">
+<div class="v5-stage">
+
+    <div class="v5-canvas v5-paper-grain cover">
+      <div class="spine-crease" aria-hidden="true"></div>
+      <div>
+        <div class="pub-bar">
+          <span data-slot="publisher">ATELIER RESEARCH INSTITUTE</span>
+          <span data-slot="series_code">ANNUAL WHITEPAPER · 2026</span>
+        </div>
+        <div class="book-title">
+          <h1 data-slot="book_title">2026 全球设计工程与<br>AI 资产出版白皮书</h1>
+          <p data-slot="book_subtitle">Enterprise Visual Automation, Design Tokens &amp; Print-Grade Publishing Benchmarks</p>
+        </div>
+      </div>
+      <div class="book-plate">
+        <svg viewBox="0 0 500 400" width="100%" height="100%">
+          <rect width="500" height="400" fill="var(--surface)"/>
+          <circle cx="250" cy="200" r="145" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+          <circle cx="250" cy="200" r="102" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+          <line x1="60" y1="200" x2="440" y2="200" stroke="var(--border-subtle)"/>
+          <line x1="250" y1="30" x2="250" y2="370" stroke="var(--border-subtle)"/>
+          <rect x="195" y="145" width="110" height="110" fill="var(--accent)" opacity="0.16"/>
+          <circle cx="322" cy="128" r="16" fill="var(--accent)"/>
+        </svg>
+      </div>
+      <div class="book-foot">
+        <div>
+          <strong style="font-size:14px;display:block;font-family:var(--font-display);" data-slot="author_org">Atelier 商业研究院 编著</strong>
+          <span style="color:var(--ink-muted);" data-slot="isbn_ver">EDITION 5.0 · ISBN 978-7-0000-2026-5</span>
+        </div>
+        <span style="color:var(--accent);font-weight:800;" data-slot="year_mark">DEC 2026</span>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

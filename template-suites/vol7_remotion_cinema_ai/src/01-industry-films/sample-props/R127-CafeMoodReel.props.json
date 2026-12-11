@@ -1,0 +1,59 @@
+{
+  "brand": {
+    "brandName": "KŌHĪ ROASTERY",
+    "tagline": "埃塞俄比亚花魁 · 秋季限定浅烘手冲",
+    "website": "上海市安福路 188 号 · 08:00-20:00",
+    "accentColor": "#B45309",
+    "secondaryColor": "#3F6212",
+    "ctaText": "到店品鉴当季风味"
+  },
+  "variant": "9:16",
+  "hookHeadline": "晨光 92°C · 唤醒第一缕白桃与茉莉花香",
+  "acts": [
+    {
+      "label": "01 · MORNING STEAM",
+      "headline": "慢推晨光桌面与微粒热气",
+      "sub": "手绘蚀刻咖啡豆线稿缓缓浮现"
+    },
+    {
+      "label": "02 · FLAVOR PROFILE",
+      "headline": "花香 92 · 柑橘 88 · 焦糖余韵 85",
+      "sub": "浅中烘焙 · 水洗高海拔微批次"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "萃取水温",
+      "value": 92,
+      "suffix": "°C",
+      "delta": "手冲黄金区间"
+    },
+    {
+      "label": "海拔高度",
+      "value": 2150,
+      "suffix": "m",
+      "delta": "耶加雪菲产区"
+    },
+    {
+      "label": "杯测得分",
+      "value": 89.5,
+      "decimals": 1,
+      "suffix": "分",
+      "delta": "COE 精选"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "白花香气",
+      "score": 92
+    },
+    {
+      "label": "柑橘酸质",
+      "score": 88
+    },
+    {
+      "label": "蜂蜜甜感",
+      "score": 85
+    }
+  ]
+}

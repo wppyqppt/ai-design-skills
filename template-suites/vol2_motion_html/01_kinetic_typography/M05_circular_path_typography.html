@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M05｜SVG 环形路径文字公转</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: radial-gradient(circle at 50% 45%, #161b26 0%, #090b10 72%); display:flex; align-items:center; justify-content:center; }
+svg { width: min(76%, 680px); height: auto; overflow: visible; }
+.kpi-num { font-family: var(--font-sans); font-weight: 800; fill: #f8fafc; font-variant-numeric: tabular-nums; }
+.kpi-lbl { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.22em; fill: #94a3b8; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<svg viewBox="0 0 500 500" id="ringSvg">
+  <defs>
+    <path id="orbitPath" d="M 250, 250 m -175, 0 a 175,175 0 1,1 350,0 a 175,175 0 1,1 -350,0" />
+  </defs>
+  <circle cx="250" cy="250" r="146" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+  <circle cx="250" cy="250" r="204" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="1" stroke-dasharray="4 6" />
+  <g id="orbitGroup" transform-origin="250 250">
+    <text font-family="var(--font-mono)" font-size="16" font-weight="600" letter-spacing="6.2" fill="#e2e8f0">
+      <textPath href="#orbitPath" startOffset="0%">DETERMINISTIC VECTOR MOTION · 4K READY · REMOTION ENGINE · 2026 EDITION ·</textPath>
+    </text>
+  </g>
+  <text x="250" y="246" text-anchor="middle" font-size="76" class="kpi-num" id="centerVal">99.8%</text>
+  <text x="250" y="284" text-anchor="middle" class="kpi-lbl">FRAME ACCURACY</text>
+</svg>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M05',
+  title: 'SVG 环形路径文字公转 (Circular Path Typography)',
+  duration: 6.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 4.2, end: 6.0, label: '平稳公转展示' }],
+  beats: [0.0, 1.5, 3.0, 4.5]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  // Fast entry deceleration into steady orbit
+  const fastPart = interpolate(t, [0, 2.2], [0, 150], { easing: Easings.easeOutQuart });
+  const steadyPart = t * 18;
+  const angle = fastPart + steadyPart;
+  document.getElementById('orbitGroup').setAttribute('transform', `rotate(${angle.toFixed(2)} 250 250)`);
+
+  const val = interpolate(t, [0.1, 1.8], [0, 99.8], { easing: Easings.easeOutExpo });
+  document.getElementById('centerVal').textContent = `${val.toFixed(1)}%`;
+};
+
+</script>
+</body>
+</html>

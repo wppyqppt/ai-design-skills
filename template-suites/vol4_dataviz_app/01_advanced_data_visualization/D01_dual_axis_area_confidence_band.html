@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D01｜双轴平滑折线与置信区间面积图</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D01 · DATA VISUALIZATION</div>
+      <h1 class="title">双轴平滑折线与置信区间面积图</h1>
+      <p class="subtitle">Dual-Axis Area & Confidence Band · 线性/对数坐标切换 · 十字准星与置信色带</p>
+    </div>
+    <div class="controls">
+      
+    <div class="seg" id="scaleSeg">
+      <button class="active" onclick="setScale('linear', this)">线性坐标</button>
+      <button onclick="setScale('log', this)">对数坐标</button>
+    </div>
+    <button class="btn active" id="bandBtn" onclick="toggleBand()">置信区间带</button>
+    
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">暗色大屏</button>
+    </div>
+  </header>
+  
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <div class="legend" id="legend"></div>
+        <div style="font-size:12px;color:var(--text-muted);" id="readout">悬停画布查看双轴精确数值与 95% 置信区间</div>
+      </div>
+      <div style="position:relative;width:100%;overflow-x:auto;">
+        <svg id="chart" viewBox="0 0 960 440" style="width:100%;height:auto;display:block;"></svg>
+      </div>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const series = [
+  { key:'rev', name:'月度营收 (左轴 ¥万)', axis:'left', color:'#2563eb', visible:true,
+    vals:[128,154,182,210,248,295,340,388,430,492,560,645],
+    lo:[112,135,160,186,218,258,298,338,376,430,488,560],
+    hi:[144,173,204,234,278,332,382,438,484,554,632,730] },
+  { key:'cost', name:'推理算力成本 (左轴 ¥万)', axis:'left', color:'#0d9488', visible:true,
+    vals:[42,46,51,58,64,72,79,86,93,102,110,122],
+    lo:[37,40,45,51,56,63,69,75,82,89,96,107],
+    hi:[47,52,57,65,72,81,89,97,104,115,124,137] },
+  { key:'conv', name:'付费转化率 (右轴 %)', axis:'right', color:'#d97706', visible:true,
+    vals:[3.2,3.5,3.9,4.1,4.6,5.0,5.3,5.8,6.1,6.6,7.1,7.6] }
+];
+let scaleMode = 'linear', showBand = true;
+const W = 960, H = 440, M = { t:26, r:68, b:44, l:68 }, PW = W-M.l-M.r, PH = H-M.t-M.b;
+
+function setScale(m, el) {
+  scaleMode = m;
+  document.querySelectorAll('#scaleSeg button').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+function toggleBand() {
+  showBand = !showBand;
+  document.getElementById('bandBtn').classList.toggle('active', showBand);
+  render();
+}
+function mapY(v, min, max) {
+  if (scaleMode === 'log') {
+    const lmin = Math.log10(Math.max(1, min)), lmax = Math.log10(Math.max(10, max));
+    return M.t + PH - ((Math.log10(Math.max(1, v)) - lmin) / (lmax - lmin)) * PH;
+  }
+  return M.t + PH - ((v - min) / (max - min)) * PH;
+}
+function smoothPath(pts) {
+  if (pts.length < 2) return '';
+  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i-1)], p1 = pts[i], p2 = pts[i+1], p3 = pts[Math.min(pts.length-1, i+2)];
+    const cp1x = p1[0] + (p2[0] - p0[0]) / 6, cp1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const cp2x = p2[0] - (p3[0] - p1[0]) / 6, cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+function renderLegend() {
+  const el = document.getElementById('legend');
+  el.innerHTML = series.map((s,i)=>`<span class="legend-item ${s.visible?'':'muted'}" onclick="toggleSeries(${i})"><span class="dot" style="background:${s.color}"></span>${s.name}</span>`).join('');
+}
+function toggleSeries(i) { series[i].visible = !series[i].visible; renderLegend(); render(); }
+
+function render() {
+  const svg = document.getElementById('chart');
+  const xs = months.map((_, i) => M.l + (i / (months.length - 1)) * PW);
+  const leftMin = scaleMode === 'log' ? 20 : 0, leftMax = 780;
+  const rightMin = scaleMode === 'log' ? 1 : 0, rightMax = 9;
+  const ticksL = scaleMode === 'log' ? [25, 50, 100, 200, 400, 750] : [0, 150, 300, 450, 600, 750];
+  const ticksR = scaleMode === 'log' ? [1, 2, 4, 8] : [0, 2, 4, 6, 8];
+
+  let html = `<defs>`;
+  series.forEach(s => {
+    html += `<linearGradient id="g_${s.key}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${s.color}" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="${s.color}" stop-opacity="0.03"/>
+    </linearGradient>`;
+  });
+  html += `</defs>`;
+
+  // Grid & Left Y
+  ticksL.forEach(t => {
+    const y = mapY(t, leftMin, leftMax);
+    html += `<line x1="${M.l}" y1="${y}" x2="${W-M.r}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`;
+    html += `<text x="${M.l-10}" y="${y+4}" text-anchor="end" fill="var(--text-muted)" font-size="11" class="num">${t}</text>`;
+  });
+  // Right Y
+  ticksR.forEach(t => {
+    const y = mapY(t, rightMin, rightMax);
+    html += `<text x="${W-M.r+10}" y="${y+4}" text-anchor="start" fill="#d97706" font-size="11" class="num">${t}%</text>`;
+  });
+  // X labels
+  months.forEach((m, i) => {
+    html += `<text x="${xs[i]}" y="${H-14}" text-anchor="middle" fill="var(--text-muted)" font-size="11">${m}</text>`;
+  });
+  // Axis titles
+  html += `<text x="${M.l}" y="14" fill="var(--text-muted)" font-size="11" font-weight="600">左轴：金额 (¥万)</text>`;
+  html += `<text x="${W-M.r}" y="14" text-anchor="end" fill="#d97706" font-size="11" font-weight="600">右轴：转化率 (%)</text>`;
+
+  // Confidence bands + Lines
+  series.forEach(s => {
+    if (!s.visible) return;
+    const min = s.axis === 'left' ? leftMin : rightMin;
+    const max = s.axis === 'left' ? leftMax : rightMax;
+    if (showBand && s.lo && s.hi) {
+      const topPts = s.hi.map((v,i)=>[xs[i], mapY(v, min, max)]);
+      const botPts = s.lo.map((v,i)=>[xs[i], mapY(v, min, max)]).reverse();
+      const areaD = smoothPath(topPts) + ` L ${botPts[0][0].toFixed(1)} ${botPts[0][1].toFixed(1)} ` +
+        smoothPath(botPts).replace(/^M[^C]+/, '') + ' Z';
+      html += `<path d="${areaD}" fill="url(#g_${s.key})" opacity="0.9"/>`;
+    }
+    const pts = s.vals.map((v,i)=>[xs[i], mapY(v, min, max)]);
+    html += `<path d="${smoothPath(pts)}" fill="none" stroke="${s.color}" stroke-width="2.5" ${s.axis==='right'?'stroke-dasharray="6 4"':''}/>`;
+    pts.forEach(([x,y]) => {
+      html += `<circle cx="${x}" cy="${y}" r="3.2" fill="var(--surface)" stroke="${s.color}" stroke-width="2"/>`;
+    });
+  });
+
+  // Crosshair group + overlay
+  html += `<g id="crosshair" style="display:none;">
+    <line id="chLine" y1="${M.t}" y2="${H-M.b}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+    <g id="chDots"></g>
+  </g>
+  <rect id="hitRect" x="${M.l}" y="${M.t}" width="${PW}" height="${PH}" fill="transparent" style="cursor:crosshair;"/>`;
+  svg.innerHTML = html;
+
+  const hit = document.getElementById('hitRect');
+  hit.addEventListener('mousemove', e => {
+    const rect = svg.getBoundingClientRect();
+    const sx = (e.clientX - rect.left) * (W / rect.width);
+    let idx = Math.round(((sx - M.l) / PW) * (months.length - 1));
+    idx = Math.max(0, Math.min(months.length - 1, idx));
+    const cx = xs[idx];
+    document.getElementById('crosshair').style.display = 'block';
+    const line = document.getElementById('chLine');
+    line.setAttribute('x1', cx); line.setAttribute('x2', cx);
+    let dots = '', tip = `<div style="font-weight:700;margin-bottom:4px;">2026年 ${months[idx]}</div>`;
+    series.forEach(s => {
+      if (!s.visible) return;
+      const min = s.axis === 'left' ? leftMin : rightMin;
+      const max = s.axis === 'left' ? leftMax : rightMax;
+      const cy = mapY(s.vals[idx], min, max);
+      dots += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${s.color}" stroke="#fff" stroke-width="2"/>`;
+      const ci = s.lo ? ` <span style="opacity:.75">[${s.lo[idx]}–${s.hi[idx]}]</span>` : '';
+      tip += `<div style="display:flex;justify-content:space-between;gap:14px;"><span><span class="dot" style="background:${s.color};margin-right:5px;"></span>${s.name.split(' ')[0]}</span><strong class="num">${s.vals[idx]}${s.axis==='right'?'%':'万'}${ci}</strong></div>`;
+    });
+    document.getElementById('chDots').innerHTML = dots;
+    document.getElementById('readout').innerHTML = `当前定位：<strong>2026年${months[idx]}</strong> · 营收 ¥${series[0].vals[idx]}万 · 转化率 ${series[2].vals[idx]}%`;
+    showTip(e, tip);
+  });
+  hit.addEventListener('mouseleave', () => {
+    document.getElementById('crosshair').style.display = 'none';
+    hideTip();
+  });
+}
+renderLegend(); render();
+
+</script>
+</body>
+</html>

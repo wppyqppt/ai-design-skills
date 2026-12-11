@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W27｜胶片摄影师暗房画廊站</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#0b0b0c;color:#e5e5e5;font-family:var(--font-mono)}
+    .wrap{max-width:1120px;margin:0 auto;padding:28px 24px 80px}
+    .strip{border-top:10px dashed #262626;border-bottom:10px dashed #262626;padding:20px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .neg{aspect-ratio:3/2;cursor:pointer;display:flex;align-items:flex-end;padding:10px;border:1px solid #262626;transition:transform .2s}
+    .neg:hover{transform:scale(1.03);border-color:#f59e0b}
+    .single{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:74vh}
+    .single.active{display:flex}
+    .big-frame{width:min(760px,92vw);aspect-ratio:3/2;border:1px solid #333;display:grid;place-items:center;font-size:24px}
+    .clean .ui{opacity:0;pointer-events:none}
+    @media(max-width:768px){.strip{grid-template-columns:repeat(2,1fr)}}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <header class="ui" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:10px">
+        <strong>DARKROOM 35MM · CONTACT SHEET</strong>
+        <div><button id="toggle-mode" style="padding:7px 14px;background:#1c1917;border:1px solid #444;color:#f59e0b;cursor:pointer;font-family:inherit">切换灯箱模式</button> <span style="font-size:11px;color:#737373">←/→ 切图 · Space 纯净模式</span></div>
+      </header>
+      <section class="strip" id="sheet"></section>
+      <section class="single" id="single">
+        <div class="big-frame" id="bf"></div>
+        <div class="ui" style="width:min(760px,92vw);display:flex;justify-content:space-between;margin-top:14px;font-size:12px;color:#f59e0b"><span id="bf-name"></span><span id="bf-exif"></span></div>
+      </section>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const ROLL = [
+      {n:'01A · SHINJUKU RAIN', exif:'f/1.4 · 1/125s · ISO 800 · CineStill 800T', bg:'linear-gradient(135deg,#0f172a,#991b1b)'},
+      {n:'02A · MORNING TRAM', exif:'f/2.8 · 1/500s · ISO 400 · Portra 400', bg:'linear-gradient(135deg,#78350f,#1e3a8a)'},
+      {n:'03A · CONCRETE SHADOW', exif:'f/5.6 · 1/250s · ISO 400 · Tri-X 400', bg:'linear-gradient(135deg,#262626,#0a0a0a)'},
+      {n:'04A · PACIFIC DUSK', exif:'f/2.0 · 1/60s · ISO 200 · Kodak Gold', bg:'linear-gradient(135deg,#9a3412,#1e1b4b)'}
+    ];
+    let cur=0, single=false;
+    const sheet=document.getElementById('sheet'), sg=document.getElementById('single');
+    sheet.innerHTML = ROLL.map((r,i)=>`<div class="neg" data-i="${i}" style="background:${r.bg}"><span style="font-size:11px;background:rgba(0,0,0,0.6);padding:2px 6px">${r.n}</span></div>`).join('');
+    function showSingle(i){
+      cur=(i+ROLL.length)%ROLL.length; single=true;
+      sheet.style.display='none'; sg.classList.add('active');
+      document.getElementById('bf').style.background=ROLL[cur].bg;
+      document.getElementById('bf').textContent=ROLL[cur].n;
+      document.getElementById('bf-name').textContent=ROLL[cur].n;
+      document.getElementById('bf-exif').textContent=ROLL[cur].exif;
+    }
+    sheet.onclick = e => { const n=e.target.closest('.neg'); if(n) showSingle(+n.dataset.i); };
+    document.getElementById('toggle-mode').onclick = () => { if(single){ single=false; sg.classList.remove('active'); sheet.style.display='grid'; } else showSingle(cur); };
+    document.addEventListener('keydown', e => {
+      if(e.code==='Space'){ e.preventDefault(); document.body.classList.toggle('clean'); }
+      if(single && e.key==='ArrowRight') showSingle(cur+1);
+      if(single && e.key==='ArrowLeft') showSingle(cur-1);
+    });
+    
+</script>
+</body>
+</html>

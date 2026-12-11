@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P57｜播客 / 线上课程大纲一页纸介绍</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 297mm; margin: 0; }
+    .a4 {
+      width: 210mm; min-height: 297mm; background: var(--bg); color: var(--ink);
+      padding: 16mm 18mm; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .c-hero { background: var(--ink); color: var(--bg); border-radius: 12px; padding: 20px 24px; }
+    .tags { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .tags span { font-size: 8.5pt; padding: 3px 10px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; }
+    .mod { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; }
+    .mod-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 10.5pt; }
+    .mod ul { margin: 6px 0 0; padding-left: 18px; font-size: 9.2pt; color: var(--ink-muted); line-height: 1.65; }
+    
+</style>
+</head>
+<body data-template-id="P57" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas a4">
+      <div class="c-hero">
+        <div style="font-family:var(--font-mono);font-size:8.5pt;color:var(--accent);font-weight:700;">MASTERCLASS SYLLABUS · 6 周实战训练营</div>
+        <h1 style="margin:6px 0;font-size:22pt;" data-slot="course_title">设计工程实战：构建你的 60 套商业母版库</h1>
+        <div style="font-size:10pt;opacity:0.8;" data-slot="instructor">主讲导师：林知微（Atelier 创始合伙人 · 14 年设计系统实战）</div>
+        <div class="tags"><span>适合：资深视觉 / UI 设计师</span><span>适合：前端 / 独立开发者</span><span>适合：品牌与出版团队负责人</span></div>
+      </div>
+      <div style="margin:14px 0;">
+        <div class="mod"><div class="mod-head"><span>MODULE 01 · 瑞士网格、字阶与品牌 Token 架构</span><span style="font-family:var(--font-mono);color:var(--accent);">3.5 HOURS</span></div><ul><li>12 列网格与 8px 空间系统在 HTML/CSS 中的精确映射</li><li>设计可跨昼夜与多品牌切换的 `brands/*.json` 数据契约</li></ul></div>
+        <div class="mod"><div class="mod-head"><span>MODULE 02 · 全美学流派海报与高转化社媒母版</span><span style="font-family:var(--font-mono);color:var(--accent);">4.0 HOURS</span></div><ul><li>包豪斯、宋韵竖排、Risograph 与电影宽银幕构图实战</li><li>小红书 6 页轮播与公众号 2.35:1 防裁切安全区工程实现</li></ul></div>
+        <div class="mod"><div class="mod-head"><span>MODULE 03 · 16:9 商业路演 PPT 与矢量印刷 PDF 管线</span><span style="font-family:var(--font-mono);color:var(--accent);">4.5 HOURS</span></div><ul><li>`@page` 毫米级精确尺寸、三折页出血与 A0 学术海报排版</li><li>`data-slot` 自动化注入与浏览器批量导出完整工作流</li></ul></div>
+      </div>
+      <div style="background:var(--surface);border:1.5px solid var(--accent);border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;">
+        <div><strong style="font-size:11pt;" data-slot="enroll_cta">早鸟报名享完整 60 套源码与 1v1 作品集点评</strong><div style="font-size:9pt;color:var(--ink-muted);margin-top:4px;">开营日期：2027 年 1 月 10 日 · 限额 60 人</div></div>
+        <div style="padding:8px 16px;background:var(--accent);color:var(--accent-contrast);font-weight:800;border-radius:8px;font-size:10pt;">扫码锁定席位 →</div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

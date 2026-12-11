@@ -1,6 +1,34 @@
-({ safeMarginPct, viewportW, viewportH, networkStatusMap, layoutMode = 'poster' }) => {
+({ safeMarginPct, viewportW, viewportH, networkStatusMap, layoutMode = 'poster', fullPage = false }) => {
   const resolvedLayoutMode = String(layoutMode || 'poster').toLowerCase() === 'web' ? 'web' : 'poster';
   const isWebMode = resolvedLayoutMode === 'web';
+  const isFullPageWeb = Boolean(fullPage && isWebMode);
+  const scrollX = window.scrollX || window.pageXOffset || 0;
+  const scrollY = window.scrollY || window.pageYOffset || 0;
+  const docW = Math.max(
+    viewportW,
+    document.documentElement ? document.documentElement.scrollWidth : 0,
+    document.body ? document.body.scrollWidth : 0
+  );
+  const docH = Math.max(
+    viewportH,
+    document.documentElement ? document.documentElement.scrollHeight : 0,
+    document.body ? document.body.scrollHeight : 0
+  );
+  const auditW = isFullPageWeb ? docW : viewportW;
+  const auditH = isFullPageWeb ? docH : viewportH;
+  const toAuditRect = (r, isPinnedFixed = false) => {
+    if (!isFullPageWeb || isPinnedFixed) {
+      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+    }
+    return {
+      left: r.left + scrollX,
+      top: r.top + scrollY,
+      right: r.right + scrollX,
+      bottom: r.bottom + scrollY,
+      width: r.width,
+      height: r.height,
+    };
+  };
   const safeMarginPx = Math.min(viewportW, viewportH) * (safeMarginPct / 100.0);
   const errors = [];
   const warnings = [];
@@ -115,11 +143,25 @@
     return (host.getAttribute('data-audit-role') || '').trim().toLowerCase();
   };
 
-  const computeClippedVisibleRect = (el, rawRect, elStyle) => {
-    let left = rawRect.left;
-    let top = rawRect.top;
-    let right = rawRect.right;
-    let bottom = rawRect.bottom;
+  const getPinnedLayerInfo = (el) => {
+    let cur = el;
+    while (cur && cur.nodeType === 1 && cur !== document.documentElement) {
+      const pos = (window.getComputedStyle(cur).position || '').toLowerCase();
+      if (pos === 'fixed' || pos === 'sticky') {
+        return { isPinned: true, position: pos, layerRoot: cur };
+      }
+      cur = cur.parentElement || (cur.parentNode && cur.parentNode.nodeType === 1 ? cur.parentNode : null);
+    }
+    return { isPinned: false, position: 'static', layerRoot: null };
+  };
+
+  const computeClippedVisibleRect = (el, rawRect, elStyle, pinnedInfo = null) => {
+    const isFixedLayer = Boolean((elStyle && elStyle.position === 'fixed') || (pinnedInfo && pinnedInfo.position === 'fixed'));
+    const base = toAuditRect(rawRect, isFixedLayer);
+    let left = base.left;
+    let top = base.top;
+    let right = base.right;
+    let bottom = base.bottom;
     let clippedByAncestor = false;
     const isFixed = elStyle && elStyle.position === 'fixed';
 
@@ -142,7 +184,8 @@
       const clipsX = ox === 'hidden' || ox === 'clip';
       const clipsY = oy === 'hidden' || oy === 'clip';
       if (clipsX || clipsY) {
-        const cr = cur.getBoundingClientRect();
+        const curPinnedFixed = (pcs.position || '').toLowerCase() === 'fixed';
+        const cr = toAuditRect(cur.getBoundingClientRect(), curPinnedFixed);
         if (clipsX) {
           const nextL = Math.max(left, cr.left);
           const nextR = Math.min(right, cr.right);
@@ -163,7 +206,7 @@
 
     const width = Math.max(0, right - left);
     const height = Math.max(0, bottom - top);
-    const isFullyClipped = width <= 0.5 || height <= 0.5 || right <= 0 || left >= viewportW || bottom <= 0 || top >= viewportH;
+    const isFullyClipped = width <= 0.5 || height <= 0.5 || right <= 0 || left >= auditW || bottom <= 0 || top >= auditH;
     return {
       rect: { left, top, right, bottom, width, height },
       clippedByAncestor,
@@ -413,7 +456,9 @@
         });
       }
       const isFullBleed = rect.width >= viewportW * 0.96 && rect.height >= viewportH * 0.96;
-      if (!isFullBleed && rect.top < viewportH && rect.bottom > 0 && rect.width >= 40 && rect.height >= 40) {
+      const imgPinned = getPinnedLayerInfo(img);
+      const imgAuditRect = toAuditRect(rect, imgPinned.position === 'fixed');
+      if (!isFullBleed && imgAuditRect.top < auditH && imgAuditRect.bottom > 0 && imgAuditRect.width >= 40 && imgAuditRect.height >= 40) {
         const hasVisibleEdgeStyle = (styleObj) => {
           if (!styleObj) return false;
           const bs = styleObj.boxShadow || 'none';
@@ -431,7 +476,7 @@
           selector: sel,
           _uid: ensureUid(img),
           src,
-          rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
+          rect: { left: imgAuditRect.left, top: imgAuditRect.top, right: imgAuditRect.right, bottom: imgAuditRect.bottom },
           has_protection: hasProtection,
         });
       }
@@ -489,8 +534,9 @@
     if (!directText) continue;
 
     const rect = el.getBoundingClientRect();
-    // Skip slides below the first viewport fold when auditing multi-slide HTML in single-viewport mode
-    if (rect.top >= viewportH + 4 || rect.bottom <= -4) continue;
+    const pinnedInfo = getPinnedLayerInfo(el);
+    // In single-viewport mode, skip elements below the fold; in --full-page --layout-mode web, audit the entire document!
+    if (!isFullPageWeb && (rect.top >= viewportH + 4 || rect.bottom <= -4)) continue;
 
     const cs = window.getComputedStyle(el);
     // Measure tight text range bounds and intersect with any overflow:hidden|clip ancestor masks
@@ -498,7 +544,7 @@
     range.selectNodeContents(el);
     const tRect = range.getBoundingClientRect();
     const rawBox = (tRect.width > 0 && tRect.height > 0) ? tRect : rect;
-    const clipInfo = computeClippedVisibleRect(el, rawBox, cs);
+    const clipInfo = computeClippedVisibleRect(el, rawBox, cs, pinnedInfo);
     // Completely clipped outside overflow:hidden|clip marquee/reveal masks -> skip all geometric & contrast checks
     if (clipInfo.isFullyClipped) continue;
     const box = clipInfo.rect;
@@ -583,7 +629,18 @@
       }
     }
 
-    textBoxes.push({ el, sel, uid, text: directText.slice(0, 50), rect: box, risoOverprint, isStamp: isStampRole });
+    textBoxes.push({
+      el,
+      sel,
+      uid,
+      text: directText.slice(0, 50),
+      rect: box,
+      risoOverprint,
+      isStamp: isStampRole,
+      isPinned: pinnedInfo.isPinned,
+      pinnedPosition: pinnedInfo.position,
+      layerRoot: pinnedInfo.layerRoot,
+    });
 
     // 3d. WCAG Contrast estimation (AP-02 is a blocking error)
     const primaryFont = (cs.fontFamily || '').split(',')[0].replace(/['"]/g, '').trim();
@@ -604,7 +661,7 @@
       // For SVG text nodes, skip DOM contrast against outer HTML container backgrounds
       // and defer strictly to actual rendered pixel sampling in pixel.py.
       if (!isSvgNode) {
-        const resolvedBg = resolveEffectiveBackground(el, box);
+        const resolvedBg = resolveEffectiveBackground(el, rawBox);
         bg = resolvedBg.rgba;
         hasScrimOrGlass = resolvedBg.hasScrimOrGlass;
         compositedFg = compositeOver(fg, bg);
@@ -653,7 +710,7 @@
         // Check if text sits over a visible raster image without scrim/glass protection
         const overlapsImg = imgs.some((im) => {
           if (!isVisible(im)) return false;
-          const ir = im.getBoundingClientRect();
+          const ir = toAuditRect(im.getBoundingClientRect(), getPinnedLayerInfo(im).position === 'fixed');
           return !(box.right < ir.left || box.left > ir.right || box.bottom < ir.top || box.top > ir.bottom);
         });
         if (overlapsImg) {
@@ -747,12 +804,27 @@
   // =========================================================================
   // 4. Refactoring UI §7.3 (AP-14): Icon Over-Scaling Detection
   // =========================================================================
+  const isBrandOrMulticolorSvg = (svg) => {
+    const checkAttrOn = (node, attr) => {
+      if (!node || !node.hasAttribute || !node.hasAttribute(attr)) return false;
+      const v = (node.getAttribute(attr) || '').trim().toLowerCase();
+      return v !== 'false' && v !== '0' && v !== 'off';
+    };
+    if (checkAttrOn(svg, 'data-brand-mark') || checkAttrOn(svg, 'data-multicolor')) return true;
+    const host = svg.closest ? svg.closest('[data-brand-mark], [data-multicolor]') : null;
+    if (host && (checkAttrOn(host, 'data-brand-mark') || checkAttrOn(host, 'data-multicolor'))) return true;
+    const sr = (svg.getAttribute('shape-rendering') || '').trim().toLowerCase();
+    if (sr === 'crispedges') return true;
+    if (svg.querySelector && svg.querySelector('[shape-rendering="crispEdges"], [shape-rendering="crispedges"]')) return true;
+    return false;
+  };
+
   const svgs = Array.from(document.querySelectorAll('svg'));
   let checkedSvgs = 0;
   for (const svg of svgs) {
     if (!isVisible(svg)) continue;
     const rect = svg.getBoundingClientRect();
-    if (rect.top >= viewportH + 4 || rect.bottom <= -4) continue;
+    if (!isFullPageWeb && (rect.top >= viewportH + 4 || rect.bottom <= -4)) continue;
     checkedSvgs++;
     const vb = svg.getAttribute('viewBox') || '';
     const nums = vb.trim().split(/[\s,]+/).map(Number).filter((n) => !Number.isNaN(n));
@@ -770,7 +842,8 @@
         });
       }
       // AP-10: Small UI icons should inherit currentColor rather than hardcoding hex colors
-      if (intrinsicMax > 0 && intrinsicMax <= 32) {
+      // Exempt brand marks (`data-brand-mark`), multicolor icons (`data-multicolor`), and pixel-art icons (`shape-rendering="crispEdges"`).
+      if (intrinsicMax > 0 && intrinsicMax <= 32 && !isBrandOrMulticolorSvg(svg)) {
         const markup = svg.outerHTML || '';
         const hasCurrentColor = /currentColor/i.test(markup);
         const hasHardcodedHex = /(?:fill|stroke)\s*=\s*["']#[0-9a-fA-F]{3,6}["']/.test(markup);
@@ -798,14 +871,37 @@
     });
   }
 
-  // AP-18: Single Primary CTA discipline per viewport frame (exempt in component sandboxes / living design systems)
+  // AP-18: Single Primary CTA discipline per viewport frame (exempt in component sandboxes / living design systems).
+  // In `--layout-mode web`, partition global <header>/<nav> CTA separately from <main> first-screen Hero CTA
+  // so standard multi-section websites (1 header booking CTA + 1 Hero CTA) do not false-positive.
   const primaryCtas = Array.from(document.querySelectorAll('[data-slot="cta"], .btn-primary, .cta-btn, .cta-pill')).filter((el) => {
     if (!isVisible(el)) return false;
     if (el.closest('[data-audit-role="component-sandbox"], [data-audit-exempt*="AP-18"]')) return false;
     const r = el.getBoundingClientRect();
     return r.top < viewportH + 4 && r.bottom > -4;
   });
-  if (primaryCtas.length > 1) {
+  if (isWebMode) {
+    const headerNavCtas = primaryCtas.filter((el) => Boolean(el.closest('header, nav')));
+    const mainHeroCtas = primaryCtas.filter((el) => !el.closest('header, nav'));
+    if (headerNavCtas.length > 1) {
+      warnings.push({
+        code: 'MULTIPLE_PRIMARY_CTAS',
+        category: 'refactoring-ui',
+        selector: headerNavCtas.map(getSelector).join(', '),
+        message: `Found ${headerNavCtas.length} primary CTA elements inside <header>/<nav> (AP-18 allows at most 1 global nav Primary CTA).`,
+        details: { count: headerNavCtas.length, zone: 'header-nav' },
+      });
+    }
+    if (mainHeroCtas.length > 1) {
+      warnings.push({
+        code: 'MULTIPLE_PRIMARY_CTAS',
+        category: 'refactoring-ui',
+        selector: mainHeroCtas.map(getSelector).join(', '),
+        message: `Found ${mainHeroCtas.length} primary CTA elements in first-screen <main> hero (AP-18 allows at most 1 Hero Primary CTA).`,
+        details: { count: mainHeroCtas.length, zone: 'main-hero' },
+      });
+    }
+  } else if (primaryCtas.length > 1) {
     warnings.push({
       code: 'MULTIPLE_PRIMARY_CTAS',
       category: 'refactoring-ui',
@@ -829,6 +925,10 @@
       const b = textBoxes[j];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
       if (a.risoOverprint || b.risoOverprint || a.isStamp || b.isStamp) continue;
+      // Skip cross-layer overlap between position:fixed/sticky overlays (sticky navbars,
+      // bottom taskbars/docks, drawers) and normal document-flow elements (or distinct pinned layers).
+      if (a.isPinned !== b.isPinned) continue;
+      if (a.isPinned && b.isPinned && a.layerRoot !== b.layerRoot) continue;
       const xOverlap = Math.max(0, Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left));
       const yOverlap = Math.max(0, Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top));
       const interArea = xOverlap * yOverlap;
@@ -855,6 +955,11 @@
     viewport: {
       width: viewportW,
       height: viewportH,
+      audit_width: auditW,
+      audit_height: auditH,
+      document_width: docW,
+      document_height: docH,
+      full_page: isFullPageWeb,
       layout_mode: resolvedLayoutMode,
       safe_margin_pct: safeMarginPct,
       safe_margin_px: Number(safeMarginPx.toFixed(1)),

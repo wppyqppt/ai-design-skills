@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P41｜高转化响应式 EDM 营销电子邮件模板</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 180mm 260mm; margin: 0; }
+    .email-shell {
+      width: 600px; max-width: 100%; background: #FFFFFF; color: #141413;
+      border-radius: 12px; overflow: hidden;
+    }
+    .em-bar { padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; font-size: 12px; font-family: var(--font-mono); }
+    .em-hero { background: var(--ink); color: var(--bg); padding: 40px 32px; text-align: center; }
+    .em-hero h1 { margin: 12px 0; font-size: 32px; line-height: 1.2; }
+    .em-hero p { margin: 0 0 24px; font-size: 15px; opacity: 0.85; line-height: 1.6; }
+    .em-cta {
+      display: inline-block; background: var(--accent); color: var(--accent-contrast);
+      text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 800; font-size: 15px;
+    }
+    .em-body { padding: 28px 32px; }
+    .em-item {
+      display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid #EFEFEF; align-items: center;
+    }
+    .em-thumb { width: 64px; height: 64px; border-radius: 8px; background: var(--surface-alt); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--accent); }
+    .em-foot { background: #F8F9FA; padding: 20px 28px; text-align: center; font-size: 11.5px; color: #6B7280; line-height: 1.7; }
+    
+</style>
+</head>
+<body data-template-id="P41" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas email-shell">
+      <div class="em-bar">
+        <strong data-slot="sender_brand">ATELIER STUDIO</strong>
+        <span data-slot="preheader">VOL.5 RELEASE · 限时早鸟</span>
+      </div>
+      <div class="em-hero">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);letter-spacing:0.16em;">NEW RELEASE · 2026</div>
+        <h1 data-slot="hero_title">60 套商业视觉与出版母版<br>现已正式开放下载</h1>
+        <p data-slot="hero_desc">涵盖 24 套全风格海报、12 页路演 PPT 与 24 套印刷级 PDF 文档，支持您的品牌色一键换肤。</p>
+        <a href="#download" class="em-cta" data-slot="primary_cta">立即领取完整母版包 →</a>
+      </div>
+      <div class="em-body">
+        <div class="em-item">
+          <div class="em-thumb">01</div>
+          <div><strong data-slot="rec1_t">24 套全美学海报与社媒矩阵</strong><div style="font-size:13px;color:#5A5853;margin-top:3px;">小红书 6 页轮播、公众号 2.35:1 头图与 B 站 CTR 封面全覆盖。</div></div>
+        </div>
+        <div class="em-item">
+          <div class="em-thumb">02</div>
+          <div><strong data-slot="rec2_t">12 页顶级商业路演 PPT 母版</strong><div style="font-size:13px;color:#5A5853;margin-top:3px;">16:9 高清比例，含架构泳道、KPI 巨型数字与交互式联播预览。</div></div>
+        </div>
+        <div class="em-item" style="border-bottom:none;">
+          <div class="em-thumb">03</div>
+          <div><strong data-slot="rec3_t">24 套印刷级商业出版模板</strong><div style="font-size:13px;color:#5A5853;margin-top:3px;">简历、白皮书、名片、三折页与 A0 学术海报，⌘P 直出矢量 PDF。</div></div>
+        </div>
+      </div>
+      <div class="em-foot" data-slot="unsubscribe_footer">
+        您收到此邮件是因为您订阅了 Atelier Studio 产品更新。<br>
+        Atelier Labs · 上海市徐汇区西岸创意园 88 号 · <a href="#unsub" style="color:#6B7280;">一键退订 / 管理偏好</a>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

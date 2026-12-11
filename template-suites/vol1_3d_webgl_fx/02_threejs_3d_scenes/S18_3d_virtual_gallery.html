@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S18｜3D 虚拟美术馆 / 极简建筑展厅漫游</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S18</span><span>3D 虚拟美术馆 / 极简建筑展厅漫游</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div id="info" style="position:fixed;top:18px;right:20px;z-index:25;max-width:260px;padding:14px 16px;border-radius:12px;background:rgba(15,18,24,0.78);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.12);font-size:13px;line-height:1.5;display:none;"></div>
+  <div class="hud-controls">
+    <span>滚轮漫游展厅 · 点击画作聚焦</span>
+    <button id="resetBtn">重置视角</button>
+  </div>
+  <script>
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (typeof THREE === 'undefined') {
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:14px;">需要联网加载 Three.js CDN（three@0.147.0）以运行 3D 场景</div>');
+  throw new Error('Three.js not loaded');
+}
+function createRenderer(canvas, alpha=false) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(window.innerWidth, window.innerHeight);
+  return r;
+}
+
+const canvas = document.getElementById('c');
+const renderer = createRenderer(canvas);
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x141619);
+scene.fog = new THREE.Fog(0x141619, 8, 32);
+const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 60);
+
+scene.add(new THREE.AmbientLight(0xdbe2ef, 0.55));
+for (let z = 0; z >= -24; z -= 8) {
+  const spot = new THREE.SpotLight(0xfff5e4, 1.4, 20, Math.PI / 4, 0.6);
+  spot.position.set(0, 6.2, z);
+  spot.target.position.set(0, 1.8, z);
+  scene.add(spot, spot.target);
+}
+// Minimalist concrete architecture
+const concrete = new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.85, metalness: 0.05 });
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x202328, roughness: 0.25, metalness: 0.2 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 36), floorMat);
+floor.rotation.x = -Math.PI / 2; floor.position.z = -12; scene.add(floor);
+const wallL = new THREE.Mesh(new THREE.PlaneGeometry(36, 7), concrete);
+wallL.rotation.y = Math.PI / 2; wallL.position.set(-4.5, 3.5, -12); scene.add(wallL);
+const wallR = new THREE.Mesh(new THREE.PlaneGeometry(36, 7), concrete);
+wallR.rotation.y = -Math.PI / 2; wallR.position.set(4.5, 3.5, -12); scene.add(wallR);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(10, 36), concrete);
+ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 7, -12); scene.add(ceil);
+
+function makeArtTex(c1, c2, label) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 640;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 512, 640);
+  g.addColorStop(0, c1); g.addColorStop(1, c2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 640);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(256, 280, 130, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '600 28px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(label, 256, 560);
+  return new THREE.CanvasTexture(cv);
+}
+
+const works = [
+  { x: -4.42, z: -4, ry: Math.PI/2, c1: '#1d4ed8', c2: '#0f172a', title: 'No.01 光之几何', desc: '清水混凝土展厅与天窗斜射光影构成静谧建筑空间。' },
+  { x: 4.42, z: -9, ry: -Math.PI/2, c1: '#b45309', c2: '#1c1917', title: 'No.02 琥珀余晖', desc: '低饱和暖金与深曜石的呼吸感抽象构成。' },
+  { x: -4.42, z: -15, ry: Math.PI/2, c1: '#0f766e', c2: '#042f2e', title: 'No.03 东方青绿', desc: '以宋代山水青绿为灵感的现代极简画幅。' },
+  { x: 4.42, z: -21, ry: -Math.PI/2, c1: '#6d28d9', c2: '#0f172a', title: 'No.04 星云切片', desc: '极简空间中的深空光影切片。' }
+];
+const frames = [];
+works.forEach(w => {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.8, 0.12), new THREE.MeshStandardMaterial({ map: makeArtTex(w.c1, w.c2, w.title), roughness: 0.35 }));
+  mesh.position.set(w.x, 2.6, w.z); mesh.rotation.y = w.ry;
+  mesh.userData = w;
+  scene.add(mesh); frames.push(mesh);
+});
+
+let scrollZ = 2, targetZ = 2, focus = null;
+window.addEventListener('wheel', (e) => { focus = null; document.getElementById('info').style.display = 'none'; targetZ = Math.max(-22, Math.min(3, targetZ - e.deltaY * 0.008)); }, { passive: true });
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+window.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.hud-controls')) return;
+  mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(frames);
+  if (hit.length) {
+    focus = hit[0].object.userData;
+    const info = document.getElementById('info');
+    info.innerHTML = `<strong>${focus.title}</strong><div style="margin-top:6px;opacity:0.8;">${focus.desc}</div>`;
+    info.style.display = 'block';
+  }
+});
+document.getElementById('resetBtn').onclick = () => { focus = null; document.getElementById('info').style.display = 'none'; targetZ = 2; };
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+const lookPos = new THREE.Vector3(0, 2.5, -10);
+function animate() {
+  scrollZ += (targetZ - scrollZ) * 0.08;
+  const goalCam = focus ? new THREE.Vector3(focus.x * 0.25, 2.6, focus.z) : new THREE.Vector3(Math.sin(scrollZ * 0.15) * 0.5, 2.5, scrollZ);
+  const goalLook = focus ? new THREE.Vector3(focus.x, 2.6, focus.z) : new THREE.Vector3(0, 2.5, scrollZ - 8);
+  camera.position.lerp(goalCam, 0.07);
+  lookPos.lerp(goalLook, 0.07);
+  camera.lookAt(lookPos);
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+  </script>
+</body>
+</html>

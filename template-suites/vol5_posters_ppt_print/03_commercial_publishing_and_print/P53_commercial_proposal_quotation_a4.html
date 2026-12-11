@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P53｜高质感商业报价单与项目提案书（A4）</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 297mm; margin: 0; }
+    .a4 {
+      width: 210mm; min-height: 297mm; background: var(--surface); color: var(--ink);
+      padding: 16mm 18mm; display: flex; flex-direction: column; justify-content: space-between; font-size: 9.8pt;
+    }
+    .q-top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--border); padding-bottom: 12px; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; background: var(--bg); padding: 12px 16px; border-radius: 8px; }
+    .q-tbl { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 9.5pt; }
+    .q-tbl th, .q-tbl td { border-bottom: 1px solid var(--border-subtle); padding: 10px 8px; }
+    .q-tbl th { background: var(--surface-alt); text-align: left; font-weight: 800; }
+    .num { text-align: right; font-family: var(--font-mono); }
+    .totals { width: 260px; margin-left: auto; font-family: var(--font-mono); font-size: 10pt; }
+    .totals div { display: flex; justify-content: space-between; padding: 5px 0; }
+    .totals .grand { border-top: 2px solid var(--border); font-size: 13pt; font-weight: 900; color: var(--accent); padding-top: 8px; }
+    .sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+    .sig-box { border-top: 1px solid var(--border); padding-top: 8px; font-size: 9pt; color: var(--ink-muted); }
+    
+</style>
+</head>
+<body data-template-id="P53" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas a4">
+      <div>
+        <div class="q-top">
+          <div>
+            <strong style="font-family:var(--font-mono);font-size:11pt;color:var(--accent);" data-slot="vendor_name">ATELIER DESIGN LABS</strong>
+            <h1 style="margin:4px 0 0;font-size:22pt;font-weight:900;">商业项目提案与报价单</h1>
+          </div>
+          <div style="text-align:right;font-family:var(--font-mono);font-size:9pt;color:var(--ink-muted);">
+            <div data-slot="quote_no">QUOTATION #QT-2026-1210</div>
+            <div data-slot="quote_date">日期：2026-12-10 · 有效期 30 天</div>
+          </div>
+        </div>
+        <div class="meta-grid">
+          <div><strong style="font-size:8.5pt;color:var(--ink-muted);">客户信息 · BILL TO</strong><div style="margin-top:4px;" data-slot="client_info">星海科技集团 · 品牌市场部<br>联系人：周明远 · zhou@xinghai.tech</div></div>
+          <div><strong style="font-size:8.5pt;color:var(--ink-muted);">项目名称 · PROJECT</strong><div style="margin-top:4px;" data-slot="project_info">2027 全品牌设计系统与 60 套出版母版定制部署</div></div>
+        </div>
+        <table class="q-tbl tabular-nums" id="quoteTable">
+          <thead><tr><th>服务明细项</th><th class="num">数量</th><th class="num">单价 (¥)</th><th class="num">小计 (¥)</th></tr></thead>
+          <tbody>
+            <tr data-qty="1" data-price="48000"><td><strong>01 · 品牌视觉 Token 体系构建</strong><br><span style="font-size:8.5pt;color:var(--ink-muted);">含主辅色板、中英文字阶与 6 套 brands/*.json 配置</span></td><td class="num">1</td><td class="num">48,000</td><td class="num sub">48,000</td></tr>
+            <tr data-qty="24" data-price="1800"><td><strong>02 · 全风格海报与社媒母版定制</strong><br><span style="font-size:8.5pt;color:var(--ink-muted);">小红书 / 公众号 / 峰会 / 数据看板全画幅适配</span></td><td class="num">24</td><td class="num">1,800</td><td class="num sub">43,200</td></tr>
+            <tr data-qty="12" data-price="2200"><td><strong>03 · 商业路演 PPT 全页型母版库</strong><br><span style="font-size:8.5pt;color:var(--ink-muted);">16:9 高清母版 + 交互式联播与 PPTX 导出配置</span></td><td class="num">12</td><td class="num">2,200</td><td class="num sub">26,400</td></tr>
+            <tr data-qty="1" data-price="32000"><td><strong>04 · 团队培训与私有化部署交付</strong><br><span style="font-size:8.5pt;color:var(--ink-muted);">含 2 场实操工作坊与 6 个月技术维护支持</span></td><td class="num">1</td><td class="num">32,000</td><td class="num sub">32,000</td></tr>
+          </tbody>
+        </table>
+        <div class="totals tabular-nums">
+          <div><span>不含税小计</span><span id="qSub">¥149,600</span></div>
+          <div><span>增值税 (6%)</span><span id="qTax">¥8,976</span></div>
+          <div class="grand"><span>含税总计</span><span id="qGrand">¥158,576</span></div>
+        </div>
+        <div style="margin-top:16px;font-size:9pt;color:var(--ink-muted);line-height:1.7;" data-slot="payment_terms">
+          <strong>付款里程碑：</strong>合同签署后支付 40% 预付款；中期母版评审通过后支付 40%；终验交付后 7 个工作日内支付尾款 20%。
+        </div>
+      </div>
+      <div class="sigs">
+        <div class="sig-box">甲方授权代表签章 · Client Signature &amp; Date</div>
+        <div class="sig-box">乙方授权代表签章 · Atelier Design Labs</div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+<script>
+
+    (function calc() {
+      let sum = 0;
+      document.querySelectorAll('#quoteTable tbody tr').forEach(tr => {
+        const q = Number(tr.dataset.qty || 0), p = Number(tr.dataset.price || 0);
+        const s = q * p; sum += s;
+        tr.querySelector('.sub').textContent = s.toLocaleString();
+      });
+      const tax = Math.round(sum * 0.06);
+      document.getElementById('qSub').textContent = '¥' + sum.toLocaleString();
+      document.getElementById('qTax').textContent = '¥' + tax.toLocaleString();
+      document.getElementById('qGrand').textContent = '¥' + (sum + tax).toLocaleString();
+    })();
+    
+</script>
+</body>
+</html>

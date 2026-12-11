@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W18｜复古 Mac OS 9 / Win95 桌面交互式个人站</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#008080;color:#000;font-family:"Chicago","MS Sans Serif",var(--font-mono);overflow:hidden;height:100vh}
+    .menubar{height:28px;background:#d4d0c8;border-bottom:2px solid #404040;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;font-weight:700}
+    .desktop{position:relative;height:calc(100vh - 28px);padding:20px}
+    .icons{display:flex;flex-direction:column;gap:18px;width:96px}
+    .icon{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;cursor:pointer;text-align:center;font-size:12px;user-select:none}
+    .icon span{font-size:30px}
+    .win{position:absolute;width:min(380px,90vw);background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:4px 4px 0 rgba(0,0,0,0.4);display:none}
+    .win.open{display:block}
+    .titlebar{background:#000080;color:#fff;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;cursor:move;font-size:12px;user-select:none}
+    .win-btns button{width:18px;height:18px;background:#d4d0c8;border:1.5px solid;border-color:#fff #404040 #404040 #fff;font-size:11px;line-height:1;cursor:pointer}
+    .wbody{padding:14px;background:#fff;margin:4px;border:2px inset #808080;font-size:13px;min-height:130px}
+    
+</style>
+</head>
+<body>
+
+    <header class="menubar"><div> File &nbsp; Edit &nbsp; View &nbsp; Special</div><div id="clk" class="tabular">12:00 PM</div></header>
+    <main class="desktop">
+      <div class="icons">
+        <div class="icon" data-w="w-about"><span>📁</span>关于我</div>
+        <div class="icon" data-w="w-work"><span>💾</span>作品集</div>
+        <div class="icon" data-w="w-music"><span>🎵</span>音乐</div>
+        <div class="icon" data-w="w-term"><span>💻</span>终端</div>
+      </div>
+      <section class="win open" id="w-about" style="top:40px;left:130px">
+        <div class="titlebar"><span>About_Me.txt</span><div class="win-btns"><button data-close="w-about">×</button></div></div>
+        <div class="wbody"><strong>你好，欢迎来到我的 1998 复古桌面！</strong><p>点击或双击左侧图标打开更多窗口，拖动蓝色标题栏自由移动并置顶。</p></div>
+      </section>
+      <section class="win" id="w-work" style="top:90px;left:190px">
+        <div class="titlebar"><span>Portfolio_2026</span><div class="win-btns"><button data-close="w-work">×</button></div></div>
+        <div class="wbody"><ul><li>HyperOS Design System</li><li>Pixel Synth WebAudio</li><li>Awwwards Vol.3 Collection</li></ul></div>
+      </section>
+      <section class="win" id="w-music" style="top:140px;left:240px">
+        <div class="titlebar"><span>WinAmp_Lite.exe</span><div class="win-btns"><button data-close="w-music">×</button></div></div>
+        <div class="wbody"><p>Now Playing: Lo-Fi 1998 Chiptune.mid</p><button onclick="alert('♪ BEEP BOOP RETRO GROOVE ♪')">▶ Play Beep</button></div>
+      </section>
+      <section class="win" id="w-term" style="top:180px;left:280px">
+        <div class="titlebar"><span>C:\COMMAND.COM</span><div class="win-btns"><button data-close="w-term">×</button></div></div>
+        <div class="wbody" style="background:#000;color:#0f0">C:\> dir /w<br>ABOUT.TXT &nbsp; WORKS.DIR &nbsp; SOUND.MID<br>C:\> _</div>
+      </section>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    let z = 10;
+    document.querySelectorAll('.icon').forEach(ic => {
+      const open = () => { const w=document.getElementById(ic.dataset.w); w.classList.add('open'); w.style.zIndex=++z; };
+      ic.ondblclick = open; ic.onclick = open;
+    });
+    document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).classList.remove('open'));
+    document.querySelectorAll('.win').forEach(w => {
+      w.onmousedown = () => w.style.zIndex = ++z;
+      const bar = w.querySelector('.titlebar');
+      bar.onpointerdown = e => {
+        if(e.target.tagName==='BUTTON') return;
+        const sx=e.clientX, sy=e.clientY, ox=w.offsetLeft, oy=w.offsetTop;
+        const mv = ev => { w.style.left=(ox+ev.clientX-sx)+'px'; w.style.top=(oy+ev.clientY-sy)+'px'; };
+        const up = () => { window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); };
+        window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up);
+      };
+    });
+    setInterval(()=>{ document.getElementById('clk').textContent = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); },1000);
+    
+</script>
+</body>
+</html>

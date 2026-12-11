@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P21｜峰会完整议程日程表</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 297mm; margin: 0; }
+    .poster {
+      width: 780px; min-height: 1040px;
+      background: var(--bg); color: var(--ink);
+      padding: 44px; display: flex; flex-direction: column; gap: 24px;
+    }
+    .poster.wide-mode { width: 1120px; min-height: 760px; }
+    .ag-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-bottom: 2px solid var(--border); padding-bottom: 16px;
+    }
+    .ag-head h1 { margin: 0; font-size: 42px; font-weight: 900; letter-spacing: -0.02em; }
+    .ag-sections { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .poster.wide-mode .ag-sections { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .half-title {
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+      color: var(--accent); letter-spacing: 0.12em; margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px;
+    }
+    .timeline { display: flex; flex-direction: column; gap: 12px; }
+    .slot-row {
+      display: grid; grid-template-columns: 108px 18px 1fr; gap: 10px; align-items: start;
+    }
+    .slot-time { font-family: var(--font-mono); font-size: 13px; font-weight: 700; padding-top: 12px; }
+    .slot-node {
+      display: flex; flex-direction: column; align-items: center; height: 100%; padding-top: 16px;
+    }
+    .slot-node i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: block; }
+    .slot-node b { width: 1.5px; flex: 1; background: var(--border-subtle); margin-top: 4px; min-height: 44px; }
+    .slot-card {
+      background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .slot-card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .slot-card strong { font-size: 15px; }
+    .track-pill {
+      font-size: 11px; font-family: var(--font-mono); padding: 2px 8px;
+      background: var(--surface-alt); border-radius: 999px; color: var(--ink-muted);
+    }
+    .slot-card .spk { font-size: 12.5px; color: var(--ink-muted); margin-top: 4px; }
+    
+</style>
+</head>
+<body data-template-id="P21" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas poster" id="agendaPoster">
+      <div class="ag-head">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:700;" data-slot="summit_tag">ANNUAL CONFERENCE · FULL SCHEDULE</div>
+          <h1 data-slot="main_title">2026 设计系统大会议程</h1>
+        </div>
+        <div style="text-align:right;font-family:var(--font-mono);font-size:13px;" data-slot="date_venue">
+          2026.12.20 · 上海西岸艺术中心
+        </div>
+      </div>
+      <div class="ag-sections">
+        <div>
+          <div class="half-title">MORNING SESSION · 上午场 (09:00 — 12:00)</div>
+          <div class="timeline">
+            <div class="slot-row"><div class="slot-time">09:00–09:30</div><div class="slot-node"><i></i><b></b></div><div class="slot-card"><div class="top"><strong>签到入场与早茶交流</strong><span class="track-pill">大厅</span></div><div class="spk">领取参会胸卡与印刷版大会手册</div></div></div>
+            <div class="slot-row"><div class="slot-time">09:30–10:15</div><div class="slot-node"><i></i><b></b></div><div class="slot-card"><div class="top"><strong>开幕主旨：资产驱动的设计工程</strong><span class="track-pill">主会场 A</span></div><div class="spk">林知微 · Atelier 创始合伙人</div></div></div>
+            <div class="slot-row"><div class="slot-time">10:30–11:15</div><div class="slot-node"><i></i><b></b></div><div class="slot-card"><div class="top"><strong>瑞士网格与响应式印刷 PDF 实战</strong><span class="track-pill">主会场 A</span></div><div class="spk">苏清扬 · 独立出版主编</div></div></div>
+            <div class="slot-row"><div class="slot-time">11:20–12:00</div><div class="slot-node"><i></i></div><div class="slot-card"><div class="top"><strong>跨品牌 Token 一键换肤架构剖析</strong><span class="track-pill">技术分会场 B</span></div><div class="spk">陈明远 · 前端架构师</div></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="half-title">AFTERNOON SESSION · 下午场 (13:30 — 17:30)</div>
+          <div class="timeline">
+            <div class="slot-row"><div class="slot-time">13:30–14:30</div><div class="slot-node"><i></i><b></b></div><div class="slot-card"><div class="top"><strong>工作坊：60 分钟搭建多端母版库</strong><span class="track-pill">工坊 C</span></div><div class="spk">陆景深 · AI 产品设计总监</div></div></div>
+            <div class="slot-row"><div class="slot-time">14:45–15:45</div><div class="slot-node"><i></i><b></b></div><div class="slot-card"><div class="top"><strong>高转化社媒封面与信息流 CTR 工程</strong><span class="track-pill">增长分会场 B</span></div><div class="spk">周明悦 · 视觉增长负责人</div></div></div>
+            <div class="slot-row"><div class="slot-time">16:00–17:00</div><div class="slot-node"><i></i><b></b></div><div class="slot-card"><div class="top"><strong>圆桌论坛：AI 时代设计师的核心护城河</strong><span class="track-pill">主会场 A</span></div><div class="spk">全体特邀嘉宾</div></div></div>
+            <div class="slot-row"><div class="slot-time">17:00–17:30</div><div class="slot-node"><i></i></div><div class="slot-card"><div class="top"><strong>闭幕颁奖与自由社交酒会</strong><span class="track-pill">露台厅</span></div><div class="spk">年度优秀开源设计资产颁奖</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+<script>
+
+    window.addEventListener('v5:toolbar-ready', (e) => {
+      const p = document.getElementById('agendaPoster');
+      const btn = document.createElement('button');
+      btn.textContent = '切换单栏 / 双栏宽屏';
+      btn.onclick = () => p.classList.toggle('wide-mode');
+      e.detail.mount.appendChild(btn);
+    });
+    
+</script>
+</body>
+</html>

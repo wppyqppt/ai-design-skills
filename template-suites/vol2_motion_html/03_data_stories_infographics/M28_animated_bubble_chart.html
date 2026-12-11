@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M28｜多维气泡图时间演进</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #0a0d14; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<canvas class="stage-canvas" id="cv" width="1280" height="720"></canvas>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M28',
+  title: '多维气泡图时间演进 (Animated Hans Rosling Bubble Chart)',
+  duration: 6.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 5.0, end: 6.0, label: '2026 演进终点' }],
+  beats: [0, 1, 2, 3, 4, 5]
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const BUBBLES = [
+  { name: 'AI Video', color: '#38bdf8', hero: true, x0: 240, y0: 540, r0: 18, x1: 1020, y1: 140, r1: 68 },
+  { name: 'SaaS UI', color: '#34d399', x0: 380, y0: 450, r0: 28, x1: 860, y1: 230, r1: 52 },
+  { name: '3D Motion', color: '#a78bfa', x0: 310, y0: 490, r0: 22, x1: 720, y1: 290, r1: 44 },
+  { name: 'Editorial', color: '#fbbf24', x0: 520, y0: 360, r0: 30, x1: 660, y1: 310, r1: 36 },
+  { name: 'Podcast', color: '#f472b6', x0: 260, y0: 430, r0: 16, x1: 540, y1: 260, r1: 34 },
+  { name: 'Legacy PPT', color: '#64748b', x0: 680, y0: 260, r0: 46, x1: 480, y1: 510, r1: 28 }
+];
+
+window.renderAt = function (t) {
+  const { interpolate, Easings, lerp } = window.MotionCore;
+  const p = interpolate(t, [0.2, 5.0], [0, 1], { easing: Easings.easeInOutCubic });
+  ctx.fillStyle = '#0a0d14';
+  ctx.fillRect(0, 0, 1280, 720);
+
+  // Axes & grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.lineWidth = 1;
+  for (let x = 140; x <= 1140; x += 200) {
+    ctx.beginPath(); ctx.moveTo(x, 80); ctx.lineTo(x, 620); ctx.stroke();
+  }
+  for (let y = 120; y <= 620; y += 125) {
+    ctx.beginPath(); ctx.moveTo(140, y); ctx.lineTo(1140, y); ctx.stroke();
+  }
+
+  // Year watermark
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.font = '900 120px ui-monospace, monospace';
+  ctx.fillText(String(Math.round(2021 + p * 5)), 920, 600);
+
+  BUBBLES.forEach((b) => {
+    const cx = lerp(b.x0, b.x1, p);
+    const cy = lerp(b.y0, b.y1, p);
+    const r = lerp(b.r0, b.r1, p);
+
+    // Dashed trail
+    ctx.save();
+    ctx.setLineDash([5, 6]);
+    ctx.strokeStyle = b.hero ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = b.hero ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(b.x0, b.y0); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = b.color + (b.hero ? 'cc' : '77');
+    ctx.fill();
+    ctx.strokeStyle = b.color;
+    ctx.lineWidth = b.hero ? 3 : 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = b.hero ? '700 16px sans-serif' : '600 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(b.name, cx, cy - r - 8);
+  });
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 14px sans-serif';
+  ctx.fillText('品类规模 (X) × 同比增速 (Y) · 多维气泡演进', 140, 52);
+};
+
+</script>
+</body>
+</html>

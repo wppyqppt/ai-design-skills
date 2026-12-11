@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W05｜极简设计工作室 / 个人作品集官网</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    .wrap{max-width:1180px;margin:0 auto;padding:24px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--border);font:500 12px/1 var(--font-mono);color:var(--muted)}
+    .status{display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+    .dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
+    .statement{font-size:clamp(30px,5vw,58px);letter-spacing:-0.04em;line-height:1.1;margin:56px 0 36px;max-width:920px}
+    .filters{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+    .fbtn{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+    .fbtn.active{background:var(--text);color:var(--bg)}
+    .masonry{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+    .proj{grid-column:span 6;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);cursor:pointer;transition:transform .3s var(--ease-spring)}
+    .proj.tall{grid-column:span 4}
+    .proj.wide{grid-column:span 8}
+    .proj:hover{transform:translateY(-4px)}
+    .shot{height:220px;display:flex;align-items:flex-end;padding:18px;color:#fff;font-weight:600}
+    .drawer{position:fixed;inset:0;z-index:100;background:var(--bg);transform:translateX(100%);transition:transform .35s var(--ease-spring);padding:36px;overflow:auto}
+    .drawer.open{transform:none}
+    @media(max-width:768px){.proj,.proj.tall,.proj.wide{grid-column:span 12}}
+    
+</style>
+</head>
+<body>
+
+    <div class="wrap">
+      <header class="topbar"><span>©2026 LIN & CO.</span><span>SHANGHAI / ZURICH</span><span class="status"><span class="dot"></span>OPEN FOR Q2 COMMISSIONS</span></header>
+      <h1 class="statement">独立品牌与数字体验设计工作室，用克制的网格与精密动效塑造长青产品。</h1>
+      <div class="filters">
+        <button class="fbtn active" data-f="All">All</button>
+        <button class="fbtn" data-f="Brand">Brand</button>
+        <button class="fbtn" data-f="Web">Web</button>
+        <button class="fbtn" data-f="Motion">Motion</button>
+      </div>
+      <section class="masonry" id="grid"></section>
+      <section style="margin-top:64px;padding-top:32px;border-top:1px solid var(--border);max-width:520px">
+        <h3>联系我们</h3>
+        <form onsubmit="event.preventDefault();alert('已收到你的项目简报，我们将在 24 小时内回复。')" style="display:grid;gap:10px">
+          <input required placeholder="你的邮箱" style="padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)">
+          <textarea required rows="3" placeholder="简述项目需求与时间表" style="padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text)"></textarea>
+          <button style="padding:11px;border-radius:10px;border:0;background:var(--text);color:var(--bg);font-weight:600;cursor:pointer">发送简报 →</button>
+        </form>
+      </section>
+    </div>
+    <aside class="drawer" id="drawer">
+      <button onclick="document.getElementById('drawer').classList.remove('open')" style="padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer">← 返回列表 (Esc)</button>
+      <h2 id="d-title" style="font-size:40px;margin:20px 0 8px"></h2>
+      <p id="d-meta" style="font-family:var(--font-mono);color:var(--muted)"></p>
+      <p id="d-desc" style="max-width:65ch;margin-top:18px"></p>
+    </aside>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const DATA = [
+      {t:'Kanso Ceramic', c:'Brand', cls:'wide', bg:'linear-gradient(135deg,#57534e,#292524)', d:'为京都手工陶艺品牌重塑包装体系、字体规范与线下展览视觉。'},
+      {t:'Veloce Electric', c:'Web', cls:'tall', bg:'linear-gradient(135deg,#0f766e,#134e4a)', d:'全响应式电动车旗舰官网，集成 3D 配色器与试驾预约。'},
+      {t:'Chrono OS', c:'Motion', cls:'', bg:'linear-gradient(135deg,#3730a3,#1e1b4b)', d:'为智能穿戴系统构建 60fps 物理弹簧动效语言与组件规范。'},
+      {t:'Nori Editorial', c:'Web', cls:'', bg:'linear-gradient(135deg,#9a3412,#431407)', d:'独立文化季刊数字阅读站，极简留白与瑞士网格排版。'}
+    ];
+    let curF='All';
+    const g = document.getElementById('grid');
+    function draw(){
+      g.innerHTML = DATA.filter(x=>curF==='All'||x.c===curF).map((x,i)=>`
+        <article class="proj ${x.cls}" data-i="${DATA.indexOf(x)}">
+          <div class="shot" style="background:${x.bg}">${x.c}</div>
+          <div style="padding:16px;display:flex;justify-content:space-between"><strong>${x.t}</strong><span style="color:var(--muted);font-size:13px">查看案例 →</span></div>
+        </article>
+      `).join('');
+    }
+    draw();
+    document.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); curF=b.dataset.f; draw();
+    });
+    g.onclick = e => {
+      const p = e.target.closest('.proj'); if(!p) return;
+      const d = DATA[+p.dataset.i];
+      document.getElementById('d-title').textContent = d.t;
+      document.getElementById('d-meta').textContent = d.c + ' · 2026 CASE STUDY';
+      document.getElementById('d-desc').textContent = d.d;
+      document.getElementById('drawer').classList.add('open');
+    };
+    document.addEventListener('keydown', e => { if(e.key==='Escape') document.getElementById('drawer').classList.remove('open'); });
+    
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "id": "consulting-light",
+  "name": "McKinsey Editorial Light",
+  "mode": "light",
+  "colors": {
+    "bg": "#F8F7F4",
+    "surface": "#FFFFFF",
+    "surfaceElevated": "#EFECE6",
+    "textPrimary": "#111827",
+    "textSecondary": "#4B5563",
+    "accent": "#0F4C81",
+    "accentSecondary": "#0EA5A4",
+    "positive": "#059669",
+    "negative": "#DC2626",
+    "border": "rgba(17,24,39,0.12)"
+  },
+  "typography": {
+    "display": "'Helvetica Neue', 'Noto Sans SC', sans-serif",
+    "body": "'Inter', 'Noto Sans SC', sans-serif",
+    "mono": "'JetBrains Mono', monospace",
+    "serif": "'Georgia', 'Noto Serif SC', serif"
+  },
+  "radii": {
+    "card": 12,
+    "pill": 999,
+    "sm": 6
+  }
+}

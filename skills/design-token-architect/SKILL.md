@@ -23,8 +23,10 @@ Focused, low-context skill built on `packages/design_core` and *Refactoring UI* 
    - **Pin Exact Brand Canvas & Ink (`--bg-hex`, `--ink-hex`)**: Pin exact brand specification canvas color (e.g., `--bg-hex "#F6F3EC"`) and primary ink (e.g., `--ink-hex "#222726"`) while harmonizing surface/elevated/secondary/muted stops and enforcing WCAG AA contrast.
    - **Monochrome Luxury Mode (`--monochrome`)**: Suppress auto-generated clashing complementary accents on dark luxury/horology/fragrance palettes (e.g., obsidian + champagne gold `#C8A96A`), replacing them with a restrained same-hue metallic scale.
    - **Surface Style Presets (`--style default|neo-brutalism`)**: In `neo-brutalism` mode, emit pure-black heavy border tokens (`--border-card: 2px solid #000000`, `--border-heavy: 3px solid #000000`) and zero-blur hard-offset shadows (`3px 3px 0 #000000` / `5px 5px 0 #000000` / `8px 8px 0 #000000`), explicitly AP-16 exempt.
+   - **Business/Fintech Semantic Status Tokens (Default)**: Automatically appends WCAG-verified (`>= 4.5:1`) `--status-success`, `--status-warning`, `--status-danger`, and `--status-info` along with their `-surface`, `-border`, and `-text` tokens calibrated against the active `--bg-canvas` / `--bg-hex` in both light and dark modes.
+   - **Multi-Category / Storybook Extra Palette (`--palette-extra "#HEX1,#HEX2"`)**: Synthesizes 1–4 additional WCAG-verified accent scales (`--accent-3-*`, `--accent-4-*`, ..., including `-surface`, `-border`, `-text`, `-fill`, and `--text-on-accent-N-fill`) for children's nature storybooks, multi-category guides, or taxonomic UIs.
    - **Low-Saturation Protection (`S < 20%`)**: Muted architectural stone / ink monochrome anchors (`S < 20%`) preserve restrained neutral scales instead of being boosted into saturated corporate blue.
-2. **Generate 102-Variable Brand Pack + HTML Preview**:
+2. **Generate 118+ Variable Brand Pack + HTML Preview**:
    ```bash
    # Via unified CLI (after `pip install -e .`)
    ads brand --hex "#0D9488" --mode dark --name emerald_saas

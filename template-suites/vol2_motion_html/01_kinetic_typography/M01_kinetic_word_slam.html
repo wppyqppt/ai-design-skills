@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M01｜逐词弹性拆词快剪</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #07080c; display:flex; align-items:center; justify-content:center; }
+.m01-bg-pulse { position:absolute; inset:0; background: radial-gradient(circle at 50% 50%, rgba(255,77,46,0.22), transparent 62%); opacity:0; }
+.m01-word { position:relative; z-index:2; font-size: clamp(48px, 8.5vw, 132px); font-weight: 900; letter-spacing: -0.03em; text-align:center; padding: 0 6%; line-height: 1.05; will-change: transform, filter, opacity; }
+.m01-sfx { position:absolute; top:24px; right:28px; font-family:var(--font-mono); font-size:12px; color:#71717a; letter-spacing:0.08em; }
+.m01-progress { position:absolute; bottom:0; left:0; height:4px; background:#ff4d2e; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m01-bg-pulse" id="pulse"></div>
+<div class="m01-sfx" id="sfxTag">SFX // READY</div>
+<div class="m01-word" id="wordEl"></div>
+<div class="m01-progress" id="prog"></div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M01',
+  title: '逐词弹性拆词快剪 (Kinetic Word Slam)',
+  duration: 4.9,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  supportsAspectSwitch: true,
+  holds: [{ start: 3.5, end: 4.9, label: '终句定格' }],
+  beats: [0.0, 0.35, 0.70, 1.05, 1.40, 1.75, 2.10, 2.45, 2.80, 3.15, 3.50],
+  sfxMarkers: [
+    { t: 0.0, file: 'audio/sfx/impact_slam_01.wav' },
+    { t: 1.4, file: 'audio/sfx/impact_slam_02.wav' },
+    { t: 3.5, file: 'audio/sfx/sub_drop_final.wav' }
+  ]
+};
+
+const WORDS = [
+  { text: '打破', accent: false },
+  { text: '静态', accent: false },
+  { text: '幻灯片', accent: true },
+  { text: '每一帧', accent: false },
+  { text: '皆有', accent: false },
+  { text: '物理', accent: true },
+  { text: '重力', accent: false },
+  { text: '节奏', accent: false },
+  { text: '与', accent: false },
+  { text: '张力', accent: true },
+  { text: 'DESIGN IN MOTION', accent: true, final: true }
+];
+
+window.renderAt = function (t) {
+  const { spring, interpolate, clamp } = window.MotionCore;
+  const beat = 0.35;
+  const idx = clamp(Math.floor(t / beat), 0, WORDS.length - 1);
+  const localT = t - idx * beat;
+  const item = WORDS[idx];
+  const sp = spring({ frame: localT * 60, fps: 60, config: { damping: 14, stiffness: 180, mass: 1 } });
+
+  const scale = item.final ? interpolate(sp, [0, 1], [1.45, 1.0]) : interpolate(sp, [0, 1], [1.85, 1.0]);
+  const blur = interpolate(localT, [0, 0.14], [10, 0]);
+  const opacity = interpolate(localT, [0, 0.05], [0, 1]);
+
+  const el = document.getElementById('wordEl');
+  el.textContent = item.text;
+  el.style.color = item.accent ? '#ff4d2e' : '#f8fafc';
+  el.style.transform = `scale(${scale.toFixed(4)})`;
+  el.style.filter = `blur(${blur.toFixed(2)}px)`;
+  el.style.opacity = opacity.toFixed(3);
+
+  const pulse = document.getElementById('pulse');
+  pulse.style.opacity = (item.accent ? interpolate(localT, [0, 0.28], [1, 0.15]) : 0.05).toFixed(3);
+
+  document.getElementById('sfxTag').textContent = `BEAT ${String(idx + 1).padStart(2, '0')} · ${item.accent ? 'SFX: impact_slam.wav' : 'SFX: tick_tight.wav'}`;
+  document.getElementById('prog').style.width = `${(clamp(t / window.TIMELINE_SPEC.duration, 0, 1) * 100).toFixed(2)}%`;
+};
+
+</script>
+</body>
+</html>

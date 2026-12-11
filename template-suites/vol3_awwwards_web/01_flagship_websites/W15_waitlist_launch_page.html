@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W15｜产品发布倒计时与候补名单页（Waitlist Launch Page）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 20%,color-mix(in srgb,var(--accent) 32%,transparent),transparent 45%),radial-gradient(circle at 80% 80%,color-mix(in srgb,var(--accent-2) 25%,transparent),transparent 45%),var(--bg)}
+    .box{max-width:620px;width:100%;text-align:center;padding:40px 28px;border-radius:24px;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 80%,transparent);backdrop-filter:blur(20px)}
+    .form{display:flex;gap:10px;margin:24px 0}
+    .form input{flex:1;padding:13px 16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px}
+    .form button{padding:13px 22px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-contrast);font-weight:700;cursor:pointer}
+    .ticket{display:none;padding:20px;border-radius:16px;border:1px dashed var(--accent-2);background:var(--bg);margin-top:16px}
+    @media(max-width:520px){.form{flex-direction:column}}
+    
+</style>
+</head>
+<body>
+
+    <main class="box">
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-2)">● PRIVATE BETA · LAUNCHING IN <span id="t" class="tabular">12:08:45</span></div>
+      <h1 style="font-size:clamp(32px,6vw,54px);letter-spacing:-0.04em;margin:14px 0">重新发明桌面级创意画布</h1>
+      <p style="color:var(--muted)">原生 GPU 加速、零延迟多人协作、AI 语义图层管理。立即加入候补名单获取首批创世邀请码。</p>
+      <form class="form" id="wf">
+        <input id="em" type="email" required placeholder="输入你的常用邮箱…">
+        <button>加入候补</button>
+      </form>
+      <div class="ticket" id="tk">
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-2)">FOUNDING MEMBER PASS</div>
+        <h2 style="margin:6px 0" id="qnum">#04,821</h2>
+        <button id="share" style="padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:12px">一键复制专属邀请链接</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px;font-size:12px;color:var(--muted)">
+        <div>⚡ 120fps 矢量引擎</div><div>🔒 本地优先加密</div><div>🎨 60+ 实时着色器</div>
+      </div>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    let sec = 12*3600 + 8*60 + 45;
+    setInterval(()=>{ sec=Math.max(0,sec-1); const h=String(Math.floor(sec/3600)).padStart(2,'0'),m=String(Math.floor(sec/60)%60).padStart(2,'0'),s=String(sec%60).padStart(2,'0'); document.getElementById('t').textContent=`${h}:${m}:${s}`; },1000);
+    document.getElementById('wf').onsubmit = e => {
+      e.preventDefault();
+      const num = 4200 + Math.floor(Math.random()*900);
+      document.getElementById('qnum').textContent = '#' + num.toLocaleString();
+      document.getElementById('tk').style.display = 'block';
+    };
+    document.getElementById('share').onclick = function(){ navigator.clipboard?.writeText('https://canvas.app/invite/'+document.getElementById('qnum').textContent.slice(1)); this.textContent='邀请链接已复制 ✓'; };
+    
+</script>
+</body>
+</html>

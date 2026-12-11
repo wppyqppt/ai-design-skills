@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P37｜极简设计师 / 工程师求职简历（A4）</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 297mm; margin: 0; }
+    .a4-page {
+      width: 210mm; min-height: 297mm;
+      background: var(--surface); color: var(--ink);
+      display: grid; grid-template-columns: 32% 68%;
+      font-size: 10.5pt; line-height: 1.55;
+    }
+    .r-left {
+      background: var(--surface-alt); padding: 18mm 10mm 16mm 14mm;
+      border-right: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .r-right {
+      padding: 18mm 14mm 16mm 12mm;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .r-name { font-size: 24pt; font-weight: 900; margin: 0; letter-spacing: -0.02em; }
+    .r-role { font-size: 11pt; color: var(--accent); font-weight: 700; margin-top: 4px; }
+    .sec-h {
+      font-family: var(--font-mono); font-size: 9pt; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted);
+      border-bottom: 1.5px solid var(--border); padding-bottom: 4px; margin: 0 0 10px;
+    }
+    .kv-list { font-size: 9.5pt; display: flex; flex-direction: column; gap: 6px; }
+    .skill-group strong { display: block; font-size: 9.5pt; margin-bottom: 3px; }
+    .skill-group p { margin: 0 0 8px; font-size: 9pt; color: var(--ink-muted); }
+    .exp-item { margin-bottom: 14px; }
+    .exp-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .exp-top strong { font-size: 11.5pt; }
+    .exp-top span { font-family: var(--font-mono); font-size: 9pt; color: var(--ink-muted); }
+    .exp-co { font-size: 10pt; color: var(--accent); font-weight: 700; margin: 2px 0 6px; }
+    .exp-ul { margin: 0; padding-left: 16px; font-size: 9.8pt; }
+    .exp-ul li { margin-bottom: 4px; }
+    
+</style>
+</head>
+<body data-template-id="P37" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <article class="v5-canvas a4-page">
+      <aside class="r-left">
+        <div>
+          <h1 class="r-name" data-slot="full_name">林知微</h1>
+          <div class="r-role" data-slot="target_role">Staff Design Engineer</div>
+        </div>
+        <div>
+          <h2 class="sec-h">CONTACT · 联系方式</h2>
+          <div class="kv-list">
+            <div data-slot="email">lin.zhiwei@atelier.design</div>
+            <div data-slot="phone">+86 138-0000-2026</div>
+            <div data-slot="location">上海 · 支持远程 / 混合办公</div>
+            <div data-slot="github">github.com/linzhiwei</div>
+            <div data-slot="portfolio">linzhiwei.design</div>
+          </div>
+        </div>
+        <div>
+          <h2 class="sec-h">SKILLS · 核心技能</h2>
+          <div class="skill-group">
+            <strong>设计系统与前端工程</strong>
+            <p data-slot="skills_1">TypeScript, React, CSS Architecture, SVG/Canvas, Design Tokens, WCAG AA+</p>
+            <strong>出版与多端导出</strong>
+            <p data-slot="skills_2">Print CSS (@page), Headless PDF Pipeline, PPTX Generation, Figma API</p>
+            <strong>语言能力</strong>
+            <p data-slot="skills_3">中文（母语）、英文（CET-6 / 流畅技术写作与汇报）</p>
+          </div>
+        </div>
+        <div>
+          <h2 class="sec-h">EDUCATION · 教育背景</h2>
+          <div style="font-size:9.5pt;">
+            <strong data-slot="edu_school">同济大学 · 设计创意学院</strong><br>
+            <span style="color:var(--ink-muted);" data-slot="edu_degree">数字媒体与交互设计 硕士</span><br>
+            <span style="font-family:var(--font-mono);font-size:8.5pt;color:var(--ink-muted);">2016.09 — 2019.06</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="r-right">
+        <section>
+          <h2 class="sec-h">SUMMARY · 个人简介</h2>
+          <p style="margin:0;font-size:10pt;" data-slot="summary">
+            7 年设计工程与跨平台视觉架构经验，专注于将平面出版美学转化为可编程、可换肤的组件与母版系统。主导的项目服务超过 400 家企业团队，平均提升视觉物料交付速度 10 倍以上。
+          </p>
+        </section>
+
+        <section>
+          <h2 class="sec-h">EXPERIENCE · 工作经历</h2>
+          <div class="exp-item">
+            <div class="exp-top"><strong data-slot="exp1_title">首席设计工程师 · Principal Design Engineer</strong><span>2023.04 — 至今</span></div>
+            <div class="exp-co" data-slot="exp1_co">Atelier Labs · 上海</div>
+            <ul class="exp-ul">
+              <li>从 0 到 1 构建 Asset-Driven Design Engine，沉淀 60 套海报、PPT 与印刷出版 HTML/SVG 母版，支持 `brands/*.json` 毫秒级换肤。</li>
+              <li>重构企业级 PDF/PPTX 导出管线，解决多语言混排与毫米级 `@page` 裁切精度问题，客户交付返工率下降 74%。</li>
+              <li>建立全链路 WCAG 对比度自动化校验机制，覆盖 120+ 核心组件与 6 套官方品牌主题。</li>
+            </ul>
+          </div>
+          <div class="exp-item">
+            <div class="exp-top"><strong data-slot="exp2_title">高级前端与设计系统工程师</strong><span>2020.07 — 2023.03</span></div>
+            <div class="exp-co" data-slot="exp2_co">Kinetic Cloud · 上海</div>
+            <ul class="exp-ul">
+              <li>负责跨 Web / 移动端统一 Design Token 体系，将 14 条产品线的 UI 一致性评分从 62% 提升至 96%。</li>
+              <li>开发内部营销物料自动化生成平台，使运营团队单张活动海报制作耗时从 3 小时压缩至 5 分钟。</li>
+            </ul>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="sec-h">SELECTED PROJECTS · 代表项目</h2>
+          <div class="exp-item">
+            <div class="exp-top"><strong data-slot="proj1_title">Vol.5 全风格商业出版母版库（开源）</strong><span>★ 12.4k Stars</span></div>
+            <p style="margin:4px 0 0;font-size:9.8pt;color:var(--ink-muted);" data-slot="proj1_desc">
+              涵盖瑞士国际主义、包豪斯、宋韵竖排及 A0 学术海报等 60 套纯前端母版，零外部依赖即可在浏览器直出印刷级矢量 PDF。
+            </p>
+          </div>
+        </section>
+      </main>
+    </article>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

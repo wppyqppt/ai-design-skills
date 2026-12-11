@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M58｜新中式水墨晕染与卷轴缓展动效</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #1c1917; display:flex; align-items:center; justify-content:center; }
+.scroll-wrap { position:relative; width: 84%; height: 68%; display:flex; align-items:center; justify-content:flex-end; }
+.scroll-body { position:relative; height:100%; background: linear-gradient(180deg, #f6f2e7, #ece5d5); overflow:hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+.roller { width: 22px; height: 108%; background: linear-gradient(90deg, #57361c, #8c5a32, #452812); border-radius: 6px; z-index:4; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+.ink-art { position:absolute; inset:0; width: 1000px; height:100%; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="scroll-wrap">
+  <div class="roller"></div>
+  <div class="scroll-body" id="scrollBody" style="width:0%;">
+    <svg class="ink-art" viewBox="0 0 1000 460" preserveAspectRatio="xMaxYMid slice">
+      <path d="M0,360 Q180,220 360,300 T720,240 T1000,310 L1000,460 L0,460 Z" fill="rgba(28,25,23,0.18)" />
+      <path d="M0,400 Q220,280 460,350 T860,290 L1000,360 L1000,460 L0,460 Z" fill="rgba(28,25,23,0.34)" />
+      <text x="860" y="130" font-family="Songti SC, serif" font-size="44" font-weight="700" fill="#1c1917" writing-mode="tb">千里水墨卷</text>
+      <rect id="sealRect" x="780" y="310" width="38" height="38" rx="3" fill="#b91c1c" opacity="0" />
+    </svg>
+  </div>
+  <div class="roller"></div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M58',
+  title: '新中式水墨晕染与卷轴缓展动效 (Eastern Ink Scroll Unroll)',
+  duration: 5.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.6, end: 5.5, label: '画卷舒展落印定格' }],
+  beats: [0.3, 3.2]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const w = interpolate(t, [0.3, 3.3], [2, 100], { easing: Easings.easeInOutCubic });
+  document.getElementById('scrollBody').style.width = `${w.toFixed(2)}%`;
+  document.getElementById('sealRect').setAttribute('opacity', interpolate(t, [3.3, 3.7], [0, 0.92]).toFixed(2));
+};
+
+</script>
+</body>
+</html>

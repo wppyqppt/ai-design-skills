@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@core/*": [
+        "src/core/*"
+      ],
+      "@fx/*": [
+        "src/components/fx/*"
+      ],
+      "@slides/*": [
+        "src/slides/*"
+      ],
+      "@promo/*": [
+        "src/promo/*"
+      ],
+      "@data-story/*": [
+        "src/data-story/*"
+      ],
+      "@social/*": [
+        "src/social/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "scripts",
+    "remotion.config.ts"
+  ]
+}

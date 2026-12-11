@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W01｜Linear / Vercel 级极简 SaaS 官网落地页</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    .nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(16px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--border)}
+    .nav-in{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .logo{font-weight:700;letter-spacing:-0.03em;display:flex;align-items:center;gap:8px}
+    .nav-links{display:flex;gap:22px;font-size:13px;color:var(--muted)}
+    .nav-links a{color:inherit;text-decoration:none}
+    .nav-links a:hover{color:var(--text)}
+    .cta{padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#000));color:var(--accent-contrast);font-size:13px;font-weight:600;cursor:pointer}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+    .hero{padding:84px 0 56px;text-align:center}
+    .hero h1{font-size:clamp(38px,6vw,72px);letter-spacing:-0.05em;line-height:1.03;margin:16px auto;max-width:860px;background:linear-gradient(180deg,var(--text),color-mix(in srgb,var(--text) 55%,transparent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero p{color:var(--muted);max-width:580px;margin:0 auto 28px;font-size:17px}
+    .cmd-box{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-family:var(--font-mono);font-size:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.12)}
+    .cmd-box button{border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px}
+    .stage3d{margin:44px auto 0;max-width:960px;perspective:1200px}
+    .mock{border-radius:18px;border:1px solid var(--border);background:linear-gradient(180deg,var(--surface),var(--bg));padding:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.18),var(--shadow);transform-style:preserve-3d;transition:transform 0.15s ease-out}
+    .mock-bar{display:flex;gap:7px;margin-bottom:18px}
+    .mock-dot{width:10px;height:10px;border-radius:50%;background:var(--border)}
+    .mock-grid{display:grid;grid-template-columns:220px 1fr;gap:16px;text-align:left}
+    .mock-side,.mock-main{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface-2)}
+    .marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);margin:48px 0}
+    .track{display:flex;gap:36px;width:max-content;animation:marq 22s linear infinite;padding:10px 0;color:var(--muted);font-weight:600;letter-spacing:0.08em;font-size:13px}
+    .track.rev{animation-direction:reverse;animation-duration:26s}
+    @keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin:48px 0}
+    .b-card{position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--border);background:var(--surface);padding:24px;grid-column:span 4}
+    .b-card.wide{grid-column:span 8}
+    .b-card::before{content:"";position:absolute;inset:0;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 22%,transparent),transparent 65%);opacity:0;transition:opacity 0.25s}
+    .b-card:hover::before{opacity:1}
+    .tabs{display:flex;gap:8px;justify-content:center;margin:28px 0 18px;flex-wrap:wrap}
+    .tab-btn{padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}
+    .tab-btn.active{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+    .tab-panel{border:1px solid var(--border);border-radius:16px;padding:24px;background:var(--surface);display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+    .pricing-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:56px 0 20px}
+    .billing-toggle{display:inline-flex;padding:4px;border-radius:999px;border:1px solid var(--border);background:var(--surface)}
+    .billing-toggle button{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer;font-size:13px}
+    .billing-toggle button.active{background:var(--accent);color:var(--accent-contrast)}
+    .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .p-card{border:1px solid var(--border);border-radius:16px;padding:24px;background:var(--surface)}
+    .p-card.hot{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+    .price-num{font-size:42px;font-weight:700;letter-spacing:-0.04em;margin:12px 0;transition:transform 0.25s var(--ease-spring)}
+    details{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--surface);margin-bottom:10px}
+    summary{cursor:pointer;font-weight:600}
+    footer{border-top:1px solid var(--border);margin-top:64px;padding:36px 0;color:var(--muted);font-size:13px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+    @media(max-width:768px){.mock-grid,.tab-panel,.price-grid,footer{grid-template-columns:1fr}.b-card,.b-card.wide{grid-column:span 12}.nav-links{display:none}}
+    
+</style>
+</head>
+<body>
+
+    <header class="nav"><div class="nav-in">
+      <div class="logo"><span>◈</span><span>AetherOS</span></div>
+      <nav class="nav-links"><a href="#bento">特性</a><a href="#workflow">工作流</a><a href="#pricing">定价</a><a href="#faq">FAQ</a></nav>
+      <button class="cta" onclick="document.getElementById('pricing').scrollIntoView()">开始部署</button>
+    </div></header>
+    <main class="wrap">
+      <section class="hero">
+        <div style="font:500 12px/1 var(--font-mono);color:var(--accent-2)">● V4.2 EDGE ENGINE NOW LIVE</div>
+        <h1>为高密度工程团队打造的极速发布引擎</h1>
+        <p>亚毫秒级全球路由、零配置预览环境与键盘优先的研发工作流，让每一次提交都在 800ms 内上线。</p>
+        <div class="cmd-box">
+          <span id="cmd">npx create-aether-app@latest --turbo</span>
+          <button id="copy-cmd">复制命令</button>
+        </div>
+        <div class="stage3d"><div class="mock" id="tilt-card">
+          <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span></div>
+          <div class="mock-grid">
+            <div class="mock-side">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:10px">DEPLOYMENTS</div>
+              <div style="padding:8px;border-radius:8px;background:color-mix(in srgb,var(--accent) 18%,transparent);font-size:13px">● prod-edge-tokyo · 18ms</div>
+              <div style="padding:8px;font-size:13px;color:var(--muted)">○ preview-pr-482 · 24ms</div>
+              <div style="padding:8px;font-size:13px;color:var(--muted)">○ staging-eu-west · 31ms</div>
+            </div>
+            <div class="mock-main tabular">
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>GLOBAL P99 LATENCY</span><span style="color:#34d399">99.998% SLA</span></div>
+              <div style="font-size:36px;font-weight:700;margin:8px 0">14.2 ms</div>
+              <div style="height:8px;border-radius:999px;background:var(--border);overflow:hidden"><div style="width:86%;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></div></div>
+            </div>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="marquee" aria-label="合作团队">
+        <div class="track"><span>RAYCAST</span><span>LINEAR</span><span>VERCEL</span><span>STRIPE</span><span>FIGMA</span><span>NOTION</span><span>ARC</span><span>SUPABASE</span><span>RAYCAST</span><span>LINEAR</span><span>VERCEL</span><span>STRIPE</span><span>FIGMA</span><span>NOTION</span><span>ARC</span><span>SUPABASE</span></div>
+        <div class="track rev"><span>OPENAI</span><span>ANTHROPIC</span><span>DEEPMIND</span><span>CLOUDFLARE</span><span>PLANETSCALE</span><span>TURBOREPO</span><span>OPENAI</span><span>ANTHROPIC</span><span>DEEPMIND</span><span>CLOUDFLARE</span><span>PLANETSCALE</span><span>TURBOREPO</span></div>
+      </section>
+
+      <section id="bento" class="bento">
+        <div class="b-card wide"><h3>鼠标追随 Spotlight 边缘计算网格</h3><p style="color:var(--muted)">38 个边缘节点自动冷启动预热，构建产物增量分发，零停机灰度切流。</p></div>
+        <div class="b-card"><h3>⌘K 全局指令</h3><p style="color:var(--muted)">全键盘操作，30ms 内直达任意日志、分支与回滚点。</p></div>
+        <div class="b-card"><h3>1px 顶光材质</h3><p style="color:var(--muted)">严格遵循 WCAG AA 对比度与昼夜双主题 Token。</p></div>
+        <div class="b-card wide"><h3>端到端可观测性追踪</h3><p style="color:var(--muted)">从客户端 Web Vitals 到边缘函数火焰图，实时定位性能瓶颈。</p></div>
+      </section>
+
+      <section id="workflow">
+        <h2 style="text-align:center;letter-spacing:-0.03em">交互式研发工作流</h2>
+        <div class="tabs" id="wf-tabs">
+          <button class="tab-btn active" data-wf="0">01 规划与分支</button>
+          <button class="tab-btn" data-wf="1">02 自动预览构建</button>
+          <button class="tab-btn" data-wf="2">03 全球一键回滚</button>
+        </div>
+        <div class="tab-panel" id="wf-panel"></div>
+      </section>
+
+      <section id="pricing">
+        <div class="pricing-head">
+          <h2 style="margin:0;letter-spacing:-0.03em">透明可预测定价</h2>
+          <div class="billing-toggle">
+            <button class="active" data-bill="m">按月付费</button>
+            <button data-bill="y">按年付费 · 省 20%</button>
+          </div>
+        </div>
+        <div class="price-grid tabular">
+          <div class="p-card"><h3>Hobby</h3><div class="price-num" data-m="$0" data-y="$0">$0</div><p style="color:var(--muted)">个人开发者与开源项目免费使用。</p></div>
+          <div class="p-card hot"><h3>Pro 团队版</h3><div class="price-num" data-m="$24" data-y="$19">$24</div><p style="color:var(--muted)">无限预览环境、团队权限与优先边缘带宽。</p></div>
+          <div class="p-card"><h3>Enterprise</h3><div class="price-num" data-m="$99" data-y="$79">$99</div><p style="color:var(--muted)">专属隔离集群、SOC2 合规与 24/7 架构师支持。</p></div>
+        </div>
+      </section>
+
+      <section id="faq" style="margin-top:56px">
+        <h2 style="letter-spacing:-0.03em">常见问题</h2>
+        <details open><summary>是否支持离线运行与自定义私有云部署？</summary><p style="color:var(--muted)">完全支持，可通过 Docker 与 Helm Chart 在内网环境零外链运行。</p></details>
+        <details><summary>年付切换是否支持按天折算？</summary><p style="color:var(--muted)">支持随时升降配，系统按实际剩余天数自动折算差额。</p></details>
+      </section>
+
+      <footer>
+        <div><strong>AetherOS</strong><p>Next-Gen Edge Cloud</p></div>
+        <div><strong>产品</strong><p>Edge Network / Preview / Analytics</p></div>
+        <div><strong>开发者</strong><p>CLI / SDK / Status</p></div>
+        <div><strong>合规</strong><p>Privacy / Security / SOC2</p></div>
+      </footer>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    document.getElementById('copy-cmd').addEventListener('click', function(){
+      navigator.clipboard?.writeText(document.getElementById('cmd').textContent);
+      this.textContent = '已复制 ✓'; setTimeout(()=>this.textContent='复制命令', 1600);
+    });
+    const tilt = document.getElementById('tilt-card');
+    tilt.addEventListener('mousemove', e => {
+      const r = tilt.getBoundingClientRect();
+      const rx = ((e.clientY - r.top)/r.height - 0.5) * -8;
+      const ry = ((e.clientX - r.left)/r.width - 0.5) * 10;
+      tilt.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    tilt.addEventListener('mouseleave', () => tilt.style.transform = 'none');
+    document.querySelectorAll('.b-card').forEach(c => {
+      c.addEventListener('mousemove', e => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+    const wfData = [
+      {t:'Git 分支自动绑定需求单', d:'每次创建 Issue 即生成规范分支名，提交 PR 自动同步状态流转。', code:'$ aether issue start ENG-204\n✔ Branch feat/eng-204 created'},
+      {t:'毫秒级增量构建与评论批注', d:'每个 Pull Request 拥有独立 HTTPS 预览链接，设计师可直接在页面批注。', code:'$ aether deploy --preview\n✔ Live at https://pr-204.aether.dev (620ms)'},
+      {t:'原子级瞬时回滚', d:'生产环境指标异常时，单次按键即可在 120ms 内将全球流量切回上一健康版本。', code:'$ aether rollback v4.1.9\n✔ Traffic shifted across 38 regions'}
+    ];
+    const wfPanel = document.getElementById('wf-panel');
+    function renderWf(i){
+      const d = wfData[i];
+      wfPanel.innerHTML = `<div><h3>${d.t}</h3><p style="color:var(--muted)">${d.d}</p></div><pre style="margin:0;padding:16px;border-radius:12px;background:var(--surface-2);font-family:var(--font-mono);font-size:12px;overflow:auto">${d.code}</pre>`;
+    }
+    renderWf(0);
+    document.querySelectorAll('#wf-tabs button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#wf-tabs button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); renderWf(+b.dataset.wf);
+    }));
+    document.querySelectorAll('.billing-toggle button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.billing-toggle button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      const k = b.dataset.bill;
+      document.querySelectorAll('.price-num').forEach(n => {
+        n.style.transform = 'translateY(-6px)'; n.textContent = n.dataset[k];
+        setTimeout(()=>n.style.transform='none', 140);
+      });
+    }));
+    
+</script>
+</body>
+</html>

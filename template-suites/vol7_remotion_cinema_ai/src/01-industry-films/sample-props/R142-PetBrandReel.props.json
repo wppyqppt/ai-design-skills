@@ -1,0 +1,55 @@
+{
+  "brand": {
+    "brandName": "PAWLAB 鲜肉烘焙粮",
+    "tagline": "85% 鲜肉直焙 · 0 谷物 0 肉粉 · 玻璃胃友好",
+    "website": "pawlab.pet",
+    "accentColor": "#EA580C",
+    "secondaryColor": "#10B981",
+    "ctaText": "¥19.9 领 300g 尝鲜装"
+  },
+  "variant": "9:16",
+  "hookHeadline": "挑食毛孩子秒光盘的秘密：85% 鲜肉低温烘焙",
+  "acts": [
+    {
+      "label": "01 · NUTRITION RING",
+      "headline": "85% 鲜鸡鲜鸭 + 12% 果蔬 + 3% 益生元",
+      "sub": "颗粒干爽不油腻 · 告别黑下巴"
+    },
+    {
+      "label": "02 · PET PARENT LOVE",
+      "headline": "「换粮一周便便成型，毛发肉眼可见发亮！」",
+      "sub": "10 万+ 铲屎官真实回购见证"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "鲜肉含量",
+      "value": 85,
+      "suffix": "%",
+      "delta": "透明溯源"
+    },
+    {
+      "label": "粗蛋白",
+      "value": 42,
+      "suffix": "%",
+      "delta": "高消化率"
+    },
+    {
+      "label": "适口性好评",
+      "value": 98.6,
+      "decimals": 1,
+      "suffix": "%",
+      "delta": "挑食克星"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "鲜肉占比",
+      "score": 85
+    },
+    {
+      "label": "胃蛋白酶消化率",
+      "score": 94
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W19｜纯终端 CLI 交互式极客简历 / 主页</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#040806;color:#4ade80;font-family:var(--font-mono);padding:24px;min-height:100vh}
+    body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.16),rgba(0,0,0,0.16) 1px,transparent 1px,transparent 3px)}
+    .term{max-width:860px;margin:0 auto;border:1px solid rgba(74,222,128,0.3);border-radius:12px;padding:20px;background:rgba(4,12,8,0.92)}
+    .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+    .pills button{background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.35);color:#4ade80;padding:5px 10px;border-radius:999px;font-family:inherit;font-size:12px;cursor:pointer}
+    .pills button:hover{background:#4ade80;color:#040806}
+    #log{white-space:pre-wrap;font-size:13px;line-height:1.7;min-height:280px}
+    .in-row{display:flex;gap:8px;margin-top:12px;align-items:center}
+    #cli{flex:1;background:transparent;border:0;color:#4ade80;font:inherit;font-size:14px;outline:none}
+    
+</style>
+</head>
+<body>
+
+    <main class="term">
+      <div class="pills">
+        <button data-c="help">help</button><button data-c="about">about</button><button data-c="projects">projects</button>
+        <button data-c="skills">skills</button><button data-c="contact">contact</button><button data-c="theme">theme</button><button data-c="clear">clear</button>
+      </div>
+      <div id="log">Welcome to ALEX_OS v3.0.0 — 输入 help 查看全部命令，支持 ↑/↓ 历史记录与 Tab 自动补全。
+</div>
+      <div class="in-row"><span>guest@alex:~$</span><input id="cli" autofocus autocomplete="off" placeholder="键入命令并回车…"></div>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const CMDS = {
+      help: '可用命令: help | about | projects | skills | contact | theme | clear',
+      about: 'Alex Chen — 创意前端工程师 & 设计系统架构师，专注 WebGL、微交互物理引擎与高定网页体验。',
+      projects: '1. AetherOS Landing (98 Lighthouse)\n2. Vol.3 60 Interactive Web Components\n3. Chrono Spatial Canvas',
+      skills: 'TypeScript / Rust / WebGL / GLSL / CSS Architecture / Accessibility (WCAG AAA)',
+      contact: 'Email: alex@craft.dev | GitHub: @alexcraft | Location: San Francisco',
+      theme: '__THEME__', clear: '__CLEAR__'
+    };
+    const log=document.getElementById('log'), cli=document.getElementById('cli');
+    let hist=[], hi=-1, amber=false;
+    function run(raw){
+      const cmd = raw.trim().toLowerCase(); if(!cmd) return;
+      hist.push(cmd); hi=hist.length;
+      if(cmd==='clear'){ log.textContent=''; return; }
+      if(cmd==='theme'){ amber=!amber; document.body.style.color=amber?'#fbbf24':'#4ade80'; cli.style.color=amber?'#fbbf24':'#4ade80'; log.textContent+=`\n$ theme\n已切换磷光色：${amber?'Amber':'Phosphor Green'}\n`; return; }
+      const out = CMDS[cmd] || `command not found: ${cmd} (try 'help')`;
+      log.textContent += `\n$ ${cmd}\n${out}\n`;
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+    document.querySelectorAll('.pills button').forEach(b=>b.onclick=()=>run(b.dataset.c));
+    cli.onkeydown = e => {
+      if(e.key==='Enter'){ run(cli.value); cli.value=''; }
+      if(e.key==='ArrowUp' && hi>0){ e.preventDefault(); cli.value=hist[--hi]; }
+      if(e.key==='ArrowDown'){ e.preventDefault(); hi=Math.min(hist.length,hi+1); cli.value=hist[hi]||''; }
+      if(e.key==='Tab'){ e.preventDefault(); const m=Object.keys(CMDS).find(k=>k.startsWith(cli.value.toLowerCase())); if(m) cli.value=m; }
+    };
+    
+</script>
+</body>
+</html>

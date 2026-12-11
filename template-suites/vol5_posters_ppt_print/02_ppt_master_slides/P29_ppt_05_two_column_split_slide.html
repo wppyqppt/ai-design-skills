@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P29｜PPT 05：左右双栏对比 / 痛点与解法页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .split-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 16px 0; }
+    .col-panel {
+      border-radius: 14px; padding: 32px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .col-pain { background: var(--surface-alt); border: 1px solid var(--border-subtle); color: var(--ink-muted); }
+    .col-sol { background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
+    .col-panel h2 { margin: 0; font-size: 24px; font-weight: 900; display: flex; justify-content: space-between; }
+    .col-sol h2 { color: var(--ink); }
+    .pt-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; }
+    .pt-list li { padding: 14px 16px; border-radius: 10px; background: rgba(128,128,128,0.08); font-size: 16px; line-height: 1.5; }
+    .col-sol .pt-list li { background: var(--bg); color: var(--ink); border-left: 4px solid var(--accent); font-weight: 600; }
+    .gain-strip {
+      background: var(--accent); color: var(--accent-contrast); border-radius: 10px;
+      padding: 14px 24px; text-align: center; font-size: 17px; font-weight: 800;
+    }
+    
+</style>
+</head>
+<body data-template-id="P29" data-slide-master="true" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide">
+      <div class="slide-head">
+        <div>
+          <div class="slide-eyebrow" data-slot="kicker">PROBLEM VS. SOLUTION</div>
+          <h1 class="slide-title" data-slot="action_title">用结构化母版系统，彻底终结“反复改稿”内耗</h1>
+        </div>
+      </div>
+      <div class="split-grid">
+        <div class="col-panel col-pain">
+          <h2><span>现状与核心痛点</span><span style="font-family:var(--font-mono);font-size:14px;">BEFORE</span></h2>
+          <ul class="pt-list">
+            <li data-slot="pain_1">多渠道物料尺寸割裂，每换一个平台都需要设计师从头重排。</li>
+            <li data-slot="pain_2">品牌换色或字号微调需逐页打开源文件修改，极易出现视觉不一致。</li>
+            <li data-slot="pain_3">印刷导出与屏幕预览脱节，出血线与页边距频繁返工。</li>
+            <li data-slot="pain_4">非设计人员无法安全修改文案，团队协作阻塞在美工排期。</li>
+          </ul>
+        </div>
+        <div class="col-panel col-sol">
+          <h2><span>资产驱动新方案</span><span style="font-family:var(--font-mono);font-size:14px;color:var(--accent);">AFTER</span></h2>
+          <ul class="pt-list">
+            <li data-slot="sol_1">60 套预制商业母版覆盖海报、PPT 与印刷出版，开箱即用。</li>
+            <li data-slot="sol_2">单一 `brands/*.json` 驱动全套皮肤，1 秒完成全品牌换肤。</li>
+            <li data-slot="sol_3">原生 `@page` 毫米级印刷样式，浏览器直接输出矢量 PDF。</li>
+            <li data-slot="sol_4">所有文案标注 `data-slot`，运营与程序脚本均可无损注入内容。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="gain-strip" data-slot="gain_summary">结果：设计团队聚焦核心创意，常规物料产能提升 12 倍 →</div>
+      <div class="slide-foot"><span>VALUE PROPOSITION</span><span>05 / 12</span></div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S24｜3D 水晶 / 棱镜折射展台</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S24</span><span>3D 水晶 / 棱镜折射展台</span></div>
+  <div style="position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:1;background:radial-gradient(circle at 30% 25%, #1e293b, #05070d);">
+    <div style="font-size:clamp(54px,13vw,170px);font-weight:800;letter-spacing:-0.04em;color:rgba(248,250,252,0.88);user-select:none;">PRISM</div>
+  </div>
+  <canvas class="stage" id="c" style="position:relative;z-index:5;"></canvas>
+  <script>
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (typeof THREE === 'undefined') {
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:14px;">需要联网加载 Three.js CDN（three@0.147.0）以运行 3D 场景</div>');
+  throw new Error('Three.js not loaded');
+}
+function createRenderer(canvas, alpha=false) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(window.innerWidth, window.innerHeight);
+  return r;
+}
+
+const canvas = document.getElementById('c');
+const renderer = createRenderer(canvas, true);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+camera.position.z = 5.2;
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+const l1 = new THREE.DirectionalLight(0x93c5fd, 2.2); l1.position.set(4, 5, 6); scene.add(l1);
+const l2 = new THREE.DirectionalLight(0xf472b6, 1.6); l2.position.set(-5, -3, 4); scene.add(l2);
+
+const mat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, metalness: 0.02, roughness: 0.06,
+  transmission: 0.94, thickness: 1.4, ior: 1.5,
+  transparent: true, opacity: 0.85, clearcoat: 1.0, clearcoatRoughness: 0.05
+});
+const mesh = new THREE.Mesh(new THREE.TorusKnotGeometry(1.15, 0.36, 160, 32), mat);
+scene.add(mesh);
+
+let mx = 0, my = 0;
+window.addEventListener('pointermove', (e) => { mx = (e.clientX / innerWidth - 0.5) * 1.2; my = (e.clientY / innerHeight - 0.5) * 1.2; });
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+function animate(t) {
+  if (!REDUCED) {
+    mesh.rotation.y = t * 0.0005 + mx;
+    mesh.rotation.x = t * 0.00035 + my;
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+  </script>
+</body>
+</html>

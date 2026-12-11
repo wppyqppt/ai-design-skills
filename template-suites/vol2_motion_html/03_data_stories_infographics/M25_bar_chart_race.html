@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M25｜动态条形图排名竞速</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #0a0d14; padding: 5% 7%; display:flex; flex-direction:column; }
+.m25-head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:22px; }
+.m25-title { font-size:26px; font-weight:800; }
+.m25-sub { font-size:13px; color:#94a3b8; }
+.m25-board { position:relative; flex:1; }
+.race-row { position:absolute; left:0; right:0; height:44px; display:flex; align-items:center; gap:14px; will-change: transform; }
+.race-name { width:110px; text-align:right; font-weight:700; font-size:14px; color:#e2e8f0; }
+.race-track { flex:1; height:32px; position:relative; }
+.race-bar { height:100%; border-radius:0 8px 8px 0; display:flex; align-items:center; justify-content:flex-end; padding-right:10px; font-family:var(--font-mono); font-size:13px; font-weight:700; color:#090b10; font-variant-numeric:tabular-nums; }
+.year-wm { position:absolute; right:4%; bottom:6%; font-family:var(--font-mono); font-size:96px; font-weight:900; color:rgba(255,255,255,0.12); pointer-events:none; font-variant-numeric:tabular-nums; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m25-head">
+  <div><div class="m25-title">全球 AI 创意工具活跃指数排行</div><div class="m25-sub">2021 – 2026 · 确定性插值与平滑换位</div></div>
+  <div style="font-family:var(--font-mono);font-size:12px;color:#38bdf8;">INDEX SCORE</div>
+</div>
+<div class="m25-board" id="board"></div>
+<div class="year-wm" id="yearWm">2021</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M25',
+  title: '动态条形图排名竞速 (Bar Chart Race)',
+  duration: 6.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 5.5, end: 6.5, label: '2026 最终榜单定格' }],
+  beats: [0, 1.1, 2.2, 3.3, 4.4, 5.5]
+};
+
+const SERIES = [
+  { name: 'NovaAI', color: '#38bdf8', vals: [28, 42, 68, 92, 128, 165] },
+  { name: 'MotionKit', color: '#34d399', vals: [18, 35, 58, 98, 142, 188] },
+  { name: 'PixelLab', color: '#a78bfa', vals: [55, 62, 70, 79, 95, 118] },
+  { name: 'VectorPro', color: '#fbbf24', vals: [48, 56, 65, 76, 88, 102] },
+  { name: 'FrameForge', color: '#f472b6', vals: [22, 38, 60, 86, 114, 146] },
+  { name: 'ClipFlow', color: '#fb923c', vals: [40, 48, 52, 60, 72, 85] },
+  { name: 'RenderX', color: '#2dd4bf', vals: [14, 24, 44, 70, 104, 134] }
+];
+
+const board = document.getElementById('board');
+const rowEls = SERIES.map((s) => {
+  const row = document.createElement('div');
+  row.className = 'race-row';
+  row.innerHTML = `<div class="race-name">${s.name}</div><div class="race-track"><div class="race-bar" style="background:${s.color}"></div></div>`;
+  board.appendChild(row);
+  return { row, bar: row.querySelector('.race-bar') };
+});
+
+window.renderAt = function (t) {
+  const { clamp, lerp } = window.MotionCore;
+  const u = clamp(t / 5.5, 0, 1) * 5;
+  const i0 = Math.min(4, Math.floor(u));
+  const frac = u - i0;
+
+  const cur = SERIES.map((s, idx) => ({
+    idx,
+    val: lerp(s.vals[i0], s.vals[i0 + 1], frac)
+  }));
+  const sorted = [...cur].sort((a, b) => b.val - a.val);
+  const maxVal = Math.max(100, sorted[0].val);
+
+  sorted.forEach((item, rank) => {
+    const { row, bar } = rowEls[item.idx];
+    row.style.transform = `translateY(${(rank * 54).toFixed(1)}px)`;
+    bar.style.width = `${clamp((item.val / maxVal) * 96, 8, 96).toFixed(2)}%`;
+    bar.textContent = Math.round(item.val).toLocaleString();
+  });
+
+  document.getElementById('yearWm').textContent = String(Math.floor(2021 + u));
+};
+
+</script>
+</body>
+</html>

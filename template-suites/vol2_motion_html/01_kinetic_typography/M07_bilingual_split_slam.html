@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M07｜双语大字节奏卡点对撞</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #101114; display:flex; align-items:center; justify-content:center; padding: 0 7%; }
+.m07-grid { display:flex; align-items:baseline; justify-content:center; width:100%; gap: 36px; position:relative; }
+.m07-cn { font-family: var(--font-sans); font-size: clamp(44px, 6.8vw, 108px); font-weight: 900; color:#ffffff; letter-spacing: -0.02em; text-align:right; flex: 1; }
+.m07-divider { width: 1px; height: 110px; background: #38bdf8; align-self:center; box-shadow: 0 0 18px rgba(56,189,248,0.8); }
+.m07-en { font-family: var(--font-serif); font-style: italic; font-size: clamp(34px, 5.2vw, 82px); font-weight: 400; color:#cbd5e1; text-align:left; flex: 1; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m07-grid">
+  <div class="m07-cn" id="cn">极致秩序</div>
+  <div class="m07-divider" id="div"></div>
+  <div class="m07-en" id="en">Pure Order</div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M07',
+  title: '双语大字节奏卡点对撞 (Bilingual Split Slam)',
+  duration: 3.2,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 1.0, end: 2.6, label: '1.6s 完整双语阅读停顿' }],
+  beats: [0.15, 0.72]
+};
+
+window.renderAt = function (t) {
+  const { springAt, interpolate, Easings } = window.MotionCore;
+  const sp = springAt(t, 0.12, { damping: 16, stiffness: 220, mass: 0.9 });
+  const xOffset = interpolate(sp, [0, 1], [320, 0]);
+  const scale = interpolate(sp, [0, 1], [1.15, 1.0]);
+  const op = interpolate(t, [0.12, 0.3], [0, 1]);
+
+  document.getElementById('cn').style.transform = `translateX(${(-xOffset).toFixed(2)}px) scale(${scale.toFixed(4)})`;
+  document.getElementById('cn').style.opacity = op.toFixed(3);
+  document.getElementById('en').style.transform = `translateX(${xOffset.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+  document.getElementById('en').style.opacity = op.toFixed(3);
+
+  const divP = interpolate(t, [0.55, 0.92], [0, 1], { easing: Easings.easeOutExpo });
+  document.getElementById('div').style.transform = `scaleY(${divP.toFixed(4)})`;
+  document.getElementById('div').style.opacity = divP.toFixed(3);
+};
+
+</script>
+</body>
+</html>

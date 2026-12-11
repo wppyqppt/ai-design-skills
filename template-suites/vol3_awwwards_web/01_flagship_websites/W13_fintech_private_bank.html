@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="emerald">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W13｜金融科技 / 私人银行机构官网</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    :root{--bg:#061714;--surface:#0b231e;--surface-2:#103029;--text:#f5f2ea;--muted:#a3b5ae;--border:rgba(212,175,55,0.24);--accent:#d4af37;--accent-2:#34d399;--accent-contrast:#061714}
+    .wrap{max-width:1120px;margin:0 auto;padding:48px 24px 80px}
+    .hero{padding:56px 36px;border:1px solid var(--border);background:linear-gradient(135deg,#0b231e,#05110e)}
+    .aum{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:32px 0}
+    .aum div{padding:24px;border:1px solid var(--border);background:var(--surface)}
+    .calc{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;border:1px solid var(--border);background:var(--surface);padding:28px}
+    @media(max-width:768px){.aum,.calc{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <section class="hero">
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent);letter-spacing:.2em">HELVETIA PRIVATE WEALTH · ZÜRICH · SINGAPORE</div>
+        <h1 style="font-family:var(--font-serif);font-size:clamp(34px,5vw,56px);font-weight:400;margin:14px 0">跨周期家族财富管理与机构级固定收益</h1>
+        <p style="color:var(--muted);max-width:580px">严格遵循巴塞尔协议与瑞士金融市场监管标准，为全球超高净值家族与主权基金提供稳健复利配置。</p>
+      </section>
+      <section class="aum tabular">
+        <div><span style="color:var(--muted);font-size:12px">资产管理规模 AUM</span><h2 style="font-size:38px;margin:8px 0;color:var(--accent)">$48.6B</h2></div>
+        <div><span style="color:var(--muted);font-size:12px">十年年化波动率</span><h2 style="font-size:38px;margin:8px 0">4.12%</h2></div>
+        <div><span style="color:var(--muted);font-size:12px">一级资本充足率</span><h2 style="font-size:38px;margin:8px 0">21.8%</h2></div>
+      </section>
+      <section class="calc tabular">
+        <div>
+          <h3 style="font-family:var(--font-serif);margin-top:0">交互式复利收益模拟</h3>
+          <label>初始配置本金：$<strong id="p-v">1,000,000</strong></label>
+          <input id="p-in" type="range" min="100000" max="10000000" step="100000" value="1000000" style="width:100%;margin:8px 0 16px">
+          <label>年化预期回报：<strong id="r-v">7.5%</strong></label>
+          <input id="r-in" type="range" min="3" max="15" step="0.5" value="7.5" style="width:100%;margin:8px 0 16px">
+          <label>持有年限：<strong id="y-v">10 年</strong></label>
+          <input id="y-in" type="range" min="1" max="30" value="10" style="width:100%;margin:8px 0 16px">
+          <div style="padding-top:12px;border-top:1px solid var(--border)">预期期末净值：<strong id="tot" style="font-size:28px;color:var(--accent)">$2,061,032</strong></div>
+        </div>
+        <svg id="chart" viewBox="0 0 420 220" style="width:100%;height:220px;align-self:center"></svg>
+      </section>
+      <footer style="margin-top:48px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:20px">合规披露：以上复利测算仅作模型演示，不构成具体投资建议或收益承诺。</footer>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    function calc(){
+      const P=+document.getElementById('p-in').value, r=+document.getElementById('r-in').value/100, Y=+document.getElementById('y-in').value;
+      document.getElementById('p-v').textContent=P.toLocaleString();
+      document.getElementById('r-v').textContent=(r*100).toFixed(1)+'%';
+      document.getElementById('y-v').textContent=Y+' 年';
+      const end = P*Math.pow(1+r,Y);
+      document.getElementById('tot').textContent='$'+Math.round(end).toLocaleString();
+      let pts=[];
+      for(let i=0;i<=Y;i++){
+        const x=20 + (i/Y)*380;
+        const val=P*Math.pow(1+r,i);
+        const y=200 - (val/end)*170;
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      document.getElementById('chart').innerHTML = `<polyline fill="none" stroke="var(--accent)" stroke-width="3" points="${pts.join(' ')}"/>`;
+    }
+    ['p-in','r-in','y-in'].forEach(id=>document.getElementById(id).oninput=calc);
+    calc();
+    
+</script>
+</body>
+</html>

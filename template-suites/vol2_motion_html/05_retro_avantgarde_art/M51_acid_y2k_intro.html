@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M51｜Y2K 酸性液态星芒片头</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #08090c; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
+.y2k-grid { position:absolute; inset:-40%; background-image: linear-gradient(rgba(217,249,157,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(217,249,157,0.22) 1px, transparent 1px); background-size: 54px 54px; transform: perspective(500px) rotateX(62deg); }
+.chrome-txt { position:relative; z-index:4; font-size: clamp(54px, 9vw, 140px); font-weight: 900; letter-spacing: -0.05em; transform: scaleX(0.82); background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 45%, #475569 52%, #e2e8f0 100%); -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 0 24px rgba(217,249,157,0.35)); }
+.star-svg { position:absolute; width: 220px; height: 220px; z-index:3; opacity:0.9; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="y2k-grid" id="grid"></div>
+<svg class="star-svg" id="star" viewBox="0 0 200 200">
+  <path d="M100 6 L112 78 L166 34 L122 88 L194 100 L122 112 L166 166 L112 122 L100 194 L88 122 L34 166 L78 112 L6 100 L78 88 L34 34 L88 78 Z" fill="#d9f99d" />
+</svg>
+<div class="chrome-txt" id="title">ACID·2026</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M51',
+  title: 'Y2K 酸性液态星芒片头 (Acid Y2K Intro)',
+  duration: 5.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.2, end: 5.0, label: '星芒定格' }],
+  beats: [0.0, 0.8, 1.6, 2.4]
+};
+
+window.renderAt = function (t) {
+  const { springAt, interpolate } = window.MotionCore;
+  document.getElementById('grid').style.backgroundPosition = `0px ${(t * 160).toFixed(1)}px`;
+  document.getElementById('star').style.transform = `rotate(${(t * 72).toFixed(1)}deg) scale(${(0.95 + Math.sin(t * 4) * 0.08).toFixed(3)})`;
+  const sp = springAt(t, 0.25, { damping: 12, stiffness: 200 });
+  const skew = Math.sin(t * 9) * interpolate(t, [0.25, 1.5], [14, 0]);
+  document.getElementById('title').style.transform = `scaleX(0.82) scale(${interpolate(sp, [0, 1], [1.6, 1.0]).toFixed(3)}) skewX(${skew.toFixed(1)}deg)`;
+  document.getElementById('title').style.opacity = interpolate(t, [0.25, 0.45], [0, 1]).toFixed(3);
+};
+
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W06｜AI 大模型 / API 开发者平台官网</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    .wrap{max-width:1160px;margin:0 auto;padding:36px 24px 80px}
+    .sandbox{display:grid;grid-template-columns:1fr 1.2fr;gap:20px;margin:32px 0}
+    .panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:20px}
+    .prompt-btn{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;margin-bottom:8px;font-size:13px}
+    .prompt-btn:hover{border-color:var(--accent)}
+    .stream{font-family:var(--font-mono);font-size:13px;min-height:160px;white-space:pre-wrap;color:var(--accent-2);background:#050811;padding:16px;border-radius:12px;border:1px solid var(--border)}
+    .bars{display:grid;gap:12px;margin-top:16px}
+    .bar-row{display:grid;grid-template-columns:140px 1fr 60px;gap:12px;align-items:center;font-size:13px}
+    .bar-track{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+    .bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+    .sdk-tabs{display:flex;gap:8px;margin-bottom:10px}
+    .sdk-tabs button{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px}
+    .sdk-tabs button.active{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+    @media(max-width:768px){.sandbox{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-2)">● NEXUS-3.5-TURBO · 1M CONTEXT · 240 TOKENS/SEC</div>
+      <h1 style="font-size:clamp(34px,5vw,60px);letter-spacing:-0.04em;margin:10px 0">为生产级智能体构建的低延迟推理 API</h1>
+      <section class="sandbox">
+        <div class="panel">
+          <h3 style="margin-top:0">预设 Prompt 体验舱</h3>
+          <button class="prompt-btn" data-p="0">⚡ 生成一个高并发 Rust 令牌桶限流器</button>
+          <button class="prompt-btn" data-p="1">📊 将财报段落抽取为严格 JSON Schema</button>
+          <button class="prompt-btn" data-p="2">🌐 编写多阶段推理工具调用计划</button>
+        </div>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px"><span>STREAMING OUTPUT</span><span class="tabular" id="tps">0 tok/s</span></div>
+          <div class="stream" id="out">// 点击左侧任意预设 Prompt 开始流式推理…</div>
+        </div>
+      </section>
+      <section class="sandbox">
+        <div class="panel tabular">
+          <h3 style="margin-top:0">基准跑分对比 (SWE-bench / GPQA)</h3>
+          <div class="bars">
+            <div class="bar-row"><span>Nexus-3.5 Pro</span><div class="bar-track"><div class="bar-fill" style="width:94%"></div></div><strong>94.2%</strong></div>
+            <div class="bar-row"><span>Nexus-3.5 Flash</span><div class="bar-track"><div class="bar-fill" style="width:87%"></div></div><strong>87.6%</strong></div>
+            <div class="bar-row"><span>Baseline Model</span><div class="bar-track"><div class="bar-fill" style="width:74%;opacity:.5"></div></div><strong>74.1%</strong></div>
+          </div>
+          <h3 style="margin-top:26px">按 Token 用量实时计费器</h3>
+          <label style="font-size:13px;color:var(--muted)">每月调用量：<strong id="tok-lbl">10M</strong> Tokens</label>
+          <input id="tok-range" type="range" min="1" max="100" value="10" style="width:100%;margin:10px 0">
+          <div style="font-size:28px;font-weight:700">预估月费：<span id="tok-cost">$15.00</span></div>
+        </div>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="sdk-tabs"><button class="active" data-lang="py">Python</button><button data-lang="ts">TypeScript</button><button data-lang="curl">cURL</button></div>
+            <button id="copy-sdk" style="padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px">复制</button>
+          </div>
+          <pre id="sdk-code" style="margin:0;padding:16px;border-radius:12px;background:#050811;font-family:var(--font-mono);font-size:12px;overflow:auto;color:#e2e8f0"></pre>
+        </div>
+      </section>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const RESPS = [
+      'struct TokenBucket {\n  capacity: u64,\n  tokens: f64,\n  refill_per_sec: f64,\n}\n// Latency: 118ms · 248 tok/s',
+      '{\n  "quarter": "2026-Q4",\n  "revenue_usd_m": 482.5,\n  "yoy_growth_pct": 38.4,\n  "confidence": 0.992\n}',
+      'Step 1: Retrieve workspace schema\nStep 2: Validate SQL plan (read-only)\nStep 3: Stream structured summary to client'
+    ];
+    let timer;
+    document.querySelectorAll('.prompt-btn').forEach(b => b.onclick = () => {
+      clearInterval(timer);
+      const txt = RESPS[+b.dataset.p]; let i = 0;
+      const out = document.getElementById('out'); out.textContent = '';
+      document.getElementById('tps').textContent = '242 tok/s';
+      timer = setInterval(() => { out.textContent += txt[i++]; if(i>=txt.length) clearInterval(timer); }, 18);
+    });
+    const SDKS = {
+      py: 'from nexus import Client\nclient = Client()\nres = client.responses.create(model="nexus-3.5", input="Hello")\nprint(res.output_text)',
+      ts: 'import { Nexus } from "@nexus/sdk";\nconst client = new Nexus();\nconst res = await client.responses.create({ model: "nexus-3.5", input: "Hello" });',
+      curl: `curl https://api.nexus.ai/v1/responses \\
+  -H "Authorization: Bearer $NEXUS_KEY" \\
+  -d '{"model":"nexus-3.5","input":"Hello"}'`
+    };
+    const sdkEl = document.getElementById('sdk-code'); sdkEl.textContent = SDKS.py;
+    document.querySelectorAll('.sdk-tabs button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.sdk-tabs button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+      sdkEl.textContent = SDKS[b.dataset.lang];
+    });
+    document.getElementById('copy-sdk').onclick = function(){ navigator.clipboard?.writeText(sdkEl.textContent); this.textContent='已复制 ✓'; setTimeout(()=>this.textContent='复制',1400); };
+    const r = document.getElementById('tok-range');
+    r.oninput = () => { document.getElementById('tok-lbl').textContent = r.value + 'M'; document.getElementById('tok-cost').textContent = '$' + (r.value * 1.5).toFixed(2); };
+    
+</script>
+</body>
+</html>

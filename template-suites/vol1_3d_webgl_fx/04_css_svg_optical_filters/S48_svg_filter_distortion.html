@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S48｜SVG 湍流热浪与水波微动滤镜</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+body { display:grid; place-items:center; background:#f5f0e6; color:#18181b; }
+.stage-box { text-align:center; padding:48px 56px; border:2px solid #18181b; border-radius:16px; background:#fffdf8; }
+.stage-box.rough { filter: url(#roughEdge); }
+.stage-box.water { filter: url(#waterWave); }
+h1 { font-size:clamp(36px,7vw,76px); letter-spacing:-0.02em; font-family:Georgia, serif; }
+p { margin-top:12px; font-size:15px; color:#52525b; }
+
+  </style>
+</head>
+<body class="light-hud">
+  <div class="hud-badge"><span class="code">S48</span><span>SVG 湍流热浪与水波微动滤镜</span></div>
+  <svg width="0" height="0" style="position:absolute;">
+    <filter id="roughEdge">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="waterWave">
+      <feTurbulence id="turb" type="turbulence" baseFrequency="0.015 0.04" numOctaves="2" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+  <div class="stage-box rough" id="box">
+    <h1>ARTISAN PRINT</h1>
+    <p>内联 SVG feTurbulence + feDisplacementMap 滤镜引擎</p>
+  </div>
+  <div class="hud-controls">
+    <button data-m="rough" class="active">手工印刷边缘（静态）</button>
+    <button data-m="water">动态水波湍流</button>
+  </div>
+  <script>
+
+const box = document.getElementById('box'), turb = document.getElementById('turb');
+let mode = 'rough', t = 0;
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+  mode = b.dataset.m;
+  box.className = 'stage-box ' + mode;
+  document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('active', x === b));
+});
+function loop() {
+  if (mode === 'water') {
+    t += 0.015;
+    turb.setAttribute('baseFrequency', `${(0.014 + Math.sin(t)*0.004).toFixed(4)} ${(0.036 + Math.cos(t)*0.008).toFixed(4)}`);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

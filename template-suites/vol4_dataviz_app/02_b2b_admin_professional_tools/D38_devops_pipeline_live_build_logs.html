@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D38｜DevOps 部署流水线与实时构建日志台</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+.b2b-shell { max-width: 1360px; margin: 0 auto; padding: 20px 24px 36px; }
+.pill { display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600; }
+.pill-ok { background:rgba(5,150,105,0.14);color:var(--green); }
+.pill-warn { background:rgba(217,119,6,0.14);color:var(--amber); }
+.pill-err { background:rgba(225,29,72,0.14);color:var(--coral); }
+.pill-info { background:var(--accent-soft);color:var(--accent); }
+table.clean { width:100%; border-collapse:collapse; font-size:12.5px; }
+table.clean th { text-align:left; padding:9px 12px; color:var(--text-muted); font-weight:600; border-bottom:1px solid var(--border); font-size:11.5px; }
+table.clean td { padding:10px 12px; border-bottom:1px solid var(--border); }
+table.clean tr:hover td { background:var(--surface-2); }
+
+</style>
+</head>
+<body>
+<div class="b2b-shell">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D38 · B2B PROFESSIONAL WORKSPACE</div>
+      <h1 class="title">DevOps 部署流水线与实时构建日志台</h1>
+      <p class="subtitle">DevOps Pipeline & Live Build Logs · DAG 阶段进度 · 关键词高亮与告警跳转</p>
+    </div>
+    <div class="controls">
+      
+    <button class="btn active" onclick="replayBuild()">↻ 重新触发构建</button>
+    <button class="btn" onclick="jumpErr()">定位告警行</button>
+    
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">浅色模式</button>
+    </div>
+  </header>
+  
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:13px;"><strong>main</strong> · <code class="num">feat: optimize canvas quadtree hover (#482)</code></div>
+        <span class="pill pill-ok">Commit 8f3a9c2 · 耗时 2m 14s</span>
+      </div>
+      <div id="dag" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="card" style="padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:12.5px;font-weight:700;">实时构建日志流</div>
+        <input type="search" id="logQ" placeholder="关键词高亮..." oninput="renderLogs()" style="width:180px;">
+      </div>
+      <div id="logWin" class="num" style="height:290px;overflow:auto;background:#090d16;color:#cbd5e1;padding:14px;border-radius:9px;font-size:12px;line-height:1.7;"></div>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+const stages = [
+  { name:'Build', dur:'38s', status:'ok' },
+  { name:'Unit Test', dur:'44s', status:'ok' },
+  { name:'Canary 10%', dur:'32s', status:'warn' },
+  { name:'Prod Rollout', dur:'20s', status:'ok' }
+];
+const logs = [
+  '[00:01.12] Cloning repository origin/main (8f3a9c2)...',
+  '[00:04.88] Installing locked dependencies (pnpm install --frozen-lockfile)',
+  '[00:22.40] Compiling TypeScript & bundling production assets...',
+  '[00:38.10] ✓ Build succeeded (gzip bundle 142.6 KB)',
+  '[00:41.05] Running 418 unit & visual regression tests...',
+  '[01:22.90] ✓ 418 passed, 0 failed',
+  '[01:30.14] Deploying Canary revision rev-482 to ap-east-1 (10% traffic)',
+  '[01:48.62] WARN: Cold-start latency spiked to 412ms on worker-03 (auto-recovered)',
+  '[02:02.18] Canary health check passed (error rate 0.00%, P99 68ms)',
+  '[02:14.04] ✓ Production rollout complete: https://app.example.com'
+];
+let curStep = 4;
+function renderDag() {
+  document.getElementById('dag').innerHTML = stages.map((s,i)=>{
+    const done = i < curStep;
+    const cls = !done ? 'pill-info' : (s.status==='ok'?'pill-ok':'pill-warn');
+    return `<div style="flex:1;min-width:150px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>${s.name}</strong><span class="pill ${cls}">${!done?'等待中':(s.status==='ok'?'通过':'告警')}</span>
+      </div>
+      <div class="num" style="font-size:11px;color:var(--text-muted);margin-top:6px;">耗时 ${done?s.dur:'--'}</div>
+    </div>`;
+  }).join('<span style="color:var(--text-muted);">→</span>');
+}
+function renderLogs() {
+  const q = document.getElementById('logQ').value.trim();
+  const win = document.getElementById('logWin');
+  win.innerHTML = logs.map((l, idx) => {
+    let txt = l;
+    if (q) txt = txt.replace(new RegExp(q,'gi'), m => `<mark style="background:#f59e0b;color:#000;border-radius:2px;padding:0 2px;">${m}</mark>`);
+    const color = l.includes('WARN') ? '#fbbf24' : (l.includes('✓') ? '#34d399' : '#cbd5e1');
+    return `<div id="log_${idx}" style="color:${color};">${txt}</div>`;
+  }).join('');
+}
+function jumpErr() { document.getElementById('log_7')?.scrollIntoView({behavior:'smooth',block:'center'}); }
+function replayBuild() {
+  curStep = 0; renderDag();
+  const iv = setInterval(() => { curStep++; renderDag(); if (curStep >= stages.length) clearInterval(iv); }, 450);
+}
+renderDag(); renderLogs();
+
+</script>
+</body>
+</html>

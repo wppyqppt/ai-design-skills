@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S47｜鼠标追随边框聚光灯（Linear / Vercel Spotlight Card Grid）</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+body { display:grid; place-items:center; background:#07090f; }
+.grid { display:grid; grid-template-columns:repeat(3, minmax(180px, 240px)); gap:14px; padding:24px; }
+@media (max-width:720px){ .grid { grid-template-columns:1fr; } }
+.card {
+  position:relative; border-radius:16px; padding:1px; overflow:hidden;
+  background: radial-gradient(320px circle at var(--mx, -400px) var(--my, -400px), rgba(56,189,248,0.65), rgba(255,255,255,0.08) 65%);
+}
+.card-inner {
+  position:relative; height:150px; border-radius:15px; padding:20px;
+  background: radial-gradient(280px circle at var(--mx, -400px) var(--my, -400px), rgba(56,189,248,0.12), rgba(15,20,32,0.96) 65%);
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+.card-inner h4 { font-size:15px; font-weight:600; }
+.card-inner p { font-size:12px; color:#94a3b8; line-height:1.5; }
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S47</span><span>鼠标追随边框聚光灯（Linear / Vercel Spotlight Card Grid）</span></div>
+  <div class="grid" id="grid"><div class="card"><div class="card-inner"><h4>Bento Module 01</h4><p>共享同一虚拟聚光灯源，滑过时同步点亮相邻卡片的 1px 边框与淡光晕。</p></div></div><div class="card"><div class="card-inner"><h4>Bento Module 02</h4><p>共享同一虚拟聚光灯源，滑过时同步点亮相邻卡片的 1px 边框与淡光晕。</p></div></div><div class="card"><div class="card-inner"><h4>Bento Module 03</h4><p>共享同一虚拟聚光灯源，滑过时同步点亮相邻卡片的 1px 边框与淡光晕。</p></div></div><div class="card"><div class="card-inner"><h4>Bento Module 04</h4><p>共享同一虚拟聚光灯源，滑过时同步点亮相邻卡片的 1px 边框与淡光晕。</p></div></div><div class="card"><div class="card-inner"><h4>Bento Module 05</h4><p>共享同一虚拟聚光灯源，滑过时同步点亮相邻卡片的 1px 边框与淡光晕。</p></div></div><div class="card"><div class="card-inner"><h4>Bento Module 06</h4><p>共享同一虚拟聚光灯源，滑过时同步点亮相邻卡片的 1px 边框与淡光晕。</p></div></div></div>
+  <script>
+
+const cards = [...document.querySelectorAll('.card')];
+window.addEventListener('pointermove', (e) => {
+  for (const card of cards) {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }
+});
+  </script>
+</body>
+</html>

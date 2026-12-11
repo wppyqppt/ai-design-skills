@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D30｜交互式多维数据透视表</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D30 · DATA VISUALIZATION</div>
+      <h1 class="title">交互式多维数据透视表</h1>
+      <p class="subtitle">Interactive Pivot & Data Grid · 10,000 行虚拟滚动 · 行内数据条与 CSV 导出</p>
+    </div>
+    <div class="controls">
+      
+    <input type="search" id="qBox" placeholder="筛选区域 / 产品..." oninput="applyFilter()" style="width:170px;">
+    <button class="btn" onclick="exportCSV()">一键导出 CSV</button>
+    
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">暗色大屏</button>
+    </div>
+  </header>
+  
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+        <span>支持万级虚拟滚动（当前共 <strong class="num" id="rowCnt">10,000</strong> 行）· 点击列头排序 · 行内迷你数据条</span>
+        <span class="num" id="sumInfo"></span>
+      </div>
+      <div id="gridWrap" style="height:440px;overflow:auto;position:relative;">
+        <div id="spacer" style="position:relative;width:100%;">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;position:sticky;top:0;z-index:5;background:var(--surface-2);">
+            <thead><tr>
+              <th style="width:90px;padding:10px 12px;text-align:left;cursor:pointer;" onclick="sortBy('id')">编号 ↕</th>
+              <th style="width:130px;padding:10px 12px;text-align:left;cursor:pointer;" onclick="sortBy('region')">大区 ↕</th>
+              <th style="width:160px;padding:10px 12px;text-align:left;cursor:pointer;" onclick="sortBy('prod')">产品线 ↕</th>
+              <th style="width:180px;padding:10px 12px;text-align:right;cursor:pointer;" onclick="sortBy('rev')">营收 (¥) ↕</th>
+              <th style="width:120px;padding:10px 12px;text-align:right;cursor:pointer;" onclick="sortBy('margin')">毛利率 ↕</th>
+              <th style="width:120px;padding:10px 12px;text-align:right;cursor:pointer;" onclick="sortBy('yoy')">同比增速 ↕</th>
+            </tr></thead>
+          </table>
+          <div id="rowsLayer" style="position:absolute;left:0;right:0;"></div>
+        </div>
+      </div>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+const regions = ['华东','华南','华北','西南','海外北美','海外欧洲'];
+const prods = ['AI Agent 平台','数据可视化套件','企业安全云','向量引擎','低代码流程'];
+let s = 2026; const rnd = () => { s=(s*16807)%2147483647; return (s-1)/2147483646; };
+const allRows = Array.from({length:10000}, (_,i) => ({
+  id: 'ORD-' + String(i+1).padStart(5,'0'),
+  region: regions[Math.floor(rnd()*regions.length)],
+  prod: prods[Math.floor(rnd()*prods.length)],
+  rev: Math.round(12000 + rnd()*188000),
+  margin: +(42 + rnd()*42).toFixed(1),
+  yoy: +(-12 + rnd()*48).toFixed(1)
+}));
+let viewRows = [...allRows], sortCol = 'id', sortAsc = true;
+const ROW_H = 36;
+const wrap = document.getElementById('gridWrap');
+
+function applyFilter() {
+  const q = document.getElementById('qBox').value.trim().toLowerCase();
+  viewRows = q ? allRows.filter(r => r.id.toLowerCase().includes(q) || r.region.includes(q) || r.prod.toLowerCase().includes(q)) : [...allRows];
+  doSort(false);
+}
+function sortBy(col) {
+  if (sortCol === col) sortAsc = !sortAsc; else { sortCol = col; sortAsc = true; }
+  doSort(true);
+}
+function doSort() {
+  viewRows.sort((a,b) => {
+    const va = a[sortCol], vb = b[sortCol];
+    const cmp = typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb));
+    return sortAsc ? cmp : -cmp;
+  });
+  document.getElementById('rowCnt').textContent = viewRows.length.toLocaleString();
+  const totRev = viewRows.reduce((a,r)=>a+r.rev, 0);
+  document.getElementById('sumInfo').textContent = `合计营收 ¥${(totRev/1e8).toFixed(2)} 亿`;
+  document.getElementById('spacer').style.height = (viewRows.length * ROW_H + 40) + 'px';
+  renderVisible();
+}
+function renderVisible() {
+  const st = wrap.scrollTop;
+  const start = Math.max(0, Math.floor(st / ROW_H) - 2);
+  const end = Math.min(viewRows.length, start + 18);
+  const layer = document.getElementById('rowsLayer');
+  layer.style.top = (40 + start * ROW_H) + 'px';
+  layer.innerHTML = viewRows.slice(start, end).map(r => {
+    const barW = Math.min(100, (r.rev / 200000) * 100);
+    const yoyCol = r.yoy >= 0 ? 'var(--green)' : 'var(--coral)';
+    return `<div style="height:${ROW_H}px;display:grid;grid-template-columns:90px 130px 160px 180px 120px 120px;align-items:center;border-bottom:1px solid var(--border);padding:0 12px;font-size:12px;">
+      <span class="num" style="font-weight:600;">${r.id}</span>
+      <span>${r.region}</span>
+      <span>${r.prod}</span>
+      <div style="position:relative;text-align:right;padding-right:8px;">
+        <div style="position:absolute;left:12px;top:3px;bottom:3px;width:${barW*0.75}%;background:var(--accent-soft);border-radius:3px;"></div>
+        <span class="num" style="position:relative;font-weight:600;">¥${r.rev.toLocaleString()}</span>
+      </div>
+      <span class="num" style="text-align:right;">${r.margin}%</span>
+      <span class="num" style="text-align:right;font-weight:700;color:${yoyCol};">${r.yoy>=0?'+':''}${r.yoy}%</span>
+    </div>`;
+  }).join('');
+}
+function exportCSV() {
+  const csv = 'ID,Region,Product,Revenue,Margin%,YoY%\n' + viewRows.slice(0,500).map(r=>`${r.id},${r.region},${r.prod},${r.rev},${r.margin},${r.yoy}`).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download = 'pivot_export.csv'; a.click();
+}
+wrap.addEventListener('scroll', renderVisible);
+doSort();
+
+</script>
+</body>
+</html>

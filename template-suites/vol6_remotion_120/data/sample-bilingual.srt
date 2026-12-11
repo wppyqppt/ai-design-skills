@@ -1,0 +1,9 @@
+1
+00:00:00,200 --> 00:00:02,800
+用代码驱动电影级动态视觉
+Drive cinema-grade motion with deterministic code
+
+2
+00:00:03,000 --> 00:00:05,800
+一套工程模板，批量输出全平台画幅
+One codebase, every platform aspect ratio

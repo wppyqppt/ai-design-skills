@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M14｜UI 界面局部光学放大与模拟光标演示</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #0c0e14; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.ui-wrap { position:relative; width: 82%; height: 78%; background:#141824; border-radius:14px; border:1px solid rgba(255,255,255,0.12); padding:24px; transform-origin: 68% 36%; will-change: transform; }
+.ui-top { display:flex; justify-content:space-between; align-items:center; padding-bottom:18px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.ui-brand { font-weight:700; font-size:16px; }
+.ui-btn { background:#2563eb; color:#fff; border:none; border-radius:8px; padding:10px 18px; font-weight:600; font-size:14px; position:relative; }
+.ui-grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:20px; }
+.ui-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:18px; min-height:120px; }
+.ui-pop { position:absolute; right:26px; top:76px; width:270px; background:#0f172a; border:1px solid #38bdf8; border-radius:12px; padding:16px; box-shadow:0 20px 50px rgba(0,0,0,0.6); opacity:0; transform: translateY(10px) scale(0.95); }
+.cursor-svg { position:absolute; width:24px; height:24px; pointer-events:none; z-index:20; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)); }
+.ripple { position:absolute; width:44px; height:44px; border-radius:50%; border:2px solid #38bdf8; pointer-events:none; opacity:0; transform: translate(-50%,-50%) scale(0.2); }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="ui-wrap" id="uiWrap">
+  <div class="ui-top">
+    <div class="ui-brand">Studio Workspace</div>
+    <button class="ui-btn" id="deployBtn">一键发布 4K</button>
+  </div>
+  <div class="ui-grid">
+    <div class="ui-card"><div style="color:#94a3b8;font-size:12px;">ACTIVE PROJECT</div><div style="font-size:22px;font-weight:700;margin-top:8px;">Q4 Brand Keynote</div></div>
+    <div class="ui-card"><div style="color:#94a3b8;font-size:12px;">RENDER QUEUE</div><div style="font-size:22px;font-weight:700;margin-top:8px;color:#34d399;">60 FPS Ready</div></div>
+  </div>
+  <div class="ui-pop" id="popCard">
+    <div style="font-size:12px;color:#38bdf8;font-family:var(--font-mono);">EXPORT STARTED</div>
+    <div style="font-size:15px;font-weight:700;margin-top:6px;">4K ProRes 导出已触发</div>
+    <div style="font-size:12px;color:#94a3b8;margin-top:4px;">预计耗时 14 秒 · 确定性校验通过</div>
+  </div>
+  <div class="ripple" id="ripple"></div>
+  <svg class="cursor-svg" id="cursor" viewBox="0 0 24 24"><path d="M4 2 L20 12 L13 14 L16 21 L13 22 L10 15 L4 19 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/></svg>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M14',
+  title: 'UI 界面局部光学放大与模拟光标演示 (UI Zoom & Cursor Walkthrough)',
+  duration: 5.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.2, end: 5.5, label: '结果卡片特写停顿' }],
+  beats: [1.55, 2.0]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings, springAt } = window.MotionCore;
+  // Curved cursor path from bottom-left to deploy button
+  const cp = interpolate(t, [0.3, 1.5], [0, 1], { easing: Easings.easeInOutCubic });
+  const cx = interpolate(cp, [0, 1], [18, 86]);
+  const cy = interpolate(cp, [0, 1], [76, 12]) - Math.sin(cp * Math.PI) * 14;
+  const cursor = document.getElementById('cursor');
+  cursor.style.left = `${cx.toFixed(2)}%`;
+  cursor.style.top = `${cy.toFixed(2)}%`;
+
+  // Click feedback at t=1.55
+  const clickP = interpolate(t, [1.55, 1.75], [0, 1]);
+  const btnScale = t >= 1.55 && t <= 1.78 ? 1 - Math.sin(clickP * Math.PI) * 0.08 : 1;
+  document.getElementById('deployBtn').style.transform = `scale(${btnScale.toFixed(3)})`;
+
+  const ripple = document.getElementById('ripple');
+  ripple.style.left = '86%';
+  ripple.style.top = '12%';
+  if (t >= 1.55 && t <= 2.15) {
+    const rp = (t - 1.55) / 0.6;
+    ripple.style.opacity = (1 - rp).toFixed(3);
+    ripple.style.transform = `translate(-50%,-50%) scale(${(0.3 + rp * 1.4).toFixed(3)})`;
+  } else {
+    ripple.style.opacity = '0';
+  }
+
+  // Optical zoom in
+  const zoomP = interpolate(t, [1.75, 2.75], [0, 1], { easing: Easings.easeInOutCubic });
+  const scale = interpolate(zoomP, [0, 1], [1.0, 1.62]);
+  document.getElementById('uiWrap').style.transform = `scale(${scale.toFixed(4)})`;
+
+  // Result popup card
+  const popSp = springAt(t, 1.85, { damping: 15, stiffness: 200 });
+  const pop = document.getElementById('popCard');
+  pop.style.opacity = interpolate(t, [1.85, 2.05], [0, 1]).toFixed(3);
+  pop.style.transform = `translateY(${((1 - popSp) * 16).toFixed(1)}px) scale(${(0.92 + popSp * 0.08).toFixed(4)})`;
+};
+
+</script>
+</body>
+</html>

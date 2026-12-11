@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M55｜35mm 电影胶片倒计时与暗房显影片头</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #0c0c0d; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<canvas class="stage-canvas" id="cv" width="1280" height="720"></canvas>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M55',
+  title: '35mm 电影胶片倒计时与暗房显影片头 (35mm Film Countdown)',
+  duration: 5.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.8, end: 5.0, label: '暗房显影定格' }],
+  beats: [0.0, 1.0, 2.0, 3.0]
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+window.renderAt = function (t) {
+  const { interpolate, seededRandom } = window.MotionCore;
+  ctx.fillStyle = '#0e0e10';
+  ctx.fillRect(0, 0, 1280, 720);
+
+  // Sprocket holes on left & right
+  const scrollY = (t * 420) % 64;
+  ctx.fillStyle = '#1f2024';
+  for (let y = -64; y < 784; y += 64) {
+    ctx.fillRect(24, y + scrollY, 26, 36);
+    ctx.fillRect(1230, y + scrollY, 26, 36);
+  }
+
+  if (t < 3.0) {
+    const num = 3 - Math.floor(t);
+    const frac = t % 1.0;
+    ctx.strokeStyle = 'rgba(244,244,245,0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(640, 360, 175, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(640, 360, 140, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(420, 360); ctx.lineTo(860, 360); ctx.moveTo(640, 140); ctx.lineTo(640, 580); ctx.stroke();
+
+    // Radar sweep sector
+    ctx.beginPath();
+    ctx.moveTo(640, 360);
+    ctx.arc(640, 360, 175, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fill();
+
+    ctx.fillStyle = '#f4f4f5';
+    ctx.font = '800 132px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(num), 640, 405);
+  } else {
+    // Darkroom photo develop reveal
+    const devP = interpolate(t, [3.0, 4.1], [0, 1]);
+    ctx.fillStyle = `rgba(244,244,245,${devP.toFixed(3)})`;
+    ctx.font = '700 54px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('A FILM BY STUDIO 2026', 640, 360);
+    ctx.font = '500 16px ui-monospace, monospace';
+    ctx.fillStyle = `rgba(161,161,170,${devP.toFixed(3)})`;
+    ctx.fillText('35MM KODAK TRI-X · DETERMINISTIC GRAIN', 640, 412);
+  }
+
+  // Deterministic film dust
+  const rng = seededRandom(Math.floor(t * 24) * 97 + 55);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  for (let i = 0; i < 18; i++) {
+    ctx.fillRect(rng() * 1280, rng() * 720, 2, 2);
+  }
+  ctx.textAlign = 'left';
+};
+
+</script>
+</body>
+</html>

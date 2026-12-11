@@ -1,0 +1,28 @@
+{
+  "id": "vibrant_campaign",
+  "name": "高能营销 · Vibrant Campaign",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0D0E12",
+    "surface": "#171923",
+    "surface_alt": "#222536",
+    "ink": "#F8FAFC",
+    "ink_muted": "#A1A9C0",
+    "accent": "#C8FF00",
+    "accent_2": "#FF4D00",
+    "accent_contrast": "#0D0E12",
+    "border": "#C8FF00",
+    "border_subtle": "rgba(248, 250, 252, 0.18)"
+  },
+  "typography": {
+    "display": "'Noto Sans SC', 'Impact', 'Helvetica Neue', sans-serif",
+    "serif": "'Noto Serif SC', Georgia, serif",
+    "mono": "'JetBrains Mono', Menlo, monospace"
+  },
+  "brand_meta": {
+    "org": "PULSE LABS",
+    "tagline": "NEXT-GEN CREATIVE CAMPAIGN",
+    "website": "pulselabs.io",
+    "email": "hello@pulselabs.io"
+  }
+}

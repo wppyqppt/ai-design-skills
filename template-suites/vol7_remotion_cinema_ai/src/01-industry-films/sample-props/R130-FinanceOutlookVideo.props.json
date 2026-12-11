@@ -1,0 +1,63 @@
+{
+  "brand": {
+    "brandName": "MERIDIAN PRIVATE WEALTH",
+    "tagline": "2027 Q1 全球宏观经济与大类资产配置展望",
+    "website": "meridianwealth.com/research",
+    "accentColor": "#C8A96A",
+    "secondaryColor": "#34D399",
+    "ctaText": "预约专属投顾解读 · 市场有风险 投资需谨慎"
+  },
+  "variant": "16:9",
+  "hookHeadline": "2027 Q1 全球资产配置三条核心主线",
+  "acts": [
+    {
+      "label": "01 · MACRO LANDSCAPE",
+      "headline": "深松墨绿权威开场 · 利率周期拐点",
+      "sub": "全球通胀缓和与资本开支重构"
+    },
+    {
+      "label": "02 · ALLOCATION",
+      "headline": "核心配置：固收 45% · 科技成长 35% · 黄金 20%",
+      "sub": "双轴趋势与分散风险回撤控制"
+    },
+    {
+      "label": "03 · ACTIONABLE THESIS",
+      "headline": "高股息防御 + AI 基础设施双轮驱动",
+      "sub": "机构级纪律再平衡策略"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "建议固收配置",
+      "value": 45,
+      "suffix": "%",
+      "delta": "锁定票息"
+    },
+    {
+      "label": "AI 成长配置",
+      "value": 35,
+      "suffix": "%",
+      "delta": "盈利兑现期"
+    },
+    {
+      "label": "避险资产",
+      "value": 20,
+      "suffix": "%",
+      "delta": "对冲波动"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "投资级债券",
+      "score": 45
+    },
+    {
+      "label": "全球科技权益",
+      "score": 35
+    },
+    {
+      "label": "黄金与现金",
+      "score": 20
+    }
+  ]
+}

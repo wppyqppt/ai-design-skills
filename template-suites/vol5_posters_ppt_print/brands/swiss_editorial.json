@@ -1,0 +1,28 @@
+{
+  "id": "swiss_editorial",
+  "name": "瑞士编辑 · Swiss Editorial",
+  "mode": "light",
+  "colors": {
+    "bg": "#F7F5F0",
+    "surface": "#FFFFFF",
+    "surface_alt": "#EFECE6",
+    "ink": "#141413",
+    "ink_muted": "#5A5853",
+    "accent": "#D9381E",
+    "accent_2": "#1D4ED8",
+    "accent_contrast": "#FFFFFF",
+    "border": "#141413",
+    "border_subtle": "rgba(20, 20, 19, 0.16)"
+  },
+  "typography": {
+    "display": "'Noto Sans SC', 'Helvetica Neue', 'Arial', sans-serif",
+    "serif": "'Noto Serif SC', 'Songti SC', Georgia, serif",
+    "mono": "'JetBrains Mono', 'SFMono-Regular', Menlo, monospace"
+  },
+  "brand_meta": {
+    "org": "ATELIER HELVETICA",
+    "tagline": "DESIGN · ARCHITECTURE · PUBLISHING",
+    "website": "atelier-helvetica.design",
+    "email": "studio@atelier-helvetica.design"
+  }
+}

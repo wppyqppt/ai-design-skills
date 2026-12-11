@@ -1,0 +1,44 @@
+{
+  "brand": {
+    "brandName": "光影之间 · BETWEEN LIGHT",
+    "tagline": "2027.01.15 – 03.30 · 上海西岸当代艺术中心 B 馆",
+    "website": "扫码预约开幕夜电子票根",
+    "accentColor": "#1C1917",
+    "secondaryColor": "#B45309",
+    "ctaText": "诚邀莅临开幕预展"
+  },
+  "variant": "9:16",
+  "hookHeadline": "INVITATION · 2027 冬季特展",
+  "acts": [
+    {
+      "label": "01 · PAPER UNFOLD",
+      "headline": "纸张折痕展开 · 策展大衬线显影",
+      "sub": "3 件代表性光影装置画廊缓推"
+    },
+    {
+      "label": "02 · DIGITAL TICKET",
+      "headline": "2027.01.15 19:00 开幕酒会",
+      "sub": "凭预约二维码入场"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "参展作品",
+      "value": 46,
+      "suffix": "件",
+      "delta": "全球 12 位艺术家"
+    },
+    {
+      "label": "展期天数",
+      "value": 75,
+      "suffix": "天",
+      "delta": "周二至周日开放"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "开幕夜名额余量",
+      "score": 28
+    }
+  ]
+}

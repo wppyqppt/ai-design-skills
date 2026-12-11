@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P55｜礼盒腰封与包装刀版排版卡</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 297mm 210mm; margin: 0; }
+    .dieline {
+      width: 297mm; height: 210mm; background: #FFFFFF; color: #141413;
+      padding: 14mm; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .dl-legend { display: flex; gap: 20px; font-family: var(--font-mono); font-size: 8.5pt; }
+    .sleeve-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+    }
+    .sleeve {
+      display: grid; grid-template-columns: 18mm 34mm 86mm 34mm 86mm;
+      height: 118mm; border: 1.5px solid #DC2626; /* Solid Red = Cut Line */
+    }
+    .face {
+      border-right: 1.2px dashed #2563EB; /* Dashed Blue = Fold Line */
+      padding: 8mm 5mm; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative;
+    }
+    .face:last-child { border-right: none; }
+    .glue { background: repeating-linear-gradient(45deg, #F3F4F6, #F3F4F6 4px, #E5E7EB 4px, #E5E7EB 8px); align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 7pt; writing-mode: vertical-rl; color: #6B7280; }
+    .front-face { background: var(--bg); color: var(--ink); text-align: center; }
+    
+</style>
+</head>
+<body data-template-id="P55" data-default-brand="celadon_day">
+<div class="v5-stage">
+
+    <div class="v5-canvas dieline">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:13pt;" data-slot="dieline_title">礼盒腰封平面刀版图 · PACKAGING SLEEVE DIELINE (1:1)</strong>
+        <div class="dl-legend">
+          <span style="color:#DC2626;">━━ 实线：模切裁切线 (Cut)</span>
+          <span style="color:#2563EB;">┅┅ 虚线：压痕折叠线 (Fold)</span>
+        </div>
+      </div>
+      <div class="sleeve-wrap">
+        <div class="sleeve">
+          <div class="face glue">粘口 GLUE FLAP 18MM</div>
+          <div class="face" style="background:var(--surface-alt);align-items:center;justify-content:center;writing-mode:vertical-rl;font-family:var(--font-mono);font-size:9pt;letter-spacing:0.18em;">
+            SINGLE ORIGIN · 250G
+          </div>
+          <div class="face front-face">
+            <div style="font-family:var(--font-mono);font-size:8pt;color:var(--accent);font-weight:700;">ATELIER ROASTERY</div>
+            <div>
+              <h1 style="font-family:var(--font-serif);font-size:22pt;margin:0 0 6px;" data-slot="pkg_name">翡翠艺伎</h1>
+              <div style="font-size:8.5pt;color:var(--ink-muted);" data-slot="pkg_notes">茉莉花 · 白桃 · 佛手柑</div>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:8pt;">PANAMA BOQUETE · WASHED</div>
+          </div>
+          <div class="face" style="background:var(--surface-alt);align-items:center;justify-content:center;writing-mode:vertical-rl;font-family:var(--font-mono);font-size:9pt;letter-spacing:0.18em;">
+            ROASTED IN SHANGHAI
+          </div>
+          <div class="face" style="font-size:8pt;line-height:1.7;">
+            <div>
+              <strong>产品信息 · SPECIFICATIONS</strong><br>
+              配料：100% 阿拉比卡烘焙咖啡豆<br>
+              净含量：250g · 保质期：12 个月<br>
+              产地：巴拿马波奎特产区（海拔 1750m）
+            </div>
+            <div style="border-top:1px solid #DDD;padding-top:6px;font-family:var(--font-mono);font-size:7.5pt;">
+              BARCODE: 6 901234 567890
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:8pt;color:#6B7280;display:flex;justify-content:space-between;">
+        <span>TOTAL UNFOLDED: 258 × 118 MM · 300GSM COTTON PAPER RECOMMENDED</span>
+        <span>BLEED: +3MM OUTER</span>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

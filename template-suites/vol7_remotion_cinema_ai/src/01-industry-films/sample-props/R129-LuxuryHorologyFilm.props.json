@@ -1,0 +1,54 @@
+{
+  "brand": {
+    "brandName": "MAISON VALMONT",
+    "tagline": "Calibre MV-09 · Genève Haute Horlogerie",
+    "website": "maisonvalmont.ch",
+    "accentColor": "#D4AF37",
+    "secondaryColor": "#CBD5E1",
+    "ctaText": ""
+  },
+  "variant": "16:9",
+  "hookHeadline": "TIME, SCULPTED IN PLATINUM",
+  "acts": [
+    {
+      "label": "I · SILENCE",
+      "headline": "3% 极慢推进 · 冷银单束扫光",
+      "sub": "950 铂金表壳与手工倒角桥板"
+    },
+    {
+      "label": "II · CALIBRE MV-09",
+      "headline": "312 枚手工打磨机芯零件",
+      "sub": "72 小时动力储存 · 21,600 vph"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "机芯零件",
+      "value": 312,
+      "suffix": "",
+      "delta": "手工日内瓦纹"
+    },
+    {
+      "label": "动力储存",
+      "value": 72,
+      "suffix": "h",
+      "delta": "双发条盒"
+    },
+    {
+      "label": "全球限量",
+      "value": 50,
+      "suffix": "枚",
+      "delta": "独立编号"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "日误差精度",
+      "score": 99
+    },
+    {
+      "label": "手工打磨工时",
+      "score": 94
+    }
+  ]
+}

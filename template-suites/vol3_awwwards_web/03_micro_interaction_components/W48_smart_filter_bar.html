@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W48｜智能标签输入与多维组合筛选器（Smart Filter Bar）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .fbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--bg)}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--accent);color:var(--accent-contrast);font-size:12px;font-weight:600}
+    .chip button{border:0;background:none;color:inherit;cursor:pointer;font-weight:700}
+    .fbox input{flex:1;min-width:140px;border:0;background:transparent;color:var(--text);outline:none;font-size:13px}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W48 · MICRO-INTERACTION COMPONENT</span><h1>智能标签输入与多维组合筛选器（Smart Filter Bar）</h1><p>输入回车生成可删除胶囊标签，退格键连续删标签，支持快速预设条件与一键清空。</p></header>
+    <section class="playground">
+    <div class="fbox" id="fbox"><input id="fi" placeholder="输入标签按回车，按 Backspace 连删…"></div>
+    <div class="ctrl-row">
+      <button class="cbtn" data-add="状态:进行中">+ 状态:进行中</button>
+      <button class="cbtn" data-add="比例:16:9">+ 比例:16:9</button>
+      <button class="cbtn" data-add="主题:Dark">+ 主题:Dark</button>
+      <button class="cbtn" id="clr">一键清空</button>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    let tags=['类型:微交互'];
+    const fbox=document.getElementById('fbox'), fi=document.getElementById('fi');
+    function draw(){
+      fbox.querySelectorAll('.chip').forEach(c=>c.remove());
+      tags.forEach((t,i)=>{
+        const el=document.createElement('span'); el.className='chip';
+        el.innerHTML=`${t} <button data-i="${i}" aria-label="删除">×</button>`;
+        fbox.insertBefore(el,fi);
+      });
+    }
+    draw();
+    fi.onkeydown=e=>{
+      if(e.key==='Enter' && fi.value.trim()){ tags.push(fi.value.trim()); fi.value=''; draw(); }
+      if(e.key==='Backspace' && !fi.value && tags.length){ tags.pop(); draw(); }
+    };
+    fbox.onclick=e=>{ if(e.target.dataset.i!==undefined){ tags.splice(+e.target.dataset.i,1); draw(); } };
+    document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ if(!tags.includes(b.dataset.add)){ tags.push(b.dataset.add); draw(); } });
+    document.getElementById('clr').onclick=()=>{ tags=[]; draw(); };
+    </script>
+</body>
+</html>

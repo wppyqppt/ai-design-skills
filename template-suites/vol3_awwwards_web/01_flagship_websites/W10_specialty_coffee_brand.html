@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W10｜精品咖啡 / 有机餐饮生活方式品牌站</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    :root{--bg:#f6f1e7;--surface:#fbf8f2;--surface-2:#eee6d8;--text:#2b231d;--muted:#75675b;--border:rgba(43,35,29,0.12);--accent:#8c5a3c}
+    .wrap{max-width:1100px;margin:0 auto;padding:36px 24px 80px}
+    .hero{padding:64px 36px;border-radius:20px;background:linear-gradient(135deg,#e9decb,#f6f1e7);border:1px solid var(--border)}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:32px 0}
+    .card{padding:20px;border-radius:16px;border:1px solid var(--border);background:var(--surface)}
+    .meter{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:6px 0 12px}
+    .meter span{display:block;height:100%;background:var(--accent)}
+    .sub-box{padding:28px;border-radius:18px;border:1px solid var(--border);background:var(--surface);display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+    .opt{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;margin:4px}
+    .opt.active{background:var(--accent);color:#fff;border-color:transparent}
+    @media(max-width:768px){.cards,.sub-box{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <section class="hero">
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">MORNING ROASTERY · KYOTO & PORTLAND</span>
+        <h1 style="font-family:var(--font-serif);font-size:clamp(34px,5vw,56px);margin:12px 0">晨光手冲与当季单一产地微批次</h1>
+        <p style="color:var(--muted);max-width:520px">每周二小批量浅中焙，保留埃塞俄比亚与哥伦比亚高海拔庄园的柑橘与茉莉花香。</p>
+      </section>
+      <section class="cards">
+        <div class="card"><h3>耶加雪菲 · 沃卡水洗</h3><p style="font-size:13px;color:var(--muted)">白桃 / 茉莉 / 佛手柑</p><small>酸度 85%</small><div class="meter"><span style="width:85%"></span></div><small>醇度 60%</small><div class="meter"><span style="width:60%"></span></div></div>
+        <div class="card"><h3>哥伦比亚 · 粉红波旁</h3><p style="font-size:13px;color:var(--muted)">血橙 / 焦糖 / 红茶尾韵</p><small>酸度 72%</small><div class="meter"><span style="width:72%"></span></div><small>醇度 78%</small><div class="meter"><span style="width:78%"></span></div></div>
+        <div class="card"><h3>危地马拉 · 安提瓜</h3><p style="font-size:13px;color:var(--muted)">黑可可 / 烤榛果 / 奶油</p><small>酸度 45%</small><div class="meter"><span style="width:45%"></span></div><small>醇度 92%</small><div class="meter"><span style="width:92%"></span></div></div>
+      </section>
+      <section class="sub-box">
+        <div>
+          <h2 style="font-family:var(--font-serif);margin-top:0">在线订阅豆盒配置器</h2>
+          <p style="font-size:13px;color:var(--muted)">选择研磨度：</p>
+          <div id="grind"><button class="opt active">原豆</button><button class="opt">手冲中细</button><button class="opt">意式极细</button></div>
+          <p style="font-size:13px;color:var(--muted);margin-top:12px">配送周期：</p>
+          <div id="freq"><button class="opt active" data-p="128">每 2 周 · ¥128</button><button class="opt" data-p="238">每 4 周双袋 · ¥238</button></div>
+        </div>
+        <div style="padding:20px;border-radius:14px;background:var(--surface-2)">
+          <div style="font-size:12px;color:var(--muted)">当前配置预览</div>
+          <h3 id="sub-sum" style="margin:8px 0">原豆 · 每 2 周配送</h3>
+          <div style="font-size:28px;font-weight:700" id="sub-price">¥128 / 期</div>
+          <button onclick="alert('订阅已加入：'+document.getElementById('sub-sum').textContent)" style="margin-top:14px;padding:10px 18px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer">开启新鲜订阅</button>
+        </div>
+      </section>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    let g='原豆', f='每 2 周配送', p='128';
+    function upd(){ document.getElementById('sub-sum').textContent=`${g} · ${f}`; document.getElementById('sub-price').textContent=`¥${p} / 期`; }
+    document.querySelectorAll('#grind .opt').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#grind .opt').forEach(x=>x.classList.remove('active')); b.classList.add('active'); g=b.textContent; upd(); });
+    document.querySelectorAll('#freq .opt').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#freq .opt').forEach(x=>x.classList.remove('active')); b.classList.add('active'); f=b.textContent.split(' · ')[0]; p=b.dataset.p; upd(); });
+    
+</script>
+</body>
+</html>

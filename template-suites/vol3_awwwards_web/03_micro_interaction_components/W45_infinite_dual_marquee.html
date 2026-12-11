@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W45｜无缝双行反向平滑跑马灯（Infinite Dual Marquee）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .mw{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);padding:16px 0}
+    .tr{display:flex;gap:16px;width:max-content;animation:run 18s linear infinite;margin:10px 0}
+    .tr.r{animation-direction:reverse;animation-duration:22s}
+    .mw:hover .tr{animation-play-state:paused}
+    .pill{padding:12px 22px;border-radius:999px;border:1px solid var(--border);background:var(--bg);font-weight:600;white-space:nowrap}
+    @keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W45 · MICRO-INTERACTION COMPONENT</span><h1>无缝双行反向平滑跑马灯（Infinite Dual Marquee）</h1><p>纯 CSS 硬件加速双行反向无缝循环，边缘渐隐遮罩，鼠标悬停优雅暂停。</p></header>
+    <section class="playground">
+    <div class="mw">
+      <div class="tr"><span class="pill">◆ Linear</span><span class="pill">◆ Vercel</span><span class="pill">◆ Raycast</span><span class="pill">◆ Figma</span><span class="pill">◆ Stripe</span><span class="pill">◆ Arc</span><span class="pill">◆ Linear</span><span class="pill">◆ Vercel</span><span class="pill">◆ Raycast</span><span class="pill">◆ Figma</span><span class="pill">◆ Stripe</span><span class="pill">◆ Arc</span></div>
+      <div class="tr r"><span class="pill">✦ 60fps Hardware Accel</span><span class="pill">✦ Zero Frame Jump</span><span class="pill">✦ Hover to Pause</span><span class="pill">✦ Mask Fade Edge</span><span class="pill">✦ 60fps Hardware Accel</span><span class="pill">✦ Zero Frame Jump</span><span class="pill">✦ Hover to Pause</span><span class="pill">✦ Mask Fade Edge</span></div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script></script>
+</body>
+</html>

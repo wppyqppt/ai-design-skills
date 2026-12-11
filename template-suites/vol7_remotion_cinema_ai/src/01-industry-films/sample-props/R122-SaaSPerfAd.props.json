@@ -1,0 +1,60 @@
+{
+  "brand": {
+    "brandName": "FlowOps Cloud",
+    "tagline": "把团队每周重复工作压缩到 3 分钟",
+    "website": "flowops.io/free-trial",
+    "accentColor": "#2563EB",
+    "secondaryColor": "#10B981",
+    "ctaText": "立即开启 14 天免费试用"
+  },
+  "variant": "9:16",
+  "hookHeadline": "还在每天手动复制粘贴 47 张表？",
+  "acts": [
+    {
+      "label": "01 · PAIN HOOK",
+      "headline": "传统手工流程每天吞噬 2.4 小时",
+      "sub": "跨表核对 × 漏单返工 × 审批卡顿"
+    },
+    {
+      "label": "02 · 3-STEP MAGIC",
+      "headline": "3 步丝滑自动化接管全链路",
+      "sub": "连接数据源 → 拖拽规则 → 自动同步通知"
+    },
+    {
+      "label": "03 · QUANTIFIED ROI",
+      "headline": "平均每周为每位成员节省 12 小时",
+      "sub": "上线 30 天即可收回全部订阅成本"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "每周节省工时",
+      "value": 12,
+      "suffix": "h",
+      "delta": "人均提升 340%"
+    },
+    {
+      "label": "手工差错率",
+      "value": 0.1,
+      "decimals": 1,
+      "suffix": "%",
+      "delta": "↓ 98% 返工"
+    },
+    {
+      "label": "上线周期",
+      "value": 15,
+      "suffix": " min",
+      "delta": "零代码部署"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "FlowOps 自动化",
+      "score": 96
+    },
+    {
+      "label": "传统表格协作",
+      "score": 32
+    }
+  ]
+}

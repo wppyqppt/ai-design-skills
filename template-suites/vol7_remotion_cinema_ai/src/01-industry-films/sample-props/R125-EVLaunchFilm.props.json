@@ -1,0 +1,60 @@
+{
+  "brand": {
+    "brandName": "POLARIS GT-01",
+    "tagline": "800V 碳化硅全域架构 · 城市端到端智驾",
+    "website": "polaris-ev.com/reserve",
+    "accentColor": "#38BDF8",
+    "secondaryColor": "#F97316",
+    "ctaText": "立即预约城市试驾"
+  },
+  "variant": "16:9",
+  "hookHeadline": "SILENT FORCE · 2.78s ZERO TO 100",
+  "acts": [
+    {
+      "label": "01 · SILHOUETTE SWEEP",
+      "headline": "风阻系数 0.198 Cd 极简雕塑轮廓",
+      "sub": "暗场单束扫光勾勒车身腰线"
+    },
+    {
+      "label": "02 · MONUMENTAL KPI",
+      "headline": "续航 · 加速 · 算力三项旗舰指标",
+      "sub": "CLTC 920km | 2.78s 破百 | 1016 TOPS"
+    },
+    {
+      "label": "03 · LIDAR HUD & E-DRIVE",
+      "headline": "激光雷达点云与三电分层透视",
+      "sub": "10 分钟补能 480km 超充平台"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "CLTC 综合续航",
+      "value": 920,
+      "suffix": "km",
+      "delta": "800V 平台"
+    },
+    {
+      "label": "百公里加速",
+      "value": 2.78,
+      "decimals": 2,
+      "suffix": "s",
+      "delta": "双电机四驱"
+    },
+    {
+      "label": "智驾算力",
+      "value": 1016,
+      "suffix": " TOPS",
+      "delta": "端到端大模型"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "GT-01 补能效率",
+      "score": 95
+    },
+    {
+      "label": "行业 400V 平均",
+      "score": 48
+    }
+  ]
+}

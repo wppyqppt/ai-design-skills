@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W09｜建筑设计事务所画册官网</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 80px}
+    .plate{height:340px;border:1px solid var(--border);background:linear-gradient(135deg,#d6d3d1,#a8a29e);color:#1c1917;padding:28px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+    .filters{display:flex;gap:10px;margin:28px 0 18px;flex-wrap:wrap}
+    .filters button{padding:6px 14px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-size:12px}
+    .filters button.active{background:var(--text);color:var(--bg)}
+    .idx-row{display:grid;grid-template-columns:80px 1fr 120px 100px;padding:16px 8px;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px}
+    .idx-row:hover{background:var(--surface-2)}
+    .cad-box{margin-top:36px;border:1px solid var(--border);padding:24px;background:var(--surface)}
+    .cad-svg{width:100%;height:220px;margin-top:16px}
+    
+</style>
+</head>
+<body>
+
+    <div class="wrap">
+      <header style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;margin-bottom:20px">
+        <strong>ATELIER KŌZŌ ARCHITECTS</strong><span id="plate-meta">01 / 03 · 35.6580° N, 139.7016° E</span>
+      </header>
+      <section class="plate" id="plate">
+        <div style="font-family:var(--font-mono);font-size:12px">CONCRETE & LIGHT MONOGRAPH</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end">
+          <h1 id="plate-title" style="margin:0;font-size:clamp(28px,4vw,44px);font-weight:500">直岛清水光影美术馆</h1>
+          <button id="next-plate" style="padding:8px 14px;border:1px solid #1c1917;background:transparent;cursor:pointer">下一图版 →</button>
+        </div>
+      </section>
+      <div class="filters">
+        <button class="active" data-c="全部">全部</button><button data-c="文化">文化</button><button data-c="住宅">住宅</button><button data-c="商业">商业</button><button data-c="竞赛">竞赛</button>
+      </div>
+      <div id="idx"></div>
+      <section class="cad-box">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>CAD 图纸查看器</strong>
+          <div>
+            <button id="btn-plan" style="padding:6px 12px;border:1px solid var(--border);background:var(--text);color:var(--bg);cursor:pointer">平面图 Plan</button>
+            <button id="btn-sec" style="padding:6px 12px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer">剖面图 Section</button>
+          </div>
+        </div>
+        <svg class="cad-svg" id="cad" viewBox="0 0 600 200"></svg>
+      </section>
+    </div>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const PLATES = [
+      {t:'直岛清水光影美术馆', m:'01 / 03 · 34.4590° N, 133.9958° E', bg:'linear-gradient(135deg,#d6d3d1,#a8a29e)'},
+      {t:'轻井泽林间混凝土宅', m:'02 / 03 · 36.3489° N, 138.6345° E', bg:'linear-gradient(135deg,#cbd5e1,#94a3b8)'},
+      {t:'苏黎世滨湖公共图书馆', m:'03 / 03 · 47.3769° N, 8.5417° E', bg:'linear-gradient(135deg,#e7e5e4,#a8a29e)'}
+    ];
+    let pi = 0;
+    document.getElementById('next-plate').onclick = () => {
+      pi = (pi + 1) % PLATES.length;
+      document.getElementById('plate-title').textContent = PLATES[pi].t;
+      document.getElementById('plate-meta').textContent = PLATES[pi].m;
+      document.getElementById('plate').style.background = PLATES[pi].bg;
+    };
+    const PROJS = [
+      {id:'A-01', name:'直岛清水光影美术馆', cat:'文化', yr:'2026'},
+      {id:'A-02', name:'轻井泽林间混凝土宅', cat:'住宅', yr:'2025'},
+      {id:'A-03', name:'表参道极简展厅', cat:'商业', yr:'2025'},
+      {id:'A-04', name:'赫尔辛基海湾歌剧院', cat:'竞赛', yr:'2024'}
+    ];
+    function drawIdx(c){
+      document.getElementById('idx').innerHTML = PROJS.filter(p=>c==='全部'||p.cat===c).map(p=>`<div class="idx-row"><span>${p.id}</span><strong>${p.name}</strong><span>${p.cat}</span><span class="tabular">${p.yr}</span></div>`).join('');
+    }
+    drawIdx('全部');
+    document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); drawIdx(b.dataset.c);
+    });
+    const cad = document.getElementById('cad');
+    const PLAN = '<rect x="60" y="25" width="480" height="150" fill="none" stroke="currentColor" stroke-width="2"/><line x1="220" y1="25" x2="220" y2="175" stroke="currentColor" stroke-dasharray="6 4"/><circle cx="380" cy="100" r="46" fill="none" stroke="var(--accent)" stroke-width="1.5"/>';
+    const SEC = '<polyline points="40,170 40,60 280,30 560,60 560,170" fill="none" stroke="currentColor" stroke-width="2"/><line x1="40" y1="170" x2="560" y2="170" stroke="currentColor" stroke-width="3"/><line x1="280" y1="30" x2="280" y2="170" stroke="var(--accent)" stroke-dasharray="4 4"/>';
+    cad.innerHTML = PLAN;
+    document.getElementById('btn-plan').onclick = () => cad.innerHTML = PLAN;
+    document.getElementById('btn-sec').onclick = () => cad.innerHTML = SEC;
+    
+</script>
+</body>
+</html>

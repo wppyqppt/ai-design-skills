@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W55｜微交互星级与表情反馈评价器（Delightful Rating Widget）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .stars{display:flex;justify-content:center;gap:12px;font-size:38px;margin:28px 0}
+    .star{background:none;border:0;cursor:pointer;opacity:.35;transition:transform .22s var(--ease-bounce),opacity .2s}
+    .star.on,.star:hover{opacity:1;transform:scale(1.25)}
+    .fb{max-width:400px;margin:0 auto;display:none}
+    .fb.open{display:block}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W55 · MICRO-INTERACTION COMPONENT</span><h1>微交互星级与表情反馈评价器（Delightful Rating Widget）</h1><p>鼠标滑过触发连带波浪缩放，点击确认后平滑展开简短留言输入框。</p></header>
+    <section class="playground">
+    <div style="text-align:center">
+      <div class="stars" id="sts">
+        <button class="star" data-v="1">😞</button><button class="star" data-v="2">😕</button>
+        <button class="star" data-v="3">😐</button><button class="star" data-v="4">😊</button><button class="star" data-v="5">🤩</button>
+      </div>
+      <div id="rlbl" style="font-weight:600;margin-bottom:14px">点击表情为本次交互体验打分</div>
+      <form class="fb" id="fb" onsubmit="event.preventDefault();alert('感谢你的宝贵反馈！')">
+        <input placeholder="补充一句体验建议（可选）…" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+        <button class="cbtn active" style="margin-top:10px">提交评价</button>
+      </form>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const sts=[...document.querySelectorAll('.star')];
+    const LBLS=['','1/5 · 需大幅改进','2/5 · 略有不足','3/5 · 符合预期','4/5 · 体验很棒','5/5 · 令人惊艳！'];
+    sts.forEach(s=>s.onclick=()=>{
+      const v=+s.dataset.v;
+      sts.forEach((x,i)=>x.classList.toggle('on',i<v));
+      document.getElementById('rlbl').textContent=LBLS[v];
+      document.getElementById('fb').classList.add('open');
+    });
+    </script>
+</body>
+</html>

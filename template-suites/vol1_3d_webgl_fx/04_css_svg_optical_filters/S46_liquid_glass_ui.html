@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S46｜Liquid Glass 光学液态玻璃组件样式库</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+body { display:grid; place-items:center; background: radial-gradient(circle at 20% 25%, #2563eb, transparent 45%), radial-gradient(circle at 80% 75%, #ec4899, transparent 45%), #090d18; transition: background 0.35s ease; }
+body.light-mode { background: radial-gradient(circle at 20% 25%, #93c5fd, transparent 45%), radial-gradient(circle at 80% 75%, #fbcfe8, transparent 45%), #eef2f7; color: #0f172a; }
+.deck { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; padding:24px; max-width:900px; }
+.liquid-glass {
+  position:relative; width:260px; padding:24px; border-radius:24px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
+  backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.34);
+  box-shadow: 0 24px 48px rgba(0,0,0,0.28), inset 0 1px 1px rgba(255,255,255,0.6), inset 0 -1px 2px rgba(255,255,255,0.12);
+}
+body.light-mode .liquid-glass {
+  background: linear-gradient(135deg, rgba(255,255,255,0.72), rgba(255,255,255,0.38));
+  border-color: rgba(255,255,255,0.85);
+  box-shadow: 0 20px 42px rgba(15,23,42,0.12), inset 0 1px 1px rgba(255,255,255,0.95);
+}
+.liquid-glass h3 { font-size:18px; margin-bottom:8px; }
+.liquid-glass p { font-size:13px; line-height:1.6; opacity:0.86; }
+.pill-btn { margin-top:16px; display:inline-block; padding:8px 16px; border-radius:999px; background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.4); font-size:12px; font-weight:600; }
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S46</span><span>Liquid Glass 光学液态玻璃组件样式库</span></div>
+  <div class="deck">
+    <div class="liquid-glass"><h3>Liquid Glass Card</h3><p>高饱和背景模糊叠加 1px 渐变镜面描边与内部顶部反射高光，复杂底图下对比度 ≥ 4.5:1。</p><span class="pill-btn">Primary Action</span></div>
+    <div class="liquid-glass"><h3>Optical Refraction</h3><p>支持暗底与浅底双模式自动切换，可直接作为导航栏、浮层卡与弹窗容器。</p><span class="pill-btn">Inspect Token</span></div>
+    <div class="liquid-glass"><h3>Adaptive Surface</h3><p>内置 prefers-reduced-motion 优雅降级与品牌 CSS 变量注入。</p><span class="pill-btn">Ready to Use</span></div>
+  </div>
+  <div class="hud-controls"><button id="toggle">切换浅色模式</button></div>
+  <script>
+
+document.getElementById('toggle').onclick = (e) => {
+  const light = document.body.classList.toggle('light-mode');
+  document.body.classList.toggle('light-hud', light);
+  e.target.textContent = light ? '切换暗色模式' : '切换浅色模式';
+};
+  </script>
+</body>
+</html>

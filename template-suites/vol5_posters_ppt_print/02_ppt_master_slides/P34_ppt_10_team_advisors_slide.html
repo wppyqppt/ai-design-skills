@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P34｜PPT 10：团队 / 核心嘉宾介绍页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .team-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 20px 0; }
+    .member {
+      background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .m-photo {
+      height: 220px; background: var(--surface-alt); display: flex; align-items: flex-end; justify-content: center;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .m-body { padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .m-body h3 { margin: 0; font-size: 20px; font-weight: 800; }
+    .m-role { font-size: 13px; color: var(--accent); font-weight: 700; }
+    .m-bio { font-size: 13px; color: var(--ink-muted); line-height: 1.55; margin-top: 6px; }
+    .m-prev {
+      margin-top: auto; padding-top: 12px; font-family: var(--font-mono); font-size: 11px;
+      color: var(--ink); font-weight: 700; letter-spacing: 0.06em;
+    }
+    
+</style>
+</head>
+<body data-template-id="P34" data-slide-master="true" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide">
+      <div class="slide-head">
+        <div>
+          <div class="slide-eyebrow" data-slot="kicker">LEADERSHIP TEAM</div>
+          <h1 class="slide-title" data-slot="action_title">兼具顶刊出版审美与大规模前端工程基因的核心团队</h1>
+        </div>
+      </div>
+      <div class="team-grid">
+        <div class="member">
+          <div class="m-photo"><svg viewBox="0 0 180 180" width="160" height="160"><circle cx="90" cy="64" r="32" fill="var(--ink)" opacity="0.72"/><path d="M32 180 C32 124 148 124 148 180 Z" fill="var(--ink)" opacity="0.72"/></svg></div>
+          <div class="m-body"><h3 data-slot="t1_n">林知微</h3><div class="m-role" data-slot="t1_r">创始人 &amp; CEO</div><div class="m-bio">14 年设计系统架构经验，主导过千万级产品全链路视觉革新。</div><div class="m-prev">EX-FIGMA · PENTAGRAM</div></div>
+        </div>
+        <div class="member">
+          <div class="m-photo"><svg viewBox="0 0 180 180" width="160" height="160"><circle cx="90" cy="64" r="32" fill="var(--ink)" opacity="0.72"/><path d="M32 180 C32 124 148 124 148 180 Z" fill="var(--ink)" opacity="0.72"/></svg></div>
+          <div class="m-body"><h3 data-slot="t2_n">陈明远</h3><div class="m-role" data-slot="t2_r">联合创始人 &amp; CTO</div><div class="m-bio">开源排版引擎核心维护者，专攻浏览器渲染与矢量 PDF 管线。</div><div class="m-prev">EX-STRIPE · VERIZON LABS</div></div>
+        </div>
+        <div class="member">
+          <div class="m-photo"><svg viewBox="0 0 180 180" width="160" height="160"><circle cx="90" cy="64" r="32" fill="var(--ink)" opacity="0.72"/><path d="M32 180 C32 124 148 124 148 180 Z" fill="var(--ink)" opacity="0.72"/></svg></div>
+          <div class="m-body"><h3 data-slot="t3_n">苏清扬</h3><div class="m-role" data-slot="t3_r">设计总监 · 出版美学</div><div class="m-bio">德国红点与 TDC 获奖设计师，著有两部现代网格排印专著。</div><div class="m-prev">EX-MONOCLE · KINFOLK</div></div>
+        </div>
+        <div class="member">
+          <div class="m-photo"><svg viewBox="0 0 180 180" width="160" height="160"><circle cx="90" cy="64" r="32" fill="var(--ink)" opacity="0.72"/><path d="M32 180 C32 124 148 124 148 180 Z" fill="var(--ink)" opacity="0.72"/></svg></div>
+          <div class="m-body"><h3 data-slot="t4_n">陆景深</h3><div class="m-role" data-slot="t4_r">商业化副总裁</div><div class="m-bio">曾带领企业级 SaaS 团队实现 3 年 0 到 2000 万美金 ARR 跨越。</div><div class="m-prev">EX-NOTION · LINEAR</div></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>CORE TEAM &amp; ADVISORS</span><span>10 / 12</span></div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

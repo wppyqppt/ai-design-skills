@@ -1,0 +1,608 @@
+{
+  "volume": "vol4",
+  "title": "卷四｜60 套高级数据可视化、B 端工具与移动端交互原型",
+  "entrypoint": "index.html",
+  "total_prototypes": 60,
+  "items": [
+    {
+      "id": "D01",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "双轴平滑折线与置信区间面积图（Dual-Axis Area & Confidence Band）",
+      "desc": "纯 SVG 双 Y 轴自适应刻度、平滑三次贝塞尔曲线、上下置信区间半透明色带、悬停垂直十字准星（Crosshair）与精准数值浮卡。",
+      "path": "01_advanced_data_visualization/D01_dual_axis_area_confidence_band.html"
+    },
+    {
+      "id": "D02",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "分组 / 堆叠 / 百分比柱状图切换器（Multi-Mode Bar Chart）",
+      "desc": "同一组数据一键在「分组对比」「绝对堆叠」「100% 归一化堆叠」间平滑形变过渡，悬停高亮单一系列并淡化其余。",
+      "path": "01_advanced_data_visualization/D02_multi_mode_bar_chart.html"
+    },
+    {
+      "id": "D03",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "桑基图流量与资金流向可视化（Interactive Sankey Diagram）",
+      "desc": "节点按列自动布局、贝塞尔带状连线宽度严格按流量占比渲染；悬停任一节点或支路，自动高亮其完整上下游链路并浮现转化率。",
+      "path": "01_advanced_data_visualization/D03_interactive_sankey_diagram.html"
+    },
+    {
+      "id": "D04",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "力导向关系网络与知识图谱（Force-Directed Knowledge Graph）",
+      "desc": "Canvas/SVG 物理力导向布局（斥力 + 弹簧引力 + 碰撞检测），支持滚轮缩放平移、拖拽固定节点、点击高亮 1-hop/2-hop 邻接关系并弹出实体详情侧栏。",
+      "path": "01_advanced_data_visualization/D04_force_directed_knowledge_graph.html"
+    },
+    {
+      "id": "D05",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "和弦图多实体双向流转（Chord Dependency Diagram）",
+      "desc": "圆形外环按实体总量分配弧长，内部二次贝塞尔丝带连接两两交互流量；悬停单一实体弧时仅保留其相关丝带，其余降至 8% 透明度。",
+      "path": "01_advanced_data_visualization/D05_chord_dependency_diagram.html"
+    },
+    {
+      "id": "D06",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "缩放树图层级占比（Zoomable Squarified Treemap）",
+      "desc": "采用 Squarified 算法确保矩形接近黄金比例，颜色映射涨跌幅或分类；点击任意父级区块平滑放大钻取子层级，顶部面包屑一键返回。",
+      "path": "01_advanced_data_visualization/D06_zoomable_squarified_treemap.html"
+    },
+    {
+      "id": "D07",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "旭日图多维层级钻取（Interactive Sunburst Chart）",
+      "desc": "同心圆环逐层展开多级分类结构，点击任意扇区旋转放大为新的 360° 中心圆，圆心实时显示当前路径占比与绝对值。",
+      "path": "01_advanced_data_visualization/D07_interactive_sunburst_chart.html"
+    },
+    {
+      "id": "D08",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "多维雷达图与基准叠层对比（Multi-Series Radar Chart）",
+      "desc": "6–8 维度极坐标蛛网，支持同时叠加 3 个对象（如 3 款 AI 模型或竞品）的半透明多边形，悬停顶点弹出维度差值对比。",
+      "path": "01_advanced_data_visualization/D08_multi_series_radar_chart.html"
+    },
+    {
+      "id": "D09",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "GitHub 风格年度热力日历与二维热力矩阵（Heatmap Calendar & Matrix）",
+      "desc": "365 天 7×53 贡献格子矩阵（5 阶品牌色阶），悬停显示精确日期与数值；配套二维相关性热力矩阵（支持按行/列均值排序与点击锁定单元格）。",
+      "path": "01_advanced_data_visualization/D09_heatmap_calendar_and_matrix.html"
+    },
+    {
+      "id": "D10",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "可拖拽项目排期甘特图（Interactive Gantt Chart）",
+      "desc": "左侧任务树 + 右侧日/周/月三档缩放时间轴，支持拖拽任务条调整起止日期、拖动两端改工期、显示前置依赖箭头与今日竖直红线。",
+      "path": "01_advanced_data_visualization/D10_interactive_gantt_chart.html"
+    },
+    {
+      "id": "D11",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "多阶段转化漏斗与流失归因图（Conversion Funnel & Drop-off）",
+      "desc": "居中对称漏斗梯形 + 右侧逐层转化率箭头与整体转化率徽章；点击任一阶段展开该步流失原因细分条形图。",
+      "path": "01_advanced_data_visualization/D11_conversion_funnel_dropoff.html"
+    },
+    {
+      "id": "D12",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "财务瀑布图增减拆解（Financial Waterfall Chart）",
+      "desc": "以起点柱 → 正向增长（绿/青）→ 负向扣减（珊瑚红）→ 终点汇总柱（深色）清晰呈现利润/预算桥接，相邻柱顶配 1px 虚线连接。",
+      "path": "01_advanced_data_visualization/D12_financial_waterfall_chart.html"
+    },
+    {
+      "id": "D13",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "科研统计箱线图与小提琴图（Box Plot & Violin Distribution）",
+      "desc": "并排展示多组样本的核密度估计轮廓（小提琴）、四分位箱体、中位线、均值点与离散异常点（Jittered Outliers）。",
+      "path": "01_advanced_data_visualization/D13_box_plot_violin_distribution.html"
+    },
+    {
+      "id": "D14",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "可缩放刷选散点与气泡图（Zoom & Brush Scatter/Bubble）",
+      "desc": "支持鼠标框选（Brush）局部区域自动计算选中点的均值/相关性，象限十字基准线划分四个战略区（如 BCG 波士顿矩阵）。",
+      "path": "01_advanced_data_visualization/D14_zoom_brush_scatter_bubble.html"
+    },
+    {
+      "id": "D15",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "高维数据平行坐标筛选器（Parallel Coordinates Plot）",
+      "desc": "5–8 条垂直平行指标轴，每条折线代表一条样本；在任意轴上拖拽竖直范围框（Brush）即可多维联合筛选高亮符合条件的折线。",
+      "path": "01_advanced_data_visualization/D15_parallel_coordinates_plot.html"
+    },
+    {
+      "id": "D16",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "金融级交互 K 线图与指标副图（Candlestick + MA/MACD）",
+      "desc": "Canvas 2D 高精绘制 K 线、可开关 MA5/MA20/MA60 均线与布林带、下方联动成交量柱，支持滚轮缩放时间跨度与拖拽平移历史行情。",
+      "path": "01_advanced_data_visualization/D16_candlestick_ma_macd_chart.html"
+    },
+    {
+      "id": "D17",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "合规地理热力图与航线飞线图（Geo Choropleth & Arc Map）",
+      "desc": "基于合规 SVG 地图轮廓实现分级设色（Choropleth）+ 城市气泡 + 动态光弧飞线，支持缩放平移与点击省份/国家高亮统计面板。",
+      "path": "01_advanced_data_visualization/D17_geo_choropleth_arc_map.html"
+    },
+    {
+      "id": "D18",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "二维等高线与密度分布热力图（Contour Density Plot）",
+      "desc": "对二维点集计算平滑核密度等值线，填充优雅渐变色阶并叠加 1px 瑞士细等高线，适合用户点击热图与气象/地理分析。",
+      "path": "01_advanced_data_visualization/D18_contour_density_plot.html"
+    },
+    {
+      "id": "D19",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "极简工业仪表盘与半圆弧进度表（Precision Gauge & Arc Meter）",
+      "desc": "Dieter Rams 风格 240° 刻度圆弧、细分 1mm 刻线、平滑阻尼指针与分段告警阈值色带（安全/预警/危险），中心大号 `tabular-nums` 读数。",
+      "path": "01_advanced_data_visualization/D19_precision_gauge_arc_meter.html"
+    },
+    {
+      "id": "D20",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "目标达成子弹图组（Stephen Few Bullet Charts）",
+      "desc": "比仪表盘节省 70% 空间的紧凑水平条：底层 3 阶灰背景表示差/良/优区间，中间深色主条为实际完成值，黑色短竖线为目标值。",
+      "path": "01_advanced_data_visualization/D20_stephen_few_bullet_charts.html"
+    },
+    {
+      "id": "D21",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "动态气泡词云与语义聚类图（Packed Bubble Cloud）",
+      "desc": "采用 Circle Packing 算法让大小不一的圆形关键词紧密排布互不重叠，按情绪或主题着色，点击气泡过滤下方关联原文。",
+      "path": "01_advanced_data_visualization/D21_packed_bubble_cloud.html"
+    },
+    {
+      "id": "D22",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "时间轴事件流与异常波动标注图（Event Stream & Anomaly Marks）",
+      "desc": "上方时序指标曲线 + 下方同步事件轨道（发版、大促、故障图标），系统自动标出超过 2σ 的异常尖峰并连线至触发事件。",
+      "path": "01_advanced_data_visualization/D22_event_stream_anomaly_marks.html"
+    },
+    {
+      "id": "D23",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "可展开交互式思维导图 / 组织架构图（Collapsible Tree / Org Chart）",
+      "desc": "支持水平/垂直两种布局，点击节点平滑折叠/展开分支，连线采用柔和三次贝塞尔曲线，节点内嵌头像、职级或状态徽章。",
+      "path": "01_advanced_data_visualization/D23_collapsible_tree_org_chart.html"
+    },
+    {
+      "id": "D24",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "实时流式遥测监控心电图（Live Streaming Telemetry）",
+      "desc": "Canvas 2D 60fps 滚动示波器视图，实时展示 CPU / GPU / QPS / P99 延迟四路曲线，带阈值虚线与最近 60 秒统计摘要。",
+      "path": "01_advanced_data_visualization/D24_live_streaming_telemetry.html"
+    },
+    {
+      "id": "D25",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "A/B 实验置信区间森林图（A/B Test Forest Plot）",
+      "desc": "纵轴列各实验指标，横轴以 0% 为中线，水平线段表示 95% 置信区间，中心圆点为均值提升；显著正向标青绿、显著负向标珊瑚红、不显著标灰。",
+      "path": "01_advanced_data_visualization/D25_ab_test_forest_plot.html"
+    },
+    {
+      "id": "D26",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "机器学习混淆矩阵与 ROC / PR 曲线面板",
+      "desc": "左侧交互式 N×N 混淆矩阵热力格（显示绝对数与召回率），右侧同步绘制多模型 ROC/PR 曲线与 AUC 面积对比，拖动分类阈值滑块实时联动更新两侧指标。",
+      "path": "01_advanced_data_visualization/D26_confusion_matrix_roc_pr_panel.html"
+    },
+    {
+      "id": "D27",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "SaaS 用户留存 Cohort 三角热力表",
+      "desc": "按注册周/月分组的留存率阶梯矩阵（Day 1 → Day 30 / Month 1 → Month 12），单元格底色按留存率深浅自动着色，顶部汇总加权平均留存行。",
+      "path": "01_advanced_data_visualization/D27_saas_cohort_retention_table.html"
+    },
+    {
+      "id": "D28",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "高密度指标卡 Sparkline 微型趋势组（KPI Sparkline Grid）",
+      "desc": "6–8 张紧凑型业务指标卡，每张包含指标名、当前值、环比徽章、以及极简 40px 高无坐标轴微型面积折线（悬停折线可滑看每日数值）。",
+      "path": "01_advanced_data_visualization/D28_kpi_sparkline_grid.html"
+    },
+    {
+      "id": "D29",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "微服务架构拓扑与调用链火焰图（Service Mesh & Flamegraph）",
+      "desc": "上半区展示服务节点与实时 QPS/错误率连线状态，点击任意服务在下半区展开精确到毫秒的分布式调用链瀑布/火焰图。",
+      "path": "01_advanced_data_visualization/D29_service_mesh_flamegraph.html"
+    },
+    {
+      "id": "D30",
+      "category": "01_advanced_data_visualization",
+      "cat_key": "viz",
+      "cat_name": "出版与大屏级高级数据可视化组件",
+      "color": "#2563eb",
+      "title": "交互式多维数据透视表（Interactive Pivot & Data Grid）",
+      "desc": "支持列宽拖拽、固定首列、多列组合排序、行内迷你数据条（Data Bar）、条件色标、分组小计展开与一键导出 CSV。",
+      "path": "01_advanced_data_visualization/D30_interactive_pivot_data_grid.html"
+    },
+    {
+      "id": "D31",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "SaaS 综合运营分析控制台（Executive Analytics Console）",
+      "desc": "可折叠深/浅侧边栏 + 日期区间选择器 + 4 指标卡 + 主趋势图 + 渠道占比环形图 + 实时订单动态表。",
+      "path": "02_b2b_admin_professional_tools/D31_saas_executive_analytics_console.html"
+    },
+    {
+      "id": "D32",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "AI Agent 可视化工作流节点画布编辑器（Node-Based Workflow Studio）",
+      "desc": "无限缩放平移点阵画布（对标 Dify / n8n / ComfyUI）+ 左侧节点库（LLM / 检索 / 条件 / 工具）+ 贝塞尔连线端口 + 右侧选中节点参数配置抽屉 + 顶部一键「模拟运行」脉冲光流动画。",
+      "path": "02_b2b_admin_professional_tools/D32_ai_agent_node_workflow_studio.html"
+    },
+    {
+      "id": "D33",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "API 密钥与 Token 用量计费管理台",
+      "desc": "Key 列表（掩码显隐切换 + 一键复制 + 撤销确认）+ 每日 Token 消耗堆叠柱图 + 预算限额进度条 + 账单明细下载表。",
+      "path": "02_b2b_admin_professional_tools/D33_api_key_token_billing_console.html"
+    },
+    {
+      "id": "D34",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "设计系统 Token 活文档与组件审核台",
+      "desc": "实时编辑颜色/圆角/字阶 Token 变量，右侧同步预览全套按钮/表单/卡片组件变化与实时 WCAG 对比度通过率矩阵，支持一键导出 JSON/CSS。",
+      "path": "02_b2b_admin_professional_tools/D34_design_system_token_inspector.html"
+    },
+    {
+      "id": "D35",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "多端预览 CMS 内容发布与排版工作台",
+      "desc": "左侧 Markdown 编辑器 + 中间实时渲染预览（支持一键切 桌面 / 手机 / 公众号 / 小红书 4 种视窗壳）+ 右侧 SEO / 封面图 / 发布时间设置栏。",
+      "path": "02_b2b_admin_professional_tools/D35_multi_device_cms_publishing_studio.html"
+    },
+    {
+      "id": "D36",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "电商订单、库存与物流履约管理台",
+      "desc": "订单状态 Tab（全部/待发/运输/售后）+ 批量勾选操作栏 + 库存预警低水位红色微标 + 点击订单滑出完整物流时间轴抽屉。",
+      "path": "02_b2b_admin_professional_tools/D36_ecommerce_order_inventory_fulfillment.html"
+    },
+    {
+      "id": "D37",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "CRM 客户管线与商机跟进工作台",
+      "desc": "顶部漏斗总览（线索 → 商机 → 报价 → 赢单）+ 中央可拖拽阶段看板 + 客户详情侧栏（沟通记录时间线、下次跟进提醒、关键决策人卡片）。",
+      "path": "02_b2b_admin_professional_tools/D37_crm_pipeline_deal_workspace.html"
+    },
+    {
+      "id": "D38",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "DevOps 部署流水线与实时构建日志台",
+      "desc": "Git 提交记录与分支徽章 + 阶段流水线 DAG 节点（Build → Test → Canary → Prod，带耗时与成功/失败微动效）+ 等宽暗色实时日志滚动窗（支持关键词高亮与报错跳转）。",
+      "path": "02_b2b_admin_professional_tools/D38_devops_pipeline_live_build_logs.html"
+    },
+    {
+      "id": "D39",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "大模型评测与 Prompt Arena 对比实验台",
+      "desc": "顶部共享系统提示词与温度参数滑块 + 下方 2–3 列并行模型输出对比窗口（实时显示首字延迟 TTFT、吞吐 tokens/s、预估成本与人工打分按钮）。",
+      "path": "02_b2b_admin_professional_tools/D39_llm_eval_prompt_arena.html"
+    },
+    {
+      "id": "D40",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "企业级团队权限 RBAC 与审计日志台",
+      "desc": "成员列表与角色徽章 + 直观的「角色 × 资源权限」勾选矩阵表 + 可按操作人/IP/时间检索的安全审计日志流。",
+      "path": "02_b2b_admin_professional_tools/D40_enterprise_rbac_audit_log_console.html"
+    },
+    {
+      "id": "D41",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "智能客服工单与知识库联动台（Helpdesk）",
+      "desc": "三栏经典架构——左侧待处理工单队列（含 SLA 倒计时徽章）+ 中间对话流与快捷回复模板 + 右侧客户画像与 AI 推荐知识库答案（一键引用）。",
+      "path": "02_b2b_admin_professional_tools/D41_ai_helpdesk_ticket_kb_workspace.html"
+    },
+    {
+      "id": "D42",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "企业财务对账与发票管理工作台",
+      "desc": "收支现金流瀑布图 + 待核销/已开票筛选表 + 点击条目预览高精 PDF 风格电子发票卡片 + 一键导出对账单。",
+      "path": "02_b2b_admin_professional_tools/D42_enterprise_finance_reconciliation_invoice.html"
+    },
+    {
+      "id": "D43",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "多资源日程预约与团队排班台（Calendar & Scheduling）",
+      "desc": "日/周/月视图切换 + 会议室或成员多列并排时间块（支持拖拽创建/移动日程块）+ 左侧迷你月历与日历分类勾选。",
+      "path": "02_b2b_admin_professional_tools/D43_multi_resource_calendar_scheduling.html"
+    },
+    {
+      "id": "D44",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "数字资产库 DAM 智能检索管理台（联动 `assets.db` 理念）",
+      "desc": "顶部中英文检索框 + 左侧按类型/画幅/明暗/色相/安全区多维筛选 + 主区瀑布流缩略图（悬停显示主色点、分辨率与最佳安全区）+ 点击弹出大图详情与一键复制路径/标签。",
+      "path": "02_b2b_admin_professional_tools/D44_dam_digital_asset_manager.html"
+    },
+    {
+      "id": "D45",
+      "category": "02_b2b_admin_professional_tools",
+      "cat_key": "b2b",
+      "cat_name": "B 端中后台与专业工具界面",
+      "color": "#0d9488",
+      "title": "可视化拖拽表单 / 问卷搭建器（Form Builder）",
+      "desc": "左侧字段控件库（单行/多选/评分/上传/日期）+ 中间实时所见即所得画布（支持上下拖拽排序）+ 右侧字段属性与条件显隐规则配置栏。",
+      "path": "02_b2b_admin_professional_tools/D45_visual_drag_drop_form_builder.html"
+    },
+    {
+      "id": "D46",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "AI 多模态对话与语音助手 App",
+      "desc": "极净流式对话气泡 + 底部可展开多模态输入栏（拍照/传图/长按语音）+ 点击语音切入全屏「呼吸态流体波纹球」实时交互界面 + 左侧滑出历史会话抽屉。",
+      "path": "03_mobile_app_miniapp_prototypes/D46_ai_multimodal_voice_assistant_app.html"
+    },
+    {
+      "id": "D47",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "极简个人记账与数字钱包 App",
+      "desc": "顶部磨砂金属实体感虚拟卡片（支持左右滑动切换卡面）+ 本月收支折线微图 + 快捷「记一笔」底部弹层（自定义数字键盘 + 分类图标网格）+ 按日分组交易明细流。",
+      "path": "03_mobile_app_miniapp_prototypes/D47_minimalist_finance_digital_wallet_app.html"
+    },
+    {
+      "id": "D48",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "运动健康与睡眠数据追踪 App",
+      "desc": "三环运动闭合进度环 + 步数/心率/睡眠阶段（深睡/浅睡/REM 彩色分带条）卡片 + 训练记录详情页（配速曲线与路线缩略图）。",
+      "path": "03_mobile_app_miniapp_prototypes/D48_fitness_health_sleep_tracker_app.html"
+    },
+    {
+      "id": "D49",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "播客与高解析无损音乐播放器 App",
+      "desc": "大封面柔和动态取色弥散背景 + 实时滚动歌词/逐词字幕切换 + 丝滑进度条拖拽 + 倍速/定时关闭底栏抽屉 + 吸底迷你播放条跨页无缝保持。",
+      "path": "03_mobile_app_miniapp_prototypes/D49_podcast_lossless_music_player_app.html"
+    },
+    {
+      "id": "D50",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "小红书 / 灵感发现双列瀑布流社区 App",
+      "desc": "顶部频道 Tab 弹性滑块 + 双列不等高图文瀑布流（自动匹配 3:4 / 4:5 / 1:1 图片比例）+ 点击卡片平滑展开笔记详情页（多图左右轮播 + 底部点赞/收藏微动效与评论流）。",
+      "path": "03_mobile_app_miniapp_prototypes/D50_xiaohongshu_masonry_community_app.html"
+    },
+    {
+      "id": "D51",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "精品咖啡 / 茶饮扫码点单小程序",
+      "desc": "门店距离与取餐号头栏 + 左侧分类锚点联动右侧商品列表 + 点击商品弹出「杯型/温度/糖度/加料」规格定制底栏 + 底部悬浮购物车胶囊与结算确认页。",
+      "path": "03_mobile_app_miniapp_prototypes/D51_specialty_coffee_tea_ordering_miniapp.html"
+    },
+    {
+      "id": "D52",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "新消费极简电商与丝滑结算 App",
+      "desc": "沉浸式全屏商品画廊 + 颜色/尺码触控胶囊 + 图文详情折叠手风琴 + 一键加购抛物线微动效 + 极简 1 屏完成地址/优惠券/支付的结算流。",
+      "path": "03_mobile_app_miniapp_prototypes/D52_minimalist_ecommerce_checkout_app.html"
+    },
+    {
+      "id": "D53",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "日程待办与番茄钟专注 App",
+      "desc": "横向日期条切换 + 任务左滑完成/删除手势（含勾选划掉弹性动画）+ 一键进入「全屏沉浸番茄钟」（极简倒计时圆环 + 本地白噪音底噪开关）。",
+      "path": "03_mobile_app_miniapp_prototypes/D53_todo_pomodoro_focus_app.html"
+    },
+    {
+      "id": "D54",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "语言学习与闪卡记忆 App（Spaced Repetition）",
+      "desc": "今日学习连胜天数火苗 + 3D 翻转单词记忆卡（点击翻转看例句与发音波形，左滑“模糊”/右滑“掌握”物理拖拽）+ 本周掌握度柱图。",
+      "path": "03_mobile_app_miniapp_prototypes/D54_spaced_repetition_flashcard_app.html"
+    },
+    {
+      "id": "D55",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "旅行攻略与城市地图打卡 App",
+      "desc": "上半屏可交互城市打卡点地图（自定义景点气泡标）+ 下半屏三段式可上拉 Bottom Sheet 抽屉（行程天数 Tab + 景点卡片 + 交通耗时连线）。",
+      "path": "03_mobile_app_miniapp_prototypes/D55_travel_guide_city_map_app.html"
+    },
+    {
+      "id": "D56",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "智能家居全屋设备控制 App",
+      "desc": "按房间（客厅/卧室/书房）快速切换 + 灯光亮度/色温全屏滑动调节条 + 空调圆形温控旋钮 + 一键场景胶囊（回家/影院/睡眠）。",
+      "path": "03_mobile_app_miniapp_prototypes/D56_smart_home_device_control_app.html"
+    },
+    {
+      "id": "D57",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "正念冥想与白噪音疗愈 App",
+      "desc": "柔和呼吸节奏引导圆环（吸气 4s → 屏息 4s → 呼气 6s 动态扩缩）+ 多轨白噪音混音台（雨声/咖啡馆/海浪/壁炉独立音量滑块，直连 `audio/ambience/`）。",
+      "path": "03_mobile_app_miniapp_prototypes/D57_mindfulness_meditation_white_noise_app.html"
+    },
+    {
+      "id": "D58",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "胶片滤镜相机与相册调色 App",
+      "desc": "实时预览滤镜（Kodak Portra / Fuji Velvia / Tri-X 黑白 / 青橙电影）+ 底部精细拨轮调节曝光/对比/颗粒/暗角 + 长按画面对比原图。",
+      "path": "03_mobile_app_miniapp_prototypes/D58_film_filter_camera_color_grading_app.html"
+    },
+    {
+      "id": "D59",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "极简电子阅读器与划线笔记 App",
+      "desc": "支持 4 套护眼纸色（纯白/暖米/豆沙绿/暗夜）+ 字号/行距调节面板 + 划选文字弹出彩色高亮与批注浮条 + 目录与书签抽屉。",
+      "path": "03_mobile_app_miniapp_prototypes/D59_minimalist_ebook_reader_notes_app.html"
+    },
+    {
+      "id": "D60",
+      "category": "03_mobile_app_miniapp_prototypes",
+      "cat_key": "mobile",
+      "cat_name": "移动端 App / 小程序完整界面原型",
+      "color": "#7c3aed",
+      "title": "线下活动电子票夹与扫码核销小程序",
+      "desc": "3D 倾斜全息微光电子门票卡（动态二维码 + 座位/检票口大字 + 离场倒计时）+ 活动现场议程速查 + 票夹多张卡片叠加切换。",
+      "path": "03_mobile_app_miniapp_prototypes/D60_event_eticket_wallet_scanner_miniapp.html"
+    }
+  ]
+}

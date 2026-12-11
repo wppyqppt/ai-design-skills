@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P36｜PPT 12：结尾致谢与联系方式页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .close-main {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    }
+    .close-main h1 { margin: 14px 0 16px; font-size: 86px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; }
+    .close-main p { margin: 0; font-size: 22px; color: var(--ink-muted); }
+    .close-foot {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-top: 2px solid var(--border); padding-top: 24px;
+    }
+    .contact-cols { display: flex; gap: 48px; font-family: var(--font-mono); font-size: 14px; line-height: 1.8; }
+    .contact-cols span { display: block; font-size: 11px; color: var(--ink-muted); }
+    .close-qr {
+      width: 92px; height: 92px; background: #FFF; padding: 6px; border: 1px solid var(--border); border-radius: 8px;
+    }
+    
+</style>
+</head>
+<body data-template-id="P36" data-slide-master="true" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide">
+      <div class="slide-eyebrow" data-slot="deck_brand">ATELIER DESIGN ENGINE · 2026</div>
+      <div class="close-main">
+        <div style="width:64px;height:5px;background:var(--accent);"></div>
+        <h1 data-slot="closing_title">Thank You.<br>Q &amp; A</h1>
+        <p data-slot="closing_sub">感谢聆听 · 欢迎交流合作与体验全套母版系统</p>
+      </div>
+      <div class="close-foot">
+        <div class="contact-cols">
+          <div><span>WEBSITE</span><strong data-slot="c_web">atelier.design</strong></div>
+          <div><span>EMAIL</span><strong data-slot="c_email">founders@atelier.design</strong></div>
+          <div><span>GITHUB</span><strong data-slot="c_gh">github.com/atelier-design</strong></div>
+        </div>
+        <div class="close-qr">
+          <svg viewBox="0 0 60 60" width="100%" height="100%">
+            <rect width="60" height="60" fill="#FFF"/>
+            <rect x="4" y="4" width="16" height="16" fill="#111"/><rect x="8" y="8" width="8" height="8" fill="#FFF"/><rect x="10" y="10" width="4" height="4" fill="#111"/>
+            <rect x="40" y="4" width="16" height="16" fill="#111"/><rect x="44" y="8" width="8" height="8" fill="#FFF"/><rect x="46" y="10" width="4" height="4" fill="#111"/>
+            <rect x="4" y="40" width="16" height="16" fill="#111"/><rect x="8" y="44" width="8" height="8" fill="#FFF"/><rect x="10" y="46" width="4" height="4" fill="#111"/>
+            <rect x="26" y="14" width="8" height="14" fill="#111"/><rect x="38" y="28" width="10" height="8" fill="#111"/>
+            <rect x="24" y="38" width="10" height="16" fill="#111"/><rect x="42" y="42" width="12" height="12" fill="#111"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

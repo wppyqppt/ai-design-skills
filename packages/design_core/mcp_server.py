@@ -83,6 +83,7 @@ def query_design_assets(
     include_brands: bool = False,
     force_remote: bool = False,
     icon_set: Optional[str] = None,
+    local_only: Optional[bool] = None,
     fetch_iconify: bool = False,
     fetch_lobe_icon: bool = False,
     fetch_openverse: bool = False,
@@ -111,6 +112,7 @@ def query_design_assets(
         include_brands=include_brands,
         force_remote=force_remote,
         icon_set=icon_set,
+        local_only=local_only,
         fetch_iconify=fetch_iconify,
         fetch_lobe_icon=fetch_lobe_icon,
         fetch_openverse=fetch_openverse,
@@ -198,6 +200,7 @@ def generate_brand_tokens(
     ink_hex: Optional[str] = None,
     monochrome: bool = False,
     style: str = "default",
+    palette_extra: Optional[str] = None,
 ) -> str:
     """
     Generate a WCAG AA-verified 102-variable Brand Design Token JSON and HTML swatch preview
@@ -223,6 +226,7 @@ def generate_brand_tokens(
         ink_hex=ink_hex,
         monochrome=monochrome,
         style=style,
+        palette_extra=palette_extra,
     )
     return json.dumps(res, ensure_ascii=False, indent=2)
 
@@ -242,6 +246,7 @@ def render_and_audit_static(
     all_slides: bool = False,
     full_page: bool = False,
     layout_mode: Optional[str] = None,
+    click_selectors: Optional[str] = None,
 ) -> str:
     """
     Render an HTML/SVG design in Playwright Chromium, run automated DOM + pixel-level contrast
@@ -262,6 +267,7 @@ def render_and_audit_static(
         all_slides=all_slides,
         full_page=full_page,
         layout_mode=layout_mode,
+        click_selectors=click_selectors,
     )
     return json.dumps(res, ensure_ascii=False, indent=2)
 

@@ -1,0 +1,28 @@
+{
+  "id": "celadon_night",
+  "name": "宋韵青瓷夜 · Celadon Night",
+  "mode": "dark",
+  "colors": {
+    "bg": "#111918",
+    "surface": "#182321",
+    "surface_alt": "#1F2D2B",
+    "ink": "#ECEAE2",
+    "ink_muted": "#9AA8A3",
+    "accent": "#C8A86B",
+    "accent_2": "#7CA99C",
+    "accent_contrast": "#111918",
+    "border": "#7CA99C",
+    "border_subtle": "rgba(236, 234, 226, 0.16)"
+  },
+  "typography": {
+    "display": "'Noto Serif SC', 'Songti SC', Georgia, serif",
+    "serif": "'Noto Serif SC', 'Songti SC', Georgia, serif",
+    "mono": "'JetBrains Mono', Menlo, monospace"
+  },
+  "brand_meta": {
+    "org": "青瓷雅集 · CELADON NIGHT",
+    "tagline": "夜游宋韵 · 典藏与策展",
+    "website": "celadon.studio",
+    "email": "curate@celadon.studio"
+  }
+}

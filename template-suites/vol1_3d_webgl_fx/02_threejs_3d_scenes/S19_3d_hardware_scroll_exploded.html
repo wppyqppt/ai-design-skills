@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S19｜3D 硬件设备滚动拆解展示</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S19</span><span>3D 硬件设备滚动拆解展示</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div id="labels" style="position:fixed;inset:0;pointer-events:none;z-index:15;"></div>
+  <div class="hud-controls">
+    <label>滚轮 / 滑块拆解 <input id="exp" type="range" min="0" max="1" step="0.01" value="0.35" /></label>
+  </div>
+  <script>
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (typeof THREE === 'undefined') {
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:14px;">需要联网加载 Three.js CDN（three@0.147.0）以运行 3D 场景</div>');
+  throw new Error('Three.js not loaded');
+}
+function createRenderer(canvas, alpha=false) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(window.innerWidth, window.innerHeight);
+  return r;
+}
+
+const canvas = document.getElementById('c');
+const renderer = createRenderer(canvas);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07090f);
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0.3, 6.2);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(4, 6, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0x38bdf8, 0.9); rim.position.set(-5, -2, -4); scene.add(rim);
+
+const phone = new THREE.Group();
+scene.add(phone);
+
+const glassTex = (() => {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 1024;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 512, 1024);
+  g.addColorStop(0, '#0f172a'); g.addColorStop(0.5, '#1d4ed8'); g.addColorStop(1, '#312e81');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 1024);
+  ctx.fillStyle = '#fff'; ctx.font = '700 84px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('09:41', 256, 260);
+  ctx.font = '500 28px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillText('OLED ProMotion Display', 256, 330);
+  return new THREE.CanvasTexture(cv);
+})();
+
+const screen = new THREE.Mesh(new THREE.BoxGeometry(1.75, 3.5, 0.06), new THREE.MeshPhysicalMaterial({ map: glassTex, roughness: 0.1, clearcoat: 1.0 }));
+const frame = new THREE.Mesh(new THREE.BoxGeometry(1.86, 3.62, 0.16), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.88, roughness: 0.25 }));
+const chip = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 0.08), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.9, roughness: 0.2 }));
+const battery = new THREE.Mesh(new THREE.BoxGeometry(1.35, 2.2, 0.1), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.4, roughness: 0.6 }));
+const back = new THREE.Mesh(new THREE.BoxGeometry(1.82, 3.58, 0.06), new THREE.MeshPhysicalMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.25 }));
+
+const layers = [
+  { mesh: screen, baseZ: 0.14, offset: 1.35, name: '蓝宝石玻璃屏幕层' },
+  { mesh: frame, baseZ: 0.0, offset: 0.45, name: '拉丝钛金属中框' },
+  { mesh: chip, baseZ: -0.02, offset: -0.35, name: '3nm 神经网络芯片' },
+  { mesh: battery, baseZ: -0.06, offset: -0.95, name: '高密度叠片电池' },
+  { mesh: back, baseZ: -0.14, offset: -1.55, name: '微晶磨砂背板' }
+];
+const labelsEl = document.getElementById('labels');
+layers.forEach(l => {
+  phone.add(l.mesh);
+  const el = document.createElement('div');
+  el.style.cssText = 'position:absolute;padding:4px 10px;border-radius:6px;background:rgba(15,23,42,0.78);border:1px solid rgba(148,163,184,0.3);font-size:11px;white-space:nowrap;transform:translate(16px,-50%);';
+  el.textContent = l.name;
+  labelsEl.appendChild(el);
+  l.el = el;
+});
+
+const slider = document.getElementById('exp');
+let explode = 0.35, targetExplode = 0.35;
+slider.oninput = () => targetExplode = +slider.value;
+window.addEventListener('wheel', (e) => {
+  targetExplode = Math.max(0, Math.min(1, targetExplode + e.deltaY * 0.0008));
+  slider.value = targetExplode.toFixed(2);
+}, { passive: true });
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+function animate(t) {
+  explode += (targetExplode - explode) * 0.08;
+  phone.rotation.y = -0.55 + explode * 0.45 + (REDUCED ? 0 : Math.sin(t * 0.0006) * 0.12);
+  phone.rotation.x = 0.18 - explode * 0.08;
+  layers.forEach(l => {
+    l.mesh.position.z = l.baseZ + l.offset * explode;
+    const wp = new THREE.Vector3(0.95, 0, 0).applyMatrix4(l.mesh.matrixWorld);
+    wp.project(camera);
+    l.el.style.left = ((wp.x * 0.5 + 0.5) * innerWidth) + 'px';
+    l.el.style.top = ((-wp.y * 0.5 + 0.5) * innerHeight) + 'px';
+    l.el.style.opacity = Math.min(1, explode * 2.5);
+  });
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+  </script>
+</body>
+</html>

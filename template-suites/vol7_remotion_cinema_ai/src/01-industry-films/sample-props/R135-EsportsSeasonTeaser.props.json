@@ -1,0 +1,55 @@
+{
+  "brand": {
+    "brandName": "APEX CHAMPIONS S9",
+    "tagline": "16 支全球顶级战队 · 上海梅赛德斯总决赛",
+    "website": "esports.gg/s9-live",
+    "accentColor": "#22D3EE",
+    "secondaryColor": "#EF4444",
+    "ctaText": "预约 B 站 / 虎牙 4K 直播间"
+  },
+  "variant": "16:9",
+  "hookHeadline": "SEASON 09 · ONE CROWN, SIXTEEN SQUADS",
+  "acts": [
+    {
+      "label": "01 · CYBER HUD BOOT",
+      "headline": "赛博 HUD 启动序列与红青瞬闪",
+      "sub": "全新地图机制与赛季规则上线"
+    },
+    {
+      "label": "02 · SCHEDULE & PRIZE",
+      "headline": "总奖金池 $2,000,000 巅峰对决",
+      "sub": "12 月 20 日 18:00 揭幕战"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "总奖金池",
+      "value": 200,
+      "prefix": "$",
+      "suffix": "万",
+      "delta": "历史新高"
+    },
+    {
+      "label": "参赛战队",
+      "value": 16,
+      "suffix": "支",
+      "delta": "全球四大赛区"
+    },
+    {
+      "label": "赛程天数",
+      "value": 14,
+      "suffix": "天",
+      "delta": "全程 BO5/BO7"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "首日观赛预约",
+      "score": 96
+    },
+    {
+      "label": "历届峰值",
+      "score": 78
+    }
+  ]
+}

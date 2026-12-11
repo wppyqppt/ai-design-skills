@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M03｜字距弹性挤压与拉伸冲击</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #090b10; display:flex; align-items:center; justify-content:center; }
+.m03-beam { position:absolute; top:-20%; width:32%; height:140%; background: linear-gradient(90deg, transparent, rgba(148,197,255,0.16), transparent); transform: skewX(-18deg); pointer-events:none; }
+.m03-title { position:relative; z-index:2; font-size: clamp(42px, 7.2vw, 118px); font-weight: 800; color:#f8fafc; white-space:nowrap; text-align:center; will-change: letter-spacing, transform, opacity; }
+.m03-sub { position:absolute; bottom:16%; font-family:var(--font-mono); font-size:13px; letter-spacing:0.32em; color:#94a3b8; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m03-beam" id="beam"></div>
+<div class="m03-title" id="title">HYPERION PRO</div>
+<div class="m03-sub" id="sub">NEXT-GENERATION ARCHITECTURE</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M03',
+  title: '字距弹性挤压与拉伸冲击 (Tracking Squeeze Reveal)',
+  duration: 4.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 1.5, end: 4.0, label: '锁紧定格' }],
+  beats: [0.1, 0.95]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings, springAt } = window.MotionCore;
+  const p = interpolate(t, [0.1, 1.0], [0, 1], { easing: Easings.easeOutExpo });
+  const tracking = interpolate(p, [0, 1], [0.45, -0.03]);
+  const rebound = t > 0.92 ? 1 + (springAt(t, 0.92, { damping: 10, stiffness: 260 }) - 1) * 0.02 : 1;
+  const scaleX = interpolate(p, [0, 1], [1.14, 1.0]) * rebound;
+  const opacity = interpolate(t, [0.1, 0.42], [0, 1]);
+
+  const title = document.getElementById('title');
+  title.style.letterSpacing = `${tracking.toFixed(4)}em`;
+  title.style.transform = `scaleX(${scaleX.toFixed(4)})`;
+  title.style.opacity = opacity.toFixed(3);
+
+  const beamX = interpolate(t, [0.4, 1.6], [-40, 140], { easing: Easings.easeInOutCubic });
+  document.getElementById('beam').style.left = `${beamX.toFixed(2)}%`;
+
+  const subOp = interpolate(t, [0.95, 1.45], [0, 1]);
+  document.getElementById('sub').style.opacity = subOp.toFixed(3);
+};
+
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S39｜程序化钢笔 / 蚀刻线条阴影生成器</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body class="light-hud">
+  <div class="hud-badge"><span class="code">S39</span><span>程序化钢笔 / 蚀刻线条阴影生成器</span></div>
+  <div style="position:fixed;inset:0;display:grid;place-items:center;background:#f4efe6;">
+    <svg id="svg" viewBox="0 0 600 600" style="width:min(82vmin,560px);height:min(82vmin,560px);"></svg>
+  </div>
+  <div class="hud-controls">
+    <label>线距 <input id="gap" type="range" min="5" max="14" value="8" /></label>
+    <button id="exportSvg">导出纯矢量 SVG</button>
+  </div>
+  <script>
+
+const svg = document.getElementById('svg');
+function render() {
+  const gap = +document.getElementById('gap').value;
+  let paths = '<rect width="600" height="600" fill="#f4efe6"/><circle cx="300" cy="300" r="200" fill="none" stroke="#1c1917" stroke-width="1.6"/>';
+  const lx = -0.6, ly = -0.55, lz = 0.58;
+  for (let angle of [45, -45]) {
+    const rad = angle * Math.PI / 180, ca = Math.cos(rad), sa = Math.sin(rad);
+    for (let u = -210; u <= 210; u += gap) {
+      let drawing = false, d = '';
+      for (let v = -210; v <= 210; v += 4) {
+        const x = u * ca - v * sa, y = u * sa + v * ca;
+        const r2 = x*x + y*y;
+        if (r2 < 200*200) {
+          const z = Math.sqrt(200*200 - r2);
+          const ndl = (x/200)*lx + (y/200)*ly + (z/200)*lz;
+          const thresh = angle === 45 ? 0.45 : -0.05;
+          if (ndl < thresh) {
+            d += (drawing ? 'L' : 'M') + (300+x).toFixed(1) + ',' + (300+y).toFixed(1) + ' ';
+            drawing = true;
+          } else drawing = false;
+        } else drawing = false;
+      }
+      if (d) paths += `<path d="${d}" fill="none" stroke="#1c1917" stroke-width="0.95" stroke-linecap="round"/>`;
+    }
+  }
+  svg.innerHTML = paths;
+}
+document.getElementById('gap').oninput = render;
+document.getElementById('exportSvg').onclick = () => {
+  const blob = new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">${svg.innerHTML}</svg>`], { type: 'image/svg+xml' });
+  const a = document.createElement('a'); a.download = 'S39_procedural_hatching.svg'; a.href = URL.createObjectURL(blob); a.click();
+};
+render();
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D22｜时间轴事件流与异常波动标注图</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D22 · DATA VISUALIZATION</div>
+      <h1 class="title">时间轴事件流与异常波动标注图</h1>
+      <p class="subtitle">Event Stream & Anomaly Marks · 2σ 异常尖峰自动标注 · 点击事件聚焦根因</p>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="zoomRange=[0,23];render()">重置时间范围</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">暗色大屏</button>
+    </div>
+  </header>
+  
+    <div class="card">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+        自动标注超过 2σ 的异常尖峰并连线至下方事件轨道（发版 / 大促 / 故障），拖拽画布区间可放大排查根因。
+      </div>
+      <svg id="chart" viewBox="0 0 960 400" style="width:100%;height:auto;display:block;user-select:none;"></svg>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+const vals = [120,118,125,130,126,132,140,268,148,136,128,134,142,138,145,315,240,152,135,129,133,286,144,132];
+const mean = vals.reduce((a,b)=>a+b,0)/vals.length;
+const sd = Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/vals.length);
+const thresh = mean + 1.8 * sd;
+const events = [
+  { h:7, type:'release', icon:'🚀', label:'v4.2 网关发版' },
+  { h:15, type:'promo', icon:'⚡', label:'双12 整点秒杀大促' },
+  { h:21, type:'incident', icon:'🔥', label:'Redis 节点主从切换' }
+];
+let zoomRange = [0, 23];
+const W=960, H=400, M={t:26,r:34,b:82,l:54}, PW=W-M.l-M.r, PH=H-M.t-M.b;
+
+function render() {
+  const [s0, s1] = zoomRange;
+  const sub = vals.slice(s0, s1+1);
+  const maxV = Math.max(...sub) * 1.15;
+  const xOf = idx => M.l + ((idx - s0) / Math.max(1, s1 - s0)) * PW;
+  const yOf = v => M.t + PH - (v / maxV) * PH;
+  let html = '';
+  [0,100,200,300].forEach(t => {
+    if (t > maxV) return;
+    const y = yOf(t);
+    html += `<line x1="${M.l}" y1="${y}" x2="${W-M.r}" y2="${y}" stroke="var(--grid)"/>`;
+    html += `<text x="${M.l-8}" y="${y+4}" text-anchor="end" fill="var(--text-muted)" font-size="11" class="num">${t}ms</text>`;
+  });
+  // 2-sigma threshold
+  const ty = yOf(thresh);
+  html += `<line x1="${M.l}" y1="${ty}" x2="${W-M.r}" y2="${ty}" stroke="#e11d48" stroke-dasharray="5 4" stroke-width="1.3"/>`;
+  html += `<text x="${W-M.r}" y="${ty-6}" text-anchor="end" fill="#e11d48" font-size="11" font-weight="600" class="num">2σ 异常基线 (${thresh.toFixed(0)}ms)</text>`;
+
+  // Line
+  const d = sub.map((v, i) => `${i===0?'M':'L'} ${xOf(s0+i).toFixed(1)} ${yOf(v).toFixed(1)}`).join(' ');
+  html += `<path d="${d}" fill="none" stroke="#2563eb" stroke-width="2.4"/>`;
+
+  // Event track
+  const trackY = H - 38;
+  html += `<line x1="${M.l}" y1="${trackY}" x2="${W-M.r}" y2="${trackY}" stroke="var(--border)" stroke-width="2"/>`;
+
+  sub.forEach((v, i) => {
+    const h = s0 + i, x = xOf(h), y = yOf(v);
+    if (v > thresh) {
+      html += `<line x1="${x}" y1="${y}" x2="${x}" y2="${trackY-14}" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+      html += `<circle cx="${x}" cy="${y}" r="6" fill="#e11d48" stroke="#fff" stroke-width="2"/>`;
+    }
+    if (i % Math.max(1, Math.floor(sub.length/12)) === 0) {
+      html += `<text x="${x}" y="${H-M.b+18}" text-anchor="middle" fill="var(--text-muted)" font-size="10.5" class="num">${String(h).padStart(2,'0')}:00</text>`;
+    }
+  });
+  events.forEach(ev => {
+    if (ev.h < s0 || ev.h > s1) return;
+    const x = xOf(ev.h);
+    html += `<g class="ev" data-h="${ev.h}" style="cursor:pointer;">
+      <circle cx="${x}" cy="${trackY}" r="14" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+      <text x="${x}" y="${trackY+4}" text-anchor="middle" font-size="13">${ev.icon}</text>
+      <text x="${x}" y="${trackY+28}" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="600">${ev.label}</text>
+    </g>`;
+  });
+  const svg = document.getElementById('chart');
+  svg.innerHTML = html;
+  svg.querySelectorAll('.ev').forEach(g => {
+    const ev = events.find(e=>e.h===+g.dataset.h);
+    g.addEventListener('click', () => { zoomRange = [Math.max(0, ev.h-3), Math.min(23, ev.h+3)]; render(); });
+    g.addEventListener('mousemove', e => showTip(e, `<strong>${ev.icon} ${ev.label}</strong><div>点击聚焦 ±3 小时根因区间 · 峰值 ${vals[ev.h]}ms</div>`));
+    g.addEventListener('mouseleave', hideTip);
+  });
+}
+render();
+
+</script>
+</body>
+</html>

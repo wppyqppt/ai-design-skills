@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M02｜遮罩切片平滑上升文字揭示</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #f6f5f1; color: #111315; display:flex; align-items:center; padding: 0 9%; }
+.m02-wrap { width: 100%; }
+.m02-kicker { font-family:var(--font-mono); font-size:13px; letter-spacing:0.18em; color:#6b7280; margin-bottom:20px; }
+.m02-line-wrap { overflow:hidden; margin-bottom: 10px; }
+.m02-line { font-size: clamp(34px, 5.4vw, 84px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.12; }
+.m02-rule { height: 1px; background: #111315; margin-top: 28px; transform-origin: left center; }
+.m02-meta { display:flex; justify-content:space-between; margin-top: 14px; font-size: 13px; color:#52525b; letter-spacing:0.04em; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m02-wrap">
+  <div class="m02-kicker" id="kicker">EDITION 02 // SWISS MONOGRAPH</div>
+  <div class="m02-line-wrap"><div class="m02-line" id="l0">克制即力量</div></div>
+  <div class="m02-line-wrap"><div class="m02-line" id="l1">精密排版的静谧秩序</div></div>
+  <div class="m02-line-wrap"><div class="m02-line" id="l2" style="color:#52525b;font-weight:500;">Precision Typography in Motion</div></div>
+  <div class="m02-rule" id="rule"></div>
+  <div class="m02-meta" id="meta"><span>EXPO-OUT · STAGGER 65MS</span><span>ZÜRICH / TOKYO</span></div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M02',
+  title: '遮罩切片平滑上升文字揭示 (Clip-Path Mask Rise)',
+  duration: 4.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 1.6, end: 4.5, label: '瑞士网格定格阅读' }],
+  beats: [0.15, 0.215, 0.28, 0.9]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const delays = [0.15, 0.215, 0.28];
+  delays.forEach((d, i) => {
+    const p = interpolate(t, [d, d + 0.85], [0, 1], { easing: Easings.easeOutExpo });
+    const el = document.getElementById('l' + i);
+    const insetBottom = (1 - p) * 100;
+    const ty = (1 - p) * 42;
+    el.style.clipPath = `inset(0 0 ${insetBottom.toFixed(2)}% 0)`;
+    el.style.transform = `translateY(${ty.toFixed(2)}px)`;
+  });
+
+  const ruleP = interpolate(t, [0.22, 1.25], [0, 1], { easing: Easings.easeOutExpo });
+  document.getElementById('rule').style.transform = `scaleX(${ruleP.toFixed(4)})`;
+
+  const kickerP = interpolate(t, [0.05, 0.55], [0, 1], { easing: Easings.easeOutCubic });
+  document.getElementById('kicker').style.opacity = kickerP.toFixed(3);
+  const metaP = interpolate(t, [0.7, 1.3], [0, 1], { easing: Easings.easeOutCubic });
+  document.getElementById('meta').style.opacity = metaP.toFixed(3);
+};
+
+</script>
+</body>
+</html>

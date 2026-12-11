@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W03｜Apple 式粘性滚动硬件旗舰独立站</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+    .hero{min-height:82vh;display:grid;place-items:center;text-align:center;padding:64px 24px;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,0.09),transparent 58%)}
+    .hero h1{font-size:clamp(42px,7vw,84px);letter-spacing:-0.05em;margin:8px 0}
+    .device-svg{width:min(420px,82vw);height:260px;margin:24px auto;border-radius:32px;border:2px solid rgba(255,255,255,0.2);display:grid;place-items:center;transition:all .4s var(--ease-spring);box-shadow:0 30px 80px rgba(0,0,0,0.6)}
+    .sticky-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:72px 0;align-items:start}
+    .sticky-visual{position:sticky;top:96px;border-radius:28px;border:1px solid var(--border);background:var(--surface);padding:36px;min-height:380px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+    .step{min-height:36vh;padding:28px;border-radius:18px;border:1px solid var(--border);background:var(--surface);margin-bottom:24px;opacity:0.45;transition:all .35s}
+    .step.active{opacity:1;border-color:var(--accent);transform:translateX(6px)}
+    .bento-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:48px 0}
+    .kpi{padding:28px;border-radius:20px;border:1px solid var(--border);background:var(--surface);text-align:center}
+    .kpi strong{font-size:48px;display:block;letter-spacing:-0.04em}
+    .swatches{display:flex;gap:10px;justify-content:center;margin:14px 0}
+    .sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+    .sw.active{border-color:var(--accent-2);transform:scale(1.15)}
+    .cap-btn{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;margin:0 4px}
+    .cap-btn.active{background:var(--text);color:var(--bg)}
+    .buy-bar{position:fixed;bottom:0;left:0;right:0;z-index:45;backdrop-filter:blur(18px);background:color-mix(in srgb,var(--surface) 88%,transparent);border-top:1px solid var(--border);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    @media(max-width:768px){.sticky-grid,.bento-kpi{grid-template-columns:1fr}.sticky-visual{position:static}}
+    
+</style>
+</head>
+<body>
+
+    <section class="hero">
+      <div>
+        <div style="font:600 12px/1 var(--font-mono);color:var(--accent-2)">TITANIUM GRADE 5 · M5 PRO</div>
+        <h1>AURA ONE</h1>
+        <p style="color:var(--muted)">一体成型航空级钛金属声学与计算终端。</p>
+        <div class="device-svg" id="hero-dev" style="background:linear-gradient(145deg,#27272a,#09090b)">
+          <div><div style="font-size:13px;letter-spacing:.2em;opacity:.7" id="sku-code">SKU: AO-TI-512</div><div style="font-size:28px;font-weight:700;margin-top:6px" id="hero-finish">原色钛金属</div></div>
+        </div>
+        <div class="swatches">
+          <button class="sw active" style="background:#3f3f46" data-name="原色钛金属" data-code="TI" data-grad="linear-gradient(145deg,#3f3f46,#09090b)" aria-label="原色钛金属"></button>
+          <button class="sw" style="background:#e4e4e7" data-name="星光银白" data-code="SL" data-grad="linear-gradient(145deg,#f4f4f5,#a1a1aa)" aria-label="星光银白"></button>
+          <button class="sw" style="background:#1e3a5f" data-name="深海午夜" data-code="MN" data-grad="linear-gradient(145deg,#1e3a5f,#090d16)" aria-label="深海午夜"></button>
+        </div>
+        <div>
+          <button class="cap-btn active" data-cap="512" data-price="9999">512GB</button>
+          <button class="cap-btn" data-cap="1TB" data-price="11999">1TB</button>
+          <button class="cap-btn" data-cap="2TB" data-price="14999">2TB</button>
+        </div>
+      </div>
+    </section>
+    <div class="wrap">
+      <div class="bento-kpi tabular">
+        <div class="kpi"><strong>3.4×</strong><span>神经网络算力提升</span></div>
+        <div class="kpi"><strong>28h</strong><span>超长离线续航</span></div>
+        <div class="kpi"><strong>1.12kg</strong><span>整机轻盈重量</span></div>
+      </div>
+      <section class="sticky-grid">
+        <div class="sticky-visual">
+          <div style="font-family:var(--font-mono);color:var(--accent-2)" id="vis-tag">01 / CHASSIS</div>
+          <h2 id="vis-title" style="font-size:32px;margin:10px 0">微米级 CNC 钛金属腔体</h2>
+          <p id="vis-desc" style="color:var(--muted)">向下滚动右侧工程卖点，实时切换局部特写参数。</p>
+        </div>
+        <div>
+          <article class="step active" data-tag="01 / CHASSIS" data-title="微米级 CNC 钛金属腔体" data-desc="采用 5 级航空钛合金经 14 道金刚石铣削，兼具极高刚性与温润触感。"><h3>01 · 航空钛金属结构</h3><p style="color:var(--muted)">抗弯强度提升 42%，表面微喷砂阳极氧化工艺。</p></article>
+          <article class="step" data-tag="02 / SILICON" data-title="2nm 异构神经引擎" data-desc="32 核 GPU 与 128GB 统一内存，本地流畅运行 70B 大模型。"><h3>02 · 2nm 统一架构芯片</h3><p style="color:var(--muted)">内存带宽高达 800GB/s，静音无风扇满载输出。</p></article>
+          <article class="step" data-tag="03 / DISPLAY" data-title="双层串联 OLED 视网膜屏" data-desc="2400 尼特峰值亮度，1–120Hz 自适应刷新率与纳米纹理抗眩光玻璃。"><h3>03 · Tandem OLED 显示</h3><p style="color:var(--muted)">出厂逐台校色，Delta E < 0.6。</p></article>
+          <article class="step" data-tag="04 / ACOUSTIC" data-title="六单元空间声学阵列" data-desc="力抵消双低音单元配合波束成形麦克风，录音棚级通透声场。"><h3>04 · 空间音频系统</h3><p style="color:var(--muted)">支持实时头部追踪与无损解码。</p></article>
+        </div>
+      </section>
+    </div>
+    <div style="height:80px"></div>
+    <div class="buy-bar tabular">
+      <div><strong>AURA ONE</strong> · <span id="bar-spec">原色钛金属 / 512GB</span></div>
+      <div style="display:flex;align-items:center;gap:14px"><strong id="bar-price">¥9,999</strong><button style="padding:9px 18px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-contrast);font-weight:600;cursor:pointer" onclick="alert('已加入购物袋：'+document.getElementById('bar-spec').textContent)">立即预订</button></div>
+    </div>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    let finish='原色钛金属', code='TI', cap='512', price=9999;
+    function sync(){
+      document.getElementById('sku-code').textContent = `SKU: AO-${code}-${cap}`;
+      document.getElementById('hero-finish').textContent = finish;
+      document.getElementById('bar-spec').textContent = `${finish} / ${cap}`;
+      document.getElementById('bar-price').textContent = '¥' + Number(price).toLocaleString();
+    }
+    document.querySelectorAll('.sw').forEach(s => s.onclick = () => {
+      document.querySelectorAll('.sw').forEach(x=>x.classList.remove('active')); s.classList.add('active');
+      finish = s.dataset.name; code = s.dataset.code;
+      document.getElementById('hero-dev').style.background = s.dataset.grad;
+      sync();
+    });
+    document.querySelectorAll('.cap-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.cap-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+      cap = b.dataset.cap; price = b.dataset.price; sync();
+    });
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if(en.isIntersecting){
+          document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+          en.target.classList.add('active');
+          document.getElementById('vis-tag').textContent = en.target.dataset.tag;
+          document.getElementById('vis-title').textContent = en.target.dataset.title;
+          document.getElementById('vis-desc').textContent = en.target.dataset.desc;
+        }
+      });
+    }, {threshold:0.55});
+    document.querySelectorAll('.step').forEach(s=>io.observe(s));
+    
+</script>
+</body>
+</html>

@@ -309,6 +309,21 @@ def _compute_ecological_tertiary_hue(primary_h: float, secondary_h: Optional[flo
     return (mid + 180.0) % 360.0
 
 
+def parse_palette_extra(palette_extra: Optional[Any]) -> List[str]:
+    """Parse optional `--palette-extra` CSV string or list into 1..4 validated #RRGGBB hexes."""
+    if not palette_extra:
+        return []
+    if isinstance(palette_extra, str):
+        raw_items = [s.strip() for s in palette_extra.split(",") if s.strip()]
+    elif isinstance(palette_extra, (list, tuple)):
+        raw_items = [str(s).strip() for s in palette_extra if str(s).strip()]
+    else:
+        raise ValueError(f"Invalid palette_extra value: {palette_extra!r}")
+    if len(raw_items) > 4:
+        raise ValueError(f"palette_extra supports at most 4 extra colors (--accent-3..--accent-6), got {len(raw_items)}.")
+    return [color_math.rgb_to_hex(color_math.parse_hex(hx)) for hx in raw_items]
+
+
 def synthesize_brand_tokens(
     name: str,
     base_hex: str,
@@ -322,14 +337,18 @@ def synthesize_brand_tokens(
     ink_hex: Optional[str] = None,
     monochrome: bool = False,
     style: str = "default",
+    palette_extra: Optional[Any] = None,
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """
-    Synthesize a WCAG AA-verified 102-variable Brand Design Token JSON with:
+    Synthesize a WCAG AA-verified 118+ variable Brand Design Token JSON with:
       - Decoupled neutral substrate temperature (`--neutral-temp`) & tint control (`--neutral-tint`)
       - Explicit display font locking (`--font-style`: auto|sans|serif|mono)
       - Exact canvas & ink pinning (`--bg-hex`, `--ink-hex`) with automatic WCAG verification
       - Monochrome luxury metallic scaling (`--monochrome`) suppressing clashing complementary accents
       - Aesthetic style modes (`--style`: default|neo-brutalism) with pure-black heavy borders & zero-blur offset shadows
+      - Business/fintech semantic status tokens (`--status-success|warning|danger|info` + `-surface/-border/-text`)
+        automatically WCAG-verified (>= 4.5:1) against active canvas/surface in both light & dark modes
+      - Optional extra multi-category / storybook accent scales (`--palette-extra "#HEX1,#HEX2"` -> `--accent-3-*`, `--accent-4-*`...)
       - Dual-accent clash secondary color (`--accent-hex`) paired with `--accent-secondary-soft`,
         `--accent-secondary-text`, `--accent-secondary-fill`, and `--text-on-accent-secondary-fill`
       - Low-saturation (<20%) stone/monochrome protection
@@ -354,6 +373,7 @@ def synthesize_brand_tokens(
         color_math.parse_hex(bg_hex)
     if ink_hex:
         color_math.parse_hex(ink_hex)
+    extra_hexes = parse_palette_extra(palette_extra)
 
     primary = build_primary_ramp(base_hex)
     neutral, temp_label, eff_tint = build_neutral_ramp(
@@ -613,6 +633,74 @@ def synthesize_brand_tokens(
     text_on_colored_primary, _ = color_math.ensure_wcag_contrast(primary["--primary-100"], primary["--primary-800"], 7.0, prefer_lighter=True)
     text_on_colored_secondary, _ = color_math.ensure_wcag_contrast(primary["--primary-200"], primary["--primary-800"], 4.8, prefer_lighter=True)
 
+    # Business / Fintech Semantic Status Tokens (success / warning / danger / info)
+    # Automatically WCAG-verified (>= 4.5:1) against current bg_canvas (including pinned --bg-hex) & composited surfaces.
+    status_seeds = {
+        "success": (152.0, 64.0, 58.0 if is_dark else 32.0),
+        "warning": (36.0, 82.0, 64.0 if is_dark else 34.0),
+        "danger": (2.0, 76.0, 64.0 if is_dark else 40.0),
+        "info": (210.0, 76.0, 64.0 if is_dark else 38.0),
+    }
+    status_vars: Dict[str, str] = {}
+    status_wcag_pairs: List[Tuple[str, str, str, float]] = []
+    st_surf_alpha = 0.14 if is_dark else 0.10
+    st_border_alpha = 0.42 if is_dark else 0.34
+    for st_name, (sh, ss, sl) in status_seeds.items():
+        st_seed = color_math.hsl_to_hex(sh, ss, sl)
+        st_color, _ = color_math.ensure_wcag_contrast_multi(
+            st_seed, (bg_canvas, bg_surface, bg_elevated), min_ratio=4.6, prefer_lighter=is_dark
+        )
+        st_surface = color_math.rgba_str(st_color, st_surf_alpha)
+        st_border = st_color if is_brutal else color_math.rgba_str(st_color, st_border_alpha)
+        st_comp_bgs = (
+            color_math.composite_rgba_over_hex(st_color, st_surf_alpha, bg_canvas),
+            color_math.composite_rgba_over_hex(st_color, st_surf_alpha, bg_surface),
+            color_math.composite_rgba_over_hex(st_color, st_surf_alpha, bg_elevated),
+        )
+        st_text, _ = color_math.ensure_wcag_contrast_multi(
+            st_color, st_comp_bgs, min_ratio=4.7, prefer_lighter=is_dark
+        )
+        status_vars[f"--status-{st_name}"] = st_color
+        status_vars[f"--status-{st_name}-surface"] = st_surface
+        status_vars[f"--status-{st_name}-border"] = st_border
+        status_vars[f"--status-{st_name}-text"] = st_text
+        status_wcag_pairs.append((f"status-{st_name} / bg-canvas", st_color, bg_canvas, 4.5))
+        status_wcag_pairs.append((f"status-{st_name}-text / status-{st_name}-surface", st_text, st_comp_bgs[2], 4.5))
+
+    # Optional Extra Multi-Category / Storybook Accent Scales (`--palette-extra` -> --accent-3-*, --accent-4-*, ...)
+    extra_vars: Dict[str, str] = {}
+    extra_wcag_pairs: List[Tuple[str, str, str, float]] = []
+    for offset, raw_ex_hex in enumerate(extra_hexes):
+        slot_num = 3 + offset
+        eh, es, el = color_math.hex_to_hsl(raw_ex_hex)
+        ex_seed = color_math.hsl_to_hex(eh, es, max(54.0, min(72.0, el)) if is_dark else max(30.0, min(48.0, el)))
+        ex_color, _ = color_math.ensure_wcag_contrast_multi(
+            ex_seed, (bg_canvas, bg_surface, bg_elevated), min_ratio=4.6, prefer_lighter=is_dark
+        )
+        ex_surf_alpha = 0.14 if is_dark else 0.10
+        ex_surface = color_math.rgba_str(ex_color, ex_surf_alpha)
+        ex_border = "#000000" if is_brutal else color_math.rgba_str(ex_color, 0.38 if is_dark else 0.30)
+        ex_comp_bgs = (
+            color_math.composite_rgba_over_hex(ex_color, ex_surf_alpha, bg_canvas),
+            color_math.composite_rgba_over_hex(ex_color, ex_surf_alpha, bg_surface),
+            color_math.composite_rgba_over_hex(ex_color, ex_surf_alpha, bg_elevated),
+        )
+        ex_text, _ = color_math.ensure_wcag_contrast_multi(
+            ex_color, ex_comp_bgs, min_ratio=4.7, prefer_lighter=is_dark
+        )
+        ex_on_fill, _ = color_math.pick_high_contrast_ink(
+            raw_ex_hex, dark_ink="#100F0C", light_ink="#FFFFFF", min_ratio=4.5
+        )
+        extra_vars[f"--accent-{slot_num}"] = ex_color
+        extra_vars[f"--accent-{slot_num}-surface"] = ex_surface
+        extra_vars[f"--accent-{slot_num}-border"] = ex_border
+        extra_vars[f"--accent-{slot_num}-text"] = ex_text
+        extra_vars[f"--accent-{slot_num}-fill"] = raw_ex_hex
+        extra_vars[f"--text-on-accent-{slot_num}-fill"] = ex_on_fill
+        extra_wcag_pairs.append((f"accent-{slot_num} / bg-canvas", ex_color, bg_canvas, 4.5))
+        extra_wcag_pairs.append((f"accent-{slot_num}-text / accent-{slot_num}-surface", ex_text, ex_comp_bgs[2], 4.5))
+        extra_wcag_pairs.append((f"text-on-accent-{slot_num}-fill / accent-{slot_num}-fill", ex_on_fill, raw_ex_hex, 4.5))
+
     css_variables: Dict[str, str] = {
         **neutral,
         **primary,
@@ -640,6 +728,8 @@ def synthesize_brand_tokens(
         "--accent-tertiary": accent_tertiary,
         "--accent-soft": color_math.rgba_str(accent_primary, 0.13 if is_dark else 0.09),
         "--accent-glow": color_math.rgba_str(accent_primary, 0.28 if is_dark else 0.16),
+        **status_vars,
+        **extra_vars,
         "--font-display": font_display,
         "--font-sans": "'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif",
         "--font-mono": "'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace",
@@ -719,6 +809,7 @@ def synthesize_brand_tokens(
             "accent_secondary_hex": accent_secondary,
             "accent_secondary_fill_hex": accent_secondary_fill,
             "dual_accent_input_hex": accent_hex.upper() if accent_hex else None,
+            "palette_extra_hexes": extra_hexes,
         },
         "typography": {
             "scale_strategy": "hand-crafted-integer-px",
@@ -744,6 +835,8 @@ def synthesize_brand_tokens(
         ("accent-secondary-text / accent-secondary-soft", accent_secondary_text, sec_soft_bgs[2], 4.5),
         ("text-on-accent-secondary-fill / accent-secondary-fill", text_on_accent_secondary_fill, accent_secondary_fill, 4.5),
         ("accent-tertiary / bg-surface", accent_tertiary, bg_surface, 4.5),
+        *status_wcag_pairs,
+        *extra_wcag_pairs,
     ]
     wcag_report: List[Dict[str, Any]] = []
     for label, fg, bg, req in wcag_pairs:

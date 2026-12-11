@@ -1,0 +1,77 @@
+{
+  "version": "1.0",
+  "total_suites": 7,
+  "total_modules": 520,
+  "suites": [
+    {
+      "id": "vol1_3d_webgl_fx",
+      "title": "卷一 · 3D/WebGL 着色器与创意编程特效",
+      "kind": "html_fx",
+      "module_count": 60,
+      "file_count": 65,
+      "entry": "vol1_3d_webgl_fx/index.html",
+      "manifest": "vol1_3d_webgl_fx/manifest.json",
+      "has_html_gallery": true
+    },
+    {
+      "id": "vol2_motion_html",
+      "title": "卷二 · 确定性代码动效与视频编排",
+      "kind": "html_motion",
+      "module_count": 60,
+      "file_count": 69,
+      "entry": "vol2_motion_html/index.html",
+      "manifest": "vol2_motion_html/manifest.json",
+      "has_html_gallery": true
+    },
+    {
+      "id": "vol3_awwwards_web",
+      "title": "卷三 · Awwwards 级交互网页与微交互组件",
+      "kind": "html_web",
+      "module_count": 60,
+      "file_count": 65,
+      "entry": "vol3_awwwards_web/index.html",
+      "manifest": "vol3_awwwards_web/manifest.json",
+      "has_html_gallery": true
+    },
+    {
+      "id": "vol4_dataviz_app",
+      "title": "卷四 · 高级数据可视化、B端工具与 App 原型",
+      "kind": "html_dataviz_app",
+      "module_count": 60,
+      "file_count": 63,
+      "entry": "vol4_dataviz_app/index.html",
+      "manifest": "vol4_dataviz_app/manifest.json",
+      "has_html_gallery": true
+    },
+    {
+      "id": "vol5_posters_ppt_print",
+      "title": "卷五 · 全风格海报、PPT 12页母版与出版文档",
+      "kind": "html_print_ppt",
+      "module_count": 60,
+      "file_count": 72,
+      "entry": "vol5_posters_ppt_print/index.html",
+      "manifest": "vol5_posters_ppt_print/manifest.json",
+      "has_html_gallery": true
+    },
+    {
+      "id": "vol6_remotion_120",
+      "title": "卷六 · Remotion 专项全场景工程 (120 模块)",
+      "kind": "remotion_ts",
+      "module_count": 120,
+      "file_count": 143,
+      "entry": "vol6_remotion_120/README.md",
+      "manifest": "vol6_remotion_120/manifest.json",
+      "has_html_gallery": false
+    },
+    {
+      "id": "vol7_remotion_cinema_ai",
+      "title": "卷七 · Remotion 行业剧本/镜头语言/AI 管线 (100 模块)",
+      "kind": "remotion_ts",
+      "module_count": 100,
+      "file_count": 141,
+      "entry": "vol7_remotion_cinema_ai/README.md",
+      "manifest": "vol7_remotion_cinema_ai/manifest.json",
+      "has_html_gallery": false
+    }
+  ]
+}

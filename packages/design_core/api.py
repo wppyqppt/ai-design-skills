@@ -39,6 +39,7 @@ def query_design_assets(
     include_brands: bool = False,
     force_remote: bool = False,
     icon_set: Optional[str] = None,
+    local_only: Optional[bool] = None,
     fetch_iconify: bool = False,
     fetch_lobe_icon: bool = False,
     fetch_openverse: bool = False,
@@ -69,6 +70,10 @@ def query_design_assets(
         args.append("--force-remote")
     if icon_set:
         args += ["--icon-set", icon_set]
+    if local_only is True:
+        args.append("--local-only")
+    elif local_only is False:
+        args.append("--no-local-only")
     if fetch_iconify:
         args.append("--fetch-iconify")
     if fetch_lobe_icon:
@@ -201,6 +206,7 @@ def generate_brand_tokens(
     ink_hex: Optional[str] = None,
     monochrome: bool = False,
     style: str = "default",
+    palette_extra: Optional[str] = None,
 ) -> Dict[str, Any]:
     args: List[str] = ["--name", name]
     if from_image:
@@ -227,6 +233,8 @@ def generate_brand_tokens(
         args.append("--monochrome")
     if style and style != "default":
         args += ["--style", style]
+    if palette_extra:
+        args += ["--palette-extra", palette_extra]
     if out_dir:
         args += ["--out-dir", out_dir]
     if no_preview:
@@ -248,6 +256,7 @@ def render_and_audit_static(
     all_slides: bool = False,
     full_page: bool = False,
     layout_mode: Optional[str] = None,
+    click_selectors: Optional[str] = None,
 ) -> Dict[str, Any]:
     """In-process DOM + pixel audit, optional Auto-Fix, and PNG/PDF/PPTX export via persistent BrowserPool."""
     return audit_and_render(
@@ -265,6 +274,7 @@ def render_and_audit_static(
         fixed_html_out=Path(fixed_html_out) if fixed_html_out else None,
         use_pool=True,
         layout_mode=layout_mode,
+        click_selectors=click_selectors,
     )
 
 

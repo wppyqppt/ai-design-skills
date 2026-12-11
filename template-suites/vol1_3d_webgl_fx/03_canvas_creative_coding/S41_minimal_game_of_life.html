@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S41｜美学化康威生命游戏背景</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S41</span><span>美学化康威生命游戏背景</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls"><span>滑动鼠标激活细胞 · 5fps 沉静演化</span></div>
+  <script>
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CELL = 18;
+let W, H, cols, rows, grid, age;
+function init() {
+  const dpr = Math.min(devicePixelRatio||1,2);
+  W = c.width = innerWidth * dpr; H = c.height = innerHeight * dpr;
+  cols = Math.ceil(W / (CELL * dpr)); rows = Math.ceil(H / (CELL * dpr));
+  grid = new Uint8Array(cols * rows); age = new Float32Array(cols * rows);
+  for (let i = 0; i < grid.length; i++) if (Math.random() < 0.14) { grid[i] = 1; age[i] = 1; }
+}
+init(); window.addEventListener('resize', init);
+window.addEventListener('pointermove', (e) => {
+  const gx = Math.floor(e.clientX / CELL), gy = Math.floor(e.clientY / CELL);
+  if (gx >= 0 && gx < cols && gy >= 0 && gy < rows) { grid[gy*cols+gx] = 1; age[gy*cols+gx] = 1.0; }
+});
+let lastStep = 0;
+function loop(now) {
+  if (!REDUCED && now - lastStep > 190) {
+    lastStep = now;
+    const next = new Uint8Array(cols * rows);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        n += grid[((y+dy+rows)%rows)*cols + ((x+dx+cols)%cols)];
+      }
+      const i = y * cols + x;
+      const alive = grid[i] ? (n === 2 || n === 3) : (n === 3);
+      next[i] = alive ? 1 : 0;
+      if (alive && !grid[i]) age[i] = 1.0;
+      else age[i] *= 0.82;
+    }
+    grid = next;
+  }
+  const dpr = Math.min(devicePixelRatio||1,2);
+  ctx.fillStyle = '#07090f'; ctx.fillRect(0, 0, W, H);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const i = y * cols + x;
+    if (!grid[i]) continue;
+    const a = age[i];
+    ctx.fillStyle = a > 0.35 ? `rgba(56, 189, 248, ${0.35 + a * 0.65})` : 'rgba(148, 163, 184, 0.32)';
+    ctx.beginPath();
+    ctx.arc((x + 0.5) * CELL * dpr, (y + 0.5) * CELL * dpr, (2.2 + a * 1.8) * dpr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+  </script>
+</body>
+</html>

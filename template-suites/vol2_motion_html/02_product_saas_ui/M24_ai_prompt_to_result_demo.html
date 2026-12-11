@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M24｜AI 对话与多模态生成实时演示片</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #080b12; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding: 6% 10%; }
+.prompt-bar { width:100%; max-width:860px; background:#111827; border:1px solid rgba(255,255,255,0.14); border-radius:16px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; }
+.prompt-txt { font-size:18px; color:#f8fafc; }
+.send-btn { background:#3b82f6; color:#fff; border-radius:10px; padding:8px 16px; font-size:13px; font-weight:700; }
+.think-wave { height:6px; width:260px; border-radius:999px; background: linear-gradient(90deg, #38bdf8, #a78bfa, #34d399); opacity:0; }
+.result-card { width:100%; max-width:860px; background: linear-gradient(145deg, #131b2e, #0f172a); border:1px solid rgba(56,189,248,0.35); border-radius:18px; padding:26px; opacity:0; transform: translateY(20px); }
+.res-grid { display:grid; grid-template-columns: 1.2fr 1fr; gap:18px; margin-top:14px; }
+.res-preview { height:150px; border-radius:12px; background: radial-gradient(circle at 30% 30%, #38bdf8, #4f46e5 55%, #0f172a); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:24px; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="prompt-bar">
+  <div class="prompt-txt" id="pText"></div>
+  <div class="send-btn" id="sendBtn">生成 ↵</div>
+</div>
+<div class="think-wave" id="wave"></div>
+<div class="result-card" id="resCard">
+  <div style="font-family:var(--font-mono);font-size:12px;color:#34d399;">✓ MULTIMODAL OUTPUT · 60FPS READY</div>
+  <div class="res-grid">
+    <div class="res-preview">SWISS MOTION 2026</div>
+    <div style="font-size:14px;color:#cbd5e1;line-height:1.7;" id="streamTxt"></div>
+  </div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M24',
+  title: 'AI 对话与多模态生成实时演示片 (AI Prompt-to-Result Demo)',
+  duration: 6.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 4.6, end: 6.5, label: '成品放大展示' }],
+  beats: [2.0, 2.9, 4.4]
+};
+
+const PROMPT = '生成一条 Apple 发布会风格的 60fps 确定性产品短片';
+const STREAM = '已自动匹配瑞士网格排版、物理弹簧曲线 (damping: 14, stiffness: 180) 与 120BPM 鼓点节拍标记，支持 4K 离线导出。';
+
+window.renderAt = function (t) {
+  const { interpolate, springAt } = window.MotionCore;
+  const pLen = Math.floor(interpolate(t, [0.2, 1.9], [0, PROMPT.length]));
+  document.getElementById('pText').textContent = PROMPT.slice(0, pLen) + (t < 2.0 ? '▏' : '');
+
+  const sendBtn = document.getElementById('sendBtn');
+  sendBtn.style.transform = t >= 1.95 && t <= 2.15 ? 'scale(0.92)' : 'scale(1)';
+
+  const wave = document.getElementById('wave');
+  if (t >= 2.1 && t <= 2.95) {
+    const pulse = 0.5 + 0.5 * Math.sin((t - 2.1) * 14);
+    wave.style.opacity = (0.4 + pulse * 0.6).toFixed(2);
+    wave.style.transform = `scaleX(${(0.75 + pulse * 0.35).toFixed(3)})`;
+  } else {
+    wave.style.opacity = '0';
+  }
+
+  const resCard = document.getElementById('resCard');
+  if (t >= 2.95) {
+    const sp = springAt(t, 2.95, { damping: 14, stiffness: 170 });
+    resCard.style.opacity = interpolate(t, [2.95, 3.25], [0, 1]).toFixed(3);
+    resCard.style.transform = `translateY(${((1 - sp) * 24).toFixed(1)}px) scale(${(0.96 + sp * 0.04).toFixed(4)})`;
+    const sLen = Math.floor(interpolate(t, [3.15, 4.5], [0, STREAM.length]));
+    document.getElementById('streamTxt').textContent = STREAM.slice(0, sLen);
+  } else {
+    resCard.style.opacity = '0';
+  }
+};
+
+</script>
+</body>
+</html>

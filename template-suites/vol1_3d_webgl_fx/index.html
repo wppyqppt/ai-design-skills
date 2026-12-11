@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>卷一｜60 条 3D 交互、WebGL 着色器与创意编程特效库</title>
+  <link rel="stylesheet" href="./shared/tokens.css" />
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html, body { width:100%; height:100%; overflow:hidden; background:#07090f; color:#f3f6fc; font-family:var(--font-sans); }
+    .app { display:grid; grid-template-columns:340px 1fr; height:100vh; }
+    @media (max-width:860px) { .app { grid-template-columns:1fr; grid-template-rows:44vh 56vh; } }
+    .sidebar { display:flex; flex-direction:column; border-right:1px solid rgba(255,255,255,0.09); background:#0b0f19; overflow:hidden; }
+    .head { padding:18px 18px 14px; border-bottom:1px solid rgba(255,255,255,0.08); }
+    .head h1 { font-size:15px; font-weight:700; letter-spacing:0.01em; }
+    .head p { font-size:12px; color:#94a3b8; margin-top:4px; }
+    .search { margin-top:12px; width:100%; padding:8px 12px; border-radius:9px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.04); color:#f8fafc; font-size:12px; outline:none; }
+    .search:focus { border-color:#4f7cff; }
+    .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .tab { padding:4px 9px; border-radius:999px; font-size:11px; border:1px solid rgba(255,255,255,0.12); background:transparent; color:#94a3b8; cursor:pointer; }
+    .tab.active { background:rgba(79,124,255,0.22); border-color:#4f7cff; color:#fff; }
+    .list { flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:6px; }
+    .item { text-align:left; width:100%; padding:10px 12px; border-radius:10px; border:1px solid transparent; background:rgba(255,255,255,0.02); color:#e2e8f0; cursor:pointer; transition:background 0.15s, border-color 0.15s; }
+    .item:hover { background:rgba(255,255,255,0.06); }
+    .item.active { background:rgba(79,124,255,0.16); border-color:rgba(79,124,255,0.55); }
+    .item .row1 { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; }
+    .item .sid { font-family:var(--font-mono); font-size:11px; color:#22d3ee; padding:2px 6px; border-radius:5px; background:rgba(34,211,238,0.12); }
+    .item .tech { font-size:11px; color:#94a3b8; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .viewer { display:flex; flex-direction:column; height:100%; background:#05070c; }
+    .topbar { height:48px; padding:0 18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.08); background:#090d16; font-size:13px; }
+    .topbar .actions { display:flex; gap:8px; }
+    .topbar a, .topbar button { padding:5px 11px; border-radius:7px; font-size:12px; color:#e2e8f0; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); text-decoration:none; cursor:pointer; }
+    .topbar a:hover, .topbar button:hover { background:rgba(79,124,255,0.28); border-color:#4f7cff; }
+    iframe { flex:1; width:100%; border:none; background:#07090f; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="head">
+        <h1>卷一｜视觉特效库（60 条）</h1>
+        <p>GLSL · Three.js · Canvas 2D · CSS/SVG</p>
+        <input class="search" id="q" placeholder="搜索编号、名称或技术栈（如 S01 / Shader / 玻璃）" />
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-cat="all">全部 60</button>
+          <button class="tab" data-cat="01_glsl_shaders">GLSL</button>
+          <button class="tab" data-cat="02_threejs_3d_scenes">Three.js</button>
+          <button class="tab" data-cat="03_canvas_creative_coding">Canvas/SVG</button>
+          <button class="tab" data-cat="04_css_svg_optical_filters">CSS 滤镜</button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+    <main class="viewer">
+      <div class="topbar">
+        <div id="curTitle">S01｜加载中...</div>
+        <div class="actions">
+          <button id="prevBtn">← 上一个</button>
+          <button id="nextBtn">下一个 →</button>
+          <a id="openTab" target="_blank" rel="noopener">独立窗口打开 ↗</a>
+        </div>
+      </div>
+      <iframe id="frame" title="特效预览"></iframe>
+    </main>
+  </div>
+  <script>
+    const ITEMS = [{"id": "S01", "title": "Stripe 级流体弥散网格渐变 Shader（Fluid Mesh Gradient）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "原生 WebGL2 GLSL（含 Canvas 2D 降级）", "file": "01_glsl_shaders/S01_fluid_mesh_gradient.html"}, {"id": "S02", "title": "Navier-Stokes 交互式液态墨水流体模拟", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "WebGL 多 Pass FBO 帧缓冲（平流/散度/压强投影）", "file": "01_glsl_shaders/S02_navier_stokes_ink_fluid.html"}, {"id": "S03", "title": "体积极光与星云光幕 Shader（Volumetric Aurora Veil）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL Raymarching 轻量步进（16–24 步）", "file": "01_glsl_shaders/S03_volumetric_aurora_veil.html"}, {"id": "S04", "title": "物理光学水波焦散 Shader（Optical Water Caustics）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL 迭代折射函数（Voronoi / 正弦叠加）", "file": "01_glsl_shaders/S04_optical_water_caustics.html"}, {"id": "S05", "title": "液态铬银 / 水银金属表面 Shader（Liquid Chrome）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL 环境球面反射（MatCap / Procedural EnvMap）+ 噪声法线扰动", "file": "01_glsl_shaders/S05_liquid_chrome.html"}, {"id": "S06", "title": "全息彩虹薄膜干涉 Shader（Iridescent Thin-Film）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL 物理薄膜干涉近似（Cosine Palette + 视角法线点积）", "file": "01_glsl_shaders/S06_iridescent_thin_film.html"}, {"id": "S07", "title": "动态等高线地形波纹 Shader（Topographic Isolines）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL `fract()` + `fwidth()` 抗锯齿等值线提取", "file": "01_glsl_shaders/S07_topographic_isolines.html"}, {"id": "S08", "title": "有机 Metaball 液态融合球 Shader（Raymarched Metaballs）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL SDF（Signed Distance Field）+ `smin()` 平滑并集", "file": "01_glsl_shaders/S08_raymarched_metaballs.html"}, {"id": "S09", "title": "多层景深烟雾与体积雾气场 Shader", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL 3 层 FBM 视差滚动 + 径向暗角", "file": "01_glsl_shaders/S09_volumetric_smoke_fog.html"}, {"id": "S10", "title": "光学色散棱镜玻璃 Shader（Chromatic Glass Refraction）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "WebGL 纹理采样 + RGB 三通道独立折射偏移（IOR 分离）", "file": "01_glsl_shaders/S10_chromatic_glass_refraction.html"}, {"id": "S11", "title": "东方宣纸水墨晕染 Shader（Sumi-e Ink Diffusion）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL 各向异性纸纤维噪声 + 边缘毛细渗透", "file": "01_glsl_shaders/S11_sumi_e_ink_diffusion.html"}, {"id": "S12", "title": "黑洞引力透镜与吸积盘 Shader（Gravitational Lens）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL 光线偏折近似 + 径向高速旋转噪声", "file": "01_glsl_shaders/S12_gravitational_lens.html"}, {"id": "S13", "title": "精密声纳 / 脉冲雷达扫描场 Shader", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL 极坐标扫描扇区 + 指数余晖衰减", "file": "01_glsl_shaders/S13_sonar_radar_sweep.html"}, {"id": "S14", "title": "太阳日冕与微观等离子丝 Shader", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "GLSL 极坐标域翘曲（Domain Warping）", "file": "01_glsl_shaders/S14_solar_corona_plasma.html"}, {"id": "S15", "title": "电影级后处理管线（Bloom + 胶片颗粒 + 暗角 + ACES）", "category_dir": "01_glsl_shaders", "category_label": "GLSL 着色器与光影场", "tech_stack": "WebGL2 轻量级通用 Post-Processing Pass", "file": "01_glsl_shaders/S15_cinematic_post_processing.html"}, {"id": "S16", "title": "3D 粒子文字与图形动态重组（Interactive Particle Morph）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js `BufferGeometry` + 自定义点着色器", "file": "02_threejs_3d_scenes/S16_interactive_particle_morph.html"}, {"id": "S17", "title": "3D 交互式点阵地球仪与全球航线飞线（3D Dot-Matrix Globe）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js `InstancedMesh` + 三次贝塞尔曲线弧线", "file": "02_threejs_3d_scenes/S17_3d_dot_matrix_globe.html"}, {"id": "S18", "title": "3D 虚拟美术馆 / 极简建筑展厅漫游", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js + 烘焙环境光贴图 + 轨道/路径漫游摄像机", "file": "02_threejs_3d_scenes/S18_3d_virtual_gallery.html"}, {"id": "S19", "title": "3D 硬件设备（手机 / 笔记本）滚动拆解展示", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js 程序化精密几何体 + ScrollTrigger 联动", "file": "02_threejs_3d_scenes/S19_3d_hardware_scroll_exploded.html"}, {"id": "S20", "title": "3D 悬浮玻璃卡片环形画廊（3D Curved Carousel）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js 圆柱弧面排布 + 惯性拖拽物理", "file": "02_threejs_3d_scenes/S20_3d_curved_carousel.html"}, {"id": "S21", "title": "3D 建筑地形等高线数字孪生（3D Terrain Wireframe）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js `PlaneGeometry` 高度图位移 + 双层线框着色器", "file": "02_threejs_3d_scenes/S21_3d_terrain_wireframe.html"}, {"id": "S22", "title": "3D 物理碰撞堆叠徽章与贴纸（Physics Ballpit / Badges）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js + 轻量 3D 刚体物理（Cannon-es / Rapier）", "file": "02_threejs_3d_scenes/S22_3d_physics_ballpit_badges.html"}, {"id": "S23", "title": "3D 黑胶唱片机与实时声波可视化（3D Vinyl Player）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js PBR 材质 + Web Audio API `AnalyserNode`", "file": "02_threejs_3d_scenes/S23_3d_vinyl_player.html"}, {"id": "S24", "title": "3D 水晶 / 棱镜折射展台（Transmission Glass Hero）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js `MeshPhysicalMaterial`（`transmission: 1, ior: 1.5, thickness: 1.2`）", "file": "02_threejs_3d_scenes/S24_transmission_glass_hero.html"}, {"id": "S25", "title": "3D 螺旋时间轴画廊（3D Helix Timeline）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js 螺旋曲线定位 + 滚轮景深推进", "file": "02_threejs_3d_scenes/S25_3d_helix_timeline.html"}, {"id": "S26", "title": "3D 机械腕表齿轮啮合运转微距", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js 程序化齿轮几何体 + 精确传动比同步旋转", "file": "02_threejs_3d_scenes/S26_3d_mechanical_watch_gears.html"}, {"id": "S27", "title": "3D 球形交互标签云（Interactive 3D Tag Sphere）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js / CSS3D 斐波那契球面均匀分布", "file": "02_threejs_3d_scenes/S27_interactive_3d_tag_sphere.html"}, {"id": "S28", "title": "3D 极简建筑白模与实时日照光影模拟", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js 实时平行光阴影贴图（PCFSoftShadowMap）", "file": "02_threejs_3d_scenes/S28_3d_architecture_sunlight_sim.html"}, {"id": "S29", "title": "3D 音频驱动变形波纹球（Audio-Reactive Blob）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js `IcosahedronGeometry` + 顶点着色器噪声位移", "file": "02_threejs_3d_scenes/S29_audio_reactive_blob.html"}, {"id": "S30", "title": "3D 无限几何走廊 / 隧道穿梭（Infinite Tunnel）", "category_dir": "02_threejs_3d_scenes", "category_label": "Three.js 3D 交互场景", "tech_stack": "Three.js 实例化方框/圆环队列循环复用", "file": "02_threejs_3d_scenes/S30_infinite_tunnel.html"}, {"id": "S31", "title": "Perlin Flow Field 流场丝绸线条生成艺术", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D / P5.js 离屏缓冲叠加", "file": "03_canvas_creative_coding/S31_perlin_flow_field.html"}, {"id": "S32", "title": "动态 Voronoi 细胞晶格分割场", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D / Delaunay-Voronoi 算法", "file": "03_canvas_creative_coding/S32_dynamic_voronoi_cells.html"}, {"id": "S33", "title": "Gray-Scott 反应扩散自然珊瑚纹生成器", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas / WebGL 乒乓纹理迭代模拟", "file": "03_canvas_creative_coding/S33_gray_scott_reaction_diffusion.html"}, {"id": "S34", "title": "L-System 分形植物与极简枝叶生长", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D 递归分形 + 缓动生长动画", "file": "03_canvas_creative_coding/S34_lsystem_fractal_plants.html"}, {"id": "S35", "title": "实时图片 / 视频转 ASCII 与 Braille 盲文字符画引擎", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D 亮度采样 + 等宽字体渲染", "file": "03_canvas_creative_coding/S35_realtime_ascii_braille.html"}, {"id": "S36", "title": "物理落沙 / 像素沙漏交互模拟（Falling Sand Cellular Automata）", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D 元胞自动机 + `ImageData` 像素直写", "file": "03_canvas_creative_coding/S36_falling_sand_automata.html"}, {"id": "S37", "title": "音频 FFT 驱动几何万花筒（Audio Kaleidoscope）", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D 极坐标对称镜像 + Web Audio API", "file": "03_canvas_creative_coding/S37_audio_kaleidoscope.html"}, {"id": "S38", "title": "二维波动方程交互水面（2D Water Ripple Simulation）", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D 双缓冲高度场差分计算", "file": "03_canvas_creative_coding/S38_2d_water_ripple_simulation.html"}, {"id": "S39", "title": "程序化钢笔 / 蚀刻线条阴影生成器（Procedural Hatching）", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D / SVG 导出", "file": "03_canvas_creative_coding/S39_procedural_hatching.html"}, {"id": "S40", "title": "动态莫尔条纹干涉场（Kinetic Moiré Patterns）", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D / SVG 双层旋转/平移线网", "file": "03_canvas_creative_coding/S40_kinetic_moire_patterns.html"}, {"id": "S41", "title": "美学化康威生命游戏背景（Minimal Game of Life）", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D 稀疏网格渲染", "file": "03_canvas_creative_coding/S41_minimal_game_of_life.html"}, {"id": "S42", "title": "斐波那契螺旋与自然叶序生长（Phyllotaxis）", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D / SVG 黄金角 `137.5°` 排列", "file": "03_canvas_creative_coding/S42_phyllotaxis_spiral.html"}, {"id": "S43", "title": "磁力线 / 向量场箭头矩阵（Vector Field Grid）", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D 规则网格微短线", "file": "03_canvas_creative_coding/S43_vector_field_grid.html"}, {"id": "S44", "title": "动态半调网点波浪（Animated Halftone Wave）", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "Canvas 2D 正弦波调制圆点半径", "file": "03_canvas_creative_coding/S44_animated_halftone_wave.html"}, {"id": "S45", "title": "参数化几何纹样生成器（Parametric Guilloché / 钞票防伪花纹）", "category_dir": "03_canvas_creative_coding", "category_label": "Canvas 2D / SVG 创意编程", "tech_stack": "SVG / Canvas 2D 繁花曲线（Hypotrochoid）", "file": "03_canvas_creative_coding/S45_parametric_guilloche.html"}, {"id": "S46", "title": "Liquid Glass 光学液态玻璃组件样式库", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS `backdrop-filter` + SVG 边缘折射 + 多层 `box-shadow`", "file": "04_css_svg_optical_filters/S46_liquid_glass_ui.html"}, {"id": "S47", "title": "鼠标追随边框聚光灯（Linear / Vercel Spotlight Card Grid）", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS Radial Gradient Mask + 轻量 `pointermove` 变量更新", "file": "04_css_svg_optical_filters/S47_spotlight_card_grid.html"}, {"id": "S48", "title": "SVG 湍流热浪与水波微动滤镜（SVG Filter Distortion）", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "内联 `<svg><filter>`（`feTurbulence` + `feDisplacementMap`）", "file": "04_css_svg_optical_filters/S48_svg_filter_distortion.html"}, {"id": "S49", "title": "全自动印刷叠印质感层（联动 `~/DesignAssets/overlays/`）", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "纯 CSS 混合模式栈 + URL 参数开关", "file": "04_css_svg_optical_filters/S49_print_overprint_texture_stack.html"}, {"id": "S50", "title": "Y2K 铬银浮雕与锐角星芒装饰套件", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS 金属渐变 + SVG `feSpecularLighting` + `assets/library/svg/svg_y2k_*`", "file": "04_css_svg_optical_filters/S50_y2k_chrome_starburst_kit.html"}, {"id": "S51", "title": "Acid Graphics 酸性扭曲网格与液态字体效果", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS `transform: skew/perspective` + SVG 网格扭曲", "file": "04_css_svg_optical_filters/S51_acid_graphics_grid_type.html"}, {"id": "S52", "title": "复古 CRT 显示器曲屏与磷光余晖效果", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS 扫描线 + 径向曲屏暗角 + 微弱磷光 `text-shadow`", "file": "04_css_svg_optical_filters/S52_retro_crt_phosphor.html"}, {"id": "S53", "title": "Risograph 孔版双色套印错位滤镜", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS 伪元素双层复制 + `mix-blend-mode: multiply` + `2px` 错位", "file": "04_css_svg_optical_filters/S53_risograph_duotone_misregister.html"}, {"id": "S54", "title": "红青光学色差与微故障瞬闪（Subtle RGB Split）", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS `clip-path` 切片 + 红青位移阴影", "file": "04_css_svg_optical_filters/S54_subtle_rgb_split.html"}, {"id": "S55", "title": "物理纸张折痕与多层卡片实体投影系统", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS 多层柔和阴影（umbra + penumbra + ambient）+ 折痕渐变线", "file": "04_css_svg_optical_filters/S55_paper_crease_elevation_shadows.html"}, {"id": "S56", "title": "探照灯文字揭示特效（Spotlight Text Mask）", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS `mask-image: radial-gradient(...)` + 指针跟随", "file": "04_css_svg_optical_filters/S56_spotlight_text_mask.html"}, {"id": "S57", "title": "局部光学放大镜透镜（Interactive Magnifier Loupe）", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "纯 CSS/JS 放大视窗 + 玻璃折射外圈", "file": "04_css_svg_optical_filters/S57_interactive_magnifier_loupe.html"}, {"id": "S58", "title": "胶片暗房显影渐现特效（Darkroom Exposure Reveal）", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS `filter: brightness() contrast() sepia() blur()` 缓动组合", "file": "04_css_svg_optical_filters/S58_darkroom_exposure_reveal.html"}, {"id": "S59", "title": "多层剪纸 / 浮雕景深视差框架（Layered Papercut Depth）", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "CSS 多层 `drop-shadow` + 滚动/鼠标微位移", "file": "04_css_svg_optical_filters/S59_layered_papercut_depth.html"}, {"id": "S60", "title": "View Transitions API 圆形扩散昼夜切换特效", "category_dir": "04_css_svg_optical_filters", "category_label": "CSS / SVG 光学与先锋滤镜", "tech_stack": "原生 `document.startViewTransition()` + `clip-path: circle()` 动画（含优雅降级）", "file": "04_css_svg_optical_filters/S60_view_transitions_theme_switch.html"}];
+    let cat = 'all', query = '', currentId = ITEMS[0].id;
+    const listEl = document.getElementById('list');
+    const frame = document.getElementById('frame');
+    const curTitle = document.getElementById('curTitle');
+    const openTab = document.getElementById('openTab');
+
+    function filtered() {
+      const kw = query.trim().toLowerCase();
+      return ITEMS.filter(it => (cat === 'all' || it.category_dir === cat) &&
+        (!kw || it.id.toLowerCase().includes(kw) || it.title.toLowerCase().includes(kw) || it.tech_stack.toLowerCase().includes(kw)));
+    }
+    function select(item) {
+      currentId = item.id;
+      curTitle.textContent = `${item.id}｜${item.title}`;
+      frame.src = item.file;
+      openTab.href = item.file;
+      renderList();
+    }
+    function renderList() {
+      const arr = filtered();
+      listEl.innerHTML = '';
+      arr.forEach(it => {
+        const btn = document.createElement('button');
+        btn.className = 'item' + (it.id === currentId ? ' active' : '');
+        btn.innerHTML = `<div class="row1"><span class="sid">${it.id}</span><span>${it.title}</span></div><div class="tech">${it.tech_stack}</div>`;
+        btn.onclick = () => select(it);
+        listEl.appendChild(btn);
+      });
+    }
+    document.getElementById('q').oninput = (e) => { query = e.target.value; renderList(); };
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+      cat = b.dataset.cat;
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+      renderList();
+    });
+    function step(delta) {
+      const arr = filtered();
+      if (!arr.length) return;
+      const idx = Math.max(0, arr.findIndex(x => x.id === currentId));
+      select(arr[(idx + delta + arr.length) % arr.length]);
+    }
+    document.getElementById('prevBtn').onclick = () => step(-1);
+    document.getElementById('nextBtn').onclick = () => step(1);
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') step(-1);
+    });
+    select(ITEMS[0]);
+  </script>
+</body>
+</html>

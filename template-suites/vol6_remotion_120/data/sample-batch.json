@@ -1,0 +1,24 @@
+[
+  {
+    "id": "client_a",
+    "compositionId": "R16-SlideCover-16x9",
+    "brandId": "apple-dark",
+    "props": {
+      "title": "2026 Q4 产品战略发布会",
+      "subtitle": "下一代智能设计引擎",
+      "presenter": "产品研发中心",
+      "date": "2026.12"
+    }
+  },
+  {
+    "id": "client_b",
+    "compositionId": "R16-SlideCover-16x9",
+    "brandId": "consulting-light",
+    "props": {
+      "title": "年度增长复盘报告",
+      "subtitle": "效率提升与核心指标拆解",
+      "presenter": "商业分析部",
+      "date": "2026.12"
+    }
+  }
+]

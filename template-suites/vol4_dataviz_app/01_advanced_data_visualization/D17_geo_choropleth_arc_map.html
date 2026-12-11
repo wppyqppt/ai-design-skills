@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D17｜合规地理热力图与航线飞线图</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+@keyframes flow { to { stroke-dashoffset: -40; } } .arc-flow { stroke-dasharray: 6 6; animation: flow 1.8s linear infinite; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D17 · DATA VISUALIZATION</div>
+      <h1 class="title">合规地理热力图与航线飞线图</h1>
+      <p class="subtitle">Geo Choropleth & Arc Map · 分级设色 + 动态光弧飞线 + 含南海诸岛合规附图</p>
+    </div>
+    <div class="controls">
+      
+    <button class="btn active" id="arcBtn" onclick="showArcs=!showArcs;this.classList.toggle('active');render()">动态航线飞线</button>
+    
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">暗色大屏</button>
+    </div>
+  </header>
+  
+    <div style="display:grid;grid-template-columns:1fr 270px;gap:16px;align-items:start;">
+      <div class="card" style="padding:12px;">
+        <svg id="mapSvg" viewBox="0 0 760 520" style="width:100%;height:auto;display:block;"></svg>
+      </div>
+      <div class="card" id="regionPanel">
+        <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;">区域统计详情</div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">点击地图上任意重点城市圈或省份区块查看算力/航线吞吐指标。</div>
+        <div id="regionStats" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+let showArcs = true, selectedCity = '上海';
+const regions = [
+  { id:'huabei', name:'华北区域', val:84, d:'M385,125 L485,118 L515,175 L468,225 L395,210 Z' },
+  { id:'dongbei', name:'东北区域', val:52, d:'M490,72 L595,62 L620,145 L520,170 L488,118 Z' },
+  { id:'huadong', name:'华东区域', val:96, d:'M470,226 L565,212 L590,305 L500,322 L462,272 Z' },
+  { id:'huanan', name:'华南区域', val:91, d:'M422,324 L528,318 L545,392 L438,402 L405,365 Z' },
+  { id:'huazhong', name:'华中区域', val:74, d:'M392,215 L468,226 L462,320 L388,322 L372,268 Z' },
+  { id:'xinan', name:'西南区域', val:68, d:'M252,258 L385,265 L400,375 L292,395 L230,335 Z' },
+  { id:'xibei', name:'西北区域', val:58, d:'M135,120 L382,126 L388,255 L245,256 L120,210 Z' }
+];
+const cities = [
+  { name:'北京', region:'华北区域', x:458, y:168, traffic:920, growth:'+18.4%' },
+  { name:'上海', region:'华东区域', x:548, y:268, traffic:1240, growth:'+24.1%' },
+  { name:'深圳', region:'华南区域', x:488, y:368, traffic:1080, growth:'+21.7%' },
+  { name:'成都', region:'西南区域', x:332, y:305, traffic:760, growth:'+19.2%' },
+  { name:'武汉', region:'华中区域', x:434, y:278, traffic:690, growth:'+15.6%' },
+  { name:'西安', region:'西北区域', x:356, y:228, traffic:610, growth:'+14.8%' },
+  { name:'杭州', region:'华东区域', x:535, y:286, traffic:890, growth:'+22.3%' }
+];
+const routes = [
+  ['北京','上海'],['上海','深圳'],['北京','成都'],['上海','成都'],['深圳','武汉'],['北京','西安'],['杭州','深圳']
+];
+function chorColor(v) {
+  const alpha = 0.18 + (v / 100) * 0.56;
+  return `rgba(37, 99, 235, ${alpha.toFixed(2)})`;
+}
+function render() {
+  const svg = document.getElementById('mapSvg');
+  let html = '';
+  regions.forEach(r => {
+    html += `<path class="reg" data-name="${r.name}" data-val="${r.val}" d="${r.d}" fill="${chorColor(r.val)}" stroke="var(--surface)" stroke-width="2" style="cursor:pointer;transition:filter .15s;"/>`;
+  });
+  // 合规南海诸岛附图框（含九段线示意）
+  html += `<g transform="translate(615,355)">
+    <rect x="0" y="0" width="118" height="142" rx="6" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="59" y="16" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="600">南海诸岛</text>
+    <path d="M22,30 L18,52 L24,78 L36,105 L58,122 L84,114 L98,86 L96,52 L88,28" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <circle cx="54" cy="48" r="2.2" fill="var(--accent)"/><circle cx="64" cy="76" r="2.2" fill="var(--accent)"/><circle cx="48" cy="96" r="2.2" fill="var(--accent)"/>
+  </g>`;
+
+  if (showArcs) {
+    routes.forEach(([a,b]) => {
+      const ca = cities.find(c=>c.name===a), cb = cities.find(c=>c.name===b);
+      const mx = (ca.x+cb.x)/2, my = (ca.y+cb.y)/2 - 42;
+      html += `<path d="M${ca.x} ${ca.y} Q${mx} ${my} ${cb.x} ${cb.y}" fill="none" stroke="#0d9488" stroke-width="2" opacity="0.3"/>`;
+      html += `<path class="arc-flow" d="M${ca.x} ${ca.y} Q${mx} ${my} ${cb.x} ${cb.y}" fill="none" stroke="#38bdf8" stroke-width="2"/>`;
+    });
+  }
+  cities.forEach(c => {
+    const r = 5 + (c.traffic / 1400) * 8;
+    const active = c.name === selectedCity;
+    html += `<g class="city" data-name="${c.name}" style="cursor:pointer;">
+      <circle cx="${c.x}" cy="${c.y}" r="${r+4}" fill="#d97706" opacity="${active?0.35:0.15}"/>
+      <circle cx="${c.x}" cy="${c.y}" r="${r}" fill="${active?'#e11d48':'#d97706'}" stroke="#fff" stroke-width="1.8"/>
+      <text x="${c.x+r+6}" y="${c.y+4}" fill="var(--text)" font-size="11.5" font-weight="700">${c.name}</text>
+    </g>`;
+  });
+  svg.innerHTML = html;
+
+  svg.querySelectorAll('.reg').forEach(el => {
+    el.addEventListener('mousemove', e => showTip(e, `<strong>${el.dataset.name}</strong> · 活跃度指数 <span class="num">${el.dataset.val}</span>`));
+    el.addEventListener('mouseleave', hideTip);
+  });
+  svg.querySelectorAll('.city').forEach(el => {
+    el.addEventListener('click', () => { selectedCity = el.dataset.name; render(); });
+  });
+
+  const cObj = cities.find(c=>c.name===selectedCity);
+  document.getElementById('regionStats').innerHTML = `
+    <div style="padding:12px;border-radius:10px;background:var(--surface-2);">
+      <div style="font-size:15px;font-weight:700;">${cObj.name} · ${cObj.region}</div>
+      <div style="margin-top:8px;display:flex;justify-content:space-between;font-size:12px;"><span>日均飞线流量</span><strong class="num">${cObj.traffic} Gbps</strong></div>
+      <div style="margin-top:4px;display:flex;justify-content:space-between;font-size:12px;"><span>同比增长</span><strong class="num up">${cObj.growth}</strong></div>
+    </div>` + cities.map(c=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 8px;border-radius:7px;cursor:pointer;background:${c.name===selectedCity?'var(--accent-soft)':'transparent'};" onclick="selectedCity='${c.name}';render()">
+      <span>${c.name}</span><strong class="num">${c.traffic} Gbps</strong></div>`).join('');
+}
+render();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S26｜3D 机械腕表齿轮啮合运转微距</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S26</span><span>3D 机械腕表齿轮啮合运转微距</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div style="position:fixed;top:50%;left:7%;transform:translateY(-50%);pointer-events:none;z-index:10;">
+    <div style="font-size:clamp(28px,4.5vw,52px);font-weight:600;letter-spacing:0.06em;">CALIBRE 01</div>
+    <div style="margin-top:8px;color:rgba(226,232,240,0.65);font-size:14px;">精确齿数比啮合 · 悬停进入慢动作微距</div>
+  </div>
+  <script>
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (typeof THREE === 'undefined') {
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:14px;">需要联网加载 Three.js CDN（three@0.147.0）以运行 3D 场景</div>');
+  throw new Error('Three.js not loaded');
+}
+function createRenderer(canvas, alpha=false) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(window.innerWidth, window.innerHeight);
+  return r;
+}
+
+const canvas = document.getElementById('c');
+const renderer = createRenderer(canvas);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050608);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(-1.2, 0.2, 7.6);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+const rim = new THREE.DirectionalLight(0xf8fafc, 2.2); rim.position.set(5, 6, 4); scene.add(rim);
+const warm = new THREE.PointLight(0xfbbf24, 1.4, 20); warm.position.set(-2, -3, 5); scene.add(warm);
+
+function makeGear(teeth, radius, thickness, color) {
+  const shape = new THREE.Shape();
+  const inner = radius - 0.14, outer = radius + 0.12;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = (i / teeth) * Math.PI * 2;
+    const a1 = ((i + 0.35) / teeth) * Math.PI * 2;
+    const a2 = ((i + 0.5) / teeth) * Math.PI * 2;
+    const a3 = ((i + 0.85) / teeth) * Math.PI * 2;
+    if (i === 0) shape.moveTo(Math.cos(a0) * inner, Math.sin(a0) * inner);
+    shape.lineTo(Math.cos(a1) * inner, Math.sin(a1) * inner);
+    shape.lineTo(Math.cos(a1) * outer, Math.sin(a1) * outer);
+    shape.lineTo(Math.cos(a2) * outer, Math.sin(a2) * outer);
+    shape.lineTo(Math.cos(a3) * inner, Math.sin(a3) * inner);
+  }
+  const hole = new THREE.Path(); hole.absarc(0, 0, radius * 0.38, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 2 });
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, metalness: 0.92, roughness: 0.22 }));
+}
+
+const g1 = makeGear(24, 1.35, 0.18, 0xd4a359); g1.position.set(1.2, 0.2, 0);
+const g2 = makeGear(16, 0.90, 0.22, 0x94a3b8); g2.position.set(1.2 + 2.26, 0.2, 0.04);
+const g3 = makeGear(18, 1.02, 0.18, 0x3b6ea5); g3.position.set(1.2 - 1.15, 0.2 - 2.08, -0.05);
+const g4 = makeGear(12, 0.68, 0.20, 0xd4a359); g4.position.set(1.2 + 0.42, 0.2 + 1.98, 0.06);
+scene.add(g1, g2, g3, g4);
+
+let slow = false;
+window.addEventListener('pointermove', (e) => { slow = e.clientX > innerWidth * 0.45; });
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+let ang = 0;
+function animate() {
+  if (!REDUCED) ang += slow ? 0.003 : 0.014;
+  g1.rotation.z = ang;
+  g2.rotation.z = -ang * (24 / 16) + 0.12;
+  g3.rotation.z = -ang * (24 / 18) + 0.08;
+  g4.rotation.z = -ang * (24 / 12) + 0.2;
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+  </script>
+</body>
+</html>

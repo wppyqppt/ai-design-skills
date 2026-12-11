@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W56｜可自由拖宽双栏/三栏分屏器（Resizable Split Pane）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .split{display:flex;height:300px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--bg)}
+    .pane{padding:20px;overflow:auto}
+    .gutter{width:6px;background:var(--border);cursor:col-resize;transition:background .2s}
+    .gutter:hover{background:var(--accent)}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W56 · MICRO-INTERACTION COMPONENT</span><h1>可自由拖宽双栏/三栏分屏器（Resizable Split Pane）</h1><p>拖动中间分隔把手实时调整左右视窗比例，支持双击复位 50/50 与一键折叠侧栏。</p></header>
+    <section class="playground">
+    <div class="ctrl-row" style="margin-top:0;margin-bottom:12px"><button class="cbtn" id="tog">折叠 / 展开左侧栏</button></div>
+    <div class="split" id="sp">
+      <div class="pane" id="left" style="width:45%"><strong>左侧大纲 / 代码栏</strong><p style="color:var(--muted);font-size:13px">拖动中间分隔线调整宽度，双击分隔线复位 50%。</p></div>
+      <div class="gutter" id="gt" title="拖动调整，双击复位"></div>
+      <div class="pane" style="flex:1"><strong>右侧实时预览栏</strong><p id="ratio" class="tabular" style="color:var(--accent-2)">左侧占比：45%</p></div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const sp=document.getElementById('sp'), left=document.getElementById('left'), gt=document.getElementById('gt');
+    function setW(p){ p=Math.max(15,Math.min(85,p)); left.style.width=p+'%'; document.getElementById('ratio').textContent='左侧占比：'+Math.round(p)+'%'; }
+    gt.onpointerdown=e=>{
+      document.body.style.userSelect='none';
+      const mv=ev=>{ const r=sp.getBoundingClientRect(); setW(((ev.clientX-r.left)/r.width)*100); };
+      const up=()=>{ document.body.style.userSelect=''; window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); };
+      window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up);
+    };
+    gt.ondblclick=()=>setW(50);
+    let col=false; document.getElementById('tog').onclick=()=>{ col=!col; left.style.display=col?'none':'block'; };
+    </script>
+</body>
+</html>

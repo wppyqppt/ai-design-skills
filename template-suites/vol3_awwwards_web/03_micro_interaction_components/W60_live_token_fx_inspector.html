@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W60｜全局设计系统实时调试浮窗（Live Token & FX Inspector）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .wcag-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .wcard{padding:20px;border-radius:14px;border:1px solid var(--border);background:var(--bg)}
+    @media(max-width:640px){.wcag-grid{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W60 · MICRO-INTERACTION COMPONENT</span><h1>全局设计系统实时调试浮窗（Live Token & FX Inspector）</h1><p>实时切换 6 套品牌预设、昼夜主题、颗粒/纸纹/网格叠层，并实时计算 WCAG 对比度。</p></header>
+    <section class="playground">
+    <div class="wcag-grid">
+      <div class="wcard">
+        <h3 style="margin-top:0">品牌 Token 实时预览</h3>
+        <p style="color:var(--muted)">点击下方按钮或按 <kbd>Shift + D</kbd> 切换全局品牌与叠层 FX。</p>
+        <div class="ctrl-row">
+          <button class="cbtn" data-b="obsidian">Obsidian</button><button class="cbtn" data-b="emerald">Emerald</button>
+          <button class="cbtn" data-b="vermilion">Vermilion</button><button class="cbtn" data-b="amber">Amber</button>
+          <button class="cbtn" data-b="acid">Acid</button><button class="cbtn" data-b="cobalt">Cobalt</button>
+        </div>
+        <div class="ctrl-row">
+          <button class="cbtn active" id="t-th">切换昼/夜主题</button>
+          <button class="cbtn" onclick="document.body.classList.toggle('fx-grid')">安全区网格</button>
+          <button class="cbtn" onclick="document.body.classList.toggle('fx-grain')">胶片颗粒</button>
+        </div>
+      </div>
+      <div class="wcard tabular">
+        <h3 style="margin-top:0">WCAG 对比度实时检测</h3>
+        <div style="font-size:36px;font-weight:700;color:var(--accent-2)" id="cr">15.8 : 1</div>
+        <div id="grade" style="margin-top:6px;color:#34d399;font-weight:600">AAA PASS ✓</div>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px">根据当前计算后的 --bg 与 --text 实时计算相对亮度比值。</p>
+      </div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    function lum(rgb){
+      const m=rgb.match(/\d+/g).map(Number).slice(0,3).map(v=>{ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); });
+      return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2];
+    }
+    function checkWCAG(){
+      const cs=getComputedStyle(document.body);
+      const l1=lum(cs.backgroundColor), l2=lum(cs.color);
+      const ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+      document.getElementById('cr').textContent=ratio.toFixed(2)+' : 1';
+      document.getElementById('grade').textContent=ratio>=7?'AAA PASS ✓':(ratio>=4.5?'AA PASS ✓':'LOW CONTRAST');
+    }
+    document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ document.documentElement.dataset.brand=b.dataset.b; setTimeout(checkWCAG,60); });
+    document.getElementById('t-th').onclick=()=>{ document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'; setTimeout(checkWCAG,280); };
+    setTimeout(checkWCAG,100);
+    </script>
+</body>
+</html>

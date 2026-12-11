@@ -1,0 +1,28 @@
+{
+  "id": "obsidian_luxury",
+  "name": "暗场奢品 · Obsidian Luxury",
+  "mode": "dark",
+  "colors": {
+    "bg": "#080808",
+    "surface": "#121212",
+    "surface_alt": "#1B1B1B",
+    "ink": "#F4F0E8",
+    "ink_muted": "#9D968A",
+    "accent": "#C9A96E",
+    "accent_2": "#E5D3B3",
+    "accent_contrast": "#080808",
+    "border": "rgba(201, 169, 110, 0.45)",
+    "border_subtle": "rgba(244, 240, 232, 0.14)"
+  },
+  "typography": {
+    "display": "'Noto Serif SC', 'Didot', 'Bodoni MT', Georgia, serif",
+    "serif": "'Noto Serif SC', 'Didot', Georgia, serif",
+    "mono": "'JetBrains Mono', Menlo, monospace"
+  },
+  "brand_meta": {
+    "org": "MAISON NOIR GENÈVE",
+    "tagline": "HAUTE HORLOGERIE · PARFUMS",
+    "website": "maisonnoir.ch",
+    "email": "concierge@maisonnoir.ch"
+  }
+}

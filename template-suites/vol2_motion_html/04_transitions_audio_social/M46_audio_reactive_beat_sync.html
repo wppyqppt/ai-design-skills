@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M46｜节拍点自动同步视觉引擎</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #07080c; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+.bs-grid { position:absolute; inset:0; background-image: linear-gradient(rgba(56,189,248,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.16) 1px, transparent 1px); background-size: 48px 48px; }
+.bs-core { position:relative; z-index:2; text-align:center; }
+.bs-bpm { font-family:var(--font-mono); font-size:15px; color:#38bdf8; letter-spacing:0.25em; }
+.bs-beat { font-size: clamp(60px, 9vw, 130px); font-weight: 900; font-variant-numeric: tabular-nums; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="bs-grid" id="grid"></div>
+<div class="bs-core" id="core">
+  <div class="bs-bpm">120 BPM · AUTO BEAT SYNC</div>
+  <div class="bs-beat" id="beatTxt">BEAT 01</div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M46',
+  title: '节拍点自动同步视觉引擎 (Audio-Reactive Beat Sync)',
+  duration: 4.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [],
+  beats: [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5]
+};
+
+window.renderAt = function (t) {
+  const bpm = 120;
+  const beatDur = 60 / bpm; // 0.5s
+  const beatIdx = Math.floor(t / beatDur);
+  const frac = (t % beatDur) / beatDur;
+  const kick = Math.exp(-frac * 7.5);
+
+  document.getElementById('core').style.transform = `scale(${(1 + kick * 0.14).toFixed(4)})`;
+  document.getElementById('grid').style.opacity = (0.2 + kick * 0.75).toFixed(3);
+  document.getElementById('grid').style.transform = `scale(${(1 + kick * 0.03).toFixed(4)})`;
+  document.getElementById('beatTxt').textContent = `BEAT ${String(beatIdx + 1).padStart(2, '0')}`;
+};
+
+</script>
+</body>
+</html>

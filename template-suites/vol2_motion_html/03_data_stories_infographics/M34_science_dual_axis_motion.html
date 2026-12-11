@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M34｜科学双轴实验对比与误差线动画</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #f8f6f0; color: #1c1917; padding: 5% 6%; display:flex; flex-direction:column; }
+.sci-k { font-family:var(--font-mono); font-size:11px; letter-spacing:0.16em; color:#b91c1c; font-weight:700; }
+.sci-t { font-family:var(--font-serif); font-size:28px; font-weight:700; margin:4px 0 12px; }
+svg { flex:1; width:100%; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="sci-k">SCIENTIFIC BRIEF · DUAL-AXIS COMPARISON</div>
+<div class="sci-t">实验组与对照组性能收敛曲线（含 ±1σ 误差线）</div>
+<svg viewBox="0 0 920 390">
+  <g stroke="#d6d3cd" stroke-width="1">
+    <line x1="70" y1="60" x2="850" y2="60" />
+    <line x1="70" y1="140" x2="850" y2="140" />
+    <line x1="70" y1="220" x2="850" y2="220" />
+    <line x1="70" y1="300" x2="850" y2="300" />
+  </g>
+  <line x1="70" y1="40" x2="70" y2="320" stroke="#1c1917" stroke-width="1.5" />
+  <line x1="850" y1="40" x2="850" y2="320" stroke="#1c1917" stroke-width="1.5" />
+  <polygon id="gapPoly" points="70,290 265,245 460,185 655,115 850,72 850,215 655,232 460,255 265,275 70,290" fill="rgba(185,28,28,0.12)" opacity="0" />
+  <path id="ctrlLine" d="M 70 290 L 265 275 L 460 255 L 655 232 L 850 215" fill="none" stroke="#57534e" stroke-width="2.5" stroke-dasharray="6 4" />
+  <path id="expLine" d="M 70 290 L 265 245 L 460 185 L 655 115 L 850 72" fill="none" stroke="#b91c1c" stroke-width="3.5" />
+  <g id="errBars" stroke="#b91c1c" stroke-width="1.5" opacity="0">
+    <line x1="265" y1="230" x2="265" y2="260" /><line x1="460" y1="168" x2="460" y2="202" />
+    <line x1="655" y1="100" x2="655" y2="130" /><line x1="850" y1="58" x2="850" y2="86" />
+  </g>
+  <g id="callout" opacity="0">
+    <rect x="610" y="138" width="195" height="44" rx="4" fill="#ffffff" stroke="#b91c1c" />
+    <text x="708" y="165" text-anchor="middle" fill="#b91c1c" font-size="14" font-weight="700">剪刀差提升 +66.5%</text>
+  </g>
+</svg>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M34',
+  title: '科学双轴实验对比与误差线动画 (Science Dual-Axis Motion)',
+  duration: 5.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.3, end: 5.0, label: '结论标注定格' }],
+  beats: [0.3, 1.5, 2.7]
+};
+
+const expL = document.getElementById('expLine');
+const expLen = expL.getTotalLength();
+expL.style.strokeDasharray = expLen;
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  document.getElementById('ctrlLine').setAttribute('opacity', interpolate(t, [0.2, 1.2], [0, 1]).toFixed(3));
+  const p = interpolate(t, [1.0, 2.6], [0, 1], { easing: Easings.easeOutCubic });
+  expL.style.strokeDashoffset = (expLen * (1 - p)).toFixed(1);
+  document.getElementById('errBars').setAttribute('opacity', interpolate(t, [2.2, 2.7], [0, 1]).toFixed(3));
+  document.getElementById('gapPoly').setAttribute('opacity', interpolate(t, [2.5, 3.1], [0, 1]).toFixed(3));
+  document.getElementById('callout').setAttribute('opacity', interpolate(t, [2.7, 3.2], [0, 1]).toFixed(3));
+};
+
+</script>
+</body>
+</html>

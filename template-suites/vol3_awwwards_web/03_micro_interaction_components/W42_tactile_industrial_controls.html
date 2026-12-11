@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W42｜Dieter Rams 物理阻尼旋钮与拨动开关（Tactile Industrial Controls）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .rack{display:flex;gap:48px;justify-content:center;align-items:center;flex-wrap:wrap;padding:40px 0}
+    .knob{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#475569,#0f172a);border:3px solid #64748b;position:relative;cursor:ns-resize;box-shadow:0 16px 30px rgba(0,0,0,0.45)}
+    .knob::after{content:"";position:absolute;top:12px;left:50%;width:6px;height:18px;margin-left:-3px;border-radius:3px;background:#f97316}
+    .tog{width:76px;height:40px;border-radius:999px;background:#1e293b;border:2px solid #475569;position:relative;cursor:pointer;transition:background .25s}
+    .tog.on{background:#ea580c;border-color:#fb923c}
+    .tog::after{content:"";position:absolute;top:3px;left:4px;width:30px;height:30px;border-radius:50%;background:#f8fafc;transition:transform .28s var(--ease-bounce)}
+    .tog.on::after{transform:translateX(34px)}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W42 · MICRO-INTERACTION COMPONENT</span><h1>Dieter Rams 物理阻尼旋钮与拨动开关（Tactile Industrial Controls）</h1><p>可拖拽/滚轮旋转的金属拉丝音量旋钮 + 真实机械弹跳感拨动开关。</p></header>
+    <section class="playground">
+    <div class="rack">
+      <div style="text-align:center"><div class="knob" id="kn"></div><div class="tabular" style="margin-top:14px;font-family:var(--font-mono)">GAIN: <strong id="kv">50%</strong></div></div>
+      <div style="text-align:center"><button class="tog on" id="tg" aria-pressed="true"></button><div style="margin-top:14px;font-family:var(--font-mono)" id="tv">POWER: ON</div></div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    let val=50; const kn=document.getElementById('kn');
+    function setV(v){ val=Math.max(0,Math.min(100,v)); kn.style.transform=`rotate(${(val-50)*2.7}deg)`; document.getElementById('kv').textContent=Math.round(val)+'%'; }
+    setV(50);
+    kn.onwheel=e=>{ e.preventDefault(); setV(val+(e.deltaY<0?4:-4)); };
+    kn.onpointerdown=e=>{
+      const sy=e.clientY, sv=val;
+      const mv=ev=>setV(sv+(sy-ev.clientY)*0.6);
+      const up=()=>{ window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); };
+      window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up);
+    };
+    document.getElementById('tg').onclick=function(){ const on=this.classList.toggle('on'); this.setAttribute('aria-pressed',on); document.getElementById('tv').textContent='POWER: '+(on?'ON':'OFF'); };
+    </script>
+</body>
+</html>

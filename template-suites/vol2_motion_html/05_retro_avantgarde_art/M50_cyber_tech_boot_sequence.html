@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M50｜赛博机能 HUD 仪表启动序列</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #05070a; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<canvas class="stage-canvas" id="cv" width="1280" height="720"></canvas>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M50',
+  title: '赛博机能 HUD 仪表启动序列 (Cyber-Tech Boot Sequence)',
+  duration: 5.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.4, end: 5.0, label: 'READY 主视觉显影' }],
+  beats: [0.3, 1.4, 2.8, 3.3]
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  ctx.fillStyle = '#05070a';
+  ctx.fillRect(0, 0, 1280, 720);
+
+  const crossP = interpolate(t, [0.15, 1.0], [0, 1], { easing: Easings.easeOutExpo });
+  ctx.strokeStyle = 'rgba(226,232,240,0.22)';
+  ctx.lineWidth = 1;
+  // Crosshair axes
+  ctx.beginPath();
+  ctx.moveTo(640 - 480 * crossP, 360); ctx.lineTo(640 + 480 * crossP, 360);
+  ctx.moveTo(640, 360 - 260 * crossP); ctx.lineTo(640, 360 + 260 * crossP);
+  ctx.stroke();
+
+  // Concentric telemetry circles
+  [90, 170, 240].forEach((r) => {
+    ctx.beginPath();
+    ctx.arc(640, 360, r, 0, Math.PI * 2 * crossP);
+    ctx.strokeStyle = 'rgba(186,230,253,0.26)';
+    ctx.stroke();
+  });
+
+  // Radar sweep (1 full rotation from t=1.0 to t=2.8)
+  if (t >= 1.0 && t <= 3.0) {
+    const a = interpolate(t, [1.0, 2.8], [-Math.PI / 2, Math.PI * 1.5]);
+    ctx.beginPath();
+    ctx.moveTo(640, 360);
+    ctx.arc(640, 360, 240, a - 0.35, a);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(56,189,248,0.18)';
+    ctx.fill();
+  }
+
+  // Telemetry numbers & READY lock
+  const pct = Math.round(interpolate(t, [0.5, 3.0], [0, 100]));
+  const ready = t >= 3.05;
+  ctx.font = '700 14px ui-monospace, monospace';
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText(`TELEMETRY CHECK // ${String(pct).padStart(3, '0')}%`, 90, 86);
+  ctx.fillText(`LAT 31.2304° N · LON 121.4737° E`, 90, 108);
+
+  if (ready) {
+    const op = interpolate(t, [3.05, 3.5], [0, 1]);
+    ctx.fillStyle = `rgba(248,250,252,${op.toFixed(2)})`;
+    ctx.font = '800 54px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SYSTEM READY', 640, 378);
+    ctx.textAlign = 'left';
+  }
+};
+
+</script>
+</body>
+</html>

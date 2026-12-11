@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P22｜招聘 / 雇主品牌海报</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 280mm; margin: 0; }
+    .poster {
+      width: 780px; height: 1040px;
+      background: var(--bg); color: var(--ink);
+      padding: 48px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .h-top .k { font-family: var(--font-mono); font-size: 13px; color: var(--accent); font-weight: 700; letter-spacing: 0.14em; }
+    .h-top h1 { margin: 12px 0 10px; font-size: 56px; line-height: 1.08; font-weight: 900; letter-spacing: -0.03em; }
+    .h-top p { margin: 0; font-size: 17px; color: var(--ink-muted); }
+    .roles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
+    .role-card {
+      background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 12px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .role-card h3 { margin: 0; font-size: 20px; font-weight: 800; }
+    .role-meta { font-family: var(--font-mono); font-size: 13px; color: var(--accent); font-weight: 700; }
+    .role-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .role-tags span { font-size: 11px; padding: 3px 8px; background: var(--surface-alt); border-radius: 4px; color: var(--ink-muted); }
+    .perks-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .perk {
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+      font-size: 13px; font-weight: 700; text-align: center;
+    }
+    .apply-bar {
+      background: var(--ink); color: var(--bg); border-radius: 14px;
+      padding: 22px 26px; display: flex; justify-content: space-between; align-items: center;
+    }
+    
+</style>
+</head>
+<body data-template-id="P22" data-default-brand="vibrant_campaign">
+<div class="v5-stage">
+
+    <div class="v5-canvas poster">
+      <div class="h-top">
+        <div class="k" data-slot="team_name">WE ARE HIRING · ATELIER ENGINEERING &amp; DESIGN</div>
+        <h1 data-slot="mission_headline">与极客和设计师一起<br>重新定义创作工具</h1>
+        <p data-slot="mission_sub">我们寻找对细节有执念、热爱开源与优雅架构的长期主义伙伴。</p>
+      </div>
+
+      <div class="roles-grid">
+        <div class="role-card">
+          <div>
+            <h3 data-slot="role_1_title">资深设计工程师</h3>
+            <div class="role-meta" data-slot="role_1_meta">上海 / 远程 · 35–55K</div>
+          </div>
+          <div class="role-tags"><span>CSS/SVG</span><span>Design Systems</span><span>React</span></div>
+        </div>
+        <div class="role-card">
+          <div>
+            <h3 data-slot="role_2_title">AI 多模态算法工程师</h3>
+            <div class="role-meta" data-slot="role_2_meta">北京 / 上海 · 45–75K</div>
+          </div>
+          <div class="role-tags"><span>Diffusion</span><span>Layout Gen</span><span>PyTorch</span></div>
+        </div>
+        <div class="role-card">
+          <div>
+            <h3 data-slot="role_3_title">品牌与出版视觉总监</h3>
+            <div class="role-meta" data-slot="role_3_meta">上海 · 40–60K</div>
+          </div>
+          <div class="role-tags"><span>Typography</span><span>Editorial</span><span>Brand Kit</span></div>
+        </div>
+        <div class="role-card">
+          <div>
+            <h3 data-slot="role_4_title">全栈产品工程师</h3>
+            <div class="role-meta" data-slot="role_4_meta">远程优先 · 30–50K</div>
+          </div>
+          <div class="role-tags"><span>TypeScript</span><span>Rust/Go</span><span>WebGPU</span></div>
+        </div>
+      </div>
+
+      <div class="perks-row">
+        <div class="perk" data-slot="perk_1">🌍 混合远程 · 弹性不打卡</div>
+        <div class="perk" data-slot="perk_2">💻 顶配 MacBook + 5K 屏</div>
+        <div class="perk" data-slot="perk_3">📚 无限购书与国际峰会预算</div>
+      </div>
+
+      <div class="apply-bar">
+        <div>
+          <div style="font-size:12px;opacity:0.7;font-family:var(--font-mono);">SEND PORTFOLIO / GITHUB TO</div>
+          <div style="font-size:22px;font-weight:900;color:var(--accent);margin-top:4px;" data-slot="apply_email">careers@atelier.design</div>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:13px;text-align:right;" data-slot="apply_note">
+          24 小时内直达创始团队<br>无八股文 · 看重真实作品
+        </div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S57｜局部光学放大镜透镜</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+body { display:grid; place-items:center; background:#0c111a; }
+.blueprint {
+  position:relative; width:min(88vw, 720px); height:420px; border-radius:14px; overflow:hidden;
+  border:1px solid rgba(56,189,248,0.28); background:#0f172a; cursor:none;
+}
+.loupe {
+  position:fixed; width:156px; height:156px; border-radius:50%; pointer-events:none; z-index:25;
+  border:2px solid rgba(248,250,252,0.85); box-shadow: 0 18px 40px rgba(0,0,0,0.55), inset 0 0 18px rgba(56,189,248,0.25);
+  overflow:hidden; display:none; transform:translate(-50%, -50%);
+}
+.loupe::after {
+  content:""; position:absolute; inset:6px; border-radius:50%;
+  border:1px dashed rgba(248,250,252,0.45);
+}
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S57</span><span>局部光学放大镜透镜</span></div>
+  <div class="blueprint" id="bp"><svg viewBox="0 0 720 420" width="720" height="420" style="display:block;width:100%;height:100%;">
+    <defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(56,189,248,0.14)" stroke-width="1"/></pattern></defs>
+    <rect width="720" height="420" fill="url(#g)"/>
+    <circle cx="360" cy="210" r="135" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+    <circle cx="360" cy="210" r="98" fill="none" stroke="#94a3b8" stroke-dasharray="4 4"/>
+    <line x1="160" y1="210" x2="560" y2="210" stroke="#38bdf8" stroke-width="0.8"/>
+    <line x1="360" y1="40" x2="360" y2="380" stroke="#38bdf8" stroke-width="0.8"/>
+    <text x="360" y="206" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="14">CALIBRE 321 · Ø 38.6MM</text>
+    <text x="360" y="228" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="10">TOLERANCE ±0.002MM · SWISS PRECISION</text>
+  </svg></div>
+  <div class="loupe" id="loupe"><div id="zoomInner" style="position:absolute;transform-origin:0 0;"><svg viewBox="0 0 720 420" width="720" height="420" style="display:block;width:100%;height:100%;">
+    <defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(56,189,248,0.14)" stroke-width="1"/></pattern></defs>
+    <rect width="720" height="420" fill="url(#g)"/>
+    <circle cx="360" cy="210" r="135" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+    <circle cx="360" cy="210" r="98" fill="none" stroke="#94a3b8" stroke-dasharray="4 4"/>
+    <line x1="160" y1="210" x2="560" y2="210" stroke="#38bdf8" stroke-width="0.8"/>
+    <line x1="360" y1="40" x2="360" y2="380" stroke="#38bdf8" stroke-width="0.8"/>
+    <text x="360" y="206" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="14">CALIBRE 321 · Ø 38.6MM</text>
+    <text x="360" y="228" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="10">TOLERANCE ±0.002MM · SWISS PRECISION</text>
+  </svg></div></div>
+  <div class="hud-controls"><button id="toggleBtn" class="active">光学放大镜：开</button></div>
+  <script>
+
+const bp = document.getElementById('bp'), loupe = document.getElementById('loupe'), zi = document.getElementById('zoomInner');
+let enabled = true;
+document.getElementById('toggleBtn').onclick = (e) => {
+  enabled = !enabled; e.target.textContent = '光学放大镜：' + (enabled ? '开' : '关');
+  e.target.classList.toggle('active', enabled); if (!enabled) loupe.style.display = 'none';
+};
+bp.addEventListener('pointermove', (e) => {
+  if (!enabled) return;
+  const r = bp.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  loupe.style.display = 'block'; loupe.style.left = e.clientX + 'px'; loupe.style.top = e.clientY + 'px';
+  zi.style.width = r.width + 'px'; zi.style.height = r.height + 'px';
+  zi.style.transform = `translate(${78 - x * 2}px, ${78 - y * 2}px) scale(2)`;
+});
+bp.addEventListener('pointerleave', () => loupe.style.display = 'none');
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W39｜可缩放交互时间轴（Zoomable Interactive Timeline）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .tl-wrap{overflow-x:auto;padding:36px 12px 20px;border-bottom:1px solid var(--border)}
+    .tl-track{display:flex;align-items:center;gap:var(--gap,90px);width:max-content;transition:gap .35s var(--ease-spring)}
+    .node{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+    .ndot{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 0 0 2px var(--accent)}
+    .detail{margin-top:20px;padding:18px;border-radius:14px;background:var(--bg);border:1px solid var(--border)}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W39 · MICRO-INTERACTION COMPONENT</span><h1>可缩放交互时间轴（Zoomable Interactive Timeline）</h1><p>在年 / 季 / 月精度间平滑缩放横向时间轨，点击节点居中并展开详情浮卡。</p></header>
+    <section class="playground">
+    <div class="ctrl-row" style="margin-top:0;margin-bottom:12px">
+      <button class="cbtn active" data-g="70px">年视图</button><button class="cbtn" data-g="130px">季视图</button><button class="cbtn" data-g="210px">月视图</button>
+    </div>
+    <div class="tl-wrap"><div class="tl-track" id="tr"></div></div>
+    <div class="detail" id="det">点击任意时间节点查看里程碑详情</div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const EV=[
+      {d:'2024 Q1', t:'项目立项与架构调研', s:'确定零外链本地优先的设计资产管理架构。'},
+      {d:'2024 Q4', t:'Design Token 引擎上线', s:'支持 6 套品牌 JSON 与昼夜无缝切换。'},
+      {d:'2025 Q3', t:'微交互物理弹簧库', s:'完成 30 组 60fps 触感组件状态机。'},
+      {d:'2026 Q4', t:'Vol.3 60 套完整发布', s:'全量三端适配与无障碍验证通过。'}
+    ];
+    const tr=document.getElementById('tr');
+    tr.innerHTML=EV.map((e,i)=>`<div class="node" data-i="${i}"><span class="ndot"></span><strong style="margin-top:8px;font-size:12px">${e.d}</strong><span style="font-size:12px;color:var(--muted)">${e.t}</span></div>`).join('');
+    tr.onclick=e=>{ const n=e.target.closest('.node'); if(!n) return; const d=EV[+n.dataset.i]; n.scrollIntoView({behavior:'smooth',inline:'center'}); document.getElementById('det').innerHTML=`<strong>${d.d} · ${d.t}</strong><p style="margin:6px 0 0;color:var(--muted)">${d.s}</p>`; };
+    document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[data-g]').forEach(x=>x.classList.remove('active')); b.classList.add('active'); tr.style.setProperty('--gap',b.dataset.g); });
+    </script>
+</body>
+</html>

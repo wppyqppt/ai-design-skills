@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S35｜实时图片 / 视频转 ASCII 与 Braille 盲文字符画引擎</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S35</span><span>实时图片 / 视频转 ASCII 与 Braille 盲文字符画引擎</span></div>
+  <pre id="out" style="position:fixed;inset:0;margin:0;display:grid;place-items:center;font-family:var(--font-mono);line-height:1.05;color:#22c55e;background:#05070a;overflow:hidden;user-select:all;"></pre>
+  <div class="hud-controls">
+    <label>栅格大小 <input id="sz" type="range" min="7" max="14" value="10" /></label>
+    <button id="modeBtn">切换 Braille 盲文</button>
+    <button id="copyBtn">复制纯文本</button>
+  </div>
+  <script>
+
+const out = document.getElementById('out');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ASCII = ' .:-=+*#%@';
+const BRAILLE = ' ⠁⠃⠇⠏⠟⠿⡿⣿';
+let useBraille = false, fontSize = 10, t = 0;
+document.getElementById('sz').oninput = (e) => { fontSize = +e.target.value; out.style.fontSize = fontSize + 'px'; };
+out.style.fontSize = fontSize + 'px';
+document.getElementById('modeBtn').onclick = (e) => { useBraille = !useBraille; e.target.textContent = useBraille ? '切换 ASCII 字符' : '切换 Braille 盲文'; };
+document.getElementById('copyBtn').onclick = () => navigator.clipboard && navigator.clipboard.writeText(out.textContent);
+
+function loop() {
+  if (!REDUCED) t += 0.04;
+  const cols = Math.min(120, Math.floor(innerWidth / (fontSize * 0.62)));
+  const rows = Math.min(54, Math.floor(innerHeight / (fontSize * 1.08)));
+  const chars = useBraille ? BRAILLE : ASCII;
+  let str = '';
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const nx = (x / cols - 0.5) * 3.2, ny = (y / rows - 0.5) * 2.2;
+      const r = Math.hypot(nx, ny);
+      const v = (Math.sin(r * 4.5 - t * 2.0) * 0.5 + 0.5) * Math.exp(-r * 0.45) + (Math.cos(nx * 2.4 + t) * Math.sin(ny * 2.4 - t) * 0.25 + 0.25);
+      const idx = Math.max(0, Math.min(chars.length - 1, Math.floor(v * (chars.length - 1))));
+      str += chars[idx];
+    }
+    str += '\n';
+  }
+  out.textContent = str;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+  </script>
+</body>
+</html>

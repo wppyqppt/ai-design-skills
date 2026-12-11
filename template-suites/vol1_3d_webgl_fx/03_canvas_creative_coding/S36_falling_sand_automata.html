@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S36｜物理落沙 / 像素沙漏交互模拟</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S36</span><span>物理落沙 / 像素沙漏交互模拟</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <span>按住鼠标倾泻粒子</span>
+    <button data-el="1" class="active">砂石</button>
+    <button data-el="2">水流</button>
+    <button data-el="3">烟雾</button>
+    <button id="clearBtn">清空</button>
+  </div>
+  <script>
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const W = 200, H = 130; c.width = W; c.height = H; c.style.imageRendering = 'pixelated';
+const grid = new Uint8Array(W * H), tone = new Uint8Array(W * H);
+let curEl = 1, down = false, mx = W >> 1, my = 20;
+document.querySelectorAll('[data-el]').forEach(b => b.onclick = () => {
+  curEl = +b.dataset.el;
+  document.querySelectorAll('[data-el]').forEach(x => x.classList.toggle('active', x === b));
+});
+document.getElementById('clearBtn').onclick = () => grid.fill(0);
+window.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hud-controls')) { down = true; mx = Math.floor(e.clientX/innerWidth*W); my = Math.floor(e.clientY/innerHeight*H); } });
+window.addEventListener('pointerup', () => down = false);
+window.addEventListener('pointermove', (e) => { mx = Math.floor(e.clientX/innerWidth*W); my = Math.floor(e.clientY/innerHeight*H); });
+
+// Seed initial dune
+for (let y = H - 28; y < H; y++) for (let x = 50; x < 150; x++) if (Math.abs(x - 100) < (y - (H - 28)) * 1.8) { grid[y*W+x] = 1; tone[y*W+x] = (x + y) % 3; }
+
+const img = ctx.createImageData(W, H);
+const COLORS = {
+  1: [[212,184,150],[194,160,126],[176,142,110]],
+  2: [[96,165,250],[56,189,248],[125,211,252]],
+  3: [[148,163,184],[100,116,139],[203,213,225]]
+};
+function step() {
+  if (down) {
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const x = mx + dx, y = my + dy;
+      if (x > 1 && x < W - 2 && y > 1 && y < H - 2 && Math.random() < 0.7) { grid[y*W+x] = curEl; tone[y*W+x] = Math.floor(Math.random()*3); }
+    }
+  }
+  for (let y = H - 2; y >= 1; y--) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x, el = grid[i];
+      if (el === 1) {
+        if (!grid[i + W]) { grid[i+W] = 1; tone[i+W] = tone[i]; grid[i] = 0; }
+        else {
+          const dir = Math.random() < 0.5 ? -1 : 1;
+          if (!grid[i + W + dir]) { grid[i+W+dir] = 1; tone[i+W+dir] = tone[i]; grid[i] = 0; }
+        }
+      } else if (el === 2) {
+        if (!grid[i + W]) { grid[i+W] = 2; tone[i+W] = tone[i]; grid[i] = 0; }
+        else {
+          const dir = Math.random() < 0.5 ? -1 : 1;
+          if (!grid[i + dir]) { grid[i+dir] = 2; tone[i+dir] = tone[i]; grid[i] = 0; }
+        }
+      }
+    }
+  }
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      if (grid[i] === 3 && Math.random() < 0.6) {
+        const dir = Math.floor(Math.random() * 3) - 1;
+        if (!grid[i - W + dir]) { grid[i-W+dir] = 3; tone[i-W+dir] = tone[i]; grid[i] = 0; }
+      }
+    }
+  }
+  const d = img.data;
+  for (let i = 0; i < W * H; i++) {
+    const p = i * 4, el = grid[i];
+    if (!el) { d[p]=12; d[p+1]=14; d[p+2]=20; d[p+3]=255; }
+    else { const col = COLORS[el][tone[i]]; d[p]=col[0]; d[p+1]=col[1]; d[p+2]=col[2]; d[p+3]=255; }
+  }
+  ctx.putImageData(img, 0, 0);
+  requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+
+  </script>
+</body>
+</html>

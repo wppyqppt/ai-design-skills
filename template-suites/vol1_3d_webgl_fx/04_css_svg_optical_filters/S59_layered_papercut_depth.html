@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S59｜多层剪纸 / 浮雕景深视差框架</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+body { display:grid; place-items:center; background:#1c252c; }
+.box {
+  position:relative; width:min(88vw, 680px); height:420px; border-radius:18px; overflow:hidden;
+  background: linear-gradient(180deg, #f3e8d8, #e6ccb2);
+  box-shadow: 0 32px 64px rgba(0,0,0,0.45);
+}
+.layer { position:absolute; inset:-24px; transition: transform 0.12s ease-out; filter: drop-shadow(0 -8px 18px rgba(28,37,44,0.28)); }
+.title { position:absolute; top:38px; left:42px; z-index:10; color:#1c252c; font-family:Georgia,serif; }
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S59</span><span>多层剪纸 / 浮雕景深视差框架</span></div>
+  <div class="box" id="box">
+    <div class="title"><div style="font-size:32px;font-weight:700;">纸雕山峦</div><div style="font-size:12px;letter-spacing:0.2em;opacity:0.7;">LAYERED PAPERCUT PARALLAX</div></div>
+    <svg class="layer" data-d="10" viewBox="0 0 720 460" preserveAspectRatio="none"><circle cx="560" cy="110" r="46" fill="#d97706" opacity="0.85"/></svg>
+    <svg class="layer" data-d="22" viewBox="0 0 720 460" preserveAspectRatio="none"><path d="M0 290 Q180 180 360 260 T720 230 V460 H0 Z" fill="#9caea9"/></svg>
+    <svg class="layer" data-d="38" viewBox="0 0 720 460" preserveAspectRatio="none"><path d="M0 340 Q210 230 420 310 T720 285 V460 H0 Z" fill="#52796f"/></svg>
+    <svg class="layer" data-d="56" viewBox="0 0 720 460" preserveAspectRatio="none"><path d="M0 390 Q240 300 480 370 T720 350 V460 H0 Z" fill="#2f3e46"/></svg>
+  </div>
+  <script>
+
+const layers = [...document.querySelectorAll('.layer')];
+window.addEventListener('pointermove', (e) => {
+  const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+  layers.forEach(el => {
+    const d = +el.dataset.d;
+    el.style.transform = `translate3d(${(-nx * d).toFixed(1)}px, ${(-ny * d * 0.5).toFixed(1)}px, 0)`;
+  });
+});
+  </script>
+</body>
+</html>

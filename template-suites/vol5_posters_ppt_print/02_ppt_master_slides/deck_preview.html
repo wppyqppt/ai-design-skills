@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>PPT 全页型 12 页联播预览 · Vol 5 Deck Player</title>
+<style>
+  body { margin: 0; background: #0E1015; color: #F8FAFC; font-family: -apple-system, 'Noto Sans SC', sans-serif; height: 100vh; display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: #161922; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px; }
+  .bar button, .bar select { background: #262B3A; color: #FFF; border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+  .bar button:hover { background: #374151; }
+  .frame-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  iframe { width: 1280px; height: 720px; max-width: 96vw; max-height: 84vh; border: none; border-radius: 10px; box-shadow: 0 24px 64px rgba(0,0,0,0.55); background: #111; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div><strong id="slideTitle">PPT 01</strong> <span id="counter" style="opacity:0.65;margin-left:10px;">1 / 12</span></div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <select id="brandSel">
+      <option value="">默认皮肤</option>
+      <option value="swiss_editorial">瑞士编辑</option>
+      <option value="vibrant_campaign">高能营销</option>
+      <option value="obsidian_luxury">暗场奢品</option>
+      <option value="celadon_day">宋韵天青昼</option>
+      <option value="rams_industrial">博朗工业</option>
+    </select>
+    <button id="prevBtn">← 上一页</button>
+    <button id="nextBtn">下一页 →</button>
+  </div>
+</div>
+<div class="frame-wrap"><iframe id="player"></iframe></div>
+<script>
+const SLIDES = [
+  { file: "P25_ppt_01_hero_cover_slide.html", title: "PPT 01：视觉震撼封面页" },
+  { file: "P26_ppt_02_section_divider_slide.html", title: "PPT 02：大字章节过渡页" },
+  { file: "P27_ppt_03_agenda_toc_slide.html", title: "PPT 03：目录与议程导航页" },
+  { file: "P28_ppt_04_monumental_metrics_slide.html", title: "PPT 04：核心 KPI 巨型数字页" },
+  { file: "P29_ppt_05_two_column_split_slide.html", title: "PPT 05：左右双栏对比 / 痛点与解法页" },
+  { file: "P30_ppt_06_feature_pillars_slide.html", title: "PPT 06：三列 / 四列特性与方法论卡片页" },
+  { file: "P31_ppt_07_product_mockup_slide.html", title: "PPT 07：产品界面样机与卖点标注页" },
+  { file: "P32_ppt_08_architecture_process_slide.html", title: "PPT 08：系统架构与流程泳道页" },
+  { file: "P33_ppt_09_data_chart_insight_slide.html", title: "PPT 09：数据图表与核心洞察页" },
+  { file: "P34_ppt_10_team_advisors_slide.html", title: "PPT 10：团队 / 核心嘉宾介绍页" },
+  { file: "P35_ppt_11_social_proof_logos_slide.html", title: "PPT 11：客户 Logo 墙与案例背书页" },
+  { file: "P36_ppt_12_closing_qa_slide.html", title: "PPT 12：结尾致谢与联系方式页" }
+];
+let idx = 0;
+const iframe = document.getElementById('player');
+const titleEl = document.getElementById('slideTitle');
+const counterEl = document.getElementById('counter');
+const brandSel = document.getElementById('brandSel');
+function render() {
+  const s = SLIDES[idx];
+  const b = brandSel.value ? '&brand=' + brandSel.value : '';
+  iframe.src = s.file + '?embed=1' + b;
+  titleEl.textContent = s.title;
+  counterEl.textContent = (idx + 1) + ' / ' + SLIDES.length;
+}
+document.getElementById('prevBtn').onclick = () => { idx = (idx - 1 + SLIDES.length) % SLIDES.length; render(); };
+document.getElementById('nextBtn').onclick = () => { idx = (idx + 1) % SLIDES.length; render(); };
+brandSel.onchange = render;
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { idx = (idx + 1) % SLIDES.length; render(); }
+  if (e.key === 'ArrowLeft') { idx = (idx - 1 + SLIDES.length) % SLIDES.length; render(); }
+});
+render();
+</script>
+</body>
+</html>

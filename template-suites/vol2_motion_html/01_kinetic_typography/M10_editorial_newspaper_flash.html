@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M10｜复古报纸头条快闪拼贴</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #e8e2d5; color: #141311; display:flex; align-items:center; justify-content:center; }
+.news-grain { position:absolute; inset:0; background-image: radial-gradient(rgba(20,19,17,0.12) 1px, transparent 0); background-size: 6px 6px; opacity:0.35; pointer-events:none; }
+.news-sheet { position:relative; width: 78%; border-top: 4px solid #141311; border-bottom: 4px solid #141311; padding: 34px 28px; background: #efeae0; box-shadow: 0 20px 50px rgba(0,0,0,0.22); }
+.news-mast { display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px; border-bottom: 1px solid #141311; padding-bottom: 10px; margin-bottom: 22px; }
+.news-head { font-family: var(--font-serif); font-size: clamp(34px, 5.4vw, 76px); font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; }
+.news-circle { position:absolute; right: 6%; bottom: 10%; width: 220px; height: 82px; border: 4px solid #dc2626; border-radius: 50%; transform: rotate(-6deg); opacity:0; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="news-grain"></div>
+<div class="news-sheet" id="sheet">
+  <div class="news-mast"><span id="issue">VOL. 104 · NO. 12</span><span>THE MOTION CHRONICLE</span><span>12FPS CUT</span></div>
+  <div class="news-head" id="head"></div>
+  <div class="news-circle" id="circle"></div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M10',
+  title: '复古报纸头条快闪拼贴 (Editorial Newspaper Flash)',
+  duration: 4.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 2.0, end: 4.0, label: '主头条红笔圈注定格' }],
+  beats: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
+};
+
+const HEADLINES = [
+  'PRINT MEETS MOTION IN 2026',
+  'ZERO RANDOMNESS. PURE CRAFT.',
+  '12FPS ANALOG CUT CADENCE',
+  'SWISS GRIDS RETURN TO VIDEO',
+  'INDEPENDENT STUDIO MANIFESTO',
+  'NO MORE STATIC SLIDESHOWS',
+  'FRAME-ACCURATE TYPOGRAPHY',
+  'THE NEW EDITORIAL ERA',
+  'EXTRA: DESIGN MOVES FIRST'
+];
+
+window.renderAt = function (t) {
+  const { clamp, seededRandom, interpolate, Easings } = window.MotionCore;
+  // Quantize to 12fps stop-motion cadence
+  const frame12 = Math.floor(t * 12);
+  const flashIdx = t < 2.0 ? clamp(Math.floor(t * 4), 0, 7) : 8;
+  const rng = seededRandom(frame12 * 73 + 19);
+  const tilt = t < 2.0 ? (rng() - 0.5) * 3.0 : -0.8;
+  const scale = t < 2.0 ? 0.96 + rng() * 0.06 : interpolate(t, [2.0, 2.35], [1.0, 1.08], { easing: Easings.easeOutExpo });
+
+  const sheet = document.getElementById('sheet');
+  sheet.style.transform = `rotate(${tilt.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+  document.getElementById('head').textContent = HEADLINES[flashIdx];
+  document.getElementById('issue').textContent = `EDITION #${String(flashIdx + 1).padStart(2, '0')} · 12FPS`;
+  document.getElementById('circle').style.opacity = t >= 2.15 ? '0.9' : '0';
+};
+
+</script>
+</body>
+</html>

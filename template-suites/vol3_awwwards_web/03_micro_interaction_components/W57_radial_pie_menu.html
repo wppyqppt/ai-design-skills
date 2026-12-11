@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W57｜长按唤出环形径向快捷菜单（Radial Pie Menu）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .rstage{position:relative;height:300px;display:grid;place-items:center}
+    .hub{width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-contrast);font-weight:700;cursor:pointer;z-index:5;box-shadow:var(--shadow)}
+    .ritem{position:absolute;width:54px;height:54px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--text);display:grid;place-items:center;cursor:pointer;opacity:0;transform:translate(0,0) scale(.4);transition:transform .38s var(--ease-bounce),opacity .25s}
+    .rstage.open .ritem{opacity:1;transform:translate(var(--tx),var(--ty)) scale(1)}
+    .ritem:hover{background:var(--accent-2);color:#000}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W57 · MICRO-INTERACTION COMPONENT</span><h1>长按唤出环形径向快捷菜单（Radial Pie Menu）</h1><p>点击中心触发按钮，6 个快捷操作以 360° 环形弹簧绽放。</p></header>
+    <section class="playground">
+    <div class="rstage" id="rs">
+      <button class="hub" id="hub">MENU</button>
+    </div>
+    <p id="rpick" style="text-align:center;color:var(--accent-2);font-size:13px">点击中心按钮展开 360° 环形快捷菜单</p>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const OPS=[['✂️','剪切'],['📋','复制'],['🎨','取色'],['📐','对齐'],['🔗','链接'],['🗑','删除']];
+    const rs=document.getElementById('rs');
+    OPS.forEach(([ic,nm],i)=>{
+      const ang=(i/OPS.length)*Math.PI*2 - Math.PI/2;
+      const b=document.createElement('button'); b.className='ritem'; b.title=nm; b.textContent=ic;
+      b.style.setProperty('--tx', Math.round(Math.cos(ang)*105)+'px');
+      b.style.setProperty('--ty', Math.round(Math.sin(ang)*105)+'px');
+      b.onclick=()=>{ document.getElementById('rpick').textContent='已触发环形操作：'+nm; rs.classList.remove('open'); };
+      rs.appendChild(b);
+    });
+    document.getElementById('hub').onclick=()=>rs.classList.toggle('open');
+    </script>
+</body>
+</html>

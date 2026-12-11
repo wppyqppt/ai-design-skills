@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W51｜自定义右键上下文菜单（Pro Context Menu）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .zone{min-height:280px;border:1px dashed var(--border);border-radius:16px;display:grid;place-items:center;color:var(--muted)}
+    .cmenu{position:fixed;z-index:120;min-width:210px;padding:6px;border-radius:12px;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);box-shadow:var(--shadow);display:none}
+    .cmenu.open{display:block}
+    .ci{position:relative;display:flex;justify-content:space-between;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+    .ci:hover{background:var(--accent);color:var(--accent-contrast)}
+    .subm{position:absolute;left:100%;top:-4px;min-width:160px;padding:6px;border-radius:12px;border:1px solid var(--border);background:var(--surface);display:none;box-shadow:var(--shadow)}
+    .ci:hover .subm{display:block}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W51 · MICRO-INTERACTION COMPONENT</span><h1>自定义右键上下文菜单（Pro Context Menu）</h1><p>在画布区域右键唤出磨砂菜单，自动防视口裁切，支持悬浮二级子菜单与快捷键。</p></header>
+    <section class="playground">
+    <div class="zone" id="zn">在此区域点击鼠标右键唤出菜单</div>
+    <div class="cmenu" id="cm">
+      <div class="ci" data-a="复制组件"><span>复制组件</span><kbd>⌘C</kbd></div>
+      <div class="ci"><span>导出格式 ▸</span><div class="subm"><div class="ci" data-a="导出 SVG">导出 SVG</div><div class="ci" data-a="导出 PNG">导出 PNG</div></div></div>
+      <div class="ci" data-a="删除图层" style="color:#f87171"><span>删除图层</span><kbd>⌫</kbd></div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const zn=document.getElementById('zn'), cm=document.getElementById('cm');
+    zn.oncontextmenu=e=>{
+      e.preventDefault(); cm.classList.add('open');
+      cm.style.left=Math.min(e.clientX,window.innerWidth-230)+'px';
+      cm.style.top=Math.min(e.clientY,window.innerHeight-180)+'px';
+    };
+    cm.onclick=e=>{ const it=e.target.closest('[data-a]'); if(it){ zn.textContent='已执行：'+it.dataset.a+'（再次右键可重新唤出）'; cm.classList.remove('open'); } };
+    document.addEventListener('click',e=>{ if(!cm.contains(e.target)) cm.classList.remove('open'); });
+    </script>
+</body>
+</html>

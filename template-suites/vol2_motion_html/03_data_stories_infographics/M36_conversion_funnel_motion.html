@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M36｜转化漏斗逐层收缩揭示</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #0a0d14; display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 5%; }
+.f-title { font-size:24px; font-weight:800; margin-bottom:20px; }
+svg { width: 88%; max-width: 820px; height: auto; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="f-title">全链路营销转化漏斗 · ROI 4.8x</div>
+<svg viewBox="0 0 820 420" id="funnelSvg"></svg>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M36',
+  title: '转化漏斗逐层收缩揭示 (Conversion Funnel Motion)',
+  duration: 4.8,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.0, end: 4.8, label: 'ROI 终态定格' }],
+  beats: [0.3, 0.9, 1.5, 2.1, 2.7]
+};
+
+const STAGES = [
+  { name: '曝光 Impressions', val: '1,200,000', rate: '100%', wTop: 520, wBot: 430, color: '#38bdf8' },
+  { name: '点击 Clicks', val: '186,000', rate: '15.5%', wTop: 420, wBot: 330, color: '#6366f1' },
+  { name: '注册 Sign-ups', val: '42,800', rate: '23.0%', wTop: 320, wBot: 235, color: '#a78bfa' },
+  { name: '付费成交 Paid', val: '9,420', rate: '22.0%', wTop: 225, wBot: 165, color: '#34d399' }
+];
+
+const svg = document.getElementById('funnelSvg');
+const groups = STAGES.map((s, i) => {
+  const y0 = 20 + i * 94;
+  const y1 = y0 + 78;
+  const cx = 310;
+  const pts = `${cx - s.wTop / 2},${y0} ${cx + s.wTop / 2},${y0} ${cx + s.wBot / 2},${y1} ${cx - s.wBot / 2},${y1}`;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('opacity', '0');
+  g.innerHTML = `
+    <polygon points="${pts}" fill="${s.color}" fill-opacity="0.88" />
+    <text x="${cx}" y="${y0 + 34}" text-anchor="middle" fill="#090b10" font-size="16" font-weight="800">${s.name}</text>
+    <text x="${cx}" y="${y0 + 58}" text-anchor="middle" fill="#090b10" font-size="14" font-family="var(--font-mono)" font-weight="700">${s.val}</text>
+    <line x1="${cx + s.wTop / 2 + 16}" y1="${y0 + 39}" x2="650" y2="${y0 + 39}" stroke="rgba(255,255,255,0.22)" stroke-dasharray="4 4" />
+    <rect x="655" y="${y0 + 19}" width="110" height="40" rx="8" fill="#141926" stroke="${s.color}" />
+    <text x="710" y="${y0 + 44}" text-anchor="middle" fill="${s.color}" font-size="16" font-family="var(--font-mono)" font-weight="800">${s.rate}</text>
+  `;
+  svg.appendChild(g);
+  return g;
+});
+
+window.renderAt = function (t) {
+  const { springAt, interpolate } = window.MotionCore;
+  groups.forEach((g, i) => {
+    const d = 0.25 + i * 0.55;
+    const sp = springAt(t, d, { damping: 14, stiffness: 180 });
+    g.setAttribute('opacity', interpolate(t, [d, d + 0.25], [0, 1]).toFixed(3));
+    g.setAttribute('transform', `translate(0, ${((1 - sp) * -18).toFixed(1)})`);
+  });
+};
+
+</script>
+</body>
+</html>

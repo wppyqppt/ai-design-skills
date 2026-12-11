@@ -1,0 +1,59 @@
+{
+  "brand": {
+    "brandName": "VERDANT GROUP",
+    "tagline": "2026 年度可持续发展与碳中和进展报告",
+    "website": "verdant.global/esg-2026",
+    "accentColor": "#34D399",
+    "secondaryColor": "#38BDF8",
+    "ctaText": "下载完整 ESG 审计报告 PDF"
+  },
+  "variant": "16:9",
+  "hookHeadline": "TOWARD NET ZERO 2030 · EVERY TON MEASURED",
+  "acts": [
+    {
+      "label": "01 · CLEAN ENERGY",
+      "headline": "全球园区绿电使用比例突破 84%",
+      "sub": "风电与分布式光伏协同供电"
+    },
+    {
+      "label": "02 · IMPACT METRICS",
+      "headline": "全年累计减少碳排放 186,400 吨",
+      "sub": "相当于种植 840 万棵成年乔木"
+    },
+    {
+      "label": "03 · 2030 ROADMAP",
+      "headline": "2026 范围二清零 → 2030 全价值链碳中和",
+      "sub": "数据经第三方机构独立核查"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "年度减碳量",
+      "value": 186400,
+      "suffix": "t",
+      "delta": "↑ 31% YoY"
+    },
+    {
+      "label": "绿电占比",
+      "value": 84,
+      "suffix": "%",
+      "delta": "RE100 进展"
+    },
+    {
+      "label": "循环材料率",
+      "value": 72,
+      "suffix": "%",
+      "delta": "全包装可回收"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "2026 绿电占比",
+      "score": 84
+    },
+    {
+      "label": "2024 绿电占比",
+      "score": 52
+    }
+  ]
+}

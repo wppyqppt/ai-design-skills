@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P08｜复古报纸头版风格专题海报</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 280mm; margin: 0; }
+    .poster {
+      width: 780px; height: 1040px;
+      background: #F2ECE0; color: #161513;
+      padding: 36px 40px; font-family: var(--font-serif);
+      display: flex; flex-direction: column;
+    }
+    .masthead { text-align: center; border-bottom: 3px double #161513; padding-bottom: 12px; }
+    .masthead h2 { margin: 0; font-size: 46px; font-weight: 900; letter-spacing: 0.08em; }
+    .meta-strip {
+      display: flex; justify-content: space-between; font-size: 11px;
+      font-family: var(--font-mono); border-bottom: 1px solid #161513;
+      padding: 6px 0; margin-bottom: 18px;
+    }
+    .lead-headline {
+      font-size: 56px; line-height: 1.08; font-weight: 900; margin: 0 0 10px;
+      text-align: center; letter-spacing: -0.02em;
+    }
+    .lead-deck {
+      text-align: center; font-size: 16px; color: #4A463E; margin: 0 0 20px;
+      border-bottom: 1px solid #161513; padding-bottom: 14px;
+    }
+    .news-grid {
+      flex: 1; display: grid; grid-template-columns: 2fr 1fr; gap: 22px;
+    }
+    .main-story {
+      border-right: 1px solid #161513; padding-right: 22px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .engraving {
+      border: 1px solid #161513; background: #EAE2D2; padding: 10px;
+    }
+    .engraving figcaption { font-size: 11px; color: #4A463E; margin-top: 6px; font-style: italic; }
+    .story-cols {
+      column-count: 2; column-gap: 20px; column-rule: 1px solid rgba(22,21,19,0.22);
+      font-size: 13.5px; line-height: 1.75; text-align: justify;
+    }
+    .dropcap::first-letter {
+      float: left; font-size: 52px; line-height: 0.82; padding: 4px 8px 0 0; font-weight: 900;
+    }
+    .side-briefs h3 {
+      margin: 0 0 12px; font-size: 15px; border-top: 2px solid #161513;
+      border-bottom: 1px solid #161513; padding: 6px 0; text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .brief-item { border-bottom: 1px solid rgba(22,21,19,0.22); padding: 10px 0; }
+    .brief-item strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .brief-item p { margin: 0; font-size: 12.5px; line-height: 1.6; color: #3A3731; }
+    
+</style>
+</head>
+<body data-template-id="P08">
+<div class="v5-stage">
+
+    <div class="v5-canvas v5-paper-grain poster">
+      <div class="masthead">
+        <h2 data-slot="paper_name">THE DESIGN CHRONICLE · 设计纪事报</h2>
+      </div>
+      <div class="meta-strip">
+        <span data-slot="issue_no">VOL. XII · NO. 048</span>
+        <span data-slot="pub_date">THURSDAY, DECEMBER 10, 2026</span>
+        <span data-slot="price_edition">ANNIVERSARY SPECIAL EDITION</span>
+      </div>
+      <h1 class="lead-headline" data-slot="headline">十周年特别报道：当设计系统进入资产驱动时代</h1>
+      <p class="lead-deck" data-slot="deck">从手工排版到程序化母版库，新一代创作者如何在 60 秒内完成印刷级视觉出版</p>
+      <div class="news-grid">
+        <div class="main-story">
+          <figure class="engraving" style="margin:0;">
+            <svg viewBox="0 0 440 240" width="100%" height="220">
+              <rect width="440" height="240" fill="#DFD6C3"/>
+              <g stroke="#161513" stroke-width="1" opacity="0.25">
+                <line x1="0" y1="20" x2="440" y2="20"/><line x1="0" y1="40" x2="440" y2="40"/><line x1="0" y1="60" x2="440" y2="60"/>
+                <line x1="0" y1="80" x2="440" y2="80"/><line x1="0" y1="100" x2="440" y2="100"/><line x1="0" y1="120" x2="440" y2="120"/>
+              </g>
+              <rect x="40" y="90" width="110" height="120" fill="#161513"/>
+              <rect x="170" y="40" width="100" height="170" fill="none" stroke="#161513" stroke-width="3"/>
+              <circle cx="345" cy="125" r="58" fill="#161513"/>
+              <circle cx="345" cy="125" r="32" fill="#DFD6C3"/>
+              <line x1="20" y1="210" x2="420" y2="210" stroke="#161513" stroke-width="2"/>
+            </svg>
+            <figcaption data-slot="photo_caption">图一：编辑部特约黑白蚀刻版画——《活字与几何结构，2026》。</figcaption>
+          </figure>
+          <div class="story-cols">
+            <p class="dropcap" data-slot="lead_paragraph">在过去十年间，品牌视觉的生产方式经历了从孤立单稿到结构化资产库的深刻跃迁。通过统一的 Brand Token 与语义化内容槽位，编辑部与产品团队得以在保持百年出版审美标准的同时，实现跨海报、演示文稿与实体印刷品的瞬时同步。</p>
+            <p data-slot="body_paragraph">“真正经久不衰的排版从不依赖廉价的特效，而是克制的网格、清晰的层级与经得起放大镜检验的细节。”主编在周年序言中如是评价。本期特刊完整收录了 60 套经实战检验的出版与视觉母版。</p>
+          </div>
+        </div>
+        <aside class="side-briefs">
+          <h3 data-slot="sidebar_title">头版快讯 · IN BRIEF</h3>
+          <div class="brief-item">
+            <strong data-slot="brief_1_title">2026 年度行业白皮书开放预约</strong>
+            <p data-slot="brief_1_body">涵盖 18 个消费与科技细分赛道，随刊附赠 A4 印刷级矢量 PDF 版本。</p>
+          </div>
+          <div class="brief-item">
+            <strong data-slot="brief_2_title">冬季策展论坛于周五开幕</strong>
+            <p data-slot="brief_2_body">24 位来自苏黎世、东京与上海的设计总监将同台探讨出版美学复兴。</p>
+          </div>
+          <div class="brief-item" style="border-bottom:none;">
+            <strong data-slot="brief_3_title">读者来信与典藏订阅</strong>
+            <p data-slot="brief_3_body">访问 chronicle.design/sub 解锁全年 12 期实体棉纸特刊。</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

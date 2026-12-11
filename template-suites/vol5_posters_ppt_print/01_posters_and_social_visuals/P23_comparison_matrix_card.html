@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P23｜竞品 / 功能 Before-After 对比矩阵卡</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 297mm 167mm; margin: 0; }
+    .poster {
+      width: 1080px; height: 608px;
+      background: #0A0B0F; color: #F8FAFC;
+      padding: 40px 48px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cmp-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .cmp-head h1 { margin: 0; font-size: 36px; font-weight: 800; letter-spacing: -0.02em; }
+    .cmp-head span { font-family: var(--font-mono); font-size: 13px; color: #94A3B8; }
+    .matrix {
+      width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 16px;
+      font-size: 14px;
+    }
+    .matrix th, .matrix td {
+      padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left;
+    }
+    .matrix th { font-size: 13px; color: #94A3B8; font-weight: 600; }
+    .col-ours {
+      background: rgba(99, 102, 241, 0.12);
+      border-left: 1px solid rgba(129, 140, 248, 0.45);
+      border-right: 1px solid rgba(129, 140, 248, 0.45);
+      color: #FFFFFF; font-weight: 700;
+    }
+    .matrix thead .col-ours {
+      border-top: 2px solid #818CF8; border-radius: 12px 12px 0 0; color: #FFFFFF; font-size: 16px;
+    }
+    .rec-pill {
+      display: inline-block; margin-left: 8px; padding: 2px 8px; font-size: 10px;
+      background: #6366F1; color: #FFF; border-radius: 999px; font-family: var(--font-mono);
+    }
+    .ic-ok { color: #34D399; font-weight: 900; margin-right: 6px; }
+    .ic-no { color: #F87171; font-weight: 900; margin-right: 6px; }
+    
+</style>
+</head>
+<body data-template-id="P23">
+<div class="v5-stage">
+
+    <div class="v5-canvas poster">
+      <div class="cmp-head">
+        <h1 data-slot="main_title">为什么团队转向资产驱动母版引擎？</h1>
+        <span data-slot="subtitle">FEATURE &amp; VELOCITY COMPARISON · 2026</span>
+      </div>
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th style="width:26%">核心维度</th>
+            <th class="col-ours" style="width:28%" data-slot="our_product">Asset-Driven Engine <span class="rec-pill">RECOMMENDED</span></th>
+            <th style="width:23%" data-slot="comp_a">传统手工设计工具</th>
+            <th style="width:23%" data-slot="comp_b">通用在线模板平台</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>多品牌一键换肤</td>
+            <td class="col-ours"><span class="ic-ok">✓</span>brands/*.json 毫秒切换</td>
+            <td><span class="ic-no">✕</span>逐页手动替换色值</td>
+            <td><span class="ic-no">✕</span>仅支持基础主题色</td>
+          </tr>
+          <tr>
+            <td>印刷级 PDF 精准尺寸</td>
+            <td class="col-ours"><span class="ic-ok">✓</span>原生 @page 毫米级矢量</td>
+            <td><span class="ic-ok">✓</span>需专业软件导出</td>
+            <td><span class="ic-no">✕</span>位图压缩 / 易模糊</td>
+          </tr>
+          <tr>
+            <td>程序化批量生成</td>
+            <td class="col-ours"><span class="ic-ok">✓</span>data-slot JSON 注入</td>
+            <td><span class="ic-no">✕</span>无 API / 人工复制</td>
+            <td><span class="ic-no">✕</span>按份数付费受限</td>
+          </tr>
+          <tr>
+            <td>单套完整交付耗时</td>
+            <td class="col-ours"><span class="ic-ok">✓</span>&lt; 3 分钟 (快 12×)</td>
+            <td>4–6 小时</td>
+            <td>45–90 分钟</td>
+          </tr>
+          <tr>
+            <td>本地私有化与版权</td>
+            <td class="col-ours"><span class="ic-ok">✓</span>100% 本地源码可控</td>
+            <td><span class="ic-ok">✓</span>本地文件</td>
+            <td><span class="ic-no">✕</span>云端绑定 / 水印风险</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;color:#64748B;">
+        <span data-slot="footnote">* 耗时数据基于 12 页路演 PPT + 4 套社媒海报标准交付基准测试</span>
+        <span data-slot="brand_url">asset-engine.dev</span>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

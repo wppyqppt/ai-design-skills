@@ -1,0 +1,63 @@
+{
+  "brand": {
+    "brandName": "OPENHACK 2026 RECAP",
+    "tagline": "48 小时不眠夜 · 把疯狂想法变成可运行代码",
+    "website": "openhack.dev/2027-waitlist",
+    "accentColor": "#22D3EE",
+    "secondaryColor": "#F59E0B",
+    "ctaText": "预约 2027 春季黑客松席位"
+  },
+  "variant": "16:9",
+  "hookHeadline": "48 HOURS · 420 BUILDERS · 86 SHIPPED DEMOS",
+  "acts": [
+    {
+      "label": "01 · MONTAGE",
+      "headline": "48 小时极限创造高能回顾",
+      "sub": "从白板草图到凌晨三点部署上线"
+    },
+    {
+      "label": "02 · COMMUNITY STATS",
+      "headline": "420 位开发者 · 86 个开源项目 · 142K 行提交",
+      "sub": "全部作品已开源至 GitHub"
+    },
+    {
+      "label": "03 · WINNERS & THANKS",
+      "headline": "金奖：AgentMesh · 银奖：ClipForge · 铜奖：ZeroSQL",
+      "sub": "致谢所有评委、志愿者与赞助伙伴"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "参赛开发者",
+      "value": 420,
+      "suffix": "人",
+      "delta": "18 座城市"
+    },
+    {
+      "label": "提交项目",
+      "value": 86,
+      "suffix": "个",
+      "delta": "100% 开源"
+    },
+    {
+      "label": "Git 提交行数",
+      "value": 142,
+      "suffix": "K",
+      "delta": "48 小时产出"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "AI Agent 赛道",
+      "score": 92
+    },
+    {
+      "label": "开发者工具赛道",
+      "score": 78
+    },
+    {
+      "label": "创意多媒体赛道",
+      "score": 66
+    }
+  ]
+}

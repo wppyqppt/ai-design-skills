@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M48｜双语字幕动态排版引擎</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d14 80%); position:relative; }
+.m48-top { position:absolute; top:22px; left:26px; font-family:var(--font-mono); font-size:12px; color:#38bdf8; }
+.sub-wrap { position:absolute; left:0; right:0; bottom:10%; display:flex; justify-content:center; padding: 0 8%; }
+.sub-box { text-align:center; max-width: 82%; transition: none; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m48-top" id="presetLbl">PRESET 1/4 · CINEMA MINIMAL BILINGUAL</div>
+<div class="sub-wrap">
+  <div class="sub-box" id="subBox"></div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M48',
+  title: '双语字幕动态排版引擎 (Pro Subtitle Styler)',
+  duration: 8.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [],
+  beats: [0, 2, 4, 6]
+};
+
+window.renderAt = function (t) {
+  const mode = Math.min(3, Math.floor(t / 2.0));
+  const box = document.getElementById('subBox');
+  const lbl = document.getElementById('presetLbl');
+
+  if (mode === 0) {
+    lbl.textContent = 'PRESET 1/4 · CINEMA MINIMAL BILINGUAL';
+    box.style.cssText = 'text-align:center;text-shadow:0 2px 12px rgba(0,0,0,0.9);';
+    box.innerHTML = `<div style="font-size:32px;font-weight:700;color:#fff;">克制的光影与秩序，决定作品的上限。</div><div style="font-size:18px;color:#cbd5e1;margin-top:6px;">Restrained light and order define the ceiling of craft.</div>`;
+  } else if (mode === 1) {
+    lbl.textContent = 'PRESET 2/4 · APPLE KEYNOTE GLASS PILL';
+    box.style.cssText = 'background:rgba(15,23,42,0.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.16);border-radius:16px;padding:16px 28px;text-align:center;';
+    box.innerHTML = `<div style="font-size:28px;font-weight:700;color:#fff;">确定性时间轴让 60fps 导出零误差。</div><div style="font-size:15px;color:#93c5fd;margin-top:4px;">Deterministic timelines guarantee frame-accurate exports.</div>`;
+  } else if (mode === 2) {
+    lbl.textContent = 'PRESET 3/4 · SOCIAL HIGH-CONTRAST STROKE';
+    box.style.cssText = 'text-align:center;';
+    box.innerHTML = `<div style="font-size:40px;font-weight:900;color:#fde047;-webkit-text-stroke:1.5px #000;">3 秒锁定 <span style="color:#fff;">黄金注意力</span></div>`;
+  } else {
+    lbl.textContent = 'PRESET 4/4 · EDITORIAL LOWER-LEFT BAR';
+    box.style.cssText = 'width:100%;text-align:left;border-left:4px solid #ef4444;background:rgba(10,12,16,0.85);padding:14px 20px;';
+    box.innerHTML = `<div style="font-size:24px;font-weight:700;color:#f8fafc;">《经济学人》风格编辑栏双语字幕</div><div style="font-size:14px;color:#94a3b8;margin-top:4px;">Editorial lower-third typography for documentaries &amp; analysis.</div>`;
+  }
+};
+
+</script>
+</body>
+</html>

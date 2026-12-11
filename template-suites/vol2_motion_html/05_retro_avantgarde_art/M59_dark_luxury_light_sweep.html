@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M59｜暗场奢品腕表香氛光影缓推动效</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #050506; display:flex; align-items:center; justify-content:space-between; padding: 0 9%; position:relative; overflow:hidden; }
+.lux-copy { z-index:3; max-width: 46%; }
+.lux-k { font-family:var(--font-mono); font-size:12px; letter-spacing:0.3em; color:#a1a1aa; margin-bottom:18px; }
+.lux-h { font-family:var(--font-serif); font-size: clamp(36px, 5vw, 72px); font-weight: 400; line-height:1.15; color:#f4f4f5; }
+.lux-obj { position:relative; width: 320px; height: 320px; border-radius:50%; border: 2px solid rgba(255,255,255,0.16); background: radial-gradient(circle at 35% 30%, #27272a, #09090b 70%); box-shadow: inset 0 0 40px rgba(255,255,255,0.06), 0 30px 90px rgba(0,0,0,0.9); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.lux-rim { position:absolute; inset:-40%; background: linear-gradient(115deg, transparent 42%, rgba(226,232,240,0.42) 50%, transparent 58%); pointer-events:none; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="lux-copy" id="copy">
+  <div class="lux-k">HAUTE HORLOGERIE · EDITION 2026</div>
+  <div class="lux-h">静谧光影<br/>永恒刻度</div>
+</div>
+<div class="lux-obj" id="obj">
+  <svg viewBox="0 0 240 240" width="240" height="240">
+    <circle cx="120" cy="120" r="98" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+    <line x1="120" y1="120" x2="120" y2="54" stroke="#e4e4e7" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="120" y1="120" x2="168" y2="120" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" />
+    <circle cx="120" cy="120" r="4" fill="#f4f4f5" />
+  </svg>
+  <div class="lux-rim" id="rim"></div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M59',
+  title: '暗场奢品腕表/香氛光影缓推动效 (Dark Luxury Light Sweep)',
+  duration: 6.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.5, end: 6.0, label: '高定光影静谧定格' }],
+  beats: [0.0, 3.0]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const push = interpolate(t, [0, 6.0], [1.0, 1.035]);
+  document.getElementById('obj').style.transform = `scale(${push.toFixed(4)})`;
+
+  const sweep = interpolate(t, [0.4, 4.4], [-140, 140], { easing: Easings.easeInOutCubic });
+  document.getElementById('rim').style.transform = `translateX(${sweep.toFixed(1)}%)`;
+
+  const copyP = interpolate(t, [0.8, 2.4], [0, 1], { easing: Easings.easeOutCubic });
+  document.getElementById('copy').style.opacity = copyP.toFixed(3);
+  document.getElementById('copy').style.transform = `translateY(${((1 - copyP) * 14).toFixed(1)}px)`;
+};
+
+</script>
+</body>
+</html>

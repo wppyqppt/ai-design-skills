@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset-Driven Designer — Visual Studio v2.5</title>
+  <link rel="stylesheet" href="./studio.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand-lockup">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/>
+        </svg>
+      </div>
+      <a href="./index.html" class="gh-link" style="margin-right:4px;" title="返回官网首页">← 官网</a>
+      <span class="brand-name">Asset-Driven Designer</span>
+      <span class="brand-ver">STUDIO v2.5</span>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="studio">Studio 工作台</button>
+      <button class="nav-tab nav-tab-highlight" data-tab="launchkit">🚀 Launch Kit</button>
+      <button class="nav-tab" data-tab="wechat">📝 公众号推文</button>
+      <button class="nav-tab" data-tab="deck">Deck 拼装器</button>
+      <button class="nav-tab" data-tab="assets">Asset 资产库</button>
+      <button class="nav-tab" data-tab="tokens">Tokens 令牌</button>
+      <button class="nav-tab" data-tab="docs">Docs 架构与安装</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="mode-pill" id="modePill" title="自动检测本地 ads studio 状态">
+        <span class="mode-dot"></span>
+        <span id="modeLabel">PLAYGROUND · STATIC</span>
+      </div>
+      <a class="gh-link" href="https://github.com/wppyqppt/ai-design-skills" target="_blank" rel="noreferrer">
+        GitHub ↗
+      </a>
+    </div>
+  </header>
+
+  <div class="workspace-root">
+    <!-- ==================== TAB 1: STUDIO WORKBENCH ==================== -->
+    <section class="view-pane active" id="pane-studio">
+      <div class="studio-layout">
+        <!-- Left Inspector -->
+        <aside class="inspector">
+          <!-- 1. Template Picker (Dynamically loaded from templates_registry.json / manifest.json) -->
+          <div class="inspector-group">
+            <div class="group-label">
+              <span>01 / 母版骨架 TEMPLATE</span>
+              <span id="templateCountBadge">加载中...</span>
+            </div>
+            <div class="tpl-filter-bar">
+              <input
+                type="search"
+                id="templateSearchInput"
+                class="tpl-search"
+                placeholder="检索模板（如：定价 / 海报 / PPT / 架构）..."
+                aria-label="检索模板"
+              />
+              <div class="tpl-cat-chips" id="templateCategoryChips" role="tablist">
+                <button class="tpl-cat-chip active" data-cat="all">全部</button>
+                <button class="tpl-cat-chip" data-cat="poster">海报</button>
+                <button class="tpl-cat-chip" data-cat="ui_bento">UI</button>
+                <button class="tpl-cat-chip" data-cat="slide_deck">PPT</button>
+                <button class="tpl-cat-chip" data-cat="social">社媒</button>
+                <button class="tpl-cat-chip" data-cat="infographic">信息图</button>
+                <button class="tpl-cat-chip" data-cat="diagram">架构</button>
+                <button class="tpl-cat-chip" data-cat="motion">动效</button>
+              </div>
+            </div>
+            <div class="template-list" id="templateList"></div>
+          </div>
+
+          <!-- Slide Index Picker (Dynamically rendered from template supports_slides / slide_count) -->
+          <div class="inspector-group" id="slidePickerGroup" style="display:none;">
+            <div class="group-label"><span>分页切换 SLIDE / CARD</span><span id="slideCountBadge"></span></div>
+            <div class="seg-row" id="slideBtns"></div>
+          </div>
+
+          <!-- 2. Brand Tokens -->
+          <div class="inspector-group">
+            <div class="group-label"><span>02 / BRAND TOKENS 换肤</span><span>96 VARS</span></div>
+            <div class="brand-cards" id="brandCards">
+              <button class="brand-btn active" data-brand="default_tech">
+                <div class="brand-dots">
+                  <span style="background:#070B14;"></span>
+                  <span style="background:#38BDF8;"></span>
+                </div>
+                <span class="brand-btn-name">Tech 暗黑</span>
+              </button>
+              <button class="brand-btn" data-brand="editorial_minimal">
+                <div class="brand-dots">
+                  <span style="background:#F6F3EC;"></span>
+                  <span style="background:#A62E0F;"></span>
+                </div>
+                <span class="brand-btn-name">Editorial</span>
+              </button>
+              <button class="brand-btn" data-brand="vibrant_campaign">
+                <div class="brand-dots">
+                  <span style="background:#140D26;"></span>
+                  <span style="background:#FF785A;"></span>
+                </div>
+                <span class="brand-btn-name">Vibrant</span>
+              </button>
+              <button class="brand-btn" data-brand="celadon_day">
+                <div class="brand-dots">
+                  <span style="background:#F2F6F4;"></span>
+                  <span style="background:#1E7F6D;"></span>
+                </div>
+                <span class="brand-btn-name">青瓷日光</span>
+              </button>
+              <button class="brand-btn" data-brand="celadon_night">
+                <div class="brand-dots">
+                  <span style="background:#0B1614;"></span>
+                  <span style="background:#2DD4BF;"></span>
+                </div>
+                <span class="brand-btn-name">青瓷暗夜</span>
+              </button>
+              <button class="brand-btn" data-brand="riotgrid_brutal">
+                <div class="brand-dots">
+                  <span style="background:#FAF9F5;"></span>
+                  <span style="background:#D92B2B;"></span>
+                </div>
+                <span class="brand-btn-name">粗野网格</span>
+              </button>
+              <button class="brand-btn" data-brand="wonder_forest">
+                <div class="brand-dots">
+                  <span style="background:#0C1A13;"></span>
+                  <span style="background:#34D399;"></span>
+                </div>
+                <span class="brand-btn-name">秘境森林</span>
+              </button>
+            </div>
+            <div class="color-row">
+              <input type="color" id="accentOverride" value="#38BDF8" title="微调强调色 --accent-primary" />
+              <span style="font-size:12px;color:var(--text-muted);">微调强调色 <code id="accentHexLabel">#38BDF8</code></span>
+              <button class="btn-secondary" id="resetBrandBtn" style="margin-left:auto;padding:4px 8px;font-size:11px;">重置</button>
+            </div>
+          </div>
+
+          <!-- 3. Canvas Ratio & Safe Zone -->
+          <div class="inspector-group">
+            <div class="group-label"><span>03 / 尺寸比例 &amp; 安全区</span></div>
+            <div class="seg-row" id="ratioBtns">
+              <button class="seg-btn active" data-w="1920" data-h="1080" data-label="16:9">16:9</button>
+              <button class="seg-btn" data-w="1080" data-h="1920" data-label="9:16">9:16</button>
+              <button class="seg-btn" data-w="1200" data-h="1600" data-label="3:4">3:4</button>
+            </div>
+            <div class="field" id="zoneSelectWrap">
+              <label for="zoneSelect">落字安全区 Safe Zone &amp; 渐变遮罩</label>
+              <select id="zoneSelect">
+                <option value="left-column|scrim-left">left-column（左栏落字 + 左侧遮罩）</option>
+                <option value="right-column|scrim-right">right-column（右栏落字 + 右侧遮罩）</option>
+                <option value="top-half|scrim-top">top-half（上半落字 + 顶部遮罩）</option>
+                <option value="bottom-bar|scrim-bottom">bottom-bar（底栏落字 + 底部遮罩）</option>
+                <option value="center|scrim-radial">center（居中聚焦 + 径向遮罩）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 4. Motion Controls & SRT Beat Sync (placed ABOVE copy slots so immediately visible for motion templates) -->
+          <div class="inspector-group" id="motionControlsGroup" style="display:none;">
+            <div class="group-label"><span>04 / 动效时间轴 &amp; SRT 对齐</span><span id="motionDurLabel">9.0s</span></div>
+            <div class="motion-box">
+              <div class="motion-transport">
+                <button class="btn-primary" id="playPauseBtn">▶ 播放</button>
+                <input type="range" id="timeSlider" min="0" max="9" step="0.03" value="1.6" style="flex:1;" />
+                <span id="timeReadout" style="font-family:var(--font-mono);font-size:11px;min-width:44px;">1.60s</span>
+              </div>
+              <div class="seg-row" id="shotJumpBtns">
+                <button class="seg-btn" data-t="1.6">Shot 1 开场</button>
+                <button class="seg-btn" data-t="4.8">Shot 2 主体</button>
+                <button class="seg-btn" data-t="7.8">Shot 3 落版</button>
+              </div>
+              <div class="field">
+                <label for="voiceScriptInput">🎙️ 纯文案一键配音（每行一句，自动生成 MP3 + SRT）</label>
+                <textarea id="voiceScriptInput" style="font-size:11.5px;min-height:66px;" placeholder="第一句开场钩子...&#10;第二句核心亮点或终端演示...&#10;第三句行动号召落版...">AI Design Skills v2.3 正式发布。
+一行命令自动生成海报、可编辑 PPT 与有声宣传短片。
+像素级质检全面护航，立即开源免费体验。</textarea>
+              </div>
+              <button class="btn-accent-soft" id="synthVoiceBtn" style="width:100%;justify-content:center;">🎙️ 合成语音并自动对齐节拍</button>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
+                <select id="motionBgmSelect" style="padding:6px 8px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-primary);font-size:11.5px;">
+                  <option value="ambient" selected>🎵 BGM：科技氛围 Ambient（人声闪避）</option>
+                  <option value="pulse">🎵 BGM：现代脉冲 Pulse（人声闪避）</option>
+                  <option value="none">🔇 BGM：无配乐</option>
+                </select>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-secondary);white-space:nowrap;">
+                  <input type="checkbox" id="motionSfxToggle" checked />
+                  -16dB SFX
+                </label>
+              </div>
+              <div class="field">
+                <label for="srtInput">或手动编辑 .SRT 字幕（自动踩呼吸停顿切镜）</label>
+                <textarea id="srtInput" style="font-family:var(--font-mono);font-size:11px;min-height:92px;">1
+00:00:00,200 --> 00:00:02,200
+传统 AI 动效为什么总像换页 PPT？
+
+2
+00:00:02,650 --> 00:00:04,700
+因为画面切换没踩在口播呼吸停顿上。
+
+3
+00:00:05,150 --> 00:00:07,400
+现在，系统会自动对齐字幕与数据跳动。
+
+4
+00:00:07,850 --> 00:00:10,600
+每一帧确定性校验，一键交付高清成片。</textarea>
+              </div>
+              <button class="btn-secondary" id="applySrtBtn">⚡ 对齐 SRT 节拍 &amp; 生成音效点</button>
+            </div>
+          </div>
+
+          <!-- 5. Dynamic Live Copy Slots (Auto-scanned from [data-slot] + bidirectional canvas editing) -->
+          <div class="inspector-group" id="copySlotsGroup">
+            <div class="group-label">
+              <span>05 / 动态文案槽位 SLOTS</span>
+              <span id="slotCountBadge">0 项</span>
+            </div>
+            <div class="slot-hint">支持下方表单编辑，或<strong>直接点击右侧画布文字</strong>双向同步修改</div>
+            <div class="dynamic-slots-host" id="dynamicSlotsHost"></div>
+          </div>
+        </aside>
+
+        <!-- Center Stage + Audit Drawer -->
+        <main class="stage-column">
+          <div class="stage-toolbar">
+            <div class="stage-meta">
+              <button class="btn-icon" id="toggleSidebarBtn" title="收起/展开左侧属性栏">◧</button>
+              <span id="stageTplName" class="stage-tpl-name">poster_hero_composite.html</span>
+              <span class="meta-sep">·</span>
+              <span id="stageResLabel">1920 × 1080 (16:9)</span>
+
+              <div class="zoom-controls" id="zoomControls" title="画布缩放">
+                <button class="zoom-btn" data-zoom="out" aria-label="缩小">−</button>
+                <button class="zoom-btn active" data-zoom="fit">Fit</button>
+                <button class="zoom-btn" data-zoom="0.5">50%</button>
+                <button class="zoom-btn" data-zoom="1">100%</button>
+                <button class="zoom-btn" data-zoom="in" aria-label="放大">+</button>
+                <span id="stageScaleLabel" class="zoom-readout">50%</span>
+              </div>
+
+              <button class="btn-icon" id="toggleGuidesBtn" title="显示/隐藏 6% 短边安全边距参考线 (快捷键 G)">⊞ 安全线</button>
+              <button class="btn-icon" id="undoBtn" disabled title="撤销上一步画布修改 (⌘Z)">↩</button>
+              <button class="btn-icon" id="redoBtn" disabled title="重做画布修改 (⌘⇧Z)">↪</button>
+            </div>
+
+            <div class="stage-actions">
+              <button class="btn-secondary" id="runAuditBtn">🔍 质检</button>
+              <button class="btn-accent-soft" id="autoFixBtn" title="针对溢出、越界、低对比度与穿帮执行自动自愈">✨ 自动自愈</button>
+              <button class="btn-secondary" id="downloadHtmlBtn">⬇ HTML</button>
+              <button class="btn-primary" id="exportPrimaryBtn">✨ 导出 @2x PNG</button>
+              <button class="btn-secondary" id="exportSecondaryBtn">PDF</button>
+              <button class="btn-secondary" id="exportPptxBtn" title="导出原生可编辑 PowerPoint (.pptx)">PPTX</button>
+            </div>
+          </div>
+
+          <!-- AI Design Copilot Prompt Bar (v2.1) -->
+          <div class="copilot-bar">
+            <div class="copilot-input-row">
+              <span class="copilot-badge">AI 副驾驶</span>
+              <input
+                type="text"
+                id="copilotPromptInput"
+                class="copilot-input"
+                placeholder="一句话改图或生成：例如「帮我做一张 AI 代码评审工具的 3 档定价页，深祖母绿暗黑风」..."
+                aria-label="AI 副驾驶一句话设计需求"
+              />
+              <button class="btn-icon copilot-cfg-btn" id="copilotSettingsBtn" title="配置大模型引擎（支持免 Key Smart Local / Gemini / OpenAI / Ollama）">
+                ⚙ <span id="copilotEnginePill">Smart Local</span>
+              </button>
+              <button class="btn-primary copilot-send-btn" id="copilotSendBtn">✨ 一键改图</button>
+            </div>
+            <div class="copilot-quick-row" id="copilotQuickChips">
+              <span class="copilot-quick-label">试试：</span>
+              <button class="copilot-chip" data-prompt="帮我做一张 AI 代码评审工具的 3 档定价页，深祖母绿暗黑风">💎 定价页 · 深祖母绿</button>
+              <button class="copilot-chip" data-prompt="设计一张多智能体分布式推理网关的系统架构图，赛博紫风格">⚡ 架构图 · 赛博紫</button>
+              <button class="copilot-chip" data-prompt="做一套个人效率提升方法论的小红书 3:4 滑动套图，极简米白纸感">📖 小红书 · 极简米白</button>
+              <button class="copilot-chip" data-prompt="把当前页改成黑金奢华主题，主色 #D97706">🎨 当前页换黑金</button>
+            </div>
+
+            <!-- Model Settings Popover (sessionStorage only) -->
+            <div class="copilot-popover" id="copilotSettingsPopover">
+              <div class="copilot-pop-title">AI 副驾驶模型设置（仅保存于当前会话）</div>
+              <div class="field">
+                <label for="copilotProvider">推理引擎 Provider</label>
+                <select id="copilotProvider">
+                  <option value="auto">Auto（填 Key 走大模型，免 Key 走 Smart Local）</option>
+                  <option value="smart-local">Smart Local（零 Key 秒级语义路由 + 96 变量合成）</option>
+                  <option value="gemini">Google Gemini API</option>
+                  <option value="openai">OpenAI 兼容（OpenAI / DeepSeek / OpenRouter）</option>
+                  <option value="ollama">本地 Ollama（http://127.0.0.1:11434/v1）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="copilotApiKey">API Key（可选，留空即用内置 Smart Local）</label>
+                <input type="password" id="copilotApiKey" placeholder="sk-... 或 AIza..." autocomplete="off" />
+              </div>
+              <div class="copilot-pop-grid">
+                <div class="field">
+                  <label for="copilotBaseUrl">Base URL（OpenAI/Ollama 可选）</label>
+                  <input type="text" id="copilotBaseUrl" placeholder="https://api.openai.com/v1" />
+                </div>
+                <div class="field">
+                  <label for="copilotModel">Model（可选）</label>
+                  <input type="text" id="copilotModel" placeholder="gemini-2.5-flash / gpt-4o-mini" />
+                </div>
+              </div>
+              <label class="copilot-check-row">
+                <input type="checkbox" id="copilotAutoFixToggle" checked />
+                <span>生成后自动运行 Auto-Fix 零报错自愈</span>
+              </label>
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="btn-primary" id="copilotSaveCfgBtn" style="padding:5px 12px;font-size:12px;">保存设置</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-viewport-wrap" id="stageWrap">
+            <div class="stage-frame-shell" id="stageShell">
+              <iframe id="previewFrame" class="stage-iframe" title="Live Design Preview"></iframe>
+              <div id="safeGuideOverlay" class="safe-guide-overlay" style="display:none;" aria-hidden="true">
+                <div class="safe-guide-box">
+                  <span class="safe-guide-badge">6% SAFE MARGIN</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="audit-drawer">
+            <div class="audit-head">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <strong style="font-size:12px;white-space:nowrap;">自动化质检与自愈面板 (DOM + Pixel Audit)</strong>
+                <span class="status-badge idle" id="auditStatusBadge">READY</span>
+                <span id="auditStatsText" class="audit-stats-text">点击「🔍 质检」检查破图/溢出/安全边距/对比度，点击诊断条目可在画布红框定位</span>
+              </div>
+              <button class="btn-icon" id="toggleDrawerBtn" style="font-size:11px;">▾ 收起</button>
+            </div>
+            <div class="audit-list" id="auditList"></div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1B: LAUNCH KIT FACTORY (v2.2) ==================== -->
+    <section class="view-pane" id="pane-launchkit">
+      <div class="lk-layout">
+        <aside class="inspector lk-sidebar">
+          <div class="inspector-group">
+            <div class="group-label"><span>🚀 ONE-COMMAND LAUNCH KIT</span><span>v2.2</span></div>
+            <p class="slot-hint">
+              输入任意 <strong>GitHub 仓库（如 <code>owner/repo</code>）</strong>、本地项目路径（<code>.</code>）或直接粘贴 README，一键输出 <strong>OG 封面 + 9 节点架构图 + 5 页可编辑 PPTX/PDF + 4 张 3:4 社媒套图 + 首发文案</strong>。
+            </p>
+            <div class="field" style="margin-top:10px;">
+              <label for="lkSourceInput">项目来源（GitHub URL / <code>owner/repo</code> / 本地路径）</label>
+              <input type="text" id="lkSourceInput" value="." placeholder="如：wppyqppt/ai-design-skills 或 ." />
+            </div>
+            <div class="lk-presets-row">
+              <button class="copilot-chip lk-preset-chip" data-src="." data-hex="#0D9488" data-mode="dark">当前仓库 (.)</button>
+              <button class="copilot-chip lk-preset-chip" data-src="wppyqppt/ai-design-skills" data-hex="#0EA5E9" data-mode="dark">ai-design-skills</button>
+              <button class="copilot-chip lk-preset-chip" data-src="ollama/ollama" data-hex="#7C3AED" data-mode="dark">ollama/ollama</button>
+              <button class="copilot-chip lk-preset-chip" data-paste="1">粘贴 README</button>
+            </div>
+            <details id="lkReadmeWrap" class="lk-readme-details">
+              <summary>📝 或直接粘贴 Markdown README（免拉取 / 私有项目可用）</summary>
+              <textarea id="lkReadmeInput" rows="6" placeholder="# MyAwesomeTool&#10;面向开发者的下一代自动化工具...&#10;- 核心亮点 A：..."></textarea>
+            </details>
+          </div>
+
+          <div class="inspector-group">
+            <div class="group-label"><span>02 / 品牌色系与提炼引擎</span><span>WCAG AA</span></div>
+            <div class="lk-control-grid">
+              <label class="synth-color-pick" style="width:100%;justify-content:space-between;">
+                <span style="display:inline-flex;align-items:center;gap:8px;">
+                  <input type="color" id="lkHexInput" value="#0D9488" />
+                  主品牌色
+                </span>
+                <code id="lkHexReadout">#0D9488</code>
+              </label>
+              <div class="field">
+                <label for="lkModeSelect">主题模式</label>
+                <select id="lkModeSelect">
+                  <option value="dark" selected>暗黑科技 (Dark)</option>
+                  <option value="light">浅色编辑 (Light)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lkProviderSelect">内容提炼引擎</label>
+                <select id="lkProviderSelect">
+                  <option value="smart-local" selected>Smart Local（免 Key 极速）</option>
+                  <option value="copilot">复用 Copilot LLM 配置（深度提炼）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lkScaleSelect">成图分辨率（本地模式）</label>
+                <select id="lkScaleSelect">
+                  <option value="2" selected>@2x HiDPI（印刷/视网膜级）</option>
+                  <option value="1">@1x 极速预览</option>
+                </select>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);cursor:pointer;padding:6px 2px;">
+                <input type="checkbox" id="lkWithVideoCheck" />
+                <span>🎬 附带生成有声宣传短片 MP4（终端打字机 + 配音 + 氛围 BGM）</span>
+              </label>
+            </div>
+            <button class="btn-primary lk-generate-btn" id="lkGenerateBtn">🚀 一键生成全套发布会物料</button>
+            <div class="lk-status-text" id="lkStatusText">就绪 · 本地 Studio 模式全套生成仅需 ~9 秒，GitHub Pages 静态模式支持零后端实时预览。</div>
+          </div>
+        </aside>
+
+        <main class="lk-main-stage">
+          <div class="lk-results-host" id="lkResultsHost">
+            <div class="lk-empty-hero">
+              <span class="lk-eyebrow">PROJECT-TO-LAUNCH-KIT FACTORY · ZERO AUDIT ERRORS</span>
+              <h1>从一行仓库地址，到整套发布会视觉物料</h1>
+              <p>选择左侧项目来源与品牌色，点击「一键生成」，自动完成信息抽取、96 变量 WCAG 配色、语义配图与像素级 Auto-Fix 审校。</p>
+              <div class="lk-deliverables-grid">
+                <div class="lk-deliv-item"><strong>01 · OG 分享卡</strong><span>1200×630 `@2x` PNG，适配 GitHub Social Preview 与博客头图</span></div>
+                <div class="lk-deliv-item"><strong>02 · 9 节点系统架构图</strong><span>1920×1080 三层拓扑，全部节点标题、协议标签与说明全定制</span></div>
+                <div class="lk-deliv-item"><strong>03 · 5 页原生可编辑 PPTX</strong><span>16 原子区块装配，同时输出矢量 `.pdf` 与 Keynote/PPT 可改稿 `.pptx`</span></div>
+                <div class="lk-deliv-item"><strong>04 · 4 张 3:4 社媒套图</strong><span>小红书 / IG 竖屏滑动卡 + 即发即用首发文案，一键载入画布精修</span></div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1C: WECHAT OFFICIAL ACCOUNT STUDIO (v2.3) ==================== -->
+    <section class="view-pane" id="pane-wechat">
+      <div class="wc-layout">
+        <div class="wc-editor-col">
+          <div class="wc-toolbar">
+            <div class="wc-toolbar-row">
+              <select id="wcThemeSelect" aria-label="公众号排版主题">
+                <option value="editorial_serif" selected>编辑杂志 · 暖纸赤陶</option>
+                <option value="tech_blueprint">科技蓝图 · 清爽专栏</option>
+                <option value="emerald_minimal">祖母绿极简 · 产品发布</option>
+                <option value="vibrant_coral">活力珊瑚 · 干货运营</option>
+              </select>
+              <label class="wc-hex-toggle" title="勾选后用自定义主色覆盖主题强调色">
+                <input type="checkbox" id="wcCustomHexToggle" />
+                <input type="color" id="wcHexInput" value="#0D9488" />
+                <span>自定义色</span>
+              </label>
+              <input type="text" id="wcAccountInput" value="AI Design Skills" placeholder="公众号名称" style="width:132px;" />
+              <input type="text" id="wcAuthorInput" value="编辑部" placeholder="作者" style="width:86px;" />
+            </div>
+            <div class="wc-toolbar-row">
+              <span class="copilot-quick-label">范文：</span>
+              <button class="copilot-chip wc-sample-chip" data-sample="launch">产品发布推文</button>
+              <button class="copilot-chip wc-sample-chip" data-sample="tech">深度技术专栏</button>
+              <button class="copilot-chip wc-sample-chip" data-sample="checklist">发布准备清单</button>
+              <span id="wcStatsBadge" style="margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--text-muted);"></span>
+            </div>
+          </div>
+          <textarea
+            id="wcMarkdownInput"
+            class="wc-markdown-area"
+            placeholder="# 输入推文标题&#10;&#10;支持二级编号标题、> [!TIP] 要点卡片、对比表格、代码块与 ==重点高亮==..."
+          ></textarea>
+        </div>
+
+        <div class="wc-preview-col">
+          <div class="wc-preview-actions">
+            <button class="btn-primary" id="wcCopyRichBtn">📋 一键复制到公众号后台（免失效行内样式）</button>
+            <button class="btn-accent-soft" id="wcExportKitBtn">🖼️ 导出 750px 手机长图 + 2.35:1 封面</button>
+            <button class="btn-secondary" id="wcEditCoverBtn">✏️ 2.35:1 封面载入画布</button>
+          </div>
+          <div class="wc-exports-bar" id="wcExportsBar" style="display:none;"></div>
+          <div class="wc-phone-stage">
+            <div class="wc-phone-bezel">
+              <div class="wc-phone-notch"><span>9:41</span><span>微信公众号实时预览</span><span>5G</span></div>
+              <div class="wc-phone-scroll" id="wcPhoneCanvas"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ASSET VAULT ==================== -->
+    <section class="view-pane" id="pane-assets">
+      <div class="scroll-pane">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">多维视觉资产库 (Asset Vault)</h1>
+            <p class="page-desc">实时融合关键词、CIE Lab ΔE 品牌色差、明暗度与 3×3 九宫格高频边缘方差安全区检索。</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <input type="file" id="assetUploadInput" accept=".png,.jpg,.jpeg,.webp,.svg,.mp4,.mov,.webm" style="display:none;" />
+            <button class="btn-primary" id="uploadAssetBtn">+ 上传新素材并入库</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="field">
+            <label for="assetSearchInput">关键词搜索（标签 / 分类 / 文件名）</label>
+            <input type="text" id="assetSearchInput" placeholder="例如：tech hero / editorial / sparkle..." />
+          </div>
+          <div class="field">
+            <label for="assetTypeFilter">素材类型 &amp; 明暗度</label>
+            <div style="display:flex;gap:8px;">
+              <select id="assetTypeFilter">
+                <option value="any">全部类型</option>
+                <option value="bg">底图 (bg)</option>
+                <option value="icon">图标 (icon)</option>
+                <option value="illustration">插画 (illustration)</option>
+                <option value="svg">矢量 (svg)</option>
+                <option value="video">视频 (video)</option>
+              </select>
+              <select id="assetBriFilter">
+                <option value="">不限明暗</option>
+                <option value="dark">暗底 (dark)</option>
+                <option value="light">亮底 (light)</option>
+                <option value="midtone">中性 (midtone)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="assetZoneFilter">期望安全区 &amp; 目标品牌色 (CIE Lab ΔE)</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="assetZoneFilter" style="flex:1;">
+                <option value="">不限安全区</option>
+                <option value="left-column">left-column</option>
+                <option value="right-column">right-column</option>
+                <option value="top-half">top-half</option>
+                <option value="bottom-bar">bottom-bar</option>
+                <option value="center">center</option>
+              </select>
+              <input type="color" id="assetColorFilter" value="#0F172A" title="目标主色" />
+              <label style="display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap;cursor:pointer;">
+                <input type="checkbox" id="useColorSort" /> 按色差排序
+              </label>
+            </div>
+          </div>
+          <button class="btn-secondary" id="refreshAssetsBtn">刷新检索</button>
+        </div>
+
+        <div class="asset-grid" id="assetGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DESIGN TOKENS & BRAND SYNTHESIZER ==================== -->
+    <section class="view-pane" id="pane-tokens">
+      <div class="scroll-pane">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Design Tokens 浏览器与实时合成器（96 变量体系）</h1>
+            <p class="page-desc">遵循 Refactoring UI 规则：带色温 11 级灰阶（50–950）、HSL 色相微旋 9 级品牌色、整数像素字阶与 5 级双层海拔阴影。点击任意色块即可复制。</p>
+          </div>
+          <div class="seg-row" id="tokenViewBrandBtns" style="flex-wrap:nowrap;">
+            <button class="seg-btn active" data-brand="default_tech" style="flex:0 0 auto;padding:7px 14px;white-space:nowrap;">default_tech</button>
+            <button class="seg-btn" data-brand="editorial_minimal" style="flex:0 0 auto;padding:7px 14px;white-space:nowrap;">editorial_minimal</button>
+            <button class="seg-btn" data-brand="vibrant_campaign" style="flex:0 0 auto;padding:7px 14px;white-space:nowrap;">vibrant_campaign</button>
+            <button class="seg-btn" id="tokenCustomBtn" data-brand="__custom__" style="display:none;flex:0 0 auto;padding:7px 14px;white-space:nowrap;">custom</button>
+          </div>
+        </div>
+
+        <!-- M04 / v2.0 Live Brand Token Synthesizer -->
+        <div class="token-section synth-card">
+          <div class="synth-head">
+            <div>
+              <h3 style="margin-bottom:4px;">🎨 一键合成 WCAG AA 品牌令牌（Brand Synthesizer）</h3>
+              <p style="font-size:12px;color:var(--text-muted);">任选锚点主色与明暗模式，即时推导完整 96 变量中性色/语义色阶并热应用到 Studio 画布。</p>
+            </div>
+          </div>
+          <div class="synth-controls">
+            <label class="synth-color-pick">
+              <input type="color" id="synthBrandHex" value="#0D9488" />
+              <code id="synthHexReadout">#0D9488</code>
+            </label>
+            <select id="synthBrandMode">
+              <option value="dark">Dark 暗黑模式</option>
+              <option value="light">Light 明亮模式</option>
+            </select>
+            <input type="text" id="synthBrandName" value="emerald_saas" placeholder="品牌标识名..." />
+            <button class="btn-secondary" id="synthBrandBtn">生成色板预览</button>
+            <button class="btn-primary" id="synthApplyBtn">✨ 生成并应用到画布</button>
+          </div>
+        </div>
+
+        <div class="token-section">
+          <h3>Neutral Tinted Ramp（带色温灰阶 50–950）</h3>
+          <div class="ramp-grid" id="neutralRampGrid"></div>
+        </div>
+
+        <div class="token-section">
+          <h3>Primary Brand Ramp（HSL 饱和度保护色阶 100–900）</h3>
+          <div class="ramp-grid" id="primaryRampGrid"></div>
+        </div>
+
+        <div class="token-section">
+          <h3>5-Level Dual-Part Elevation（顶部光源双层阴影体系）</h3>
+          <div class="elevation-row" id="elevationGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ATOMIC DECK BUILDER ==================== -->
+    <section class="view-pane" id="pane-deck">
+      <div class="deck-layout">
+        <!-- Left Palette & Global Settings -->
+        <aside class="inspector">
+          <div class="inspector-group">
+            <div class="group-label"><span>01 / 演示预设 PRESET</span><span>16 原子块</span></div>
+            <div class="seg-row" id="deckPresetBtns">
+              <button class="seg-btn active" data-preset="tech_launch_deck_6slides">6页 PPT</button>
+              <button class="seg-btn" data-preset="xiaohongshu_guide_5cards">5页小红书</button>
+              <button class="seg-btn" data-preset="blank">新建</button>
+            </div>
+            <div class="field">
+              <label for="deckTitleInput">整套文稿标题</label>
+              <input type="text" id="deckTitleInput" placeholder="输入演示文稿或套图标题..." />
+            </div>
+            <div class="seg-row" id="deckRatioBtns">
+              <button class="seg-btn active" data-ratio="16:9">16:9</button>
+              <button class="seg-btn" data-ratio="3:4">3:4</button>
+              <button class="seg-btn" data-ratio="9:16">9:16</button>
+              <button class="seg-btn" data-ratio="1:1">1:1</button>
+            </div>
+            <div class="seg-row" id="deckBrandBtns">
+              <button class="seg-btn active" data-brand="default_tech">Tech</button>
+              <button class="seg-btn" data-brand="editorial_minimal">Editorial</button>
+              <button class="seg-btn" data-brand="vibrant_campaign">Vibrant</button>
+            </div>
+          </div>
+
+          <div class="inspector-group">
+            <div class="group-label"><span>02 / 点击追加原子区块</span><span>4 大类</span></div>
+            <div class="deck-palette" id="deckBlockPalette"></div>
+          </div>
+        </aside>
+
+        <!-- Center Multi-Slide Stage + Filmstrip -->
+        <main class="deck-stage-col">
+          <div class="stage-toolbar">
+            <div class="stage-meta">
+              <span>ATOMIC DECK BUILDER</span>
+              <span>·</span>
+              <span id="deckStageMeta">1920 × 1080 (16:9)</span>
+            </div>
+            <div class="stage-actions">
+              <button class="btn-secondary" id="deckAuditAllBtn">🛡️ 全页质检</button>
+              <button class="btn-secondary" id="deckExportJsonBtn">📋 导出 JSON</button>
+              <button class="btn-secondary" id="deckDownloadHtmlBtn">⬇ 单文件 HTML</button>
+              <button class="btn-primary" id="deckExportPptxBtn">📊 导出可编辑 PPTX</button>
+            </div>
+          </div>
+
+          <div class="stage-viewport" id="deckStageWrap">
+            <div class="stage-shell" id="deckStageShell">
+              <iframe id="deckPreviewFrame" title="Atomic Deck Preview"></iframe>
+            </div>
+          </div>
+
+          <div class="deck-filmstrip-bar" id="deckFilmstrip"></div>
+        </main>
+
+        <!-- Right Live Slot Editor -->
+        <aside class="inspector deck-right-inspector">
+          <div class="inspector-group" id="deckSlideInspector"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DOCS & INSTALL ==================== -->
+    <section class="view-pane" id="pane-docs">
+      <div class="scroll-pane">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">v2.1 核心架构、AI 副驾驶、统一 CLI 与 MCP 接入指南</h1>
+            <p class="page-desc">GitHub Pages 静态模式即可在线换肤、AI 一句话改图、画布直改文字、浏览器端 Auto-Fix 自愈与同源 DOM 质检；本地安装 <code>pip install -e .</code> 即解锁常驻 BrowserPool、原生可编辑 PPTX 与 FFmpeg 有声视频导出。</p>
+          </div>
+        </div>
+
+        <div class="tracks-grid">
+          <article class="track-card">
+            <span class="tpl-tag">TRACK A · STATIC + AUTO-FIX</span>
+            <h3>16 套视觉母版与像素自愈闭环</h3>
+            <p>内置 16 套零外网依赖母版（海报 / Bento / PPT / 社媒套图 / OG / 定价对比 / CLI 发布 / 路线图 / SVG 数据图表 / 系统架构图），支持 AI 一句话改图、<code>--auto-fix</code> 自愈与 <code>@2x PNG / PDF / 原生 PPTX</code> 导出。</p>
+          </article>
+          <article class="track-card">
+            <span class="tpl-tag">TRACK B · MOTION + VOICE</span>
+            <h3>代码级确定性动效与有声交付</h3>
+            <p>基于 <code>window.renderAt(t)</code> 纯函数渲染，串联文本配音生成、SRT 呼吸停顿切镜、60ms 提前量、位级确定性校验与 <code>-16dB</code> 录音室级克制音效自动混音导出 MP4/GIF。</p>
+          </article>
+          <article class="track-card">
+            <span class="tpl-tag">CORE v2.1 · MCP APP + PLUGINS</span>
+            <h3>统一 <code>ads</code> CLI &amp; Antigravity MCP App</h3>
+            <p>内置常驻 Chromium BrowserPool、声明式 <code>manifest.json</code> 真相源、<code>PluginRegistry</code> 扩展点与单文件 SEP-1865 MCP App，向 Claude Code / Cursor / Antigravity 暴露标准工具与交互面板。</p>
+          </article>
+        </div>
+
+        <div class="token-section">
+          <h3>1. 一键安装 v2.1 核心包并启动本地全功能 Studio</h3>
+          <div class="code-block" id="localRunCode">git clone https://github.com/wppyqppt/ai-design-skills.git
+cd ai-design-skills
+pip install -e .
+python3 -m playwright install chromium
+ads ingest
+
+# 启动本地全功能可视化工作台（常驻 BrowserPool，默认 http://127.0.0.1:8765）
+ads studio</div>
+          <div style="margin-top:12px;">
+            <button class="btn-secondary" data-copy-target="localRunCode">📋 复制启动命令</button>
+          </div>
+        </div>
+
+        <div class="token-section">
+          <h3>2. Claude Code / Cursor / Antigravity 即贴即用 MCP 配置</h3>
+          <div class="code-block" id="mcpConfigCode">{
+  "mcpServers": {
+    "ai-design-skills": {
+      "command": "ads-mcp",
+      "args": []
+    }
+  }
+}</div>
+          <div style="margin-top:12px;">
+            <button class="btn-secondary" data-copy-target="mcpConfigCode">📋 复制 MCP JSON</button>
+          </div>
+        </div>
+
+        <div class="token-section">
+          <h3>3. 常用 v2.1 CLI 速查（自愈质检 / 原生 PPTX / 品牌合成）</h3>
+          <div class="code-block" id="installSkillCode"># 质检 + 多轮 Auto-Fix 自愈 + 导出 @2x PNG / 矢量 PDF
+ads audit ./poster.html --size 1920x1080 --scale 2 --auto-fix --export png,pdf
+
+# 将多页演示文稿或架构图导出为原生可编辑 PowerPoint (.pptx)
+ads pptx skills/asset-driven-designer/templates/slide_deck_master.html --brand editorial_minimal --out ./exports/deck.pptx
+
+# 基于主色一键合成 96 变量 WCAG AA 品牌 Token
+ads brand --hex "#0D9488" --mode dark --name emerald_saas</div>
+          <div style="margin-top:12px;">
+            <button class="btn-secondary" data-copy-target="installSkillCode">📋 复制 CLI 命令</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

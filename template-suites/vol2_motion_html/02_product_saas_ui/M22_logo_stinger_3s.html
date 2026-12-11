@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M22｜品牌 Logo 物理弹性演绎片头 3s</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #07080b; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 22px; }
+.logo-box { position:relative; width: 170px; height: 170px; overflow:hidden; border-radius:36px; }
+.sheen { position:absolute; top:-20%; left:-80%; width:45%; height:140%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); transform: skewX(-24deg); pointer-events:none; }
+.tagline { font-family:var(--font-mono); font-size:15px; letter-spacing:0.34em; color:#cbd5e1; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="logo-box" id="logoBox">
+  <svg viewBox="0 0 160 160" width="170" height="170">
+    <path id="logoFill" d="M 80 18 L 138 52 L 138 108 L 80 142 L 22 108 L 22 52 Z" fill="#2563eb" opacity="0" />
+    <path id="logoStroke" d="M 80 18 L 138 52 L 138 108 L 80 142 L 22 108 L 22 52 Z" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linejoin="round" />
+    <circle id="logoDot" cx="80" cy="80" r="20" fill="#ffffff" opacity="0" />
+  </svg>
+  <div class="sheen" id="sheen"></div>
+</div>
+<div class="tagline" id="tag">STUDIO · MOTION</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M22',
+  title: '品牌 Logo 物理弹性演绎片头 (Logo Stinger 3s)',
+  duration: 3.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 1.9, end: 3.0, label: '品牌定版' }],
+  beats: [0.0, 0.85, 1.35],
+  sfxMarkers: [{ t: 0.0, file: 'audio/logo_stings/sting_01_3s.mp3' }]
+};
+
+const strokeEl = document.getElementById('logoStroke');
+const len = strokeEl.getTotalLength();
+strokeEl.style.strokeDasharray = len;
+
+window.renderAt = function (t) {
+  const { interpolate, Easings, springAt } = window.MotionCore;
+  const drawP = interpolate(t, [0.05, 0.85], [0, 1], { easing: Easings.easeInOutCubic });
+  strokeEl.style.strokeDashoffset = (len * (1 - drawP)).toFixed(2);
+
+  const fillOp = interpolate(t, [0.82, 1.05], [0, 1]);
+  document.getElementById('logoFill').setAttribute('opacity', fillOp.toFixed(3));
+  document.getElementById('logoDot').setAttribute('opacity', fillOp.toFixed(3));
+
+  const sp = t >= 0.82 ? 1 + (springAt(t, 0.82, { damping: 10, stiffness: 220 }) - 1) * 0.14 : 1;
+  document.getElementById('logoBox').style.transform = `scale(${sp.toFixed(4)})`;
+
+  const sheenX = interpolate(t, [1.15, 1.85], [-80, 170], { easing: Easings.easeInOutCubic });
+  document.getElementById('sheen').style.left = `${sheenX.toFixed(1)}%`;
+
+  const tagP = interpolate(t, [1.35, 1.9], [0, 1], { easing: Easings.easeOutCubic });
+  document.getElementById('tag').style.opacity = tagP.toFixed(3);
+  document.getElementById('tag').style.transform = `translateY(${((1 - tagP) * 14).toFixed(1)}px)`;
+};
+
+</script>
+</body>
+</html>

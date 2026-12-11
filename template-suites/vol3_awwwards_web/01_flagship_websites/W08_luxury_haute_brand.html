@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="amber">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W08｜奢品高定 / 独立制表 / 香氛品牌官网</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{font-family:var(--font-serif);letter-spacing:0.02em}
+    .wrap{max-width:1040px;margin:0 auto;padding:48px 24px 96px}
+    .hero{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-bottom:1px solid var(--border)}
+    .hero h1{font-size:clamp(42px,7vw,86px);font-weight:400;letter-spacing:0.12em;margin:16px 0}
+    .thin-btn{background:none;border:0;border-bottom:1px solid currentColor;color:var(--text);padding:8px 2px;font-family:var(--font-sans);font-size:12px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer}
+    .craft{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:72px 0;border-bottom:1px solid var(--border)}
+    .loupe-box{position:relative;height:320px;border:1px solid var(--border);background:radial-gradient(circle at 40% 40%,#3a3026,#0d0b09);overflow:hidden;cursor:crosshair}
+    .loupe{position:absolute;width:110px;height:110px;border-radius:50%;border:1px solid rgba(212,175,55,0.8);pointer-events:none;display:none;background:radial-gradient(circle,#785c38,#1c1610);box-shadow:0 0 30px rgba(0,0,0,0.6)}
+    .notes{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:13px;margin-top:24px}
+    .notes td{padding:12px 0;border-bottom:1px solid var(--border)}
+    @media(max-width:768px){.craft{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+
+    <div class="wrap">
+      <section class="hero">
+        <span style="font-family:var(--font-sans);font-size:11px;letter-spacing:0.35em;color:var(--muted)">MAISON VALMONT · GENÈVE & GRASSE</span>
+        <h1>NOCTURNE N°07</h1>
+        <p style="color:var(--muted);max-width:480px">以日内瓦手工倒角机芯与格拉斯冷浸雪松精油致敬静谧时光。</p>
+        <button class="thin-btn" onclick="document.getElementById('salon').scrollIntoView()">RÉSERVER UNE SÉANCE PRIVÉE</button>
+      </section>
+      <section class="craft">
+        <div class="loupe-box" id="lb">
+          <div style="position:absolute;inset:0;display:grid;place-items:center;color:rgba(212,175,55,0.6);font-size:12px;letter-spacing:0.25em">移动鼠标启用工艺放大镜</div>
+          <div class="loupe" id="lp"></div>
+        </div>
+        <div>
+          <span style="font-family:var(--font-sans);font-size:11px;letter-spacing:0.25em;color:var(--muted)">SAVOIR-FAIRE</span>
+          <h2 style="font-weight:400;font-size:34px">手工日内瓦波纹与冷浸木质调</h2>
+          <table class="notes">
+            <tr><td style="color:var(--muted)">前调 / Top</td><td>卡拉布里亚佛手柑、冷压粉红胡椒</td></tr>
+            <tr><td style="color:var(--muted)">中调 / Heart</td><td>阿特拉斯雪松、鸢尾根净油</td></tr>
+            <tr><td style="color:var(--muted)">尾调 / Base</td><td>岩兰草、烟熏琥珀、白麝香</td></tr>
+          </table>
+        </div>
+      </section>
+      <section id="salon" style="padding-top:64px;max-width:480px;margin:0 auto;text-align:center">
+        <h2 style="font-weight:400;letter-spacing:0.08em">预约私享品鉴</h2>
+        <form onsubmit="event.preventDefault();alert('尊贵的阁下，沙龙礼宾顾问将与您确认私享时段。')" style="display:grid;gap:18px;margin-top:28px">
+          <input required placeholder="尊称 / Full Name" style="background:none;border:0;border-bottom:1px solid var(--border);padding:10px 0;color:var(--text)">
+          <input required type="email" placeholder="联系邮箱 / Email" style="background:none;border:0;border-bottom:1px solid var(--border);padding:10px 0;color:var(--text)">
+          <button class="thin-btn" style="justify-self:center;margin-top:8px">CONFIRM PRIVATE APPOINTMENT</button>
+        </form>
+      </section>
+    </div>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const lb = document.getElementById('lb'), lp = document.getElementById('lp');
+    lb.onmouseenter = () => lp.style.display = 'block';
+    lb.onmouseleave = () => lp.style.display = 'none';
+    lb.onmousemove = e => {
+      const r = lb.getBoundingClientRect();
+      lp.style.left = (e.clientX - r.left - 55) + 'px';
+      lp.style.top = (e.clientY - r.top - 55) + 'px';
+    };
+    
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="64" viewBox="0 0 480 64" fill="none" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter">
+  <line x1="36" y1="32" x2="444" y2="32" stroke-width="1"/>
+  <rect x="20" y="28" width="8" height="8" fill="currentColor" stroke="none"/>
+  <rect x="452" y="28" width="8" height="8" fill="currentColor" stroke="none"/>
+  <line x1="40" y1="20" x2="40" y2="44" stroke-width="1.5"/>
+  <line x1="60" y1="26" x2="60" y2="38" stroke-width="0.75"/>
+  <line x1="80" y1="20" x2="80" y2="44" stroke-width="1.5"/>
+  <line x1="100" y1="26" x2="100" y2="38" stroke-width="0.75"/>
+  <line x1="120" y1="20" x2="120" y2="44" stroke-width="1.5"/>
+  <line x1="140" y1="26" x2="140" y2="38" stroke-width="0.75"/>
+  <line x1="160" y1="20" x2="160" y2="44" stroke-width="1.5"/>
+  <line x1="180" y1="26" x2="180" y2="38" stroke-width="0.75"/>
+  <line x1="200" y1="20" x2="200" y2="44" stroke-width="1.5"/>
+  <line x1="220" y1="26" x2="220" y2="38" stroke-width="0.75"/>
+  <line x1="240" y1="20" x2="240" y2="44" stroke-width="1.5"/>
+  <line x1="260" y1="26" x2="260" y2="38" stroke-width="0.75"/>
+  <line x1="280" y1="20" x2="280" y2="44" stroke-width="1.5"/>
+  <line x1="300" y1="26" x2="300" y2="38" stroke-width="0.75"/>
+  <line x1="320" y1="20" x2="320" y2="44" stroke-width="1.5"/>
+  <line x1="340" y1="26" x2="340" y2="38" stroke-width="0.75"/>
+  <line x1="360" y1="20" x2="360" y2="44" stroke-width="1.5"/>
+  <line x1="380" y1="26" x2="380" y2="38" stroke-width="0.75"/>
+  <line x1="400" y1="20" x2="400" y2="44" stroke-width="1.5"/>
+  <line x1="420" y1="26" x2="420" y2="38" stroke-width="0.75"/>
+  <line x1="440" y1="20" x2="440" y2="44" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W46｜悬浮快捷工具栏（Floating Context Action Bar）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .fwrap{min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+    .subpop{display:none;margin-bottom:10px;padding:12px 16px;border-radius:14px;border:1px solid var(--border);background:var(--bg);gap:8px}
+    .subpop.open{display:flex;animation:up .25s var(--ease-bounce)}
+    @keyframes up{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
+    .fbar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;border:1px solid rgba(255,255,255,0.18);background:color-mix(in srgb,var(--surface-2) 86%,transparent);backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+    .fbtn{padding:8px 12px;border-radius:10px;border:0;background:transparent;color:var(--text);cursor:pointer;font-size:13px}
+    .fbtn:hover{background:var(--accent);color:var(--accent-contrast)}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W46 · MICRO-INTERACTION COMPONENT</span><h1>悬浮快捷工具栏（Floating Context Action Bar）</h1><p>底部居中磨砂悬浮条，集成悬停 Tooltip 快捷键提示与向上弹性展开子面板。</p></header>
+    <section class="playground">
+    <div class="fwrap">
+      <div id="flog" style="margin-bottom:auto;color:var(--muted);font-size:13px">点击底部工具栏任意按钮或展开配色子面板</div>
+      <div class="subpop" id="sp">
+        <button class="cbtn" data-c="#6366f1">Indigo</button><button class="cbtn" data-c="#10b981">Emerald</button><button class="cbtn" data-c="#f43f5e">Rose</button>
+      </div>
+      <div class="fbar">
+        <button class="fbtn" title="选择 (V)">↖ 选择</button>
+        <button class="fbtn" title="画框 (F)">⬜ 画框</button>
+        <button class="fbtn" id="tog-sp" title="填充色 (C)">🎨 配色 ▲</button>
+        <button class="fbtn" title="批注 (M)">💬 批注</button>
+      </div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const sp=document.getElementById('sp'), flog=document.getElementById('flog');
+    document.getElementById('tog-sp').onclick=()=>sp.classList.toggle('open');
+    sp.onclick=e=>{ const b=e.target.closest('button'); if(b){ flog.textContent='已应用画布强调色：'+b.textContent; flog.style.color=b.dataset.c; sp.classList.remove('open'); } };
+    document.querySelectorAll('.fbtn:not(#tog-sp)').forEach(b=>b.onclick=()=>flog.textContent='已切换工具：'+b.textContent);
+    </script>
+</body>
+</html>

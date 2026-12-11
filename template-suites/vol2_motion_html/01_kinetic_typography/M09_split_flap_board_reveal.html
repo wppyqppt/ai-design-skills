@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M09｜3D 翻板机场时刻表文字</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #141518; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 26px; }
+.m09-kicker { font-family:var(--font-mono); font-size:13px; letter-spacing:0.26em; color:#f59e0b; }
+.m09-board { display:flex; gap: 10px; perspective: 900px; }
+.flap-cell { position:relative; width: clamp(46px, 6.2vw, 88px); height: clamp(68px, 9.2vw, 128px); background: #1e2026; border-radius: 8px; box-shadow: 0 10px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size: clamp(34px, 5vw, 72px); font-weight: 700; color: #f8fafc; overflow:hidden; }
+.flap-cell::after { content:''; position:absolute; left:0; right:0; top:50%; height:2px; background: rgba(0,0,0,0.75); z-index:4; }
+.flap-leaf { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#23262e; transform-origin: center center; }
+.m09-sub { font-family:var(--font-mono); font-size:14px; color:#94a3b8; letter-spacing:0.14em; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m09-kicker">DEPARTURE GATE // KEYNOTE LAUNCH</div>
+<div class="m09-board" id="board"></div>
+<div class="m09-sub" id="sub">MECHANICAL SPLIT-FLAP · SFX CLICK SYNC</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M09',
+  title: '3D 翻板机场时刻表文字 (Split-Flap Board Reveal)',
+  duration: 4.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 2.3, end: 4.5, label: '目标字符锁定' }],
+  beats: [0.2, 0.5, 0.8, 1.1, 1.4, 1.7, 2.0]
+};
+
+const TARGET = '2026·LIVE';
+const ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ·';
+const board = document.getElementById('board');
+const cells = [];
+for (let i = 0; i < TARGET.length; i++) {
+  const cell = document.createElement('div');
+  cell.className = 'flap-cell';
+  cell.innerHTML = `<div class="flap-leaf"></div>`;
+  board.appendChild(cell);
+  cells.push(cell.querySelector('.flap-leaf'));
+}
+
+window.renderAt = function (t) {
+  const { clamp } = window.MotionCore;
+  for (let i = 0; i < TARGET.length; i++) {
+    const startT = 0.1 + i * 0.12;
+    const flips = 5;
+    const flipDur = 0.16;
+    const localT = t - startT;
+    const leaf = cells[i];
+
+    if (localT <= 0) {
+      leaf.textContent = ' ';
+      leaf.style.transform = 'rotateX(0deg)';
+      leaf.style.filter = 'brightness(1)';
+      continue;
+    }
+
+    const step = Math.floor(localT / flipDur);
+    if (step >= flips) {
+      leaf.textContent = TARGET[i];
+      leaf.style.transform = 'rotateX(0deg)';
+      leaf.style.filter = 'brightness(1)';
+    } else {
+      const frac = clamp((localT % flipDur) / flipDur, 0, 1);
+      const targetIdx = Math.max(0, ALPHABET.indexOf(TARGET[i]));
+      const ch = ALPHABET[(targetIdx - (flips - step) + ALPHABET.length) % ALPHABET.length];
+      leaf.textContent = ch;
+      const rot = frac < 0.5 ? -frac * 160 : (1 - frac) * 160;
+      leaf.style.transform = `rotateX(${rot.toFixed(1)}deg)`;
+      leaf.style.filter = `brightness(${(1 - Math.sin(frac * Math.PI) * 0.35).toFixed(2)})`;
+    }
+  }
+};
+
+</script>
+</body>
+</html>

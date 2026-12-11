@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W14｜线上艺术特展 / 美术馆导览专题页</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    .wrap{max-width:1120px;margin:0 auto;padding:64px 24px 96px}
+    .works{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin:56px 0}
+    .art{cursor:pointer}
+    .frame{aspect-ratio:4/5;border:1px solid var(--border);display:grid;place-items:center;color:#fff;font-family:var(--font-serif);font-size:22px;transition:transform .3s}
+    .art:hover .frame{transform:scale(1.02)}
+    .placard{margin-top:14px;font-size:13px;color:var(--muted)}
+    .lb{position:fixed;inset:0;z-index:120;background:rgba(10,10,12,0.94);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+    .lb.open{display:flex}
+    .lb-art{width:min(460px,84vw);aspect-ratio:4/5;transition:transform .3s;cursor:zoom-in}
+    .lb-art.zoom{transform:scale(1.45);cursor:zoom-out}
+    @media(max-width:768px){.works{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">GALLERY III · SPECIAL EXHIBITION · 2026.10 – 2027.03</div>
+      <h1 style="font-family:var(--font-serif);font-size:clamp(36px,6vw,64px);font-weight:400;margin:16px 0">光与静默：战后极简主义色域特展</h1>
+      <p style="max-width:58ch;color:var(--muted)">全馆保留超过 45% 极净白墙留白。点击任意展品即可进入全屏无干扰观展灯箱，支持放大审视笔触与展开策展人导览。</p>
+      <section class="works">
+        <article class="art" data-t="No. 14 (Ochre & Indigo)" data-m="1964 · 布面油画 · 210 × 175 cm" data-bg="linear-gradient(180deg,#1e3a8a 48%,#b45309 52%)">
+          <div class="frame" style="background:linear-gradient(180deg,#1e3a8a 48%,#b45309 52%)">I</div>
+          <div class="placard"><strong style="color:var(--text)">No. 14 (Ochre & Indigo)</strong><br>1964 · 布面油画</div>
+        </article>
+        <article class="art" data-t="Silent Horizon" data-m="1971 · 综合材料 · 180 × 140 cm" data-bg="linear-gradient(180deg,#e5e5e5 60%,#171717 60%)">
+          <div class="frame" style="background:linear-gradient(180deg,#e5e5e5 60%,#171717 60%);color:#171717">II</div>
+          <div class="placard"><strong style="color:var(--text)">Silent Horizon</strong><br>1971 · 综合材料</div>
+        </article>
+        <article class="art" data-t="Vermilion Field" data-m="1968 · 丙烯矿石颜料 · 200 × 160 cm" data-bg="linear-gradient(135deg,#991b1b,#dc2626)">
+          <div class="frame" style="background:linear-gradient(135deg,#991b1b,#dc2626)">III</div>
+          <div class="placard"><strong style="color:var(--text)">Vermilion Field</strong><br>1968 · 丙烯矿石颜料</div>
+        </article>
+      </section>
+    </main>
+    <div class="lb" id="lb">
+      <button onclick="document.getElementById('lb').classList.remove('open')" style="position:absolute;top:24px;right:24px;background:none;border:1px solid rgba(255,255,255,0.3);color:#fff;padding:8px 14px;cursor:pointer">关闭 Esc</button>
+      <div class="lb-art" id="lb-art" title="点击放大/还原"></div>
+      <h3 id="lb-t" style="margin:18px 0 4px;font-weight:400"></h3>
+      <p id="lb-m" style="color:#a1a1aa;font-size:13px;margin:0"></p>
+      <p style="font-size:12px;color:#71717a;margin-top:8px">🎧 策展人导览：点击画作可 1.45× 放大审视色域边界过渡</p>
+    </div>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const lb=document.getElementById('lb'), art=document.getElementById('lb-art');
+    document.querySelectorAll('.art').forEach(a=>a.onclick=()=>{
+      art.style.background=a.dataset.bg; art.classList.remove('zoom');
+      document.getElementById('lb-t').textContent=a.dataset.t;
+      document.getElementById('lb-m').textContent=a.dataset.m;
+      lb.classList.add('open');
+    });
+    art.onclick = () => art.classList.toggle('zoom');
+    document.addEventListener('keydown', e => { if(e.key==='Escape') lb.classList.remove('open'); });
+    
+</script>
+</body>
+</html>

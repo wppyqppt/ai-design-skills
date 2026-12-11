@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P05｜Dieter Rams 博朗硬件规格海报</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 280mm; margin: 0; }
+    .poster {
+      width: 780px; height: 1040px;
+      background: #ECEAE5; color: #1C1C1A;
+      padding: 40px 44px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .rams-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 2px solid #1C1C1A; border-bottom: 1px solid rgba(28,28,26,0.28);
+      padding: 12px 0; font-family: var(--font-mono); font-size: 12px;
+    }
+    .rams-status { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+    .rams-dot { width: 12px; height: 12px; border-radius: 50%; background: #EA580C; display: inline-block; }
+    .rams-title-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-top: 20px;
+    }
+    .rams-title-row h1 { margin: 0; font-size: 52px; font-weight: 700; letter-spacing: -0.03em; }
+    .rams-title-row .model { font-family: var(--font-mono); font-size: 16px; color: #62605A; }
+    .rams-stage {
+      flex: 1; margin: 24px 0; background: #F6F5F1;
+      border: 1px solid rgba(28,28,26,0.22);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 20px;
+    }
+    .spec-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 2px solid #1C1C1A; border-bottom: 1px solid rgba(28,28,26,0.28);
+    }
+    .spec-cell {
+      padding: 16px 12px; border-right: 1px solid rgba(28,28,26,0.18);
+      font-family: var(--font-mono);
+    }
+    .spec-cell:last-child { border-right: none; }
+    .spec-cell .k { font-size: 11px; color: #62605A; text-transform: uppercase; letter-spacing: 0.08em; }
+    .spec-cell .v { font-size: 20px; font-weight: 700; margin-top: 6px; }
+    .rams-foot {
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 11px; color: #62605A; padding-top: 12px;
+    }
+    
+</style>
+</head>
+<body data-template-id="P05" data-default-brand="rams_industrial">
+<div class="v5-stage">
+
+    <div class="v5-canvas poster">
+      <div>
+        <div class="rams-header">
+          <span data-slot="drawing_no">DWG NO. BF-TP01-2026</span>
+          <span data-slot="scale_info">SCALE 1:1 · METRIC MM</span>
+          <span class="rams-status"><span class="rams-dot"></span><span data-slot="status_label">POWER / READY</span></span>
+        </div>
+        <div class="rams-title-row">
+          <h1 data-slot="product_name">TP-01 桌面声学主机</h1>
+          <span class="model" data-slot="product_subtitle">ANALOG SYNTH &amp; FIELD MONITOR</span>
+        </div>
+      </div>
+
+      <div class="rams-stage">
+        <!-- Millimeter Ruler SVG -->
+        <svg viewBox="0 0 650 28" width="100%" height="24">
+          <line x1="0" y1="24" x2="650" y2="24" stroke="#1C1C1A" stroke-width="1"/>
+          <g stroke="#1C1C1A" stroke-width="1">
+            <line x1="0" y1="8" x2="0" y2="24"/><line x1="50" y1="14" x2="50" y2="24"/><line x1="100" y1="8" x2="100" y2="24"/>
+            <line x1="150" y1="14" x2="150" y2="24"/><line x1="200" y1="8" x2="200" y2="24"/><line x1="250" y1="14" x2="250" y2="24"/>
+            <line x1="300" y1="8" x2="300" y2="24"/><line x1="350" y1="14" x2="350" y2="24"/><line x1="400" y1="8" x2="400" y2="24"/>
+            <line x1="450" y1="14" x2="450" y2="24"/><line x1="500" y1="8" x2="500" y2="24"/><line x1="550" y1="14" x2="550" y2="24"/>
+            <line x1="600" y1="8" x2="600" y2="24"/><line x1="650" y1="8" x2="650" y2="24"/>
+          </g>
+          <g fill="#62605A" font-family="monospace" font-size="9">
+            <text x="4" y="10">0</text><text x="104" y="10">50mm</text><text x="204" y="10">100mm</text>
+            <text x="304" y="10">150mm</text><text x="404" y="10">200mm</text><text x="504" y="10">250mm</text>
+          </g>
+        </svg>
+
+        <!-- Minimalist Braun-inspired Hardware Orthographic Illustration -->
+        <svg viewBox="0 0 640 380" width="100%" height="380">
+          <rect x="60" y="36" width="520" height="308" rx="14" fill="#ECEAE5" stroke="#1C1C1A" stroke-width="2.5"/>
+          <!-- Speaker Perforation Dot Matrix -->
+          <g fill="#1C1C1A">
+            <circle cx="115" cy="95" r="4"/><circle cx="135" cy="95" r="4"/><circle cx="155" cy="95" r="4"/><circle cx="175" cy="95" r="4"/><circle cx="195" cy="95" r="4"/><circle cx="215" cy="95" r="4"/><circle cx="235" cy="95" r="4"/>
+            <circle cx="115" cy="115" r="4"/><circle cx="135" cy="115" r="4"/><circle cx="155" cy="115" r="4"/><circle cx="175" cy="115" r="4"/><circle cx="195" cy="115" r="4"/><circle cx="215" cy="115" r="4"/><circle cx="235" cy="115" r="4"/>
+            <circle cx="115" cy="135" r="4"/><circle cx="135" cy="135" r="4"/><circle cx="155" cy="135" r="4"/><circle cx="175" cy="135" r="4"/><circle cx="195" cy="135" r="4"/><circle cx="215" cy="135" r="4"/><circle cx="235" cy="135" r="4"/>
+            <circle cx="115" cy="155" r="4"/><circle cx="135" cy="155" r="4"/><circle cx="155" cy="155" r="4"/><circle cx="175" cy="155" r="4"/><circle cx="195" cy="155" r="4"/><circle cx="215" cy="155" r="4"/><circle cx="235" cy="155" r="4"/>
+            <circle cx="115" cy="175" r="4"/><circle cx="135" cy="175" r="4"/><circle cx="155" cy="175" r="4"/><circle cx="175" cy="175" r="4"/><circle cx="195" cy="175" r="4"/><circle cx="215" cy="175" r="4"/><circle cx="235" cy="175" r="4"/>
+            <circle cx="115" cy="195" r="4"/><circle cx="135" cy="195" r="4"/><circle cx="155" cy="195" r="4"/><circle cx="175" cy="195" r="4"/><circle cx="195" cy="195" r="4"/><circle cx="215" cy="195" r="4"/><circle cx="235" cy="195" r="4"/>
+            <circle cx="115" cy="215" r="4"/><circle cx="135" cy="215" r="4"/><circle cx="155" cy="215" r="4"/><circle cx="175" cy="215" r="4"/><circle cx="195" cy="215" r="4"/><circle cx="215" cy="215" r="4"/><circle cx="235" cy="215" r="4"/>
+            <circle cx="115" cy="235" r="4"/><circle cx="135" cy="235" r="4"/><circle cx="155" cy="235" r="4"/><circle cx="175" cy="235" r="4"/><circle cx="195" cy="235" r="4"/><circle cx="215" cy="235" r="4"/><circle cx="235" cy="235" r="4"/>
+          </g>
+          <!-- Frequency Dial -->
+          <rect x="300" y="85" width="230" height="72" rx="4" fill="#1C1C1A"/>
+          <line x1="320" y1="121" x2="510" y2="121" stroke="#ECEAE5" stroke-width="1"/>
+          <line x1="418" y1="95" x2="418" y2="147" stroke="#EA580C" stroke-width="2.5"/>
+          <text x="322" y="108" fill="#9E9B93" font-family="monospace" font-size="10">88   94   100   104   108 MHz</text>
+          <!-- Rotary Knobs & Orange Power Button -->
+          <circle cx="345" cy="240" r="34" fill="#F6F5F1" stroke="#1C1C1A" stroke-width="2"/>
+          <line x1="345" y1="240" x2="365" y2="218" stroke="#1C1C1A" stroke-width="2.5"/>
+          <circle cx="445" cy="240" r="34" fill="#F6F5F1" stroke="#1C1C1A" stroke-width="2"/>
+          <line x1="445" y1="240" x2="445" y2="210" stroke="#1C1C1A" stroke-width="2.5"/>
+          <circle cx="520" cy="240" r="14" fill="#EA580C"/>
+          <text x="108" y="302" fill="#62605A" font-family="monospace" font-size="11">ANODIZED ALUMINUM CHASSIS · 6061-T6</text>
+        </svg>
+
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:#62605A;">
+          <span data-slot="material_note">SURFACE: BEAD-BLASTED MATTE WARM GRAY</span>
+          <span data-slot="principle_note">LESS, BUT BETTER · WENIGER, ABER BESSER</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="spec-grid tabular-nums">
+          <div class="spec-cell">
+            <div class="k" data-slot="spec_1_k">DIMENSIONS</div>
+            <div class="v" data-slot="spec_1_v">260×154mm</div>
+          </div>
+          <div class="spec-cell">
+            <div class="k" data-slot="spec_2_k">FREQUENCY</div>
+            <div class="v" data-slot="spec_2_v">20Hz–24kHz</div>
+          </div>
+          <div class="spec-cell">
+            <div class="k" data-slot="spec_3_k">SIGNAL / NOISE</div>
+            <div class="v" data-slot="spec_3_v">112 dB</div>
+          </div>
+          <div class="spec-cell">
+            <div class="k" data-slot="spec_4_k">WEIGHT</div>
+            <div class="v" data-slot="spec_4_v">1,180 g</div>
+          </div>
+        </div>
+        <div class="rams-foot">
+          <span data-slot="brand_footer">BRAUNFORM INDUSTRIAL DESIGN ARCHIVE</span>
+          <span data-slot="doc_rev">REV 2.4 · FRANKFURT AM MAIN</span>
+        </div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

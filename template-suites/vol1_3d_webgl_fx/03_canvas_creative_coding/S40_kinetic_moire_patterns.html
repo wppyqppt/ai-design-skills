@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S40｜动态莫尔条纹干涉场</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body class="light-hud">
+  <div class="hud-badge"><span class="code">S40</span><span>动态莫尔条纹干涉场</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <button data-c="bw" class="active">瑞士黑白</button>
+    <button data-c="duo">双色套印</button>
+  </div>
+  <script>
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, mx = 0.5, my = 0.5, mode = 'bw';
+function resize(){ const dpr=Math.min(devicePixelRatio||1,2); W=c.width=innerWidth*dpr; H=c.height=innerHeight*dpr; }
+resize(); window.addEventListener('resize', resize);
+window.addEventListener('pointermove', (e) => { mx = e.clientX/innerWidth; my = e.clientY/innerHeight; });
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+  mode = b.dataset.c;
+  document.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('active', x === b));
+});
+function drawRings(cx, cy, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = 1.4;
+  const maxR = Math.hypot(W, H) * 0.72;
+  for (let r = 10; r < maxR; r += 11) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); }
+}
+function loop(t) {
+  ctx.fillStyle = mode === 'bw' ? '#f8fafc' : '#f5f0e6';
+  ctx.fillRect(0, 0, W, H);
+  const ox = (mx - 0.5) * 160 + (REDUCED ? 0 : Math.sin(t * 0.0008) * 35);
+  const oy = (my - 0.5) * 160 + (REDUCED ? 0 : Math.cos(t * 0.0006) * 28);
+  drawRings(W * 0.5, H * 0.5, mode === 'bw' ? '#09090b' : 'rgba(37, 99, 235, 0.85)');
+  drawRings(W * 0.5 + ox, H * 0.5 + oy, mode === 'bw' ? '#09090b' : 'rgba(225, 29, 72, 0.85)');
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+  </script>
+</body>
+</html>

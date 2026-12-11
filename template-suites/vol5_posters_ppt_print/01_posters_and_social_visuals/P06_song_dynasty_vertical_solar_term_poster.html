@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P06｜东方宋韵竖排节气 / 文化海报</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 280mm; margin: 0; }
+    .poster {
+      width: 780px; height: 1040px;
+      background: var(--bg); color: var(--ink);
+      padding: 64px 56px; position: relative;
+      display: grid; grid-template-columns: 1fr 220px; gap: 36px;
+      font-family: var(--font-serif);
+    }
+    .song-left {
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .date-strip {
+      display: flex; align-items: center; gap: 16px;
+      font-size: 13px; letter-spacing: 0.16em; color: var(--ink-muted);
+    }
+    .date-strip .vline { width: 1px; height: 26px; background: var(--border-subtle); }
+    .celadon-art {
+      margin-top: auto; width: 100%; max-width: 420px;
+    }
+    .song-right {
+      display: flex; flex-direction: row-reverse; justify-content: flex-start;
+      align-items: flex-start; gap: 28px;
+      border-left: 1px solid var(--border-subtle); padding-left: 28px;
+    }
+    .v-title {
+      writing-mode: vertical-rl; text-orientation: upright;
+      font-size: 76px; font-weight: 700; letter-spacing: 0.22em;
+      line-height: 1.1; margin: 0;
+    }
+    .v-poem {
+      writing-mode: vertical-rl; text-orientation: upright;
+      font-size: 20px; line-height: 2.1; letter-spacing: 0.24em;
+      color: var(--ink-muted); margin-top: 12px;
+    }
+    .seal {
+      width: 42px; height: 42px; margin-top: 20px;
+    }
+    
+</style>
+</head>
+<body data-template-id="P06" data-default-brand="celadon_day">
+<div class="v5-stage">
+
+    <div class="v5-canvas v5-paper-grain poster">
+      <div class="song-left">
+        <div class="date-strip">
+          <span data-slot="solar_date">2026 · 09 · 23</span>
+          <span class="vline"></span>
+          <span data-slot="lunar_date">丙午年 · 八月十三</span>
+        </div>
+
+        <div class="celadon-art">
+          <svg viewBox="0 0 420 420" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="celadonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--accent-2)" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="var(--accent-2)" stop-opacity="0.06"/>
+              </linearGradient>
+            </defs>
+            <!-- Soft ink moon -->
+            <circle cx="210" cy="180" r="130" fill="url(#celadonGrad)"/>
+            <!-- Song Dynasty Minimalist Celadon Vase Silhouette -->
+            <path d="M192 108 C192 135 152 170 150 232 C148 296 176 336 210 336 C244 336 272 296 270 232 C268 170 228 135 228 108 Z" fill="var(--accent-2)" opacity="0.72"/>
+            <ellipse cx="210" cy="108" rx="18" ry="5" fill="var(--bg)" stroke="var(--accent-2)" stroke-width="2"/>
+            <!-- Subtle Plum Branch -->
+            <path d="M210 108 Q228 66 286 48 M242 74 Q266 78 298 96" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="286" cy="48" r="4" fill="var(--accent)"/>
+            <circle cx="264" cy="58" r="3" fill="var(--accent)"/>
+            <circle cx="298" cy="96" r="3.5" fill="var(--accent)"/>
+            <line x1="70" y1="336" x2="350" y2="336" stroke="var(--border-subtle)" stroke-width="1"/>
+          </svg>
+          <div style="margin-top:20px;font-size:13px;line-height:1.9;color:var(--ink-muted);" data-slot="colophon">
+            一候雷始收声 · 二候蛰虫坯户 · 三候水始涸<br>
+            青瓷雅集 · 二十四节气东方美学典藏
+          </div>
+        </div>
+      </div>
+
+      <div class="song-right">
+        <div>
+          <h1 class="v-title" data-slot="solar_term">秋分</h1>
+          <!-- Cinnabar Seal SVG -->
+          <svg class="seal" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="朱红印章">
+            <rect x="2" y="2" width="44" height="44" rx="4" fill="var(--accent)"/>
+            <rect x="6" y="6" width="36" height="36" rx="2" fill="none" stroke="var(--accent-contrast)" stroke-width="1.5"/>
+            <text x="24" y="21" text-anchor="middle" fill="var(--accent-contrast)" font-size="13" font-family="serif" font-weight="700">宋韵</text>
+            <text x="24" y="37" text-anchor="middle" fill="var(--accent-contrast)" font-size="13" font-family="serif" font-weight="700">雅集</text>
+          </svg>
+        </div>
+        <div class="v-poem" data-slot="poem_lines">
+          暑退秋澄气转凉<br>
+          日光夜色两均长
+        </div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

@@ -1,0 +1,1122 @@
+{
+  "volume": 5,
+  "name": "卷五｜全风格海报排版、PPT 全页型与商业出版文档模板库（60 套）",
+  "total_templates": 60,
+  "brands": [
+    "brands/celadon_day.json",
+    "brands/celadon_night.json",
+    "brands/obsidian_luxury.json",
+    "brands/rams_industrial.json",
+    "brands/swiss_editorial.json",
+    "brands/vibrant_campaign.json"
+  ],
+  "ppt_deck_player": "02_ppt_master_slides/deck_preview.html",
+  "templates": [
+    {
+      "id": "P01",
+      "title": "瑞士国际主义美术馆特展海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P01_swiss_international_exhibition_poster.html",
+      "slots": [
+        "curator_label",
+        "curator_names",
+        "exhibition_dates",
+        "exhibition_intro",
+        "hall_number",
+        "main_title",
+        "museum_name",
+        "opening_hours",
+        "subtitle",
+        "venue_address"
+      ],
+      "slot_count": 10
+    },
+    {
+      "id": "P02",
+      "title": "包豪斯几何碰撞先锋海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P02_bauhaus_geometric_avant_garde_poster.html",
+      "slots": [
+        "edition_year",
+        "event_badge",
+        "event_date",
+        "event_desc",
+        "event_time",
+        "main_title",
+        "subtitle",
+        "ticket_info",
+        "venue_title"
+      ],
+      "slot_count": 9
+    },
+    {
+      "id": "P03",
+      "title": "新粗野波普大促 / 潮流活动海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P03_neobrutalism_pop_campaign_poster.html",
+      "slots": [
+        "brand_name",
+        "cta_primary",
+        "event_date",
+        "main_title",
+        "perk_1_desc",
+        "perk_1_title",
+        "perk_2_desc",
+        "perk_2_title",
+        "price_sticker",
+        "sub_hook",
+        "venue_short"
+      ],
+      "slot_count": 11
+    },
+    {
+      "id": "P04",
+      "title": "Y2K / Acid 酸性音乐节与演出海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P04_y2k_acid_music_festival_poster.html",
+      "slots": [
+        "city_venue",
+        "date_short",
+        "edition_code",
+        "festival_sub",
+        "headliners",
+        "main_title",
+        "ticket_tier",
+        "ticket_url",
+        "tier2_acts",
+        "tier3_acts"
+      ],
+      "slot_count": 10
+    },
+    {
+      "id": "P05",
+      "title": "Dieter Rams 博朗硬件规格海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P05_dieter_rams_hardware_spec_poster.html",
+      "slots": [
+        "brand_footer",
+        "doc_rev",
+        "drawing_no",
+        "material_note",
+        "principle_note",
+        "product_name",
+        "product_subtitle",
+        "scale_info",
+        "spec_1_k",
+        "spec_1_v",
+        "spec_2_k",
+        "spec_2_v",
+        "spec_3_k",
+        "spec_3_v",
+        "spec_4_k",
+        "spec_4_v",
+        "status_label"
+      ],
+      "slot_count": 17
+    },
+    {
+      "id": "P06",
+      "title": "东方宋韵竖排节气 / 文化海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P06_song_dynasty_vertical_solar_term_poster.html",
+      "slots": [
+        "colophon",
+        "lunar_date",
+        "poem_lines",
+        "solar_date",
+        "solar_term"
+      ],
+      "slot_count": 5
+    },
+    {
+      "id": "P07",
+      "title": "暗场奢品腕表 / 香氛无按钮跨页海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P07_dark_luxury_watch_fragrance_spread_poster.html",
+      "slots": [
+        "brand_header",
+        "craft_1_k",
+        "craft_1_v",
+        "craft_2_k",
+        "craft_2_v",
+        "craft_3_k",
+        "craft_3_v",
+        "curatorial_note",
+        "main_title",
+        "subtitle"
+      ],
+      "slot_count": 10
+    },
+    {
+      "id": "P08",
+      "title": "复古报纸头版风格专题海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P08_vintage_newspaper_frontpage_poster.html",
+      "slots": [
+        "body_paragraph",
+        "brief_1_body",
+        "brief_1_title",
+        "brief_2_body",
+        "brief_2_title",
+        "brief_3_body",
+        "brief_3_title",
+        "deck",
+        "headline",
+        "issue_no",
+        "lead_paragraph",
+        "paper_name",
+        "photo_caption",
+        "price_edition",
+        "pub_date",
+        "sidebar_title"
+      ],
+      "slot_count": 16
+    },
+    {
+      "id": "P09",
+      "title": "Risograph 孔版双色独立艺术海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P09_risograph_duotone_indie_art_poster.html",
+      "slots": [
+        "edition_run",
+        "event_date",
+        "event_venue",
+        "ink_spec",
+        "main_title",
+        "studio_tag"
+      ],
+      "slot_count": 6
+    },
+    {
+      "id": "P10",
+      "title": "电影感暗场剧照与宽银幕海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P10_cinematic_widescreen_film_poster.html",
+      "slots": [
+        "billing_block",
+        "film_tagline",
+        "film_title",
+        "studio_credit"
+      ],
+      "slot_count": 4
+    },
+    {
+      "id": "P11",
+      "title": "9:16 竖屏活动 / 大促 / 邀请函海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P11_poster_vertical_event_9x16.html",
+      "slots": [
+        "cta_hint",
+        "event_datetime",
+        "event_location",
+        "event_tag",
+        "hl_1",
+        "hl_2",
+        "hl_3",
+        "main_title",
+        "subtitle"
+      ],
+      "slot_count": 9
+    },
+    {
+      "id": "P12",
+      "title": "9:16 竖屏倒计时大促长图",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P12_poster_countdown_story_9x16.html",
+      "slots": [
+        "campaign_kicker",
+        "cta_bar",
+        "digit_ones",
+        "digit_tens",
+        "main_title",
+        "tier_1_desc",
+        "tier_1_name",
+        "tier_1_price",
+        "tier_2_desc",
+        "tier_2_name",
+        "tier_2_price",
+        "tier_3_desc",
+        "tier_3_name",
+        "tier_3_price",
+        "unit_label"
+      ],
+      "slot_count": 15
+    },
+    {
+      "id": "P13",
+      "title": "4:5 小红书 / Instagram 高转化单图封面",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P13_social_4x5_cover_xiaohongshu_ig.html",
+      "slots": [
+        "author_handle",
+        "engage_hint",
+        "eyebrow",
+        "mag_no",
+        "main_title",
+        "platform_tag",
+        "sub_hook"
+      ],
+      "slot_count": 7
+    },
+    {
+      "id": "P14",
+      "title": "3:4 小红书 6 页干货轮播整套",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P14_social_carousel_6pages_3x4.html",
+      "slots": [
+        "p1_badge",
+        "p1_desc",
+        "p1_title",
+        "p2_concl",
+        "p2_item1_d",
+        "p2_item1_t",
+        "p2_item2_d",
+        "p2_item2_t",
+        "p2_title",
+        "p3_title",
+        "p4_tip",
+        "p4_title",
+        "p5_title",
+        "p6_cta",
+        "p6_quote",
+        "series_name"
+      ],
+      "slot_count": 16
+    },
+    {
+      "id": "P15",
+      "title": "1:1 播客 / 专辑 / 歌单 / 专栏封面",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P15_podcast_album_cover_1x1.html",
+      "slots": [
+        "episode_sub",
+        "episode_title",
+        "host_credit",
+        "show_name",
+        "vol_badge"
+      ],
+      "slot_count": 5
+    },
+    {
+      "id": "P16",
+      "title": "1:1 编辑风人物金句与书摘卡片",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P16_quote_editorial_card_pro_1x1.html",
+      "slots": [
+        "author_name",
+        "author_title",
+        "quote_body",
+        "source_book"
+      ],
+      "slot_count": 4
+    },
+    {
+      "id": "P17",
+      "title": "16:9 B站 / YouTube 高点击率视频封面",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P17_video_thumbnail_master_16x9.html",
+      "slots": [
+        "ctr_kicker",
+        "main_title",
+        "sub_line"
+      ],
+      "slot_count": 3
+    },
+    {
+      "id": "P18",
+      "title": "21:9 公众号 2.35:1 头图与朋友圈 1:1 套装",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P18_wechat_cover_pro_21x9.html",
+      "slots": [
+        "center_kicker",
+        "center_sub",
+        "issue_left",
+        "main_title",
+        "pub_brand",
+        "pub_date",
+        "read_time"
+      ],
+      "slot_count": 7
+    },
+    {
+      "id": "P19",
+      "title": "1200×630 GitHub / 技术博客 OG 分享卡",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P19_og_card_pro_1200x630.html",
+      "slots": [
+        "author_info",
+        "badge_license",
+        "badge_stars",
+        "badge_ver",
+        "repo_desc",
+        "repo_org",
+        "repo_title",
+        "terminal_snippet"
+      ],
+      "slot_count": 8
+    },
+    {
+      "id": "P20",
+      "title": "峰会单嘉宾与多嘉宾联合演讲海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P20_speaker_poster_pro_3x4.html",
+      "slots": [
+        "event_datetime",
+        "event_venue",
+        "panel_title",
+        "rsvp_cta",
+        "speaker_bio",
+        "speaker_name",
+        "speaker_role",
+        "speaker_tag",
+        "summit_name",
+        "talk_title",
+        "track_name"
+      ],
+      "slot_count": 11
+    },
+    {
+      "id": "P21",
+      "title": "峰会完整议程日程表",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P21_event_agenda_schedule.html",
+      "slots": [
+        "date_venue",
+        "main_title",
+        "summit_tag"
+      ],
+      "slot_count": 3
+    },
+    {
+      "id": "P22",
+      "title": "招聘 / 雇主品牌海报",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P22_hiring_job_poster.html",
+      "slots": [
+        "apply_email",
+        "apply_note",
+        "mission_headline",
+        "mission_sub",
+        "perk_1",
+        "perk_2",
+        "perk_3",
+        "role_1_meta",
+        "role_1_title",
+        "role_2_meta",
+        "role_2_title",
+        "role_3_meta",
+        "role_3_title",
+        "role_4_meta",
+        "role_4_title",
+        "team_name"
+      ],
+      "slot_count": 16
+    },
+    {
+      "id": "P23",
+      "title": "竞品 / 功能 Before-After 对比矩阵卡",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P23_comparison_matrix_card.html",
+      "slots": [
+        "brand_url",
+        "comp_a",
+        "comp_b",
+        "footnote",
+        "main_title",
+        "our_product",
+        "subtitle"
+      ],
+      "slot_count": 7
+    },
+    {
+      "id": "P24",
+      "title": "AI 跑分排行榜 Top 10",
+      "category": "posters",
+      "category_dir": "01_posters_and_social_visuals",
+      "category_label": "一、全美学流派海报与社媒视觉母版（24 套）",
+      "path": "01_posters_and_social_visuals/P24_benchmark_leaderboard_top10.html",
+      "slots": [
+        "bench_note",
+        "bench_tag",
+        "eval_meta",
+        "m1",
+        "main_title",
+        "repo_link"
+      ],
+      "slot_count": 6
+    },
+    {
+      "id": "P25",
+      "title": "PPT 01：视觉震撼封面页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P25_ppt_01_hero_cover_slide.html",
+      "slots": [
+        "cover_kicker",
+        "deck_brand",
+        "deck_version",
+        "main_title",
+        "present_date",
+        "presenter",
+        "subtitle"
+      ],
+      "slot_count": 7
+    },
+    {
+      "id": "P26",
+      "title": "PPT 02：大字章节过渡页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P26_ppt_02_section_divider_slide.html",
+      "slots": [
+        "chapter_number",
+        "chapter_summary",
+        "chapter_title",
+        "deck_section_tag",
+        "foot_left",
+        "foot_page"
+      ],
+      "slot_count": 6
+    },
+    {
+      "id": "P27",
+      "title": "PPT 03：目录与议程导航页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P27_ppt_03_agenda_toc_slide.html",
+      "slots": [
+        "item_1_t",
+        "item_2_t",
+        "item_3_t",
+        "item_4_t",
+        "item_5_t",
+        "kicker",
+        "main_title",
+        "overview"
+      ],
+      "slot_count": 8
+    },
+    {
+      "id": "P28",
+      "title": "PPT 04：核心 KPI 巨型数字页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P28_ppt_04_monumental_metrics_slide.html",
+      "slots": [
+        "action_title",
+        "bottom_insight",
+        "k1_l",
+        "k1_v",
+        "k2_l",
+        "k2_v",
+        "k3_l",
+        "k3_v",
+        "k4_l",
+        "k4_v",
+        "kicker"
+      ],
+      "slot_count": 11
+    },
+    {
+      "id": "P29",
+      "title": "PPT 05：左右双栏对比 / 痛点与解法页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P29_ppt_05_two_column_split_slide.html",
+      "slots": [
+        "action_title",
+        "gain_summary",
+        "kicker",
+        "pain_1",
+        "pain_2",
+        "pain_3",
+        "pain_4",
+        "sol_1",
+        "sol_2",
+        "sol_3",
+        "sol_4"
+      ],
+      "slot_count": 11
+    },
+    {
+      "id": "P30",
+      "title": "PPT 06：三列 / 四列特性与方法论卡片页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P30_ppt_06_feature_pillars_slide.html",
+      "slots": [
+        "action_title",
+        "kicker",
+        "p1_d",
+        "p1_t",
+        "p2_d",
+        "p2_t",
+        "p3_d",
+        "p3_t",
+        "p4_d",
+        "p4_t"
+      ],
+      "slot_count": 10
+    },
+    {
+      "id": "P31",
+      "title": "PPT 07：产品界面样机与卖点标注页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P31_ppt_07_product_mockup_slide.html",
+      "slots": [
+        "action_title",
+        "f1_d",
+        "f1_t",
+        "f2_d",
+        "f2_t",
+        "f3_d",
+        "f3_t",
+        "kicker"
+      ],
+      "slot_count": 8
+    },
+    {
+      "id": "P32",
+      "title": "PPT 08：系统架构与流程泳道页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P32_ppt_08_architecture_process_slide.html",
+      "slots": [
+        "action_title",
+        "kicker"
+      ],
+      "slot_count": 2
+    },
+    {
+      "id": "P33",
+      "title": "PPT 09：数据图表与核心洞察页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P33_ppt_09_data_chart_insight_slide.html",
+      "slots": [
+        "action_title",
+        "chart_title",
+        "data_source",
+        "ins_1_d",
+        "ins_1_t",
+        "ins_2_d",
+        "ins_2_t",
+        "ins_3_d",
+        "ins_3_t",
+        "kicker"
+      ],
+      "slot_count": 10
+    },
+    {
+      "id": "P34",
+      "title": "PPT 10：团队 / 核心嘉宾介绍页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P34_ppt_10_team_advisors_slide.html",
+      "slots": [
+        "action_title",
+        "kicker",
+        "t1_n",
+        "t1_r",
+        "t2_n",
+        "t2_r",
+        "t3_n",
+        "t3_r",
+        "t4_n",
+        "t4_r"
+      ],
+      "slot_count": 10
+    },
+    {
+      "id": "P35",
+      "title": "PPT 11：客户 Logo 墙与案例背书页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P35_ppt_11_social_proof_logos_slide.html",
+      "slots": [
+        "action_title",
+        "kicker",
+        "quote_1",
+        "quote_2"
+      ],
+      "slot_count": 4
+    },
+    {
+      "id": "P36",
+      "title": "PPT 12：结尾致谢与联系方式页",
+      "category": "ppt",
+      "category_dir": "02_ppt_master_slides",
+      "category_label": "二、演示文稿 PPT 全页型母版库（12 套）",
+      "path": "02_ppt_master_slides/P36_ppt_12_closing_qa_slide.html",
+      "slots": [
+        "c_email",
+        "c_gh",
+        "c_web",
+        "closing_sub",
+        "closing_title",
+        "deck_brand"
+      ],
+      "slot_count": 6
+    },
+    {
+      "id": "P37",
+      "title": "极简设计师 / 工程师求职简历（A4）",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P37_minimalist_resume_a4_pdf.html",
+      "slots": [
+        "edu_degree",
+        "edu_school",
+        "email",
+        "exp1_co",
+        "exp1_title",
+        "exp2_co",
+        "exp2_title",
+        "full_name",
+        "github",
+        "location",
+        "phone",
+        "portfolio",
+        "proj1_desc",
+        "proj1_title",
+        "skills_1",
+        "skills_2",
+        "skills_3",
+        "summary",
+        "target_role"
+      ],
+      "slot_count": 19
+    },
+    {
+      "id": "P38",
+      "title": "交互式个人作品集 PDF 画册（A4 横版）",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P38_interactive_portfolio_book_a4_landscape.html",
+      "slots": [
+        "author_name",
+        "book_sub",
+        "book_title",
+        "case1_bg",
+        "case1_sol",
+        "case1_title",
+        "closing_contact",
+        "closing_h"
+      ],
+      "slot_count": 8
+    },
+    {
+      "id": "P39",
+      "title": "2:3 电子书 / 白皮书 / 行业报告竖版封面",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P39_report_book_cover_2x3.html",
+      "slots": [
+        "author_org",
+        "book_subtitle",
+        "book_title",
+        "isbn_ver",
+        "publisher",
+        "series_code",
+        "year_mark"
+      ],
+      "slot_count": 7
+    },
+    {
+      "id": "P40",
+      "title": "行业深度研报 / 白皮书双栏内页模板（A4）",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P40_industry_whitepaper_two_column_a4.html",
+      "slots": [
+        "chapter_running",
+        "copyright",
+        "fig_title",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "page_no",
+        "pull_quote",
+        "report_running",
+        "section_heading"
+      ],
+      "slot_count": 11
+    },
+    {
+      "id": "P41",
+      "title": "高转化响应式 EDM 营销电子邮件模板",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P41_responsive_edm_marketing_email.html",
+      "slots": [
+        "hero_desc",
+        "hero_title",
+        "preheader",
+        "primary_cta",
+        "rec1_t",
+        "rec2_t",
+        "rec3_t",
+        "sender_brand",
+        "unsubscribe_footer"
+      ],
+      "slot_count": 9
+    },
+    {
+      "id": "P42",
+      "title": "SaaS 产品周报 / 创作者 Newsletter 邮件模板",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P42_saas_changelog_creator_newsletter.html",
+      "slots": [
+        "issue_date",
+        "lead_body",
+        "lead_title",
+        "nl_title",
+        "weekly_quote"
+      ],
+      "slot_count": 5
+    },
+    {
+      "id": "P43",
+      "title": "精品餐饮 / 咖啡馆印刷菜单（A4）",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P43_artisan_cafe_bistro_print_menu.html",
+      "slots": [
+        "allergen_note",
+        "cafe_name",
+        "cafe_sub"
+      ],
+      "slot_count": 3
+    },
+    {
+      "id": "P44",
+      "title": "高端企业 / 展览三折页宣传册（A4 Tri-Fold）",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P44_enterprise_exhibition_trifold_brochure.html",
+      "slots": [
+        "back_addr",
+        "back_title",
+        "flap_body",
+        "flap_title",
+        "front_sub",
+        "front_title"
+      ],
+      "slot_count": 6
+    },
+    {
+      "id": "P45",
+      "title": "线下活动实体门票与参会证票根",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P45_event_ticket_pass_badge.html",
+      "slots": [
+        "attendee_name",
+        "ev_date",
+        "ev_seat",
+        "ev_venue",
+        "event_name",
+        "pass_tier",
+        "stub_code",
+        "ticket_no"
+      ],
+      "slot_count": 8
+    },
+    {
+      "id": "P46",
+      "title": "VIP 尊享活动电子邀请函",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P46_vip_event_e_invitation.html",
+      "slots": [
+        "dress_code",
+        "event_en",
+        "event_title",
+        "guest_salutation",
+        "inv_date",
+        "inv_venue",
+        "mini_schedule",
+        "rsvp_line"
+      ],
+      "slot_count": 8
+    },
+    {
+      "id": "P47",
+      "title": "极简商务双面名片 & 移动端电子名片页",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P47_minimalist_business_card_and_vcard.html",
+      "slots": [
+        "c_addr",
+        "c_email",
+        "c_phone",
+        "c_web",
+        "card_name",
+        "card_title",
+        "company_mark",
+        "vc_name",
+        "vc_role"
+      ],
+      "slot_count": 9
+    },
+    {
+      "id": "P48",
+      "title": "荣誉证书 / 结业奖状 / 开源贡献者认证（A4 横版）",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P48_honor_certificate_diploma_a4.html",
+      "slots": [
+        "cert_meta",
+        "cert_title",
+        "citation_text",
+        "issuer_en",
+        "recipient_name",
+        "sig_left",
+        "sig_right"
+      ],
+      "slot_count": 7
+    },
+    {
+      "id": "P49",
+      "title": "极简硬件产品说明书与快速上手卡",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P49_hardware_quick_start_guide.html",
+      "slots": [
+        "doc_code",
+        "prod_model",
+        "safety_note",
+        "support_url"
+      ],
+      "slot_count": 4
+    },
+    {
+      "id": "P50",
+      "title": "品牌视觉规范手册 PDF（A4 横版）",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P50_brand_guidelines_book_a4_8pages.html",
+      "slots": [
+        "brand_book_sub",
+        "brand_book_title"
+      ],
+      "slot_count": 2
+    },
+    {
+      "id": "P51",
+      "title": "年度 / 季度商业复盘一页纸长图",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P51_annual_review_infographic_longscroll.html",
+      "slots": [
+        "outlook_desc",
+        "outlook_title",
+        "review_sub",
+        "review_title"
+      ],
+      "slot_count": 4
+    },
+    {
+      "id": "P52",
+      "title": "战略 OKR 与项目一页纸看板（A4）",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P52_executive_okr_one_pager_a4.html",
+      "slots": [
+        "doc_title",
+        "health_status",
+        "objective_text"
+      ],
+      "slot_count": 3
+    },
+    {
+      "id": "P53",
+      "title": "高质感商业报价单与项目提案书（A4）",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P53_commercial_proposal_quotation_a4.html",
+      "slots": [
+        "client_info",
+        "payment_terms",
+        "project_info",
+        "quote_date",
+        "quote_no",
+        "vendor_name"
+      ],
+      "slot_count": 6
+    },
+    {
+      "id": "P54",
+      "title": "电商详情页 9:16 模块化拼接长图",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P54_ecommerce_pdp_long_scroll_9x16.html",
+      "slots": [
+        "pdp_hook",
+        "pdp_title"
+      ],
+      "slot_count": 2
+    },
+    {
+      "id": "P55",
+      "title": "礼盒腰封与包装刀版排版卡",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P55_packaging_sleeve_and_label_dieline.html",
+      "slots": [
+        "dieline_title",
+        "pkg_name",
+        "pkg_notes"
+      ],
+      "slot_count": 3
+    },
+    {
+      "id": "P56",
+      "title": "艺术展导览折页与墙面展签卡套装",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P56_gallery_guide_and_wall_labels.html",
+      "slots": [
+        "ex_title"
+      ],
+      "slot_count": 1
+    },
+    {
+      "id": "P57",
+      "title": "播客 / 线上课程大纲一页纸介绍",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P57_course_syllabus_one_pager.html",
+      "slots": [
+        "course_title",
+        "enroll_cta",
+        "instructor"
+      ],
+      "slot_count": 3
+    },
+    {
+      "id": "P58",
+      "title": "开源项目 GitHub README 顶部横幅与文档卡片组",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P58_github_readme_banner_and_doc_cards.html",
+      "slots": [
+        "gh_org",
+        "gh_pitch",
+        "gh_title"
+      ],
+      "slot_count": 3
+    },
+    {
+      "id": "P59",
+      "title": "企业文化手册与新员工入职指南（A4）",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P59_company_culture_onboarding_playbook_a4.html",
+      "slots": [
+        "welcome_note",
+        "welcome_title"
+      ],
+      "slot_count": 2
+    },
+    {
+      "id": "P60",
+      "title": "学术会议 A0 竖版论文展示海报",
+      "category": "publishing",
+      "category_dir": "03_commercial_publishing_and_print",
+      "category_label": "三、商业出版、印刷品与长效文档模板（24 套）",
+      "path": "03_commercial_publishing_and_print/P60_academic_research_poster_a0.html",
+      "slots": [
+        "abstract",
+        "authors_affil",
+        "conf_badge",
+        "paper_title",
+        "paper_url"
+      ],
+      "slot_count": 5
+    }
+  ]
+}

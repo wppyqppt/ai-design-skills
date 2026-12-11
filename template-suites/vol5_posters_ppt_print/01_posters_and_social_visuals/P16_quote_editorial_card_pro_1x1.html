@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P16｜1:1 编辑风人物金句与书摘卡片</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 150mm 150mm; margin: 0; }
+    .poster {
+      width: 680px; height: 680px;
+      background: var(--bg); color: var(--ink);
+      padding: 56px; display: flex; flex-direction: column; justify-content: space-between;
+      font-family: var(--font-serif);
+    }
+    .quote-mark { font-size: 112px; line-height: 0.6; color: var(--accent); font-family: Georgia, serif; }
+    .quote-text {
+      font-size: 38px; line-height: 1.48; font-weight: 700; margin: 16px 0 28px;
+      letter-spacing: 0.01em;
+    }
+    .u-hl {
+      border-bottom: 4px solid var(--accent); padding-bottom: 2px;
+    }
+    .author-bar {
+      display: flex; align-items: center; gap: 18px;
+      border-top: 1px solid var(--border-subtle); padding-top: 24px;
+      font-family: var(--font-display);
+    }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
+      border: 2px solid var(--border); flex-shrink: 0; background: var(--surface-alt);
+    }
+    .author-meta strong { display: block; font-size: 18px; }
+    .author-meta span { font-size: 13px; color: var(--ink-muted); }
+    .source-tag {
+      margin-left: auto; font-family: var(--font-mono); font-size: 12px;
+      color: var(--ink-muted); text-align: right;
+    }
+    
+</style>
+</head>
+<body data-template-id="P16" data-default-brand="celadon_day">
+<div class="v5-stage">
+
+    <div class="v5-canvas v5-paper-grain poster">
+      <div class="quote-mark">“</div>
+      <blockquote class="quote-text" style="margin-left:0;margin-right:0;" data-slot="quote_body">
+        好的设计是尽可能少的设计。<span class="u-hl">少，却更好</span>——因为它专注于本质，产品不会背负多余的负担。
+      </blockquote>
+      <div class="author-bar">
+        <div class="avatar">
+          <svg viewBox="0 0 64 64" width="64" height="64">
+            <rect width="64" height="64" fill="var(--surface-alt)"/>
+            <circle cx="32" cy="24" r="12" fill="var(--ink)" opacity="0.8"/>
+            <path d="M12 60 C12 44 52 44 52 60 Z" fill="var(--ink)" opacity="0.8"/>
+          </svg>
+        </div>
+        <div class="author-meta">
+          <strong data-slot="author_name">Dieter Rams</strong>
+          <span data-slot="author_title">工业设计大师 · 博朗前首席设计师</span>
+        </div>
+        <div class="source-tag" data-slot="source_book">《设计十诫》<br>ISSUE · 016</div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

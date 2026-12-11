@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W41｜弹性滑块分段控制器（Spring Segmented Control）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .seg{position:relative;display:inline-flex;padding:5px;border-radius:999px;border:1px solid var(--border);background:var(--bg)}
+    .seg button{position:relative;z-index:2;border:0;background:transparent;color:var(--muted);padding:9px 18px;border-radius:999px;cursor:pointer;font-weight:600;transition:color .2s}
+    .seg button[aria-selected="true"]{color:var(--accent-contrast)}
+    .thumb{position:absolute;top:5px;bottom:5px;border-radius:999px;background:var(--accent);transition:left .38s var(--ease-bounce),width .38s var(--ease-bounce);z-index:1}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W41 · MICRO-INTERACTION COMPONENT</span><h1>弹性滑块分段控制器（Spring Segmented Control）</h1><p>底层胶囊滑块以物理弹簧曲线滑移并自适应目标选项宽度，支持方向键切换。</p></header>
+    <section class="playground">
+    <div style="text-align:center;padding:70px 0">
+      <div class="seg" role="tablist" id="seg">
+        <div class="thumb" id="th"></div>
+        <button role="tab" aria-selected="true">概览</button>
+        <button role="tab" aria-selected="false">实时指标分析</button>
+        <button role="tab" aria-selected="false">日志</button>
+        <button role="tab" aria-selected="false">系统设置</button>
+      </div>
+      <p id="sv" style="margin-top:20px;color:var(--muted)">当前选中：概览（试试键盘 ← / → 方向键）</p>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const seg=document.getElementById('seg'), btns=[...seg.querySelectorAll('button')], th=document.getElementById('th');
+    let cur=0;
+    function move(i){
+      cur=(i+btns.length)%btns.length;
+      btns.forEach((b,idx)=>b.setAttribute('aria-selected',idx===cur));
+      const b=btns[cur]; th.style.left=b.offsetLeft+'px'; th.style.width=b.offsetWidth+'px';
+      document.getElementById('sv').textContent='当前选中：'+b.textContent;
+    }
+    btns.forEach((b,i)=>b.onclick=()=>move(i));
+    seg.onkeydown=e=>{ if(e.key==='ArrowRight') move(cur+1); if(e.key==='ArrowLeft') move(cur-1); };
+    window.onload=()=>move(0); setTimeout(()=>move(0),50);
+    </script>
+</body>
+</html>

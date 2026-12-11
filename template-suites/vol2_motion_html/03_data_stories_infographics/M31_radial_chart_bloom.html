@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M31｜环形南丁格尔玫瑰图扇区绽放</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #0a0c12; display:flex; align-items:center; justify-content:center; gap: 48px; }
+.legend { display:flex; flex-direction:column; gap:12px; font-size:14px; }
+.leg-item { display:flex; align-items:center; gap:10px; }
+.swatch { width:12px; height:12px; border-radius:3px; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<svg viewBox="0 0 460 460" width="420" height="420" id="rose">
+  <g id="sectors"></g>
+  <circle cx="230" cy="230" r="68" fill="#0a0c12" />
+  <text x="230" y="236" text-anchor="middle" fill="#f8fafc" font-size="34" font-weight="900" class="tabular" id="pctTxt">0%</text>
+  <text x="230" y="258" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="var(--font-mono)">SHARE</text>
+</svg>
+<div class="legend" id="legend"></div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M31',
+  title: '环形/南丁格尔玫瑰图扇区绽放 (Radial Chart Bloom)',
+  duration: 4.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 2.8, end: 4.5, label: '最大扇区突出定格' }],
+  beats: [0.2, 1.4, 2.4]
+};
+
+const DATA = [
+  { label: '动态排版 32%', pct: 32, r: 185, color: '#38bdf8' },
+  { label: 'SaaS 演示 24%', pct: 24, r: 162, color: '#34d399' },
+  { label: '数据故事 18%', pct: 18, r: 144, color: '#a78bfa' },
+  { label: '社媒竖屏 14%', pct: 14, r: 128, color: '#fbbf24' },
+  { label: '先锋视觉 12%', pct: 12, r: 114, color: '#f472b6' }
+];
+
+const sectorsG = document.getElementById('sectors');
+const legEl = document.getElementById('legend');
+const paths = DATA.map((d) => {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('fill', d.color);
+  sectorsG.appendChild(p);
+  const item = document.createElement('div');
+  item.className = 'leg-item';
+  item.innerHTML = `<span class="swatch" style="background:${d.color}"></span><span>${d.label}</span>`;
+  legEl.appendChild(item);
+  return p;
+});
+
+function sectorPath(cx, cy, rIn, rOut, a0, a1) {
+  if (a1 - a0 <= 0.001) return '';
+  const x0 = cx + rOut * Math.cos(a0), y0 = cy + rOut * Math.sin(a0);
+  const x1 = cx + rOut * Math.cos(a1), y1 = cy + rOut * Math.sin(a1);
+  const x2 = cx + rIn * Math.cos(a1), y2 = cy + rIn * Math.sin(a1);
+  const x3 = cx + rIn * Math.cos(a0), y3 = cy + rIn * Math.sin(a0);
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  return `M ${x0} ${y0} A ${rOut} ${rOut} 0 ${large} 1 ${x1} ${y1} L ${x2} ${y2} A ${rIn} ${rIn} 0 ${large} 0 ${x3} ${y3} Z`;
+}
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  let angle = -Math.PI / 2;
+  let sumPct = 0;
+  DATA.forEach((d, i) => {
+    const span = (d.pct / 100) * Math.PI * 2;
+    const p = interpolate(t, [0.15 + i * 0.22, 1.05 + i * 0.22], [0, 1], { easing: Easings.easeOutExpo });
+    const mid = angle + span / 2;
+    const pop = i === 0 ? interpolate(t, [2.2, 2.7], [0, 14], { easing: Easings.easeOutBack }) : 0;
+    const cx = 230 + Math.cos(mid) * pop;
+    const cy = 230 + Math.sin(mid) * pop;
+    paths[i].setAttribute('d', sectorPath(cx, cy, 72, d.r, angle, angle + span * p - 0.03));
+    sumPct += d.pct * p;
+    angle += span;
+  });
+  document.getElementById('pctTxt').textContent = `${Math.round(sumPct)}%`;
+};
+
+</script>
+</body>
+</html>

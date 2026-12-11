@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P51｜年度 / 季度商业复盘一页纸长图</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 135mm 420mm; margin: 0; }
+    .scroll-doc {
+      width: 540px; background: var(--bg); color: var(--ink);
+      display: flex; flex-direction: column;
+    }
+    .sec { padding: 36px 32px; border-bottom: 1px solid var(--border-subtle); }
+    .hero-sec { background: var(--ink); color: var(--bg); padding: 48px 32px; }
+    .hero-sec h1 { margin: 12px 0; font-size: 44px; line-height: 1.08; font-weight: 900; }
+    .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .m-box { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px; }
+    .m-box strong { font-family: var(--font-mono); font-size: 30px; color: var(--accent); display: block; }
+    .q-row { display: grid; grid-template-columns: 56px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px dashed var(--border-subtle); }
+    .q-badge { font-family: var(--font-mono); font-weight: 900; color: var(--accent); }
+    
+</style>
+</head>
+<body data-template-id="P51" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas scroll-doc">
+      <div class="hero-sec">
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent);letter-spacing:0.16em;">2026 ANNUAL REVIEW</div>
+        <h1 data-slot="review_title">2026 年度商业<br>里程碑复盘</h1>
+        <p style="margin:0;opacity:0.78;font-size:15px;" data-slot="review_sub">从 0 到 420+ 企业客户，用工程化审美重塑内容生产力</p>
+      </div>
+      <div class="sec">
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:700;">01 · KEY MILESTONES</div>
+        <div class="m-grid tabular-nums">
+          <div class="m-box"><strong>$18.4M</strong><span>年度 ARR (+162%)</span></div>
+          <div class="m-box"><strong>420+</strong><span>付费企业客户</span></div>
+          <div class="m-box"><strong>1.2M</strong><span>累计导出物料</span></div>
+          <div class="m-box"><strong>134%</strong><span>净留存率 NDR</span></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:700;margin-bottom:10px;">02 · QUARTERLY TIMELINE</div>
+        <div class="q-row"><div class="q-badge">Q1</div><div><strong>v4.0 资产引擎发布</strong><div style="font-size:13px;color:var(--ink-muted);">上线 240+ 矢量与背景资产库，获 GitHub 趋势榜第一。</div></div></div>
+        <div class="q-row"><div class="q-badge">Q2</div><div><strong>完成 $15M A+ 轮融资</strong><div style="font-size:13px;color:var(--ink-muted);">团队扩编至 48 人，成立上海与苏黎世联合设计实验室。</div></div></div>
+        <div class="q-row"><div class="q-badge">Q3</div><div><strong>企业私有化部署上线</strong><div style="font-size:13px;color:var(--ink-muted);">签约 60 余家消费与科技头部客户，NDR 突破 130%。</div></div></div>
+        <div class="q-row" style="border-bottom:none;"><div class="q-badge">Q4</div><div><strong>Vol.5 60 套出版母版开源</strong><div style="font-size:13px;color:var(--ink-muted);">打通海报、PPT 与印刷级 PDF 全链路标准。</div></div></div>
+      </div>
+      <div class="sec" style="background:var(--surface-alt);text-align:center;">
+        <h2 style="margin:0 0 8px;font-size:24px;" data-slot="outlook_title">2027 · 向下一座山峰出发</h2>
+        <p style="margin:0;font-size:14px;color:var(--ink-muted);" data-slot="outlook_desc">感谢每一位客户、开源贡献者与团队伙伴的一路同行。</p>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

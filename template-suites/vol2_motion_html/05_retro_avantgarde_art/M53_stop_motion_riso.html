@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M53｜Risograph 孔版 12fps 手工定格动画</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #f3ede0; display:flex; align-items:center; justify-content:center; position:relative; }
+.riso-paper { position:absolute; inset:0; background-image: radial-gradient(rgba(30,25,20,0.08) 1px, transparent 0); background-size: 5px 5px; pointer-events:none; }
+.riso-stage { position:relative; width: 72%; height: 70%; display:flex; align-items:center; justify-content:center; }
+.riso-layer { position:absolute; mix-blend-mode: multiply; }
+.riso-txt { font-family: var(--font-serif); font-size: clamp(44px, 6.8vw, 96px); font-weight: 900; letter-spacing: -0.02em; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="riso-paper"></div>
+<div class="riso-stage" id="risoWrap">
+  <div class="riso-layer" id="inkBlue" style="color:#0078bf;">
+    <div style="width:240px;height:240px;border-radius:50%;background:#0078bf;opacity:0.82;position:absolute;left:-140px;top:-70px;"></div>
+    <div class="riso-txt">RISOGRAPH 12FPS</div>
+  </div>
+  <div class="riso-layer" id="inkPink" style="color:#ff48b0;">
+    <div style="width:220px;height:220px;border-radius:16px;background:#ff48b0;opacity:0.78;position:absolute;right:-110px;top:-50px;transform:rotate(12deg);"></div>
+    <div class="riso-txt">RISOGRAPH 12FPS</div>
+  </div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M53',
+  title: 'Risograph 孔版 12fps 手工定格动画 (Stop-Motion Riso)',
+  duration: 4.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [],
+  beats: [0, 1, 2, 3]
+};
+
+window.renderAt = function (t) {
+  const { seededRandom } = window.MotionCore;
+  // Quantize to 12fps and jitter every 2 frames (±1.5px / ±0.5deg)
+  const step = Math.floor((t * 12) / 2);
+  const rng = seededRandom(step * 409 + 53);
+  const dx1 = (rng() - 0.5) * 3;
+  const dy1 = (rng() - 0.5) * 3;
+  const r1 = (rng() - 0.5) * 1.0;
+  const dx2 = 5 + (rng() - 0.5) * 3;
+  const dy2 = -4 + (rng() - 0.5) * 3;
+
+  document.getElementById('inkBlue').style.transform = `translate(${dx1.toFixed(1)}px, ${dy1.toFixed(1)}px) rotate(${r1.toFixed(2)}deg)`;
+  document.getElementById('inkPink').style.transform = `translate(${dx2.toFixed(1)}px, ${dy2.toFixed(1)}px) rotate(${(-r1).toFixed(2)}deg)`;
+};
+
+</script>
+</body>
+</html>

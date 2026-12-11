@@ -218,6 +218,13 @@ def main() -> int:
         default="default",
         help="Visual surface style: default|neo-brutalism (pure-black heavy borders & zero-blur offset shadows 3px/5px/8px)",
     )
+    parser.add_argument(
+        "--palette-extra",
+        dest="palette_extra",
+        type=str,
+        default=None,
+        help="Optional comma-separated 1-4 extra hex colors (e.g. '#F59E0B,#10B981') to synthesize WCAG-verified --accent-3-* / --accent-4-* scales",
+    )
     parser.add_argument("--name", required=True, type=str, help="Brand preset ID (e.g. 'emerald_saas')")
     parser.add_argument("--display-name", type=str, default=None, help="Human-friendly brand display title")
     parser.add_argument(
@@ -259,6 +266,7 @@ def main() -> int:
         ink_hex=args.ink_hex,
         monochrome=args.monochrome,
         style=args.style,
+        palette_extra=args.palette_extra,
     )
 
     target_out = args.out_path.expanduser().resolve()
@@ -293,6 +301,7 @@ def main() -> int:
         "monochrome": brand_json["meta"]["monochrome"],
         "pinned_bg_hex": brand_json["meta"]["pinned_bg_hex"],
         "pinned_ink_hex": brand_json["meta"]["pinned_ink_hex"],
+        "palette_extra_hexes": brand_json["meta"]["palette_extra_hexes"],
         "low_saturation_protected": brand_json["meta"]["low_saturation_protected"],
         "css_variable_count": len(brand_json["css_variables"]),
         "json_path": str(json_path),

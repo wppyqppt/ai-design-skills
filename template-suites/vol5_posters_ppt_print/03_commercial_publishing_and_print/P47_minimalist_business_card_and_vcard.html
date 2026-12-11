@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P47｜极简商务双面名片 & 移动端电子名片页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 96mm 60mm; margin: 0; }
+    .card-group { display: flex; flex-direction: column; gap: 28px; align-items: center; }
+    .bc-row { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+    .bc {
+      width: 90mm; height: 54mm; background: var(--surface); color: var(--ink);
+      padding: 7mm 8mm; position: relative; border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .bc.foil { background: #0B0B0C; color: #F4F0E8; border-color: rgba(201,169,110,0.45); }
+    .bc.foil .acc { color: #C9A96E; }
+    .bc-front h1 { margin: 0; font-size: 16pt; font-weight: 900; letter-spacing: 0.04em; }
+    .bc-front p { margin: 3px 0 0; font-size: 8.5pt; color: var(--ink-muted); }
+    .bc-back { font-family: var(--font-mono); font-size: 8pt; line-height: 1.8; }
+    .vcard-phone {
+      width: 340px; background: var(--surface); color: var(--ink);
+      border-radius: 24px; padding: 28px 24px; border: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+    .vcard-btn {
+      display: block; margin-top: 16px; background: var(--accent); color: var(--accent-contrast);
+      padding: 12px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 14px;
+    }
+    @media print { .vcard-phone { display: none !important; } }
+    
+</style>
+</head>
+<body data-template-id="P47" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="card-group">
+      <div class="bc-row">
+        <!-- Front (90x54mm) -->
+        <div class="v5-canvas bc bc-front" id="bcFront">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong class="acc" style="font-family:var(--font-mono);font-size:9pt;letter-spacing:0.14em;" data-slot="company_mark">ATELIER</strong>
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--accent);"></span>
+          </div>
+          <div>
+            <h1 data-slot="card_name">林知微 · LIN ZHIWEI</h1>
+            <p data-slot="card_title">创始合伙人 &amp; 首席设计官</p>
+          </div>
+        </div>
+        <!-- Back (90x54mm) -->
+        <div class="v5-canvas bc bc-back" id="bcBack">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div data-slot="c_phone">T +86 138 0000 2026</div>
+              <div data-slot="c_email">E lin@atelier.design</div>
+              <div data-slot="c_web">W atelier.design</div>
+            </div>
+            <div style="width:44px;height:44px;background:#FFF;padding:3px;border:1px solid #CCC;">
+              <svg viewBox="0 0 40 40" width="100%" height="100%"><rect width="40" height="40" fill="#FFF"/><rect x="3" y="3" width="12" height="12" fill="#111"/><rect x="25" y="3" width="12" height="12" fill="#111"/><rect x="3" y="25" width="12" height="12" fill="#111"/><rect x="20" y="20" width="16" height="16" fill="#111"/></svg>
+            </div>
+          </div>
+          <div style="font-size:7.5pt;color:var(--ink-muted);" data-slot="c_addr">上海市徐汇区西岸创意园 B 座 12F · 90×54mm 印刷标准</div>
+        </div>
+      </div>
+
+      <!-- Companion Mobile vCard -->
+      <div class="v5-canvas vcard-phone">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:700;">MOBILE DIGITAL VCARD</div>
+        <h2 style="margin:10px 0 4px;" data-slot="vc_name">林知微</h2>
+        <div style="font-size:13px;color:var(--ink-muted);" data-slot="vc_role">Atelier Labs · 创始合伙人</div>
+        <a href="data:text/vcard;charset=utf-8,BEGIN:VCARD%0AVERSION:3.0%0AFN:Lin%20Zhiwei%0AORG:Atelier%20Labs%0AEMAIL:lin@atelier.design%0AEND:VCARD" download="lin_zhiwei.vcf" class="vcard-btn">一键存入手机通讯录 (.vcf)</a>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+<script>
+
+    window.addEventListener('v5:toolbar-ready', (e) => {
+      const btn = document.createElement('button');
+      btn.textContent = '切换瑞士极简 / 暗黑烫金';
+      btn.onclick = () => {
+        document.getElementById('bcFront').classList.toggle('foil');
+        document.getElementById('bcBack').classList.toggle('foil');
+      };
+      e.detail.mount.appendChild(btn);
+    });
+    
+</script>
+</body>
+</html>

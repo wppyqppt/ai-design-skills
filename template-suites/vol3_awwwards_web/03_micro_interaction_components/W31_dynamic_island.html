@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W31｜灵动岛多态变形胶囊（Dynamic Island Morphing Pill）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .island-wrap{display:flex;justify-content:center;padding:24px 0 40px;min-height:220px;align-items:flex-start}
+    .island{background:#02040a;color:#fff;border:1px solid rgba(255,255,255,0.14);border-radius:999px;width:132px;height:38px;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:width .48s var(--ease-bounce),height .48s var(--ease-bounce),border-radius .48s var(--ease-spring);box-shadow:0 20px 50px rgba(0,0,0,0.5)}
+    .island.music{width:290px;height:52px;border-radius:28px;padding:0 16px;justify-content:space-between}
+    .island.upload{width:270px;height:48px;border-radius:24px;padding:0 16px;justify-content:space-between}
+    .island.success{width:210px;height:44px;border-radius:999px}
+    .island.expanded{width:340px;height:150px;border-radius:28px;padding:18px;flex-direction:column;justify-content:space-between}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W31 · MICRO-INTERACTION COMPONENT</span><h1>灵动岛多态变形胶囊（Dynamic Island Morphing Pill）</h1><p>单一居中胶囊在静默 / 音乐 / 上传 / 成功 / 展开面板 5 种状态间以弹簧曲线平滑形变。</p></header>
+    <section class="playground">
+    <div class="island-wrap"><div class="island" id="isl"><span style="font-size:12px;opacity:.7">● Idle</span></div></div>
+    <div class="ctrl-row" style="justify-content:center">
+      <button class="cbtn active" data-s="idle">静默态</button>
+      <button class="cbtn" data-s="music">音乐播放态</button>
+      <button class="cbtn" data-s="upload">文件上传态</button>
+      <button class="cbtn" data-s="success">成功通知态</button>
+      <button class="cbtn" data-s="expanded">展开控制面板</button>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const isl=document.getElementById('isl');
+    const HTML={
+      idle:'<span style="font-size:12px;opacity:.7">● Idle</span>',
+      music:'<span>🎵 Midnight Synth</span><span style="color:#22d3ee">ılılı</span>',
+      upload:'<span>⬆ Exporting…</span><strong class="tabular" style="color:#a3e635">78%</strong>',
+      success:'<span style="color:#34d399;font-weight:600">✓ 已同步至云端</span>',
+      expanded:'<div style="width:100%;display:flex;justify-content:space-between"><strong>控制中心</strong><span style="opacity:.6">Wi-Fi · 5G</span></div><div style="width:100%;display:flex;gap:8px"><span style="flex:1;padding:10px;border-radius:12px;background:#1e293b;text-align:center">☀ 亮度 80%</span><span style="flex:1;padding:10px;border-radius:12px;background:#1e293b;text-align:center">🔊 音量 65%</span></div>'
+    };
+    document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('[data-s]').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+      isl.className='island '+(b.dataset.s==='idle'?'':b.dataset.s);
+      isl.innerHTML=HTML[b.dataset.s];
+    });
+    </script>
+</body>
+</html>

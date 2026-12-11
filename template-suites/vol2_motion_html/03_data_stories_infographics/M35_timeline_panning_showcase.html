@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M35｜横向时间轴里程碑镜头推进</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #090c14; overflow:hidden; position:relative; }
+.track { position:absolute; top:50%; left:0; width: 2800px; height: 2px; background: rgba(148,163,184,0.35); will-change: transform; }
+.mile { position:absolute; top:0; }
+.mile-dot { width:14px; height:14px; border-radius:50%; background:#38bdf8; transform:translate(-50%,-50%); box-shadow:0 0 18px #38bdf8; }
+.mile-stem { position:absolute; left:0; width:1px; height:70px; background:rgba(56,189,248,0.6); }
+.mile-card { position:absolute; left:-110px; width:240px; background:#121826; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:16px; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="track" id="track"></div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M35',
+  title: '横向时间轴里程碑镜头推进 (Timeline Panning Showcase)',
+  duration: 7.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 6.0, end: 7.0, label: '2026 节点定格' }],
+  beats: [0.5, 1.8, 3.1, 4.4, 5.7]
+};
+
+const MILES = [
+  { yr: '2021', title: '项目立项', desc: '建立瑞士网格与基础资产规范', x: 260, up: true },
+  { yr: '2022', title: 'v1.0 开源', desc: '首批 200+ 矢量组件发布', x: 720, up: false },
+  { yr: '2023', title: '多模态管线', desc: '引入离线确定性 HTML 渲染器', x: 1180, up: true },
+  { yr: '2024', title: '音画同步引擎', desc: '支持 BPM 节拍与转场遮罩联动', x: 1640, up: false },
+  { yr: '2025', title: '企业级素材库', desc: '沉淀 2,600+ 跨媒介设计资产', x: 2100, up: true },
+  { yr: '2026', title: 'Vol.2 60 条动效', desc: '全量 Remotion 双轨编排成型', x: 2520, up: false }
+];
+
+const track = document.getElementById('track');
+const mileEls = MILES.map((m) => {
+  const el = document.createElement('div');
+  el.className = 'mile';
+  el.style.left = m.x + 'px';
+  const stemStyle = m.up ? 'bottom:0;' : 'top:0;';
+  const cardStyle = m.up ? 'bottom:78px;' : 'top:78px;';
+  el.innerHTML = `<div class="mile-dot"></div><div class="mile-stem" style="${stemStyle}"></div><div class="mile-card" style="${cardStyle}"><div style="font-family:var(--font-mono);color:#38bdf8;font-size:13px;font-weight:700;">${m.yr}</div><div style="font-size:17px;font-weight:800;margin:4px 0;">${m.title}</div><div style="font-size:12px;color:#94a3b8;">${m.desc}</div></div>`;
+  track.appendChild(el);
+  return { el, x: m.x, card: el.querySelector('.mile-card') };
+});
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const camX = interpolate(t, [0.2, 6.0], [120, 2180], { easing: Easings.easeInOutCubic });
+  track.style.transform = `translateX(${(-camX + 260).toFixed(1)}px)`;
+
+  mileEls.forEach((m) => {
+    const dist = Math.abs(m.x - (camX + 220));
+    const vis = interpolate(dist, [420, 140], [0.25, 1]);
+    m.card.style.opacity = vis.toFixed(3);
+  });
+};
+
+</script>
+</body>
+</html>

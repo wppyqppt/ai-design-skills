@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D15｜高维数据平行坐标筛选器</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D15 · DATA VISUALIZATION</div>
+      <h1 class="title">高维数据平行坐标筛选器</h1>
+      <p class="subtitle">Parallel Coordinates Plot · 多轴范围框联合刷选 · 大模型多维评测</p>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="resetBrushes()">重置所有筛选框</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">暗色大屏</button>
+    </div>
+  </header>
+  
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:12px;color:var(--text-muted);">在任意垂直指标轴上按住鼠标上下拖拽范围框，多维联合筛选符合条件的大模型方案。</div>
+        <div id="matchCount" class="badge-id" style="margin:0;">命中 12 / 12 模型</div>
+      </div>
+      <svg id="chart" viewBox="0 0 960 420" style="width:100%;height:auto;display:block;user-select:none;"></svg>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+const axes = [
+  { key:'mmlu', label:'推理 MMLU', min:70, max:96 },
+  { key:'code', label:'代码 HumanEval', min:65, max:96 },
+  { key:'ctx',  label:'上下文 (K)', min:32, max:1000 },
+  { key:'tps',  label:'吞吐 (tok/s)', min:40, max:240 },
+  { key:'cost', label:'百万 Token ($)', min:0.2, max:15 },
+  { key:'lat',  label:'首字延迟 (ms)', min:180, max:1200 }
+];
+const rows = [
+  { name:'Gemini-Pro-Next', color:'#2563eb', mmlu:94, code:93, ctx:1000, tps:145, cost:2.5, lat:310 },
+  { name:'Gemini-Flash',    color:'#0d9488', mmlu:86, code:84, ctx:1000, tps:230, cost:0.35, lat:195 },
+  { name:'Claude-Opus-X',   color:'#7c3aed', mmlu:93, code:95, ctx:200,  tps:78,  cost:14.0, lat:680 },
+  { name:'Claude-Sonnet',   color:'#8b5cf6', mmlu:90, code:92, ctx:200,  tps:125, cost:3.0, lat:360 },
+  { name:'GPT-5-Turbo',     color:'#059669', mmlu:94, code:94, ctx:256,  tps:115, cost:5.0, lat:420 },
+  { name:'GPT-5-Mini',      color:'#10b981', mmlu:85, code:86, ctx:128,  tps:205, cost:0.5, lat:230 },
+  { name:'DeepSeek-R2',     color:'#d97706', mmlu:92, code:91, ctx:128,  tps:95,  cost:0.8, lat:540 },
+  { name:'Qwen-Max-3',      color:'#f59e0b', mmlu:89, code:88, ctx:128,  tps:130, cost:1.2, lat:390 },
+  { name:'Llama-4-405B',    color:'#e11d48', mmlu:88, code:85, ctx:128,  tps:88,  cost:2.1, lat:510 },
+  { name:'Mistral-Large',   color:'#ec4899', mmlu:84, code:82, ctx:128,  tps:140, cost:2.0, lat:340 },
+  { name:'Command-R+',      color:'#64748b', mmlu:79, code:74, ctx:128,  tps:110, cost:1.5, lat:460 },
+  { name:'Phi-4-Edge',      color:'#06b6d4', mmlu:76, code:78, ctx:64,   tps:220, cost:0.25, lat:210 }
+];
+const W=960, H=420, M={t:44,r:56,b:34,l:56}, PW=W-M.l-M.r, PH=H-M.t-M.b;
+const brushes = {}; // axisKey -> [minVal, maxVal]
+let dragAxis = null, dragStartY = 0;
+
+const axX = i => M.l + (i/(axes.length-1))*PW;
+const yOf = (val, ax) => M.t + PH - ((val - ax.min)/(ax.max - ax.min))*PH;
+const valOf = (y, ax) => ax.min + ((M.t + PH - y)/PH)*(ax.max - ax.min);
+
+function resetBrushes() { Object.keys(brushes).forEach(k=>delete brushes[k]); render(); }
+function matches(r) {
+  return axes.every(ax => {
+    const b = brushes[ax.key];
+    return !b || (r[ax.key] >= Math.min(b[0],b[1]) && r[ax.key] <= Math.max(b[0],b[1]));
+  });
+}
+function render() {
+  const svg = document.getElementById('chart');
+  let html = '', cnt = 0;
+  rows.forEach((r, ri) => {
+    const ok = matches(r);
+    if (ok) cnt++;
+    const d = axes.map((ax,i)=>`${i===0?'M':'L'} ${axX(i).toFixed(1)} ${yOf(r[ax.key], ax).toFixed(1)}`).join(' ');
+    html += `<path class="pline" data-i="${ri}" d="${d}" fill="none" stroke="${r.color}" stroke-width="${ok?2.2:1.2}" opacity="${ok?0.82:0.1}" style="cursor:pointer;transition:opacity .15s;"/>`;
+  });
+  document.getElementById('matchCount').textContent = `命中 ${cnt} / ${rows.length} 模型`;
+
+  axes.forEach((ax, i) => {
+    const x = axX(i);
+    html += `<line x1="${x}" y1="${M.t}" x2="${x}" y2="${M.t+PH}" stroke="var(--text-muted)" stroke-width="1.5"/>`;
+    html += `<text x="${x}" y="22" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">${ax.label}</text>`;
+    html += `<text x="${x}" y="${M.t-6}" text-anchor="middle" fill="var(--text-muted)" font-size="10" class="num">${ax.max}</text>`;
+    html += `<text x="${x}" y="${M.t+PH+16}" text-anchor="middle" fill="var(--text-muted)" font-size="10" class="num">${ax.min}</text>`;
+    if (brushes[ax.key]) {
+      const y1 = yOf(Math.max(...brushes[ax.key]), ax), y2 = yOf(Math.min(...brushes[ax.key]), ax);
+      html += `<rect x="${x-9}" y="${y1}" width="18" height="${Math.max(4,y2-y1)}" rx="4" fill="var(--accent)" fill-opacity="0.28" stroke="var(--accent)" stroke-width="1.5"/>`;
+    }
+    html += `<rect class="axhit" data-i="${i}" x="${x-14}" y="${M.t}" width="28" height="${PH}" fill="transparent" style="cursor:ns-resize;"/>`;
+  });
+  svg.innerHTML = html;
+
+  svg.querySelectorAll('.pline').forEach(p => {
+    const r = rows[+p.dataset.i];
+    p.addEventListener('mousemove', e => showTip(e, `<strong>${r.name}</strong><div>MMLU ${r.mmlu} · Code ${r.code} · $${r.cost}/M · ${r.tps} tok/s</div>`));
+    p.addEventListener('mouseleave', hideTip);
+  });
+  svg.querySelectorAll('.axhit').forEach(h => {
+    h.addEventListener('mousedown', e => {
+      const rect = svg.getBoundingClientRect();
+      const sy = (e.clientY - rect.top) * (H / rect.height);
+      dragAxis = axes[+h.dataset.i];
+      dragStartY = Math.max(M.t, Math.min(M.t+PH, sy));
+      const v = valOf(dragStartY, dragAxis);
+      brushes[dragAxis.key] = [v, v];
+      render();
+    });
+  });
+}
+window.addEventListener('mousemove', e => {
+  if (!dragAxis) return;
+  const svg = document.getElementById('chart'), rect = svg.getBoundingClientRect();
+  const sy = Math.max(M.t, Math.min(M.t+PH, (e.clientY - rect.top) * (H / rect.height)));
+  brushes[dragAxis.key][1] = valOf(sy, dragAxis);
+  render();
+});
+window.addEventListener('mouseup', () => {
+  if (dragAxis && Math.abs(brushes[dragAxis.key][0] - brushes[dragAxis.key][1]) < (dragAxis.max - dragAxis.min)*0.02) {
+    delete brushes[dragAxis.key];
+    render();
+  }
+  dragAxis = null;
+});
+render();
+
+</script>
+</body>
+</html>

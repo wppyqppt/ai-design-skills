@@ -1,0 +1,60 @@
+{
+  "brand": {
+    "brandName": "HyperKit v4.0",
+    "tagline": "Zero-Config Edge Runtime & Type-Safe SDK",
+    "website": "github.com/hyperkit/hyperkit",
+    "accentColor": "#38BDF8",
+    "secondaryColor": "#A855F7",
+    "ctaText": "npx create-hyperkit@latest"
+  },
+  "variant": "16:9",
+  "hookHeadline": "RELEASE v4.0.0 — 25 LINES TO 3 LINES",
+  "acts": [
+    {
+      "label": "01 · VERSION DECODE",
+      "headline": "v4.0.0 极速内核正式开源",
+      "sub": "版本号解码故障入场 · Linear 级极客质感"
+    },
+    {
+      "label": "02 · MAGIC MOVE CODE",
+      "headline": "25 行样板代码精简为 3 行声明式调用",
+      "sub": "完整 TypeScript 推导 · 零运行时开销"
+    },
+    {
+      "label": "03 · CLI & BENCHMARK",
+      "headline": "冷启动 4ms · 构建速度提升 8.4×",
+      "sub": "npx 一键安装实时日志与性能对比"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "Cold Start",
+      "value": 4,
+      "suffix": "ms",
+      "delta": "8.4× Faster"
+    },
+    {
+      "label": "Bundle Size",
+      "value": 3.2,
+      "decimals": 1,
+      "suffix": "KB",
+      "delta": "Tree-Shakable"
+    },
+    {
+      "label": "GitHub Stars",
+      "value": 28400,
+      "suffix": "+",
+      "delta": "MIT Open Source"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "HyperKit v4",
+      "score": 98
+    },
+    {
+      "label": "Legacy SDK",
+      "score": 28
+    }
+  ]
+}

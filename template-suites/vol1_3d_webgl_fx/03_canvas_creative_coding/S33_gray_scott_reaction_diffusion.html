@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S33｜Gray-Scott 反应扩散自然珊瑚纹生成器</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S33</span><span>Gray-Scott 反应扩散自然珊瑚纹生成器</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <span>拖动播种纹理</span>
+    <button data-p="coral" class="active">珊瑚</button>
+    <button data-p="maze">迷宫</button>
+    <button data-p="spots">斑点</button>
+    <button data-p="waves">波纹</button>
+  </div>
+  <script>
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const W = 220, H = 140;
+c.width = W; c.height = H;
+const PRESETS = {
+  coral: [0.0545, 0.062], maze: [0.029, 0.057], spots: [0.035, 0.065], waves: [0.014, 0.045]
+};
+let [F, k] = PRESETS.coral;
+let A = new Float32Array(W * H).fill(1), B = new Float32Array(W * H).fill(0);
+let A2 = new Float32Array(W * H), B2 = new Float32Array(W * H);
+
+function seedAt(cx, cy, r=6) {
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+    const gx = (cx + x + W) % W, gy = (cy + y + H) % H;
+    if (x*x + y*y <= r*r) B[gy * W + gx] = 1.0;
+  }
+}
+function reset() {
+  A.fill(1); B.fill(0);
+  for (let i = 0; i < 12; i++) seedAt(Math.floor(Math.random()*W), Math.floor(Math.random()*H), 5);
+}
+reset();
+let down = false;
+window.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hud-controls')) { down = true; seedAt(Math.floor(e.clientX/innerWidth*W), Math.floor(e.clientY/innerHeight*H), 5); } });
+window.addEventListener('pointerup', () => down = false);
+window.addEventListener('pointermove', (e) => { if (down) seedAt(Math.floor(e.clientX/innerWidth*W), Math.floor(e.clientY/innerHeight*H), 4); });
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+  [F, k] = PRESETS[b.dataset.p];
+  document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('active', x === b));
+  reset();
+});
+
+const img = ctx.createImageData(W, H);
+function step() {
+  for (let iter = 0; iter < 6; iter++) {
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x;
+        const a = A[i], b = B[i];
+        const lapA = (A[i-1]+A[i+1]+A[i-W]+A[i+W])*0.2 + (A[i-W-1]+A[i-W+1]+A[i+W-1]+A[i+W+1])*0.05 - a;
+        const lapB = (B[i-1]+B[i+1]+B[i-W]+B[i+W])*0.2 + (B[i-W-1]+B[i-W+1]+B[i+W-1]+B[i+W+1])*0.05 - b;
+        const abb = a * b * b;
+        A2[i] = Math.max(0, Math.min(1, a + (1.0 * lapA - abb + F * (1 - a))));
+        B2[i] = Math.max(0, Math.min(1, b + (0.5 * lapB + abb - (k + F) * b)));
+      }
+    }
+    [A, A2] = [A2, A]; [B, B2] = [B2, B];
+  }
+  const d = img.data;
+  for (let i = 0; i < W * H; i++) {
+    const v = Math.max(0, Math.min(1, (A[i] - B[i]) * 1.2));
+    const p = i * 4;
+    d[p] = 15 + v * 230; d[p+1] = 28 + v * 214; d[p+2] = 44 + v * 185; d[p+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+
+  </script>
+</body>
+</html>

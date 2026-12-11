@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P15｜1:1 播客 / 专辑 / 歌单 / 专栏封面</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 150mm 150mm; margin: 0; }
+    .poster {
+      width: 680px; height: 680px;
+      background: var(--bg); color: var(--ink);
+      padding: 48px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative;
+    }
+    .poster.layout-center { align-items: center; text-align: center; }
+    .poster.layout-center .mid-block { align-items: center; }
+    .vinyl-crease::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 44%, rgba(0,0,0,0.08) 45%, transparent 46.5%),
+                  linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 40%, rgba(0,0,0,0.08) 100%);
+    }
+    .vol-row {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    }
+    .vol-badge {
+      padding: 6px 14px; background: var(--accent); color: var(--accent-contrast);
+      border-radius: 4px; letter-spacing: 0.12em;
+    }
+    .mid-block { display: flex; flex-direction: column; gap: 16px; }
+    .mid-block h1 {
+      margin: 0; font-size: 84px; line-height: 0.96; font-weight: 900; letter-spacing: -0.04em;
+    }
+    .mid-block p { margin: 0; font-size: 20px; color: var(--ink-muted); font-weight: 600; }
+    .wave-foot {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      border-top: 2px solid var(--border); padding-top: 18px;
+    }
+    
+</style>
+</head>
+<body data-template-id="P15" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas v5-paper-grain vinyl-crease poster" id="coverCanvas">
+      <div class="vol-row">
+        <span class="vol-badge" data-slot="vol_badge">VOL. 12</span>
+        <span data-slot="show_name">DESIGN &amp; SOUND RADIO</span>
+      </div>
+      <div class="mid-block">
+        <h1 data-slot="episode_title">声波与<br>极简秩序</h1>
+        <p data-slot="episode_sub">EP.12 · 对谈声音架构师与品牌策展人</p>
+      </div>
+      <div class="wave-foot">
+        <svg viewBox="0 0 180 34" width="160" height="30" fill="var(--accent)">
+          <rect x="0" y="12" width="6" height="10" rx="3"/><rect x="12" y="4" width="6" height="26" rx="3"/>
+          <rect x="24" y="8" width="6" height="18" rx="3"/><rect x="36" y="0" width="6" height="34" rx="3"/>
+          <rect x="48" y="10" width="6" height="14" rx="3"/><rect x="60" y="5" width="6" height="24" rx="3"/>
+          <rect x="72" y="13" width="6" height="8" rx="3"/><rect x="84" y="2" width="6" height="30" rx="3"/>
+          <rect x="96" y="9" width="6" height="16" rx="3"/><rect x="108" y="12" width="6" height="10" rx="3"/>
+        </svg>
+        <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;" data-slot="host_credit">HOSTED BY LIN &amp; STUDIO</span>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+<script>
+
+    window.addEventListener('v5:toolbar-ready', (e) => {
+      const c = document.getElementById('coverCanvas');
+      const btn = document.createElement('button');
+      btn.textContent = '切换居中 / 左上版式';
+      btn.onclick = () => c.classList.toggle('layout-center');
+      e.detail.mount.appendChild(btn);
+    });
+    
+</script>
+</body>
+</html>

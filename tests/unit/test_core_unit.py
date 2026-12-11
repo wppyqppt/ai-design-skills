@@ -96,7 +96,7 @@ class TestDesignCoreUnit(unittest.TestCase):
         self.assertEqual(res["status"], "PASS")
         self.assertEqual(res["template"], "pricing_comparison_grid.html")
         self.assertEqual(res["brand_hex"], "#0D9488")
-        self.assertEqual(len(res["brand_tokens"]["css_variables"]), 102)
+        self.assertEqual(len(res["brand_tokens"]["css_variables"]), 118)
         self.assertGreaterEqual(res["slot_count"], 2)
         self.assertNotIn("做一张", res["slots"].get("headline", ""))
 
@@ -285,7 +285,7 @@ class TestDesignCoreUnit(unittest.TestCase):
             mode="light",
             neutral_temp="paper",
         )
-        self.assertEqual(len(paper_json["css_variables"]), 102)
+        self.assertEqual(len(paper_json["css_variables"]), 118)
         self.assertTrue(all(w["pass"] for w in paper_wcag))
         self.assertIn("Baskerville", paper_json["css_variables"]["--font-display"])
         self.assertIn("Songti SC", paper_json["css_variables"]["--font-display"])
@@ -767,6 +767,113 @@ class TestDesignCoreUnit(unittest.TestCase):
         ids = {t["id"] for t in manifest["templates"]}
         self.assertIn("poster_luxury_monograph", ids)
         self.assertIn("brand_spec_living_doc", ids)
+
+    def test_web_audit_full_page_pixel_coords_click_selectors_ap10_ap18_and_cli_version(self) -> None:
+        import io
+        import re
+        import numpy as np
+        from PIL import Image
+        import design_core
+        from design_core import cli
+        from design_core.audit.pixel import run_pixel_level_audit
+        from design_core.audit.runner import parse_click_selectors
+
+        # 1. parse_click_selectors helper
+        self.assertEqual(parse_click_selectors("#cartBtn, .risk-drawer , #modal"), ["#cartBtn", ".risk-drawer", "#modal"])
+        self.assertEqual(parse_click_selectors(None), [])
+
+        # 2. Full-page pixel audit samples elements far below the first viewport fold (y=1600 on 400x2000 PNG)
+        arr = np.full((2000, 400, 3), (15, 23, 42), dtype=np.uint8)
+        buf = io.BytesIO()
+        Image.fromarray(arr, mode="RGB").save(buf, format="PNG")
+        rep = {
+            "viewport": {"full_page": True, "device_scale_factor": 1.0},
+            "warnings": [],
+            "summary": {"warning_count": 0},
+            "_pixel_text_samples": [
+                {
+                    "selector": "section.footer text.below-fold-good",
+                    "text": "Below Fold Good",
+                    "rect": {"left": 40, "top": 1500, "right": 220, "bottom": 1524},
+                    "fg_rgb": [248, 250, 252],
+                    "is_svg": True,
+                    "font_size": 16.0,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+                {
+                    "selector": "section.footer text.below-fold-bad",
+                    "text": "Below Fold Low Contrast",
+                    "rect": {"left": 40, "top": 1650, "right": 240, "bottom": 1674},
+                    "fg_rgb": [24, 34, 52],
+                    "is_svg": True,
+                    "font_size": 16.0,
+                    "min_ratio": 4.5,
+                    "already_warned": False,
+                },
+            ],
+            "_pixel_img_samples": [],
+        }
+        run_pixel_level_audit(buf.getvalue(), logical_w=400, logical_h=2000, report=rep)
+        self.assertEqual(rep["summary"]["pixel_contrast_checked"], 2)
+        self.assertEqual(len(rep["warnings"]), 1)
+        self.assertEqual(rep["warnings"][0]["selector"], "section.footer text.below-fold-bad")
+
+        # 3. AP-10 & AP-18 rules documented in anti_patterns.md and enforced in audit.js
+        ap_txt = (REPO_ROOT / "skills/asset-driven-designer/references/anti_patterns.md").read_text(encoding="utf-8")
+        for marker in ("data-brand-mark", "data-multicolor", 'shape-rendering="crispEdges"', "--layout-mode web", "<header>", "<main>"):
+            self.assertIn(marker, ap_txt)
+
+        audit_js = load_js("audit.js")
+        for marker in ("isFullPageWeb", "getPinnedLayerInfo", "isBrandOrMulticolorSvg", "headerNavCtas", "mainHeroCtas"):
+            self.assertIn(marker, audit_js)
+
+        # 4. CLI --help version matches README.md and design_core.__version__
+        readme_txt = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        m_ver = re.search(r"Version:\s*(\d+\.\d+\.\d+)", readme_txt)
+        self.assertIsNotNone(m_ver, "README.md missing Version badge")
+        readme_ver = m_ver.group(1)
+        self.assertEqual(design_core.__version__, readme_ver)
+        self.assertIn(f"v{readme_ver}", cli.HELP_TEXT)
+
+    def test_brand_status_tokens_palette_extra_and_new_style_anchors(self) -> None:
+        # 1. Default semantic status tokens calibrated against pinned --bg-hex in both light & dark modes
+        for mode, bg_hx in (("light", "#FFFBF0"), ("dark", "#0E1117")):
+            b_json, wcag = tokens.synthesize_brand_tokens(
+                name=f"fintech_{mode}",
+                base_hex="#1D4ED8",
+                mode=mode,
+                bg_hex=bg_hx,
+                palette_extra="#F59E0B,#10B981,#EC4899,#3B82F6",
+            )
+            cv = b_json["css_variables"]
+            self.assertEqual(cv["--bg-canvas"], bg_hx)
+            for st in ("success", "warning", "danger", "info"):
+                for suffix in ("", "-surface", "-border", "-text"):
+                    self.assertIn(f"--status-{st}{suffix}", cv)
+                self.assertGreaterEqual(color.hex_contrast_ratio(cv[f"--status-{st}"], bg_hx), 4.5)
+
+            for idx in (3, 4, 5, 6):
+                for key in (
+                    f"--accent-{idx}",
+                    f"--accent-{idx}-surface",
+                    f"--accent-{idx}-border",
+                    f"--accent-{idx}-text",
+                    f"--accent-{idx}-fill",
+                    f"--text-on-accent-{idx}-fill",
+                ):
+                    self.assertIn(key, cv)
+                self.assertGreaterEqual(color.hex_contrast_ratio(cv[f"--accent-{idx}"], bg_hx), 4.5)
+                self.assertGreaterEqual(
+                    color.hex_contrast_ratio(cv[f"--text-on-accent-{idx}-fill"], cv[f"--accent-{idx}-fill"]),
+                    4.5,
+                )
+            self.assertTrue(all(r["pass"] for r in wcag), f"WCAG failures ({mode}): {[r for r in wcag if not r['pass']]}")
+
+        # 2. style_anchors.md includes storybook-playful & retro-pixel-os
+        sa_txt = (REPO_ROOT / "skills/asset-driven-designer/references/style_anchors.md").read_text(encoding="utf-8")
+        self.assertIn("storybook-playful", sa_txt)
+        self.assertIn("retro-pixel-os", sa_txt)
 
 
 if __name__ == "__main__":

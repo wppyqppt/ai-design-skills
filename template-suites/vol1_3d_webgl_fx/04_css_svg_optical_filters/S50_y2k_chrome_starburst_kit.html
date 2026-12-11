@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S50｜Y2K 铬银浮雕与锐角星芒装饰套件</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+body { display:grid; place-items:center; background: radial-gradient(circle at 50% 45%, #161b26, #050609); }
+.wrap { position:relative; text-align:center; padding:40px; }
+.chrome-text {
+  font-size:clamp(46px, 10vw, 118px); font-weight:900; letter-spacing:-0.03em; font-style:italic;
+  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 28%, #475569 50%, #e2e8f0 70%, #94a3b8 85%, #ffffff 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter: drop-shadow(0 10px 24px rgba(148,163,184,0.28));
+}
+.star { position:absolute; color:#f8fafc; animation: spin 12s linear infinite; filter: drop-shadow(0 0 12px rgba(255,255,255,0.7)); }
+.star.s1 { top:-8px; left:6px; width:52px; }
+.star.s2 { bottom:4px; right:12px; width:38px; animation-direction:reverse; animation-duration:9s; }
+@keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S50</span><span>Y2K 铬银浮雕与锐角星芒装饰套件</span></div>
+  <div class="wrap">
+    <div class="star s1"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 0 C53 38 62 47 100 50 C62 53 53 62 50 100 C47 62 38 53 0 50 C38 47 47 38 50 0 Z"/></svg></div>
+    <div class="chrome-text">CHROME 2026</div>
+    <div style="margin-top:8px;font-size:13px;letter-spacing:0.3em;color:#94a3b8;">Y2K SPECULAR METALLIC KIT</div>
+    <div class="star s2"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 0 C53 38 62 47 100 50 C62 53 53 62 50 100 C47 62 38 53 0 50 C38 47 47 38 50 0 Z"/></svg></div>
+  </div>
+  <script>
+
+  </script>
+</body>
+</html>

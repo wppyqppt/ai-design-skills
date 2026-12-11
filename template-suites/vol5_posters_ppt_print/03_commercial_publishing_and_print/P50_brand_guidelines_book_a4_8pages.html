@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P50｜品牌视觉规范手册 PDF（A4 横版）</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 297mm 210mm; margin: 0; }
+    .bg-book { display: flex; flex-direction: column; gap: 24px; }
+    .bg-page {
+      width: 297mm; height: 210mm; background: var(--bg); color: var(--ink);
+      padding: 16mm 20mm; break-after: page;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10mm; margin: 12mm 0; flex: 1; }
+    .swatch { border: 1px solid var(--border-subtle); border-radius: 10px; overflow: hidden; background: var(--surface); display: flex; flex-direction: column; }
+    .swatch-chip { flex: 1; min-height: 70mm; }
+    .swatch-meta { padding: 12px; font-family: var(--font-mono); font-size: 9pt; line-height: 1.6; }
+    .type-row { display: grid; grid-template-columns: 160px 1fr; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
+    
+</style>
+</head>
+<body data-template-id="P50" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="bg-book">
+      <!-- Cover -->
+      <section class="v5-canvas bg-page" style="background:var(--ink);color:var(--bg);">
+        <div style="font-family:var(--font-mono);font-size:10pt;color:var(--accent);">BRAND IDENTITY SYSTEM · 2026</div>
+        <div>
+          <h1 style="font-size:52pt;margin:0;line-height:1.05;font-weight:900;" data-slot="brand_book_title">品牌视觉识别<br>规范手册</h1>
+          <p style="font-size:13pt;opacity:0.75;margin-top:14px;" data-slot="brand_book_sub">动态同步 `brands/*.json` · 切换顶部品牌皮肤即可实时生成对应品牌手册</p>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9pt;opacity:0.7;">
+          <span>VERSION 5.0 · PRINT &amp; DIGITAL</span><span>PAGE 01</span>
+        </div>
+      </section>
+
+      <!-- Color Swatches -->
+      <section class="v5-canvas bg-page">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:9pt;color:var(--accent);font-weight:700;">02 · COLOR SYSTEM</div>
+          <h2 style="font-size:26pt;margin:6px 0 0;font-weight:900;">品牌核心色板与对比度规范</h2>
+        </div>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-chip" style="background:var(--bg);border-bottom:1px solid var(--border-subtle);"></div><div class="swatch-meta"><strong>Canvas BG</strong><br>Token: --bg</div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--ink);"></div><div class="swatch-meta"><strong>Primary Ink</strong><br>Token: --ink</div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--accent);"></div><div class="swatch-meta"><strong>Brand Accent</strong><br>Token: --accent</div></div>
+          <div class="swatch"><div class="swatch-chip" style="background:var(--accent-2);"></div><div class="swatch-meta"><strong>Secondary Accent</strong><br>Token: --accent-2</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9pt;color:var(--ink-muted);">
+          <span>WCAG 2.1 AA+ CONTRAST VERIFIED</span><span>PAGE 02</span>
+        </div>
+      </section>
+
+      <!-- Typography & Grid -->
+      <section class="v5-canvas bg-page">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:9pt;color:var(--accent);font-weight:700;">03 · TYPOGRAPHY &amp; GRID</div>
+          <h2 style="font-size:26pt;margin:6px 0 18px;font-weight:900;">中英文字阶与 8px 空间网格</h2>
+          <div class="type-row"><span style="font-family:var(--font-mono);font-size:9pt;color:var(--ink-muted);">DISPLAY / 48PT</span><span style="font-size:36pt;font-weight:900;">秩序、克制与可读性</span></div>
+          <div class="type-row"><span style="font-family:var(--font-mono);font-size:9pt;color:var(--ink-muted);">SERIF / 24PT</span><span style="font-family:var(--font-serif);font-size:22pt;font-weight:700;">编辑部深度长文与金句衬线体</span></div>
+          <div class="type-row"><span style="font-family:var(--font-mono);font-size:9pt;color:var(--ink-muted);">BODY / 11PT</span><span style="font-size:11pt;color:var(--ink-muted);">正文严格保持 11pt 及以上下限，行高 1.65–1.75，确保印刷与屏幕阅读零疲劳。</span></div>
+          <div class="type-row"><span style="font-family:var(--font-mono);font-size:9pt;color:var(--ink-muted);">MONO / 10PT</span><span style="font-family:var(--font-mono);font-size:11pt;">0123456789 · TABULAR-NUMS · DATA &amp; METADATA</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9pt;color:var(--ink-muted);">
+          <span>ATELIER BRAND GUIDELINES</span><span>PAGE 03</span>
+        </div>
+      </section>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

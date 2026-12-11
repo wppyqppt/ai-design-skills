@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M23｜版本更新 Changelog 竖屏播报</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #0a0c12; padding: 12% 8%; display:flex; flex-direction:column; gap:18px; }
+.ver-hero { font-size: 64px; font-weight: 900; letter-spacing: -0.04em; color:#f8fafc; line-height:1; }
+.cl-card { background:#131824; border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+.badge { display:inline-block; width:fit-content; font-family:var(--font-mono); font-size:11px; font-weight:700; padding:3px 9px; border-radius:6px; }
+.b-new { background:rgba(52,211,153,0.2); color:#34d399; }
+.b-imp { background:rgba(56,189,248,0.2); color:#38bdf8; }
+.b-fix { background:rgba(251,191,36,0.2); color:#fbbf24; }
+.cl-foot { margin-top:auto; background:#1e293b; border-radius:12px; padding:14px 16px; font-family:var(--font-mono); font-size:12px; color:#93c5fd; text-align:center; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="vertical">
+
+<div id="verHero">
+  <div style="font-family:var(--font-mono);font-size:12px;color:#38bdf8;letter-spacing:0.2em;">RELEASE NOTES</div>
+  <div class="ver-hero">v2.6.0</div>
+</div>
+<div class="cl-card" id="c0"><span class="badge b-new">NEW</span><div style="font-size:18px;font-weight:700;">60 套确定性动效引擎上线</div><div style="font-size:13px;color:#94a3b8;">全量支持 Remotion 与 HTML renderAt(t) 双轨</div></div>
+<div class="cl-card" id="c1"><span class="badge b-imp">IMPROVED</span><div style="font-size:18px;font-weight:700;">弹簧阻尼求解精度提升 4x</div><div style="font-size:13px;color:#94a3b8;">彻底消除高帧率导出时的微抖动</div></div>
+<div class="cl-card" id="c2"><span class="badge b-fix">FIXED</span><div style="font-size:18px;font-weight:700;">修复竖屏安全视窗裁切偏移</div><div style="font-size:13px;color:#94a3b8;">兼容抖音、小红书与 Reels 底部文案区</div></div>
+<div class="cl-foot" id="foot">npm i motion-studio@2.6.0</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M23',
+  title: '版本更新 Changelog 竖屏播报 (Vertical Release Notes Reel)',
+  duration: 6.0,
+  fps: 60,
+  width: 1080,
+  height: 1920,
+  holds: [{ start: 3.4, end: 6.0, label: '升级命令定格' }],
+  beats: [0.2, 0.9, 1.6, 2.3, 3.0]
+};
+
+window.renderAt = function (t) {
+  const { springAt, interpolate } = window.MotionCore;
+  const hSp = springAt(t, 0.1, { damping: 14, stiffness: 190 });
+  document.getElementById('verHero').style.transform = `translateY(${((1 - hSp) * 28).toFixed(1)}px)`;
+  document.getElementById('verHero').style.opacity = interpolate(t, [0.1, 0.35], [0, 1]).toFixed(3);
+
+  [0, 1, 2].forEach((i) => {
+    const d = 0.8 + i * 0.65;
+    const sp = springAt(t, d, { damping: 15, stiffness: 190 });
+    const el = document.getElementById('c' + i);
+    el.style.opacity = interpolate(t, [d, d + 0.25], [0, 1]).toFixed(3);
+    el.style.transform = `translateX(${((1 - sp) * 60).toFixed(1)}px)`;
+  });
+
+  const fp = interpolate(t, [2.85, 3.3], [0, 1]);
+  document.getElementById('foot').style.opacity = fp.toFixed(3);
+};
+
+</script>
+</body>
+</html>

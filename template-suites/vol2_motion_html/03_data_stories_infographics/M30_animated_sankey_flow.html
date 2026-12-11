@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M30｜桑基图流量与资金流动动效</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #090c13; padding: 4% 5%; display:flex; flex-direction:column; }
+svg { flex:1; width:100%; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div style="font-size:22px;font-weight:800;margin-bottom:8px;">预算与流量转化桑基图 (Animated Sankey Flow)</div>
+<svg viewBox="0 0 1000 500" id="sankey">
+  <g id="links"></g>
+  <g id="particles"></g>
+  <g fill="#e2e8f0" font-size="14" font-weight="700">
+    <rect x="40" y="60" width="22" height="160" rx="4" fill="#38bdf8" /><text x="72" y="145">自然流量 58%</text>
+    <rect x="40" y="250" width="22" height="180" rx="4" fill="#a78bfa" /><text x="72" y="345">付费投放 42%</text>
+    <rect x="470" y="80" width="22" height="330" rx="4" fill="#34d399" /><text x="502" y="250">落地页注册</text>
+    <rect x="890" y="70" width="22" height="210" rx="4" fill="#fbbf24" /><text x="878" y="180" text-anchor="end">付费转化 64%</text>
+    <rect x="890" y="310" width="22" height="120" rx="4" fill="#64748b" /><text x="878" y="375" text-anchor="end">留存孵化 36%</text>
+  </g>
+</svg>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M30',
+  title: '桑基图流量与资金流动动效 (Animated Sankey Flow)',
+  duration: 5.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.0, end: 5.5, label: '持续光流展示' }],
+  beats: [0.3, 1.5, 2.8]
+};
+
+const FLOWS = [
+  { d: 'M 62 140 C 260 140, 280 180, 470 180', w: 72, color: '#38bdf8' },
+  { d: 'M 62 340 C 260 340, 280 310, 470 310', w: 58, color: '#a78bfa' },
+  { d: 'M 492 190 C 690 190, 700 175, 890 175', w: 86, color: '#fbbf24' },
+  { d: 'M 492 330 C 690 330, 700 370, 890 370', w: 48, color: '#64748b' }
+];
+
+const linksG = document.getElementById('links');
+const partsG = document.getElementById('particles');
+const pathObjs = FLOWS.map((f, idx) => {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', f.d);
+  p.setAttribute('fill', 'none');
+  p.setAttribute('stroke', f.color);
+  p.setAttribute('stroke-opacity', '0.28');
+  p.setAttribute('stroke-width', String(f.w));
+  linksG.appendChild(p);
+  const len = p.getTotalLength();
+  p.style.strokeDasharray = len;
+
+  const dots = [];
+  for (let k = 0; k < 5; k++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', '5');
+    c.setAttribute('fill', '#ffffff');
+    c.setAttribute('opacity', '0');
+    partsG.appendChild(c);
+    dots.push({ el: c, offset: k / 5 + idx * 0.07 });
+  }
+  return { p, len, dots, idx };
+});
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  pathObjs.forEach((obj) => {
+    const d = obj.idx < 2 ? 0.2 : 1.1;
+    const grow = interpolate(t, [d, d + 1.0], [0, 1], { easing: Easings.easeOutCubic });
+    obj.p.style.strokeDashoffset = (obj.len * (1 - grow)).toFixed(1);
+
+    obj.dots.forEach((dot) => {
+      if (grow < 0.95) {
+        dot.el.setAttribute('opacity', '0');
+      } else {
+        const u = ((t * 0.45 + dot.offset) % 1 + 1) % 1;
+        const pt = obj.p.getPointAtLength(u * obj.len);
+        dot.el.setAttribute('cx', pt.x.toFixed(1));
+        dot.el.setAttribute('cy', pt.y.toFixed(1));
+        dot.el.setAttribute('opacity', (Math.sin(u * Math.PI) * 0.85).toFixed(2));
+      }
+    });
+  });
+};
+
+</script>
+</body>
+</html>

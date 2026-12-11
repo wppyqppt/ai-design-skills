@@ -1,0 +1,60 @@
+{
+  "brand": {
+    "brandName": "ATELIER KUMO · 雲境馆",
+    "tagline": "31.2304° N, 121.4737° E · 建筑面积 4,280 m²",
+    "website": "atelierkumo.arch",
+    "accentColor": "#57534E",
+    "secondaryColor": "#B45309",
+    "ctaText": "预约私享空间品鉴"
+  },
+  "variant": "16:9",
+  "hookHeadline": "LIGHT CARVED INTO RAW CONCRETE",
+  "acts": [
+    {
+      "label": "01 · CONCRETE & SHADOW",
+      "headline": "清水混凝土与自然天光缓推",
+      "sub": "随日照角度变化的空间情绪"
+    },
+    {
+      "label": "02 · CAD BLUEPRINT",
+      "headline": "平面与剖面正交蓝图逐线绘制",
+      "sub": "12 米无柱悬挑 · 室内外庭院咬合"
+    },
+    {
+      "label": "03 · SPATIAL PARALLAX",
+      "headline": "2.5D 室内外实景视差漫游",
+      "sub": "美术馆级建筑影像质感"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "建筑面积",
+      "value": 4280,
+      "suffix": " m²",
+      "delta": "全自然采光"
+    },
+    {
+      "label": "无柱悬挑",
+      "value": 12.6,
+      "decimals": 1,
+      "suffix": "m",
+      "delta": "结构美学"
+    },
+    {
+      "label": "绿地水景比",
+      "value": 62,
+      "suffix": "%",
+      "delta": "低密静谧"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "自然采光覆盖",
+      "score": 93
+    },
+    {
+      "label": "被动节能率",
+      "score": 84
+    }
+  ]
+}

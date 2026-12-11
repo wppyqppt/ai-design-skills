@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S45｜参数化几何纹样生成器（Guilloché 防伪花纹）</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S45</span><span>参数化几何纹样生成器（Guilloché 防伪花纹）</span></div>
+  <div style="position:fixed;inset:0;display:grid;place-items:center;background:#090b10;">
+    <svg id="svg" viewBox="0 0 600 600" style="width:min(84vmin,580px);height:min(84vmin,580px);color:#d4af37;"></svg>
+  </div>
+  <div class="hud-controls">
+    <button data-p="0" class="active">经典花环</button>
+    <button data-p="1">双星防伪</button>
+    <button data-p="2">精密波纹</button>
+    <button data-p="3">皇冠对称</button>
+    <button id="exportSvg">导出 currentColor SVG</button>
+  </div>
+  <script>
+
+const svg = document.getElementById('svg');
+const PRESETS = [
+  { R: 170, r: 52, d: 92, layers: 6 },
+  { R: 185, r: 37, d: 88, layers: 7 },
+  { R: 160, r: 64, d: 105, layers: 5 },
+  { R: 175, r: 25, d: 78, layers: 8 }
+];
+let cur = 0;
+function render() {
+  const p = PRESETS[cur];
+  let out = '';
+  for (let L = 0; L < p.layers; L++) {
+    const scale = 0.82 + L * 0.045;
+    let pts = '';
+    for (let i = 0; i <= 720; i++) {
+      const t = (i / 720) * Math.PI * 20;
+      const x = 300 + ((p.R - p.r) * Math.cos(t) + p.d * Math.cos(((p.R - p.r) / p.r) * t)) * scale;
+      const y = 300 + ((p.R - p.r) * Math.sin(t) - p.d * Math.sin(((p.R - p.r) / p.r) * t)) * scale;
+      pts += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+    }
+    out += `<path d="${pts}" fill="none" stroke="currentColor" stroke-width="0.65" opacity="${(0.3 + L * 0.1).toFixed(2)}"/>`;
+  }
+  svg.innerHTML = out;
+}
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+  cur = +b.dataset.p;
+  document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('active', x === b));
+  render();
+});
+document.getElementById('exportSvg').onclick = () => {
+  const blob = new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">${svg.innerHTML}</svg>`], { type: 'image/svg+xml' });
+  const a = document.createElement('a'); a.download = `S45_guilloche_preset_${cur+1}.svg`; a.href = URL.createObjectURL(blob); a.click();
+};
+render();
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S30｜3D 无限几何走廊 / 隧道穿梭</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S30</span><span>3D 无限几何走廊 / 隧道穿梭</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls"><span>滚轮加速穿梭无限几何走廊</span></div>
+  <script>
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (typeof THREE === 'undefined') {
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:14px;">需要联网加载 Three.js CDN（three@0.147.0）以运行 3D 场景</div>');
+  throw new Error('Three.js not loaded');
+}
+function createRenderer(canvas, alpha=false) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(window.innerWidth, window.innerHeight);
+  return r;
+}
+
+const canvas = document.getElementById('c');
+const renderer = createRenderer(canvas);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070c);
+scene.fog = new THREE.FogExp2(0x05070c, 0.055);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 80);
+
+const N = 36, spacing = 1.6, frames = [];
+const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(4.2, 2.8, 0.06));
+for (let i = 0; i < N; i++) {
+  const mat = new THREE.LineBasicMaterial({ color: i % 4 === 0 ? 0x38bdf8 : 0x475569, transparent: true, opacity: 0.85 });
+  const mesh = new THREE.LineSegments(edges, mat);
+  mesh.position.z = -i * spacing;
+  scene.add(mesh);
+  frames.push(mesh);
+}
+
+let speed = 0.08;
+window.addEventListener('wheel', (e) => { speed = Math.max(-0.4, Math.min(0.6, speed + e.deltaY * 0.0005)); }, { passive: true });
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+function animate(t) {
+  if (!REDUCED) speed += (0.08 - speed) * 0.04;
+  const total = N * spacing;
+  frames.forEach((f, i) => {
+    if (!REDUCED) f.position.z += speed;
+    if (f.position.z > 2) f.position.z -= total;
+    if (f.position.z < -total + 2) f.position.z += total;
+    const d = -f.position.z;
+    f.position.x = Math.sin(d * 0.09 + t * 0.0004) * 1.1;
+    f.position.y = Math.cos(d * 0.07 + t * 0.0003) * 0.55;
+    f.rotation.z = Math.sin(d * 0.05) * 0.12;
+  });
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+  </script>
+</body>
+</html>

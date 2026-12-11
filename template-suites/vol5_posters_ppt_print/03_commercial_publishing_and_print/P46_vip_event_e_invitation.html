@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P46｜VIP 尊享活动电子邀请函</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 150mm 200mm; margin: 0; }
+    .inv {
+      width: 600px; height: 820px;
+      background: var(--bg); color: var(--ink);
+      padding: 48px 44px; font-family: var(--font-serif);
+      display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+      border: 1px solid var(--border);
+    }
+    .inv-frame {
+      flex: 1; border: 1px solid var(--border); padding: 36px 32px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .inv-guest { font-size: 14px; letter-spacing: 0.16em; color: var(--accent); }
+    .inv-frame h1 { margin: 14px 0 8px; font-size: 38px; font-weight: 700; letter-spacing: 0.08em; }
+    .inv-details {
+      border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);
+      padding: 18px 0; font-size: 13.5px; line-height: 2; font-family: var(--font-display);
+    }
+    .inv-sched {
+      font-size: 12.5px; color: var(--ink-muted); line-height: 1.85; font-family: var(--font-display);
+    }
+    
+</style>
+</head>
+<body data-template-id="P46" data-default-brand="obsidian_luxury">
+<div class="v5-stage">
+
+    <div class="v5-canvas inv">
+      <div class="inv-frame">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.28em;color:var(--ink-muted);">INVITATION PRIVÉE · 尊享席位</div>
+          <div class="inv-guest" style="margin-top:22px;" data-slot="guest_salutation">敬呈 林知微 女士 / 先生</div>
+          <h1 data-slot="event_title">冬至雅集 · 年度私人晚宴</h1>
+          <div style="font-size:13px;letter-spacing:0.18em;color:var(--ink-muted);" data-slot="event_en">WINTER SOLSTICE CURATORIAL GALA 2026</div>
+        </div>
+        <div class="inv-details">
+          <div><strong data-slot="inv_date">2026 年 12 月 21 日（周一）18:30 — 21:30</strong></div>
+          <div data-slot="inv_venue">上海 · 外滩源壹号历史建筑 · 琉璃厅</div>
+          <div style="color:var(--accent);" data-slot="dress_code">着装建议 Dress Code：晚礼服 / 暗色正装（Black Tie Optional）</div>
+        </div>
+        <div class="inv-sched" data-slot="mini_schedule">
+          18:30 香槟酒会与特展私享导览 &nbsp;·&nbsp; 19:30 主厨定制六道式晚宴 &nbsp;·&nbsp; 21:00 弦乐四重奏
+        </div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);" data-slot="rsvp_line">
+          请于 12 月 15 日前回复确认席位 · RSVP@MAISONNOIR.CH
+        </div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

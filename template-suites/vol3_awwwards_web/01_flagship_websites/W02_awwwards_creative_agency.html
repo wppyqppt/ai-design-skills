@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W02｜Awwwards 级创意机构视觉叙事站</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{overflow-x:hidden}
+    .cursor{position:fixed;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--accent-2);pointer-events:none;z-index:999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s}
+    .cursor.mag{width:54px;height:54px;background:color-mix(in srgb,var(--accent) 24%,transparent)}
+    header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;padding:22px 32px;mix-blend-mode:difference;color:#fff}
+    .menu-btn{background:none;border:1px solid rgba(255,255,255,0.4);color:#fff;padding:8px 16px;border-radius:999px;cursor:pointer}
+    .overlay-nav{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:48px;gap:14px}
+    .overlay-nav.open{display:flex}
+    .overlay-nav a{font-size:clamp(36px,7vw,80px);font-weight:700;letter-spacing:-0.04em;color:var(--text);text-decoration:none}
+    .overlay-nav a:hover{color:var(--accent-2)}
+    .hero{min-height:92vh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px 32px 56px;background:radial-gradient(circle at 75% 25%,color-mix(in srgb,var(--accent) 32%,transparent),transparent 52%)}
+    .hero h1{font-size:clamp(46px,9vw,124px);line-height:0.94;letter-spacing:-0.05em;margin:0}
+    .h-scroll-sec{padding:64px 32px}
+    .h-rail{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px}
+    .h-card{flex:0 0 min(72vw,520px);scroll-snap-align:start;border-radius:20px;border:1px solid var(--border);background:var(--surface);padding:28px;min-height:320px;display:flex;flex-direction:column;justify-content:space-between}
+    .work-list{max-width:1180px;margin:48px auto 96px;padding:0 32px;position:relative}
+    .work-row{display:flex;justify-content:space-between;align-items:center;padding:24px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:padding-left .25s var(--ease-spring)}
+    .work-row:hover{padding-left:18px;color:var(--accent-2)}
+    .hover-thumb{position:fixed;width:240px;height:150px;border-radius:14px;pointer-events:none;z-index:60;display:none;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#fff;box-shadow:var(--shadow)}
+    
+</style>
+</head>
+<body>
+
+    <div class="cursor" id="cur"></div>
+    <header><strong>STUDIO KINETIC®</strong><button class="menu-btn" id="open-menu">MENU +</button></header>
+    <div class="overlay-nav" id="ov">
+      <button class="menu-btn" id="close-menu" style="align-self:flex-end;color:var(--text);border-color:var(--border)">CLOSE ×</button>
+      <a href="#reel" onclick="closeOv()">01 SHOWREEL</a>
+      <a href="#gallery" onclick="closeOv()">02 SELECTED WORKS</a>
+      <a href="#archive" onclick="closeOv()">03 ARCHIVE</a>
+    </div>
+    <section id="reel" class="hero">
+      <p style="font-family:var(--font-mono);color:var(--accent-2)">TOKYO · ZURICH · SAN FRANCISCO</p>
+      <h1>WE CRAFT<br>DIGITAL<br>MYTHOLOGY.</h1>
+    </section>
+    <section id="gallery" class="h-scroll-sec">
+      <p style="font-family:var(--font-mono);color:var(--muted)">HORIZONTAL SHOWCASE · 滚轮或左右滑动浏览 →</p>
+      <div class="h-rail" id="rail">
+        <div class="h-card" style="background:linear-gradient(135deg,#1e1b4b,#0f172a)"><span>01 / BRAND FILM</span><h2>Polestar Spatial Lab</h2></div>
+        <div class="h-card" style="background:linear-gradient(135deg,#064e3b,#0f172a)"><span>02 / INTERACTIVE</span><h2>Aesop Olfactory Atlas</h2></div>
+        <div class="h-card" style="background:linear-gradient(135deg,#4c1d95,#0f172a)"><span>03 / WEBGL</span><h2>Teenage Synth Studio</h2></div>
+        <div class="h-card" style="background:linear-gradient(135deg,#7c2d12,#0f172a)"><span>04 / IDENTITY</span><h2>Kyoto Biennale 2026</h2></div>
+      </div>
+    </section>
+    <section id="archive" class="work-list">
+      <h2 style="font-size:32px;letter-spacing:-0.03em">Archive Index</h2>
+      <div class="work-row" data-bg="linear-gradient(135deg,#6366f1,#0ea5e9)" data-label="MONOLITH"><strong>Monolith Audio</strong><span>2026 / Brand & Web</span></div>
+      <div class="work-row" data-bg="linear-gradient(135deg,#10b981,#14b8a6)" data-label="VERDANT"><strong>Verdant Mobility</strong><span>2026 / Motion System</span></div>
+      <div class="work-row" data-bg="linear-gradient(135deg,#f43f5e,#f97316)" data-label="SOLSTICE"><strong>Solstice Fragrance</strong><span>2025 / E-Commerce</span></div>
+      <div class="work-row" data-bg="linear-gradient(135deg,#8b5cf6,#ec4899)" data-label="HYPERION"><strong>Hyperion AI</strong><span>2025 / Launch Site</span></div>
+    </section>
+    <div class="hover-thumb" id="thumb"></div>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const cur = document.getElementById('cur');
+    document.addEventListener('mousemove', e => {
+      cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px';
+    });
+    document.querySelectorAll('a,button,.work-row').forEach(el => {
+      el.addEventListener('mouseenter', () => cur.classList.add('mag'));
+      el.addEventListener('mouseleave', () => cur.classList.remove('mag'));
+    });
+    const ov = document.getElementById('ov');
+    window.closeOv = () => ov.classList.remove('open');
+    document.getElementById('open-menu').onclick = () => ov.classList.add('open');
+    document.getElementById('close-menu').onclick = closeOv;
+    const rail = document.getElementById('rail');
+    rail.addEventListener('wheel', e => { if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ rail.scrollLeft += e.deltaY; e.preventDefault(); }}, {passive:false});
+    const thumb = document.getElementById('thumb');
+    document.querySelectorAll('.work-row').forEach(r => {
+      r.addEventListener('mouseenter', () => { thumb.style.display='flex'; thumb.style.background=r.dataset.bg; thumb.textContent=r.dataset.label; });
+      r.addEventListener('mousemove', e => { thumb.style.left=(e.clientX+24)+'px'; thumb.style.top=(e.clientY-75)+'px'; });
+      r.addEventListener('mouseleave', () => thumb.style.display='none');
+    });
+    
+</script>
+</body>
+</html>

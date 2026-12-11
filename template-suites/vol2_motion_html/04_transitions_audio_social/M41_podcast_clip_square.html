@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M41｜1:1 播客切片与访谈金句动效卡</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: linear-gradient(150deg, #161822 0%, #0b0d13 100%); padding: 8%; display:flex; flex-direction:column; justify-content:space-between; }
+.pod-top { display:flex; align-items:center; gap:18px; }
+.pod-avatar { width:72px; height:72px; border-radius:16px; background:linear-gradient(135deg,#38bdf8,#6366f1); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:24px; }
+.pod-quote { font-size: clamp(24px, 3.6vw, 40px); font-weight: 800; line-height: 1.4; }
+.pod-wave { display:flex; align-items:center; gap:5px; height:42px; }
+.pw-bar { width:5px; border-radius:3px; background:#38bdf8; }
+.pod-prog { height:3px; background:rgba(255,255,255,0.12); border-radius:2px; overflow:hidden; }
+.pod-fill { height:100%; background:#38bdf8; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="square">
+
+<div class="pod-top">
+  <div class="pod-avatar">EP</div>
+  <div><div style="font-size:18px;font-weight:800;">设计方法论播客 · EP.42</div><div style="font-size:13px;color:#94a3b8;">嘉宾访谈精选切片</div></div>
+</div>
+<div class="pod-quote" id="quote"></div>
+<div>
+  <div class="pod-wave" id="wave"></div>
+  <div class="pod-prog" style="margin-top:14px;"><div class="pod-fill" id="prog"></div></div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M41',
+  title: '1:1 播客切片与访谈金句动效卡 (Podcast Clip Square)',
+  duration: 5.5,
+  fps: 60,
+  width: 1080,
+  height: 1080,
+  holds: [{ start: 4.5, end: 5.5, label: '金句定格' }],
+  beats: [0.4, 1.4, 2.4, 3.4, 4.4]
+};
+
+const WORDS = ['“克制不是空白，', '而是让每一帧', '都服务于', '清晰的叙事。”'];
+const waveEl = document.getElementById('wave');
+const bars = [];
+for (let i = 0; i < 36; i++) {
+  const b = document.createElement('div');
+  b.className = 'pw-bar';
+  waveEl.appendChild(b);
+  bars.push(b);
+}
+
+window.renderAt = function (t) {
+  const { clamp } = window.MotionCore;
+  const activeIdx = clamp(Math.floor(t / 1.1), 0, WORDS.length - 1);
+  document.getElementById('quote').innerHTML = WORDS.map((w, i) => {
+    const col = i === activeIdx ? '#ffffff' : i < activeIdx ? '#cbd5e1' : 'rgba(255,255,255,0.3)';
+    return `<span style="color:${col}">${w}</span>`;
+  }).join('');
+
+  bars.forEach((b, i) => {
+    const h = 8 + (Math.sin(t * 8 + i * 0.45) * 0.5 + 0.5) * 30;
+    b.style.height = `${h.toFixed(1)}px`;
+  });
+  document.getElementById('prog').style.width = `${(clamp(t / 5.5, 0, 1) * 100).toFixed(1)}%`;
+};
+
+</script>
+</body>
+</html>

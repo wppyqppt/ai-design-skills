@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P35｜PPT 11：客户 Logo 墙与案例背书页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .logo-wall {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin: 16px 0 28px;
+    }
+    .logo-tile {
+      height: 76px; background: var(--surface); border: 1px solid var(--border-subtle);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 14px; font-weight: 800; color: var(--ink-muted);
+      letter-spacing: 0.1em;
+    }
+    .quotes-row { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .q-card {
+      background: var(--surface); border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent); border-radius: 12px; padding: 28px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .q-card p { margin: 0; font-size: 18px; line-height: 1.65; font-family: var(--font-serif); }
+    .q-meta {
+      margin-top: 18px; display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 13px; color: var(--ink-muted);
+    }
+    .q-metric { font-family: var(--font-mono); font-weight: 800; color: var(--accent); font-size: 15px; }
+    
+</style>
+</head>
+<body data-template-id="P35" data-slide-master="true" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide">
+      <div class="slide-head">
+        <div>
+          <div class="slide-eyebrow" data-slot="kicker">TRUSTED BY DESIGN-FORWARD TEAMS</div>
+          <h1 class="slide-title" data-slot="action_title">已获 420+ 科技与消费领军品牌采用，成为内容生产底座</h1>
+        </div>
+      </div>
+      <div class="logo-wall">
+        <div class="logo-tile">NORDIC LAB</div><div class="logo-tile">HELVETIA</div><div class="logo-tile">KINETIC AI</div>
+        <div class="logo-tile">SOLARIS</div><div class="logo-tile">MONOLITH</div><div class="logo-tile">VERDANT</div>
+        <div class="logo-tile">ORBITAL</div><div class="logo-tile">ARCANE</div><div class="logo-tile">PRISM CO.</div>
+        <div class="logo-tile">AETHER</div><div class="logo-tile">FORMA</div><div class="logo-tile">VERTEX</div>
+      </div>
+      <div class="quotes-row">
+        <div class="q-card">
+          <p data-slot="quote_1">“接入 Brand JSON 母版体系后，我们全球 6 个区域的发布会海报与白皮书实现零误差同步，外包设计成本直接下降 68%。”</p>
+          <div class="q-meta">
+            <span><strong style="color:var(--ink);">周明远</strong> · Kinetic AI 品牌副总裁</span>
+            <span class="q-metric">-68% 制作成本</span>
+          </div>
+        </div>
+        <div class="q-card">
+          <p data-slot="quote_2">“最打动我们的是它的印刷级矢量 PDF 能力——浏览器按一次 ⌘P 就能送去印厂，彻底打通了数字内容与实体出版。”</p>
+          <div class="q-meta">
+            <span><strong style="color:var(--ink);">Elena Vance</strong> · Forma Press 出版总监</span>
+            <span class="q-metric">10× 出版周期提速</span>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>SOCIAL PROOF &amp; CASE STUDIES</span><span>11 / 12</span></div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

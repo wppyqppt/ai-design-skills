@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M06｜终端字符解码微故障揭示</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #070a0d; display:flex; align-items:center; justify-content:center; padding: 8%; font-family: var(--font-mono); }
+.term-box { width: 100%; max-width: 960px; border: 1px solid rgba(52,211,153,0.28); background: rgba(10,16,20,0.9); border-radius: 10px; padding: 42px 48px; box-shadow: 0 0 60px rgba(16,185,129,0.08); }
+.term-meta { font-size: 13px; color: #34d399; opacity: 0.85; margin-bottom: 18px; }
+.term-title { font-size: clamp(28px, 4.4vw, 60px); font-weight: 700; color: #ecfdf5; letter-spacing: 0.02em; white-space: pre; }
+.term-ver { margin-top: 18px; font-size: 18px; color: #6ee7b7; white-space: pre; }
+.cursor { display: inline-block; width: 0.55em; height: 1em; background: #34d399; vertical-align: -0.14em; margin-left: 6px; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="term-box">
+  <div class="term-meta" id="meta">[SYS.DECODE] DETERMINISTIC FRAME-LOCKED CIPHER</div>
+  <div class="term-title"><span id="mainText"></span><span class="cursor" id="cursor"></span></div>
+  <div class="term-ver" id="verText"></div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M06',
+  title: '终端字符解码微故障揭示 (Scramble Cipher Title)',
+  duration: 4.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 2.4, end: 4.5, label: '解码完成定格' }],
+  beats: [0.2, 1.6, 2.2]
+};
+
+const GLYPHS = '01/#[]+-<>:=*';
+const TARGET_MAIN = 'SYSTEM KERNEL ONLINE';
+const TARGET_VER = 'BUILD v2.6.0-STABLE // SEEDED-LOCK';
+
+function scrambleLine(target, progress, frame, salt) {
+  const { seededRandom } = window.MotionCore;
+  const lockedCount = Math.floor(progress * target.length);
+  let out = '';
+  for (let i = 0; i < target.length; i++) {
+    if (target[i] === ' ') {
+      out += ' ';
+    } else if (i < lockedCount) {
+      out += target[i];
+    } else {
+      const rng = seededRandom((frame + 1) * 997 + i * 31 + salt);
+      out += GLYPHS[Math.floor(rng() * GLYPHS.length)];
+    }
+  }
+  return out;
+}
+
+window.renderAt = function (t) {
+  const { interpolate } = window.MotionCore;
+  const frame = Math.floor(t * 60);
+  const p1 = interpolate(t, [0.15, 1.75], [0, 1]);
+  const p2 = interpolate(t, [0.95, 2.2], [0, 1]);
+
+  document.getElementById('mainText').textContent = scrambleLine(TARGET_MAIN, p1, frame, 101);
+  document.getElementById('verText').textContent = scrambleLine(TARGET_VER, p2, frame, 709);
+
+  // Cursor blinks cleanly twice after lock
+  let cursorOn = true;
+  if (t > 2.2) {
+    const blinkT = t - 2.2;
+    cursorOn = blinkT < 0.35 || (blinkT > 0.65 && blinkT < 1.0) || blinkT > 1.3;
+  }
+  document.getElementById('cursor').style.opacity = cursorOn ? '1' : '0';
+};
+
+</script>
+</body>
+</html>

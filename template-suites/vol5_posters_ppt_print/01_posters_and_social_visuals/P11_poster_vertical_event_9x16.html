@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P11｜9:16 竖屏活动 / 大促 / 邀请函海报</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 108mm 192mm; margin: 0; }
+    .poster {
+      width: 540px; height: 960px;
+      background: linear-gradient(160deg, var(--bg) 0%, var(--surface-alt) 100%);
+      color: var(--ink); padding: 44px 36px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .v-top-safe { padding-top: 12px; }
+    .v-eyebrow {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-contrast);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+    }
+    .v-top-safe h1 {
+      margin: 20px 0 12px; font-size: 56px; line-height: 1.05; font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+    .v-top-safe p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-muted); }
+    .v-pills {
+      display: flex; flex-direction: column; gap: 12px; margin: 28px 0;
+    }
+    .v-pill-item {
+      background: var(--surface); border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent); border-radius: 10px;
+      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .v-pill-item strong { font-size: 16px; }
+    .v-pill-item span { font-size: 12px; color: var(--ink-muted); font-family: var(--font-mono); }
+    .v-bottom-bar {
+      background: var(--ink); color: var(--bg); border-radius: 16px;
+      padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .v-bottom-bar .meta { font-size: 13px; line-height: 1.75; }
+    .v-bottom-bar .meta strong { font-size: 16px; display: block; color: var(--accent); }
+    .qr-box {
+      width: 78px; height: 78px; background: #FFF; border-radius: 8px; padding: 6px; flex-shrink: 0;
+    }
+    
+</style>
+</head>
+<body data-template-id="P11" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas poster">
+      <div class="v-top-safe">
+        <div class="v-eyebrow" data-slot="event_tag">2026 ANNUAL SUMMIT · 诚挚邀约</div>
+        <h1 data-slot="main_title">AI 设计系统<br>创作者峰会</h1>
+        <p data-slot="subtitle">探索资产驱动工作流与下一代多模态商业出版标准</p>
+      </div>
+
+      <div class="v-pills">
+        <div class="v-pill-item">
+          <strong data-slot="hl_1">01 · 12 场一线设计总监实战演讲</strong>
+          <span>KEYNOTE</span>
+        </div>
+        <div class="v-pill-item">
+          <strong data-slot="hl_2">02 · 现场开源 60 套商业母版工作流</strong>
+          <span>WORKSHOP</span>
+        </div>
+        <div class="v-pill-item">
+          <strong data-slot="hl_3">03 · 1v1 作品集诊断与闭门晚宴</strong>
+          <span>NETWORKING</span>
+        </div>
+      </div>
+
+      <div class="v-bottom-bar">
+        <div class="meta">
+          <strong data-slot="event_datetime">2026 年 12 月 19 日 · 09:30–18:00</strong>
+          <div data-slot="event_location">深圳 · 南山科兴科学园国际会议中心</div>
+          <div style="opacity:0.75;" data-slot="cta_hint">长按识别二维码 · 免费锁定席位</div>
+        </div>
+        <div class="qr-box">
+          <svg viewBox="0 0 60 60" width="100%" height="100%">
+            <rect width="60" height="60" fill="#FFF"/>
+            <rect x="4" y="4" width="16" height="16" fill="#111"/><rect x="8" y="8" width="8" height="8" fill="#FFF"/><rect x="10" y="10" width="4" height="4" fill="#111"/>
+            <rect x="40" y="4" width="16" height="16" fill="#111"/><rect x="44" y="8" width="8" height="8" fill="#FFF"/><rect x="46" y="10" width="4" height="4" fill="#111"/>
+            <rect x="4" y="40" width="16" height="16" fill="#111"/><rect x="8" y="44" width="8" height="8" fill="#FFF"/><rect x="10" y="46" width="4" height="4" fill="#111"/>
+            <rect x="26" y="12" width="6" height="14" fill="#111"/><rect x="36" y="28" width="12" height="8" fill="#111"/>
+            <rect x="24" y="38" width="10" height="16" fill="#111"/><rect x="42" y="42" width="12" height="12" fill="#111"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

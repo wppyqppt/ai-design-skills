@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M40｜音频频谱柱状与圆环可视化</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #07090e; position:relative; }
+.m40-lbl { position:absolute; top:20px; left:24px; font-family:var(--font-mono); font-size:12px; color:#38bdf8; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m40-lbl" id="modeLbl">MODE 1/4 · 48-BAR MINIMAL SPECTRUM</div>
+<canvas class="stage-canvas" id="cv" width="1280" height="720"></canvas>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M40',
+  title: '音频频谱柱状与圆环实时可视化 (Audio Visualizer Pack)',
+  duration: 8.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [],
+  beats: [0, 2, 4, 6]
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+function sampleSpectrum(t, i, total) {
+  // Deterministic low-pass smoothed synthetic spectrum
+  const f1 = Math.sin(t * 5.2 + i * 0.35) * 0.5 + 0.5;
+  const f2 = Math.cos(t * 8.4 - i * 0.22) * 0.5 + 0.5;
+  const env = Math.sin((i / (total - 1)) * Math.PI);
+  return (0.18 + 0.82 * (f1 * 0.6 + f2 * 0.4)) * (0.35 + 0.65 * env);
+}
+
+window.renderAt = function (t) {
+  ctx.fillStyle = '#07090e';
+  ctx.fillRect(0, 0, 1280, 720);
+  const mode = Math.min(3, Math.floor(t / 2.0));
+  const labels = [
+    'MODE 1/4 · 48-BAR SYMMETRIC SPECTRUM',
+    'MODE 2/4 · DUAL SINE AUDIO WAVE',
+    'MODE 3/4 · 360° RADIAL PULSE RING',
+    'MODE 4/4 · DIETER RAMS LED METER'
+  ];
+  document.getElementById('modeLbl').textContent = labels[mode];
+
+  if (mode === 0) {
+    const n = 48;
+    const gap = 16, bw = 8, startX = (1280 - n * gap) / 2;
+    ctx.fillStyle = '#38bdf8';
+    for (let i = 0; i < n; i++) {
+      const h = sampleSpectrum(t, i, n) * 240;
+      ctx.fillRect(startX + i * gap, 360 - h / 2, bw, h);
+    }
+  } else if (mode === 1) {
+    [0, 1].forEach((k) => {
+      ctx.beginPath();
+      ctx.strokeStyle = k === 0 ? '#38bdf8' : 'rgba(167,139,250,0.7)';
+      ctx.lineWidth = 3.5;
+      for (let x = 100; x <= 1180; x += 6) {
+        const u = (x - 100) / 1080;
+        const amp = Math.sin(u * Math.PI) * 120;
+        const y = 360 + Math.sin(u * 14 + t * (6 + k * 2)) * amp * (0.6 + 0.4 * Math.cos(t * 3 + k));
+        if (x === 100) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+  } else if (mode === 2) {
+    const n = 64;
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 4;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const len = 30 + sampleSpectrum(t, i, n) * 110;
+      ctx.beginPath();
+      ctx.moveTo(640 + Math.cos(a) * 120, 360 + Math.sin(a) * 120);
+      ctx.lineTo(640 + Math.cos(a) * (120 + len), 360 + Math.sin(a) * (120 + len));
+      ctx.stroke();
+    }
+  } else {
+    // Dieter Rams retro LED meter
+    const cols = 16, rows = 12;
+    for (let c = 0; c < cols; c++) {
+      const lv = Math.round(sampleSpectrum(t, c, cols) * rows);
+      for (let r = 0; r < rows; r++) {
+        const on = r < lv;
+        ctx.fillStyle = !on ? '#1e293b' : r > 9 ? '#ef4444' : r > 6 ? '#f59e0b' : '#22c55e';
+        ctx.fillRect(240 + c * 50, 520 - r * 28, 36, 18);
+      }
+    }
+  }
+};
+
+</script>
+</body>
+</html>

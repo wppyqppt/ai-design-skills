@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W22｜日式无印 / 枯山水极简生活方式电商站</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#f7f5f0;color:#2c2a27}
+    .wrap{max-width:1080px;margin:0 auto;padding:36px 24px 80px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px}
+    .item{background:#fff;border:1px solid rgba(44,42,39,0.08);padding:18px;transition:transform .25s}
+    .item:hover{transform:translateY(-3px)}
+    .img{height:200px;background:#ece8df;display:grid;place-items:center;font-size:13px;color:#7a756c;transition:background .3s}
+    .item:hover .img{background:#e2dcd0}
+    .cart{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);background:#fff;border-left:1px solid rgba(44,42,39,0.12);padding:24px;transform:translateX(100%);transition:transform .3s var(--ease-spring);z-index:100}
+    .cart.open{transform:none}
+    @media(max-width:768px){.grid{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <header style="display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid rgba(44,42,39,0.1)">
+        <strong style="letter-spacing:0.2em">SABI · 日常器物</strong>
+        <button id="open-cart" style="background:none;border:1px solid rgba(44,42,39,0.2);padding:7px 14px;cursor:pointer">购物袋 (<span id="cc">0</span>)</button>
+      </header>
+      <p style="margin-top:28px;color:#757067;max-width:46ch">去除多余装饰，仅保留原色亚麻、白瓷与桧木的温润质地。</p>
+      <section class="grid">
+        <article class="item"><div class="img">原色亚麻四件套 · 细密平纹</div><h3 style="font-weight:500">水洗原色亚麻床品</h3><div style="display:flex;justify-content:space-between;align-items:center"><span>¥680</span><button class="add" data-n="水洗原色亚麻床品" data-p="680" style="padding:6px 12px;border:1px solid #2c2a27;background:none;cursor:pointer">加入</button></div></article>
+        <article class="item"><div class="img">白瓷手冲壶 · 哑光釉面</div><h3 style="font-weight:500">波佐见烧白瓷茶壶</h3><div style="display:flex;justify-content:space-between;align-items:center"><span>¥320</span><button class="add" data-n="波佐见烧白瓷茶壶" data-p="320" style="padding:6px 12px;border:1px solid #2c2a27;background:none;cursor:pointer">加入</button></div></article>
+        <article class="item"><div class="img">日本桧木扩香器 · 实木削切</div><h3 style="font-weight:500">吉野桧木香薰座</h3><div style="display:flex;justify-content:space-between;align-items:center"><span>¥240</span><button class="add" data-n="吉野桧木香薰座" data-p="240" style="padding:6px 12px;border:1px solid #2c2a27;background:none;cursor:pointer">加入</button></div></article>
+      </section>
+    </main>
+    <aside class="cart" id="cart">
+      <div style="display:flex;justify-content:space-between"><strong>购物袋</strong><button onclick="document.getElementById('cart').classList.remove('open')" style="background:none;border:0;cursor:pointer">关闭</button></div>
+      <div id="clist" style="margin:20px 0;font-size:14px"></div>
+      <div style="border-top:1px solid #e5e5e5;padding-top:12px">合计：<strong id="ctot">¥0</strong></div>
+    </aside>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    let bag=[];
+    function drawBag(){
+      document.getElementById('cc').textContent=bag.length;
+      document.getElementById('clist').innerHTML = bag.map(x=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0"><span>${x.n}</span><span>¥${x.p}</span></div>`).join('') || '<p style="color:#888">购物袋为空</p>';
+      document.getElementById('ctot').textContent = '¥' + bag.reduce((s,x)=>s+x.p,0);
+    }
+    document.querySelectorAll('.add').forEach(b=>b.onclick=()=>{ bag.push({n:b.dataset.n,p:+b.dataset.p}); drawBag(); document.getElementById('cart').classList.add('open'); });
+    document.getElementById('open-cart').onclick = () => { drawBag(); document.getElementById('cart').classList.add('open'); };
+    
+</script>
+</body>
+</html>

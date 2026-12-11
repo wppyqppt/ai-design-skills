@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W53｜全屏灯箱画廊与手势缩放器（Pro Lightbox Gallery）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .th{aspect-ratio:4/3;border-radius:12px;cursor:pointer;display:grid;place-items:center;color:#fff;font-weight:700}
+    .lbox{position:fixed;inset:0;z-index:120;background:rgba(4,6,12,0.95);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+    .lbox.open{display:flex}
+    .lstage{width:min(640px,88vw);aspect-ratio:16/10;border-radius:16px;display:grid;place-items:center;font-size:28px;color:#fff;cursor:zoom-in;transition:transform .3s}
+    .lstage.z{transform:scale(1.65);cursor:zoom-out}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W53 · MICRO-INTERACTION COMPONENT</span><h1>全屏灯箱画廊与手势缩放器（Pro Lightbox Gallery）</h1><p>点击缩略图平滑展开全屏灯箱，支持点击 2× 缩放、键盘左右切图与底部缩略条。</p></header>
+    <section class="playground">
+    <div class="thumbs" id="tg"></div>
+    <div class="lbox" id="lb">
+      <div class="lstage" id="ls"></div>
+      <div class="ctrl-row"><button class="cbtn" id="lp">← 上一张</button><button class="cbtn" id="ln">下一张 →</button><button class="cbtn" id="lc">关闭 Esc</button></div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const IMGS=[
+      {t:'01 / Alpine Mist', bg:'linear-gradient(135deg,#0f172a,#0284c7)'},
+      {t:'02 / Desert Amber', bg:'linear-gradient(135deg,#9a3412,#f59e0b)'},
+      {t:'03 / Kyoto Moss', bg:'linear-gradient(135deg,#064e3b,#10b981)'},
+      {t:'04 / Neon Rain', bg:'linear-gradient(135deg,#4c1d95,#ec4899)'}
+    ];
+    let cur=0;
+    const tg=document.getElementById('tg'), lb=document.getElementById('lb'), ls=document.getElementById('ls');
+    tg.innerHTML=IMGS.map((x,i)=>`<div class="th" data-i="${i}" style="background:${x.bg}">${x.t}</div>`).join('');
+    function show(i){ cur=(i+IMGS.length)%IMGS.length; ls.classList.remove('z'); ls.style.background=IMGS[cur].bg; ls.textContent=IMGS[cur].t; lb.classList.add('open'); }
+    tg.onclick=e=>{ const t=e.target.closest('.th'); if(t) show(+t.dataset.i); };
+    ls.onclick=()=>ls.classList.toggle('z');
+    document.getElementById('lp').onclick=()=>show(cur-1);
+    document.getElementById('ln').onclick=()=>show(cur+1);
+    document.getElementById('lc').onclick=()=>lb.classList.remove('open');
+    document.addEventListener('keydown',e=>{ if(!lb.classList.contains('open')) return; if(e.key==='Escape') lb.classList.remove('open'); if(e.key==='ArrowRight') show(cur+1); if(e.key==='ArrowLeft') show(cur-1); });
+    </script>
+</body>
+</html>

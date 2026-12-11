@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M54｜手绘涂鸦标注动态圈画层</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #fbfaf6; color:#18181b; display:flex; align-items:center; justify-content:center; position:relative; }
+.poster { width: 78%; height: 74%; border:1px solid #d4d4d8; border-radius:14px; background:#fff; padding:44px; position:relative; box-shadow:0 18px 50px rgba(0,0,0,0.08); }
+.doodle-overlay { position:absolute; inset:0; pointer-events:none; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="poster">
+  <div style="font-family:var(--font-mono);font-size:12px;color:#71717a;">ANNOTATED SLIDE</div>
+  <h1 style="font-size:46px;font-weight:900;margin:16px 0;">增长转化率跃升 <span style="color:#dc2626;">+142%</span></h1>
+  <p style="font-size:20px;color:#3f3f46;line-height:1.6;">所有手绘圆圈、箭头与波浪下划线均以透明矢量层叠加在原画面之上。</p>
+  <svg class="doodle-overlay" viewBox="0 0 800 420">
+    <path id="dCircle" d="M 380,108 C 370,66 565,58 582,102 C 594,136 420,148 378,118" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" />
+    <path id="dArrow" d="M 650,240 Q 615,175 568,136 M 568,136 L 594,140 M 568,136 L 574,162" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" />
+    <path id="dWave" d="M 52,238 Q 92,226 132,238 T 212,238 T 292,238 T 372,238" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" opacity="0.85" />
+  </svg>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M54',
+  title: '手绘涂鸦标注动态圈画层 (Animated Doodle Callouts)',
+  duration: 4.2,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 2.6, end: 4.2, label: '标注完成定格' }],
+  beats: [0.3, 1.1, 1.8]
+};
+
+const paths = ['dCircle', 'dArrow', 'dWave'].map((id) => {
+  const el = document.getElementById(id);
+  const len = el.getTotalLength();
+  el.style.strokeDasharray = len;
+  return { el, len };
+});
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const starts = [0.25, 1.05, 1.75];
+  paths.forEach((p, i) => {
+    const u = interpolate(t, [starts[i], starts[i] + 0.75], [0, 1], { easing: Easings.easeOutCubic });
+    p.el.style.strokeDashoffset = (p.len * (1 - u)).toFixed(1);
+  });
+};
+
+</script>
+</body>
+</html>

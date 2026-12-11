@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P12｜9:16 竖屏倒计时大促长图</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 108mm 192mm; margin: 0; }
+    .poster {
+      width: 540px; height: 960px;
+      background: var(--bg); color: var(--ink);
+      padding: 44px 34px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cd-header { text-align: center; }
+    .cd-kicker {
+      font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.2em;
+      color: var(--accent); font-weight: 700;
+    }
+    .cd-header h1 { margin: 10px 0 0; font-size: 36px; font-weight: 900; }
+    .flip-wrap {
+      display: flex; justify-content: center; align-items: center; gap: 14px; margin: 26px 0;
+    }
+    .flip-card {
+      width: 132px; height: 176px; background: var(--surface);
+      border: 2px solid var(--accent); border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 112px; font-weight: 900;
+      color: var(--accent); position: relative;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .flip-card::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 50%;
+      height: 2px; background: var(--bg); opacity: 0.85;
+    }
+    .flip-unit { font-size: 28px; font-weight: 900; align-self: flex-end; padding-bottom: 14px; }
+    .tiers { display: flex; flex-direction: column; gap: 14px; }
+    .tier-card {
+      background: var(--surface); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 18px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tier-card.highlight { border: 2px solid var(--accent); }
+    .tier-card h3 { margin: 0 0 4px; font-size: 18px; }
+    .tier-card p { margin: 0; font-size: 13px; color: var(--ink-muted); }
+    .tier-price { font-family: var(--font-mono); font-size: 24px; font-weight: 900; color: var(--accent); }
+    .cd-cta {
+      background: var(--accent); color: var(--accent-contrast);
+      border-radius: 14px; padding: 20px; text-align: center;
+      font-size: 20px; font-weight: 900; letter-spacing: 0.04em;
+    }
+    
+</style>
+</head>
+<body data-template-id="P12" data-default-brand="vibrant_campaign">
+<div class="v5-stage">
+
+    <div class="v5-canvas poster">
+      <div class="cd-header">
+        <div class="cd-kicker" data-slot="campaign_kicker">ANNUAL LAUNCH COUNTDOWN</div>
+        <h1 data-slot="main_title">距离年度早鸟开启仅剩</h1>
+      </div>
+
+      <div class="flip-wrap tabular-nums">
+        <div class="flip-card" data-slot="digit_tens">0</div>
+        <div class="flip-card" data-slot="digit_ones">3</div>
+        <div class="flip-unit" data-slot="unit_label">天</div>
+      </div>
+
+      <div class="tiers">
+        <div class="tier-card highlight">
+          <div>
+            <h3 data-slot="tier_1_name">早鸟创始会员 · PRO</h3>
+            <p data-slot="tier_1_desc">全站 600+ 资产永久更新 + 商业授权</p>
+          </div>
+          <div class="tier-price tabular-nums" data-slot="tier_1_price">¥299</div>
+        </div>
+        <div class="tier-card">
+          <div>
+            <h3 data-slot="tier_2_name">团队协作席位 · 5 人包</h3>
+            <p data-slot="tier_2_desc">共享品牌 Token 库 + 专属技术支持</p>
+          </div>
+          <div class="tier-price tabular-nums" data-slot="tier_2_price">¥999</div>
+        </div>
+        <div class="tier-card">
+          <div>
+            <h3 data-slot="tier_3_name">标准单卷版 · VOL.5</h3>
+            <p data-slot="tier_3_desc">含 60 套海报 / PPT / 印刷出版源码</p>
+          </div>
+          <div class="tier-price tabular-nums" data-slot="tier_3_price">¥129</div>
+        </div>
+      </div>
+
+      <div class="cd-cta" data-slot="cta_bar">立即预约早鸟提醒 · 限量 200 席 →</div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

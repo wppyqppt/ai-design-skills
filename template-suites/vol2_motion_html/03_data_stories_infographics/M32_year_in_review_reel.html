@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M32｜年度数据总结多镜竖屏短片</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #111827; position:relative; overflow:hidden; }
+.scene { position:absolute; inset:0; padding: 14% 9%; display:flex; flex-direction:column; justify-content:center; gap:16px; opacity:0; }
+.big-y { font-size:84px; font-weight:900; line-height:0.95; letter-spacing:-0.04em; }
+.top-row { background:rgba(0,0,0,0.25); border-radius:12px; padding:14px 18px; font-size:18px; font-weight:700; display:flex; justify-content:space-between; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="vertical">
+
+<div class="scene" id="s0" style="background:linear-gradient(155deg,#ec4899,#7c3aed);">
+  <div style="font-family:var(--font-mono);font-size:13px;">ANNUAL RECAP</div>
+  <div class="big-y">2026<br/>年度总结</div>
+</div>
+<div class="scene" id="s1" style="background:linear-gradient(155deg,#0ea5e9,#1d4ed8);">
+  <div style="font-size:16px;opacity:0.85;">今年你累计创作动效</div>
+  <div class="big-y tabular" id="hrs">1,420h</div>
+  <div style="font-size:15px;">超越 97% 创作者</div>
+</div>
+<div class="scene" id="s2" style="background:linear-gradient(155deg,#10b981,#047857);">
+  <div style="font-size:16px;margin-bottom:8px;">你的 TOP 3 常用模板</div>
+  <div class="top-row"><span>01 · 逐词弹性快剪</span><span>84 次</span></div>
+  <div class="top-row"><span>02 · 连续虚拟摄像机</span><span>62 次</span></div>
+  <div class="top-row"><span>03 · Luma Matte 转场</span><span>51 次</span></div>
+</div>
+<div class="scene" id="s3" style="background:linear-gradient(155deg,#f59e0b,#dc2626);">
+  <div style="font-size:15px;">你的年度创作人格</div>
+  <div class="big-y" style="font-size:62px;">极简秩序<br/>建筑师</div>
+</div>
+<div class="scene" id="s4" style="background:linear-gradient(155deg,#0f172a,#312e81);align-items:center;text-align:center;">
+  <div style="border:2px solid #38bdf8;border-radius:20px;padding:34px 24px;width:100%;">
+    <div style="font-family:var(--font-mono);color:#38bdf8;font-size:12px;">2026 HONOR CARD</div>
+    <div style="font-size:36px;font-weight:900;margin:14px 0;">60 / 60 全解锁</div>
+    <div style="font-size:13px;color:#cbd5e1;">截屏分享你的年度动效勋章</div>
+  </div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M32',
+  title: 'Spotify Wrapped 风格年度数据总结多镜短片 (Year-in-Review Reel)',
+  duration: 10.0,
+  fps: 60,
+  width: 1080,
+  height: 1920,
+  holds: [{ start: 8.2, end: 10.0, label: '荣誉分享卡定格' }],
+  beats: [0, 2.0, 4.0, 6.0, 8.0]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const seg = 2.0;
+  for (let i = 0; i < 5; i++) {
+    const el = document.getElementById('s' + i);
+    const start = i * seg;
+    if (t < start) {
+      el.style.opacity = '0';
+      el.style.clipPath = 'circle(0% at 50% 50%)';
+    } else {
+      const p = interpolate(t, [start, start + 0.45], [0, 1], { easing: Easings.easeOutExpo });
+      el.style.opacity = '1';
+      el.style.zIndex = String(i + 1);
+      if (i % 2 === 0) {
+        el.style.clipPath = `circle(${(p * 120).toFixed(1)}% at 50% 50%)`;
+      } else {
+        el.style.clipPath = `inset(${((1 - p) * 100).toFixed(1)}% 0 0 0)`;
+      }
+    }
+  }
+  const h = Math.round(interpolate(t, [2.1, 3.5], [0, 1420], { easing: Easings.easeOutExpo }));
+  document.getElementById('hrs').textContent = `${h.toLocaleString()}h`;
+};
+
+</script>
+</body>
+</html>

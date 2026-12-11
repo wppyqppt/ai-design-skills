@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M29｜地图航线飞线与区域点亮动效</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: radial-gradient(circle at 50% 45%, #111c33 0%, #070b14 80%); position:relative; }
+.geo-stat { position:absolute; left:36px; bottom:30px; background:rgba(15,23,42,0.82); border:1px solid rgba(56,189,248,0.3); border-radius:12px; padding:14px 20px; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<svg viewBox="0 0 1200 675" style="width:100%;height:100%;">
+  <g fill="rgba(148,163,184,0.12)" stroke="rgba(148,163,184,0.28)" stroke-width="1">
+    <path d="M120,180 L280,150 L330,260 L250,350 L150,310 Z" />
+    <path d="M460,150 L620,140 L670,260 L540,340 L450,270 Z" />
+    <path d="M700,155 L1030,175 L1070,350 L880,430 L720,340 Z" />
+    <path d="M890,465 L1045,470 L1060,575 L910,565 Z" />
+  </g>
+  <g id="arcs"></g>
+  <g id="nodes"></g>
+</svg>
+<div class="geo-stat">
+  <div style="font-family:var(--font-mono);font-size:11px;color:#38bdf8;">GLOBAL COVERAGE</div>
+  <div style="font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;" id="cityCnt">1 / 7 枢纽节点</div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M29',
+  title: '地图航线飞线与区域点亮动效 (Geo Flight & Region Pulse)',
+  duration: 5.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 4.0, end: 5.5, label: '全球网络点亮定格' }],
+  beats: [0.4, 1.0, 1.6, 2.2, 2.8, 3.4]
+};
+
+const HUB = { name: 'Shanghai', x: 920, y: 290 };
+const TARGETS = [
+  { name: 'Tokyo', x: 1005, y: 270, delay: 0.3 },
+  { name: 'Singapore', x: 865, y: 405, delay: 0.8 },
+  { name: 'Sydney', x: 995, y: 525, delay: 1.3 },
+  { name: 'London', x: 525, y: 205, delay: 1.8 },
+  { name: 'San Francisco', x: 200, y: 255, delay: 2.3 },
+  { name: 'New York', x: 285, y: 245, delay: 2.8 }
+];
+
+const arcsG = document.getElementById('arcs');
+const nodesG = document.getElementById('nodes');
+const arcEls = TARGETS.map((tgt) => {
+  const mx = (HUB.x + tgt.x) / 2;
+  const my = Math.min(HUB.y, tgt.y) - 90;
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', `M ${HUB.x} ${HUB.y} Q ${mx} ${my} ${tgt.x} ${tgt.y}`);
+  p.setAttribute('fill', 'none');
+  p.setAttribute('stroke', '#38bdf8');
+  p.setAttribute('stroke-width', '2.5');
+  arcsG.appendChild(p);
+  const len = p.getTotalLength();
+  p.style.strokeDasharray = len;
+
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.innerHTML = `<circle class="pulse" cx="${tgt.x}" cy="${tgt.y}" r="6" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0"/><circle class="dot" cx="${tgt.x}" cy="${tgt.y}" r="5" fill="#34d399" opacity="0"/><text x="${tgt.x}" y="${tgt.y - 12}" text-anchor="middle" fill="#e2e8f0" font-size="12" opacity="0">${tgt.name}</text>`;
+  nodesG.appendChild(g);
+  return { p, len, g, delay: tgt.delay };
+});
+
+// Hub marker
+const hubMarker = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+hubMarker.innerHTML = `<circle cx="${HUB.x}" cy="${HUB.y}" r="8" fill="#fbbf24"/><text x="${HUB.x}" y="${HUB.y + 22}" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="700">${HUB.name}</text>`;
+nodesG.appendChild(hubMarker);
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  let reached = 1;
+  arcEls.forEach((a) => {
+    const p = interpolate(t, [a.delay, a.delay + 0.9], [0, 1], { easing: Easings.easeOutCubic });
+    a.p.style.strokeDashoffset = (a.len * (1 - p)).toFixed(1);
+    const landed = t >= a.delay + 0.85;
+    if (landed) reached++;
+    const lp = interpolate(t, [a.delay + 0.85, a.delay + 1.55], [0, 1]);
+    a.g.querySelector('.dot').setAttribute('opacity', landed ? '1' : '0');
+    a.g.querySelector('text').setAttribute('opacity', landed ? '1' : '0');
+    const pulse = a.g.querySelector('.pulse');
+    pulse.setAttribute('r', (6 + lp * 22).toFixed(1));
+    pulse.setAttribute('opacity', (landed ? (1 - lp) * 0.9 : 0).toFixed(2));
+  });
+  document.getElementById('cityCnt').textContent = `${reached} / ${TARGETS.length + 1} 枢纽节点`;
+};
+
+</script>
+</body>
+</html>

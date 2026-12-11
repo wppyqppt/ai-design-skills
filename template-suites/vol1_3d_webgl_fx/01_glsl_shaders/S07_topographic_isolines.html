@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S07｜动态等高线地形波纹 Shader</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body class="light-hud">
+  <div class="hud-badge"><span class="code">S07</span><span>动态等高线地形波纹 Shader</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <button data-d="0" class="active">亮底黑线</button>
+    <button data-d="1">暗底青灰</button>
+  </div>
+  <script>
+
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function createShaderProgram(gl, vsSource, fsSource) {
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader compile error:', gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+  const vs = compile(gl.VERTEX_SHADER, vsSource);
+  const fs = compile(gl.FRAGMENT_SHADER, fsSource);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.error('Program link error:', gl.getProgramInfoLog(prog));
+    return null;
+  }
+  return prog;
+}
+
+const FULLSCREEN_VS = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}`;
+
+function initFullscreenGL(canvas, fsSource, onInit) {
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false })
+          || canvas.getContext('webgl', { antialias: true, alpha: false });
+  if (!gl) {
+    const ctx = canvas.getContext('2d');
+    const resize2d = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#0b1020');
+      grad.addColorStop(0.5, '#1e3a8a');
+      grad.addColorStop(1, '#312e81');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    };
+    resize2d();
+    window.addEventListener('resize', resize2d);
+    return null;
+  }
+  const prog = createShaderProgram(gl, FULLSCREEN_VS, fsSource);
+  if (!prog) return null;
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  const posLoc = gl.getAttribLocation(prog, 'a_pos');
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+  gl.useProgram(prog);
+
+  const state = {
+    gl, prog,
+    mouse: [0.5, 0.5],
+    targetMouse: [0.5, 0.5],
+    speed: 1.0,
+    time: 0,
+    manualTime: null,
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+  };
+  state.resize();
+  window.addEventListener('resize', () => state.resize());
+  window.addEventListener('pointermove', (e) => {
+    state.targetMouse[0] = e.clientX / window.innerWidth;
+    state.targetMouse[1] = 1.0 - e.clientY / window.innerHeight;
+  });
+  window.setTime = (t) => { state.manualTime = Number(t); };
+
+  const uRes = gl.getUniformLocation(prog, 'u_res');
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+  const extra = onInit ? onInit(gl, prog, state) : null;
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (!REDUCED_MOTION) state.time += dt * state.speed;
+    state.mouse[0] += (state.targetMouse[0] - state.mouse[0]) * 0.08;
+    state.mouse[1] += (state.targetMouse[1] - state.mouse[1]) * 0.08;
+    const t = state.manualTime !== null ? state.manualTime : state.time;
+    gl.useProgram(prog);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t);
+    if (uMouse) gl.uniform2f(uMouse, state.mouse[0], state.mouse[1]);
+    if (extra && extra.onFrame) extra.onFrame(gl, prog, state, t, dt);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return state;
+}
+
+let dark = 0;
+initFullscreenGL(document.getElementById('c'), `#extension GL_OES_standard_derivatives : enable
+precision highp float;
+uniform vec2 u_res; uniform float u_time; uniform vec2 u_mouse; uniform float u_dark;
+
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0);
+  const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy));
+  vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);
+  vec3 l=1.0-g;
+  vec3 i1=min(g.xyz,l.zxy);
+  vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;
+  vec3 x2=x0-i2+C.yyy;
+  vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857;
+  vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z);
+  vec4 x_=floor(j*ns.z);
+  vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy;
+  vec4 y=y_*ns.x+ns.yyyy;
+  vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);
+  vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0;
+  vec4 s1=floor(b1)*2.0+1.0;
+  vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;
+  vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);
+  vec3 p1=vec3(a0.zw,h.y);
+  vec3 p2=vec3(a1.xy,h.z);
+  vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);
+  m=m*m;
+  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float hash21(vec2 p){
+  p=fract(p*vec2(123.34,456.21));
+  p+=dot(p,p+45.32);
+  return fract(p.x*p.y);
+}
+float fbm(vec2 p){
+  float v=0.0, a=0.5;
+  mat2 m=mat2(0.8,-0.6,0.6,0.8);
+  for(int i=0;i<5;i++){ v+=a*snoise(vec3(p, 0.35)); p=m*p*2.02; a*=0.5; }
+  return v;
+}
+vec3 aces(vec3 x){
+  return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);
+}
+
+void main(){
+  vec2 uv = gl_FragCoord.xy / u_res;
+  vec2 p = (uv - 0.5) * vec2(u_res.x / u_res.y, 1.0);
+  vec2 mp = (u_mouse - 0.5) * vec2(u_res.x / u_res.y, 1.0);
+  float bulge = exp(-length(p - mp) * 4.5) * 0.45;
+  float h = fbm(p * 2.1 + vec2(u_time * 0.04, -u_time * 0.03)) * 1.8 + bulge;
+  float levels = h * 14.0;
+  float fw = fwidth(levels);
+  float line = 1.0 - smoothstep(0.0, fw * 1.35, abs(fract(levels - 0.5) - 0.5));
+  float majorLevels = h * 14.0 / 5.0;
+  float fwM = fwidth(majorLevels);
+  float majorLine = 1.0 - smoothstep(0.0, fwM * 1.85, abs(fract(majorLevels - 0.5) - 0.5));
+  float ink = max(line * 0.45, majorLine * 0.95);
+  vec3 lightCol = mix(vec3(0.96, 0.955, 0.935), vec3(0.11, 0.12, 0.14), ink);
+  vec3 darkCol = mix(vec3(0.04, 0.055, 0.08), vec3(0.45, 0.72, 0.78), ink);
+  gl_FragColor = vec4(mix(lightCol, darkCol, u_dark), 1.0);
+}`, (gl, prog) => {
+  gl.getExtension('OES_standard_derivatives');
+  const loc = gl.getUniformLocation(prog, 'u_dark');
+  gl.uniform1f(loc, dark);
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    dark = +b.dataset.d;
+    document.body.classList.toggle('light-hud', dark === 0);
+    document.querySelectorAll('[data-d]').forEach(x => x.classList.toggle('active', x === b));
+    gl.uniform1f(loc, dark);
+  });
+});
+  </script>
+</body>
+</html>

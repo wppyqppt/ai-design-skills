@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P28｜PPT 04：核心 KPI 巨型数字页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 24px 0; flex: 1; align-items: center; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--accent); border-radius: 12px; padding: 28px 24px;
+      height: 100%; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-val { font-family: var(--font-mono); font-size: 72px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
+    .kpi-delta {
+      display: inline-block; width: fit-content; margin-top: 14px; padding: 4px 10px;
+      background: rgba(16, 185, 129, 0.14); color: #059669;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 800; border-radius: 6px;
+    }
+    .kpi-label { font-size: 16px; font-weight: 800; margin-top: 18px; }
+    .kpi-desc { font-size: 13.5px; color: var(--ink-muted); line-height: 1.55; margin-top: 6px; }
+    .callout-bar {
+      background: var(--ink); color: var(--bg); border-radius: 10px; padding: 18px 24px;
+      font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 14px;
+    }
+    .callout-bar span { color: var(--accent); font-family: var(--font-mono); font-weight: 900; }
+    
+</style>
+</head>
+<body data-template-id="P28" data-slide-master="true" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide">
+      <div class="slide-head">
+        <div>
+          <div class="slide-eyebrow" data-slot="kicker">TRACTION &amp; PERFORMANCE · FY2026</div>
+          <h1 class="slide-title" data-slot="action_title">年度核心指标全面超预期，企业级留存突破 134%</h1>
+        </div>
+      </div>
+      <div class="kpi-grid tabular-nums">
+        <div class="kpi-card">
+          <div><div class="kpi-val" data-slot="k1_v">$18.4M</div><div class="kpi-delta">+162% YoY</div></div>
+          <div><div class="kpi-label" data-slot="k1_l">年度经常性收入 (ARR)</div><div class="kpi-desc">连续 6 个季度保持 35%+ 环比复利增长</div></div>
+        </div>
+        <div class="kpi-card">
+          <div><div class="kpi-val" data-slot="k2_v">134%</div><div class="kpi-delta">+18 pts</div></div>
+          <div><div class="kpi-label" data-slot="k2_l">净美元留存率 (NDR)</div><div class="kpi-desc">大型品牌团队席位扩展贡献 64% 增量</div></div>
+        </div>
+        <div class="kpi-card">
+          <div><div class="kpi-val" data-slot="k3_v">12.4×</div><div class="kpi-delta">-91% 耗时</div></div>
+          <div><div class="kpi-label" data-slot="k3_l">内容出版效率提升</div><div class="kpi-desc">单套完整物料交付从 5 小时降至 24 分钟</div></div>
+        </div>
+        <div class="kpi-card">
+          <div><div class="kpi-val" data-slot="k4_v">420+</div><div class="kpi-delta">+95 新增</div></div>
+          <div><div class="kpi-label" data-slot="k4_l">付费企业客户数</div><div class="kpi-desc">覆盖科技、消费品与独立出版机构</div></div>
+        </div>
+      </div>
+      <div class="callout-bar">
+        <span>KEY INSIGHT</span>
+        <div data-slot="bottom_insight">品牌级 Token 库一旦接入企业工作流，迁移成本极高，驱动毛利率稳定维持在 84% 以上。</div>
+      </div>
+      <div class="slide-foot"><span>FINANCIAL &amp; PRODUCT METRICS</span><span>04 / 12</span></div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

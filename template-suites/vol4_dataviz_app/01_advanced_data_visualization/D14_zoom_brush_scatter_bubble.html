@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D14｜可缩放刷选散点与气泡图</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D14 · DATA VISUALIZATION</div>
+      <h1 class="title">可缩放刷选散点与气泡图</h1>
+      <p class="subtitle">Zoom & Brush Scatter/Bubble · Canvas 1,200 点流畅渲染 · 框选实时计算均值与相关性</p>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="clearBrush()">清除框选</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">暗色大屏</button>
+    </div>
+  </header>
+  
+    <div class="kpi-strip">
+      <div class="kpi-mini"><div class="k-label">已框选样本数</div><div class="k-val num" id="kCnt">1,200</div></div>
+      <div class="kpi-mini"><div class="k-label">X 均值 (增速 %)</div><div class="k-val num" id="kMx">--</div></div>
+      <div class="kpi-mini"><div class="k-label">Y 均值 (份额 %)</div><div class="k-val num" id="kMy">--</div></div>
+      <div class="kpi-mini"><div class="k-label">皮尔逊相关性 r</div><div class="k-val num" id="kCorr">--</div></div>
+    </div>
+    <div class="card" style="padding:14px;">
+      <canvas id="cv" width="960" height="450" style="width:100%;height:450px;display:block;cursor:crosshair;"></canvas>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const M = { t:26, r:26, b:40, l:50 }, PW = cv.width-M.l-M.r, PH = cv.height-M.t-M.b;
+const colors = ['#2563eb','#0d9488','#d97706','#7c3aed'];
+let s = 42; const rnd = () => { s=(s*16807)%2147483647; return (s-1)/2147483646; };
+const pts = Array.from({length:1200}, (_,i) => {
+  const c = i % 4;
+  const cx = [28, 72, 32, 74][c], cy = [74, 72, 28, 30][c];
+  const x = Math.max(3, Math.min(97, cx + (rnd()+rnd()-1)*28));
+  const y = Math.max(3, Math.min(97, cy + (rnd()+rnd()-1)*26 + (x-cx)*0.32));
+  return { x, y, r: 2.5 + rnd()*4.5, c, id:i };
+});
+const xOf = x => M.l + (x/100)*PW, yOf = y => M.t + PH - (y/100)*PH;
+let brush = null, dragging = false;
+
+function stats(arr) {
+  const n = arr.length;
+  document.getElementById('kCnt').textContent = n.toLocaleString();
+  if (!n) { document.getElementById('kMx').textContent='--'; document.getElementById('kMy').textContent='--'; document.getElementById('kCorr').textContent='--'; return; }
+  const mx = arr.reduce((a,p)=>a+p.x,0)/n, my = arr.reduce((a,p)=>a+p.y,0)/n;
+  let num=0, dx2=0, dy2=0;
+  arr.forEach(p=>{ const dx=p.x-mx, dy=p.y-my; num+=dx*dy; dx2+=dx*dx; dy2+=dy*dy; });
+  const r = (dx2 && dy2) ? num / Math.sqrt(dx2*dy2) : 0;
+  document.getElementById('kMx').textContent = mx.toFixed(1) + '%';
+  document.getElementById('kMy').textContent = my.toFixed(1) + '%';
+  document.getElementById('kCorr').textContent = r.toFixed(3);
+}
+function clearBrush() { brush = null; draw(); stats(pts); }
+function draw() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // BCG Quadrants
+  const qx = xOf(50), qy = yOf(50);
+  ctx.strokeStyle = dark ? 'rgba(148,163,184,0.22)' : 'rgba(15,23,42,0.16)';
+  ctx.setLineDash([5,4]); ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(qx, M.t); ctx.lineTo(qx, M.t+PH); ctx.moveTo(M.l, qy); ctx.lineTo(M.l+PW, qy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = dark ? '#94a3b8' : '#64748b'; ctx.font = '600 11px -apple-system,sans-serif';
+  ctx.fillText('问题区 (高增速/低份额)', M.l+10, M.t+16);
+  ctx.fillText('明星区 (高增速/高份额)', qx+10, M.t+16);
+  ctx.fillText('瘦狗区 (低增速/低份额)', M.l+10, M.t+PH-8);
+  ctx.fillText('现金牛 (低增速/高份额)', qx+10, M.t+PH-8);
+
+  const sel = [];
+  pts.forEach(p => {
+    const px = xOf(p.x), py = yOf(p.y);
+    const inB = !brush || (px >= Math.min(brush.x0,brush.x1) && px <= Math.max(brush.x0,brush.x1) && py >= Math.min(brush.y0,brush.y1) && py <= Math.max(brush.y0,brush.y1));
+    if (inB) sel.push(p);
+    ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI*2);
+    ctx.fillStyle = colors[p.c];
+    ctx.globalAlpha = inB ? 0.68 : 0.10;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  if (brush) {
+    const bx = Math.min(brush.x0,brush.x1), by = Math.min(brush.y0,brush.y1);
+    const bw = Math.abs(brush.x1-brush.x0), bh = Math.abs(brush.y1-brush.y0);
+    ctx.fillStyle = 'rgba(37,99,235,0.12)'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.5;
+    ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+  }
+  stats(sel);
+}
+function getPos(e) {
+  const r = cv.getBoundingClientRect();
+  return { x:(e.clientX-r.left)*(cv.width/r.width), y:(e.clientY-r.top)*(cv.height/r.height) };
+}
+cv.addEventListener('mousedown', e => { const p = getPos(e); dragging = true; brush = { x0:p.x, y0:p.y, x1:p.x, y1:p.y }; draw(); });
+window.addEventListener('mousemove', e => {
+  const p = getPos(e);
+  if (dragging) { brush.x1 = p.x; brush.y1 = p.y; draw(); return; }
+  const hit = pts.find(pt => Math.hypot(xOf(pt.x)-p.x, yOf(pt.y)-p.y) < pt.r + 3);
+  if (hit) showTip(e, `<strong>样本 #${hit.id+1}</strong><div>增速：<span class="num">${hit.x.toFixed(1)}%</span> · 份额：<span class="num">${hit.y.toFixed(1)}%</span></div>`);
+  else hideTip();
+});
+window.addEventListener('mouseup', () => { dragging = false; });
+window.onThemeChange = draw;
+draw();
+
+</script>
+</body>
+</html>

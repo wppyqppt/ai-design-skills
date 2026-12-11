@@ -1,0 +1,428 @@
+{
+  "volume": 3,
+  "title": "卷三｜Awwwards 级交互网页与高定微交互组件库（60 套可运行 HTML/CSS/JS）",
+  "entry": "index.html",
+  "total": 60,
+  "items": [
+    {
+      "id": "W01",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W01_linear_vercel_saas.html",
+      "title": "Linear / Vercel 级极简 SaaS 官网落地页",
+      "summary": "深空曜石底 + 1px 顶光倒角 + Spotlight Bento + 翻牌定价"
+    },
+    {
+      "id": "W02",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W02_awwwards_creative_agency.html",
+      "title": "Awwwards 级创意机构视觉叙事站",
+      "summary": "磁吸圆点光标 + 横向作品陈列廊 + 悬停缩略图 + 全屏菜单"
+    },
+    {
+      "id": "W03",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W03_apple_hardware_flagship.html",
+      "title": "Apple 式粘性滚动硬件旗舰独立站",
+      "summary": "暗场硬件 Hero + 粘性滚动拆解 + SKU 实时联动 + 吸底加购条"
+    },
+    {
+      "id": "W04",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W04_scrollytelling_journalism.html",
+      "title": "Scrollytelling 滚动叙事长文 / 数据新闻页",
+      "summary": "55:45 粘性分栏 + IntersectionObserver 驱动 SVG 图形变形"
+    },
+    {
+      "id": "W05",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W05_minimal_studio_portfolio.html",
+      "title": "极简设计工作室 / 个人作品集官网",
+      "summary": "瑞士网格 + 非对称瀑布流实时过滤 + 全屏案例详情抽屉"
+    },
+    {
+      "id": "W06",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W06_ai_developer_platform.html",
+      "title": "AI 大模型 / API 开发者平台官网",
+      "summary": "交互式 Prompt 流式沙盒 + 跑分柱图 + 多语言 SDK + Token 计费器"
+    },
+    {
+      "id": "W07",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W07_tech_summit_microsite.html",
+      "title": "大型科技峰会 / 发布会专题微站",
+      "summary": "实时倒计时 + 嘉宾弹窗 + 多日/标签议程筛选 + 票务报名校验"
+    },
+    {
+      "id": "W08",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W08_luxury_haute_brand.html",
+      "title": "奢品高定 / 独立制表 / 香氛品牌官网",
+      "summary": "无按钮大留白电影感 + 材质放大镜 + 1px 极细下划线私享预约"
+    },
+    {
+      "id": "W09",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W09_architecture_monograph.html",
+      "title": "建筑设计事务所画册官网",
+      "summary": "清水混凝土画册 + 索引行悬停预览 + CAD 平面/剖面切换器"
+    },
+    {
+      "id": "W10",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W10_specialty_coffee_brand.html",
+      "title": "精品咖啡 / 有机餐饮生活方式品牌站",
+      "summary": "暖米纸底 + 风味指标条 + 豆盒订阅配置器 + 冲煮指南"
+    },
+    {
+      "id": "W11",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W11_podcast_newsletter_hub.html",
+      "title": "播客 / 独立创作者个人主页与 Newsletter 站",
+      "summary": "吸底全局音频播放器 + 曲目无缝切换 + 邮件订阅动效"
+    },
+    {
+      "id": "W12",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W12_opensource_docs_portal.html",
+      "title": "开源项目文档与交互演示门户",
+      "summary": "多级折叠目录 + 实时组件预览 + TOC 高亮 + ⌘K 模糊搜索"
+    },
+    {
+      "id": "W13",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W13_fintech_private_bank.html",
+      "title": "金融科技 / 私人银行机构官网",
+      "summary": "深松墨绿 + 香槟金细线 + 资产规模翻牌 + 交互式复利曲线"
+    },
+    {
+      "id": "W14",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W14_online_art_exhibition.html",
+      "title": "线上艺术特展 / 美术馆导览专题页",
+      "summary": "45%+ 画廊留白 + 3 组展厅陈列 + 缩放观展灯箱与语音导览"
+    },
+    {
+      "id": "W15",
+      "category": "01_flagship_websites",
+      "file": "01_flagship_websites/W15_waitlist_launch_page.html",
+      "title": "产品发布倒计时与候补名单页",
+      "summary": "流体极光背景 + 实时翻牌倒计时 + 专属排队号卡片生成"
+    },
+    {
+      "id": "W16",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W16_neo_brutalism.html",
+      "title": "新粗野主义（Neo-Brutalism）潮牌 / 活动官网",
+      "summary": "2.5px 纯黑边框 + 硬投影按压位移 + 无限跑马灯 + 积木网格"
+    },
+    {
+      "id": "W17",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W17_y2k_acid_festival.html",
+      "title": "Y2K / Acid Graphics 酸性音乐节官网",
+      "summary": "银黑荧光酸绿 + 透视网格 + 液态阵容悬停 + 电子票根生成器"
+    },
+    {
+      "id": "W18",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W18_retro_macos9_desktop.html",
+      "title": "复古 Mac OS 9 / Win95 桌面交互式个人站",
+      "summary": "真实双击图标 + 可自由拖拽/置顶/最小化/关闭的多窗口桌面"
+    },
+    {
+      "id": "W19",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W19_cli_terminal_resume.html",
+      "title": "纯终端 CLI 交互式极客简历 / 主页",
+      "summary": "真实命令行交互 + ↑/↓ 历史回溯 + Tab 自动补全 + 快捷胶囊"
+    },
+    {
+      "id": "W20",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W20_cyber_tactical_hud.html",
+      "title": "赛博机能 HUD 科技装备 / 硬件官网",
+      "summary": "动态鼠标坐标遥测 + 雷达图 + 普通/工程线框透视图切换"
+    },
+    {
+      "id": "W21",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W21_song_dynasty_museum.html",
+      "title": "宋韵新中式茶器 / 文博数字展馆官网",
+      "summary": "宣纸天青朱红印章 + 横向卷轴浏览 + 节气时令配色切换"
+    },
+    {
+      "id": "W22",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W22_muji_zen_shop.html",
+      "title": "日式无印 / 枯山水极简生活方式电商站",
+      "summary": "亚麻暖白超大留白 + 悬停切换细节图 + 极简抽屉购物车"
+    },
+    {
+      "id": "W23",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W23_swiss_indie_magazine.html",
+      "title": "瑞士国际主义出版 / 独立杂志官网",
+      "summary": "12 列显性 1px 网格线 + 期号/时长筛选 + 三栏杂志正文视图"
+    },
+    {
+      "id": "W24",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W24_broadsheet_newspaper.html",
+      "title": "经典宽幅报纸排版新闻 / 博客站",
+      "summary": "再生报底 + 多栏竖分割线 + 首字下沉 + 今日早报/午夜特刊"
+    },
+    {
+      "id": "W25",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W25_dieter_rams_gallery.html",
+      "title": "Dieter Rams 博朗工业设计线上展厅",
+      "summary": "8px 网格 + 真实可旋转博朗圆旋钮按年代过滤展品"
+    },
+    {
+      "id": "W26",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W26_scrapbook_collage.html",
+      "title": "手账 / 剪贴簿拼贴风创作者站",
+      "summary": "和纸胶带 + 可拖拽重排拍立得照片 + 贴纸弹跳故事气泡"
+    },
+    {
+      "id": "W27",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W27_film_darkroom_gallery.html",
+      "title": "胶片摄影师暗房画廊站",
+      "summary": "35mm 齿孔接触印相条 ↔ 全屏暗房灯箱 + EXIF 参数 + 空格纯净模式"
+    },
+    {
+      "id": "W28",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W28_bauhaus_interactive_lab.html",
+      "title": "包豪斯几何互动实验网站",
+      "summary": "五色几何切割版面 + 点击旋转色块 + 切换栏目重组构图"
+    },
+    {
+      "id": "W29",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W29_clay_tactile_site.html",
+      "title": "陶土 / 毛毡 / 折纸手工拟物温暖独立站",
+      "summary": "多层柔和内外投影 + 黏土按陷弹性按钮与手作卡纸触感"
+    },
+    {
+      "id": "W30",
+      "category": "02_aesthetic_templates",
+      "file": "02_aesthetic_templates/W30_pixel_indie_game.html",
+      "title": "像素风独立游戏 / 创意工作室官网",
+      "summary": "8-bit 像素视差 + 首屏可玩收集星币小游戏 + 8-bit 音效开关"
+    },
+    {
+      "id": "W31",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W31_dynamic_island.html",
+      "title": "灵动岛多态变形胶囊",
+      "summary": "静默 / 音乐 / 上传 / 成功 / 展开面板 5 态弹簧形变"
+    },
+    {
+      "id": "W32",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W32_swipe_card_stack.html",
+      "title": "卡片堆栈物理拖拽切换",
+      "summary": "5 张卡片拖拽倾角阻力 + 惯性飞出 + 撤回 + 键盘左右键"
+    },
+    {
+      "id": "W33",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W33_cmdk_command_palette.html",
+      "title": "⌘K 全局模糊命令面板",
+      "summary": "模糊过滤 + 分组快捷键 + 二级嵌套菜单 + Focus Trap"
+    },
+    {
+      "id": "W34",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W34_vinyl_audio_player.html",
+      "title": "黑胶唱片机 / 悬浮迷你音频播放器",
+      "summary": "旋转黑胶 + 唱臂抬落 + 拖拽进度 + 实时声波柱 + 折叠角标"
+    },
+    {
+      "id": "W35",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W35_macos_magnification_dock.html",
+      "title": "macOS 风格物理磁吸 Dock 栏",
+      "summary": "高斯曲线平滑放大推挤 + 点击弹跳 + 活跃指示圆点"
+    },
+    {
+      "id": "W36",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W36_spotlight_bento_grid.html",
+      "title": "Bento 鼠标追随光效卡片组",
+      "summary": "12 列非对称网格 + 1px 渐变边框追踪 + 内部光斑"
+    },
+    {
+      "id": "W37",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W37_multi_step_wizard.html",
+      "title": "多步骤丝滑向导表单",
+      "summary": "4 步方向感知滑入 + 平滑高度过渡 + 校验错误微抖动"
+    },
+    {
+      "id": "W38",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W38_kanban_board.html",
+      "title": "可拖拽多泳道任务看板",
+      "summary": "4 列泳道 Pointer Events 跨列拖拽 + 占位虚影 + 优先级筛选"
+    },
+    {
+      "id": "W39",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W39_zoomable_timeline.html",
+      "title": "可缩放交互时间轴",
+      "summary": "年 / 季 / 月平滑缩放 + 惯性拖拽 + 点击节点居中展开浮卡"
+    },
+    {
+      "id": "W40",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W40_liquid_glass_modal_drawer.html",
+      "title": "液态玻璃模态弹窗与底部抽屉",
+      "summary": "桌面居中弹窗 / 移动端下拉手势 Bottom Sheet + 背景缩放景深"
+    },
+    {
+      "id": "W41",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W41_spring_segmented_control.html",
+      "title": "弹性滑块分段控制器",
+      "summary": "物理弹簧滑块自适应宽度 + 反色文字 + Tablist 键盘支持"
+    },
+    {
+      "id": "W42",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W42_tactile_industrial_controls.html",
+      "title": "Dieter Rams 物理阻尼旋钮与拨动开关",
+      "summary": "可拖拽/滚轮金属拉丝旋钮 + 机械弹跳拨动开关 + 实时读数"
+    },
+    {
+      "id": "W43",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W43_code_diff_viewer.html",
+      "title": "代码 Diff 对比器与一键复制块",
+      "summary": "并排 Split / 行内 Unified 切换 + 折叠未改动行 + 行号高亮"
+    },
+    {
+      "id": "W44",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W44_image_compare_slider.html",
+      "title": "图片 Before / After 拖拽对比滑块",
+      "summary": "水平/垂直方向切换 + clip-path 玻璃手柄 + 双击居中复位"
+    },
+    {
+      "id": "W45",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W45_infinite_dual_marquee.html",
+      "title": "无缝双行反向平滑跑马灯",
+      "summary": "纯 CSS 双行反向无缝循环 + 边缘渐隐遮罩 + 悬停减速暂停"
+    },
+    {
+      "id": "W46",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W46_floating_context_bar.html",
+      "title": "悬浮快捷工具栏",
+      "summary": "底部悬浮玻璃条 + Tooltip 快捷键 + 向上弹性展开子面板"
+    },
+    {
+      "id": "W47",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W47_file_explorer_tree.html",
+      "title": "可折叠多级文件资源树",
+      "summary": "无限层级平滑折叠 + 右键重命名/新建 + 关键词过滤 + 方向键"
+    },
+    {
+      "id": "W48",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W48_smart_filter_bar.html",
+      "title": "智能标签输入与多维组合筛选器",
+      "summary": "回车生成胶囊 + 退格连删 + 多维下拉筛选 + 条件汇总重置"
+    },
+    {
+      "id": "W49",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W49_sonner_toast_center.html",
+      "title": "Sonner 级堆叠 Toast 通知中心",
+      "summary": "3D 阶梯卡片堆叠 + 悬停展开 + 右划关闭 + 五态图标与撤销"
+    },
+    {
+      "id": "W50",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W50_shimmer_skeleton_states.html",
+      "title": "高质感流光骨架屏与状态切换器",
+      "summary": "斜向柔光扫过骨架屏 + CLS=0 平滑交叉淡入真实内容"
+    },
+    {
+      "id": "W51",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W51_pro_context_menu.html",
+      "title": "自定义右键上下文菜单",
+      "summary": "视口边界防裁切 + Safe Triangle 二级悬浮子菜单 + 快捷键"
+    },
+    {
+      "id": "W52",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W52_pricing_calculator.html",
+      "title": "用量滑块与月/年平滑翻牌计费器",
+      "summary": "刻度滑块跟随气泡 + 3 档联动计算 + 滚轮翻牌数字动画"
+    },
+    {
+      "id": "W53",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W53_lightbox_gallery.html",
+      "title": "全屏灯箱画廊与手势缩放器",
+      "summary": "平滑放大过渡 + 2× 缩放拖拽 + 键盘切图 + 底部胶片缩略条"
+    },
+    {
+      "id": "W54",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W54_selection_popover.html",
+      "title": "选中文字悬浮富文本工具栏",
+      "summary": "划选文字精准定位浮现 + 加粗/斜体/高亮/批注/复制金句"
+    },
+    {
+      "id": "W55",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W55_delightful_rating_widget.html",
+      "title": "微交互星级与表情反馈评价器",
+      "summary": "半星精度 + 5 级表情波浪缩放 + 确认微粒子脉冲 + 留言展开"
+    },
+    {
+      "id": "W56",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W56_resizable_split_pane.html",
+      "title": "可自由拖宽双栏/三栏分屏器",
+      "summary": "1px 分隔把手实时拖宽 + 双击复位 + 一键折叠侧栏"
+    },
+    {
+      "id": "W57",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W57_radial_pie_menu.html",
+      "title": "长按唤出环形径向快捷菜单",
+      "summary": "6 扇区 360° 弹簧绽放 + 指针方向扇区高亮 + 中心操作提示"
+    },
+    {
+      "id": "W58",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W58_mini_sketch_canvas.html",
+      "title": "轻量手绘批注与自由白板画布",
+      "summary": "平滑贝塞尔压感笔迹 + 荧光笔/箭头 + 撤销重做 + 导出透明 PNG"
+    },
+    {
+      "id": "W59",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W59_empty_state_404.html",
+      "title": "智能空状态与趣味 404 互动彩蛋页",
+      "summary": "可切换空状态模板 + 跟随鼠标星际罗盘 / 几何积木互动 404"
+    },
+    {
+      "id": "W60",
+      "category": "03_micro_interaction_components",
+      "file": "03_micro_interaction_components/W60_live_token_fx_inspector.html",
+      "title": "全局设计系统实时调试浮窗",
+      "summary": "6 套品牌 JSON 切换 + 昼夜/纸纹/颗粒/安全区网格 + WCAG 实时检测"
+    }
+  ]
+}

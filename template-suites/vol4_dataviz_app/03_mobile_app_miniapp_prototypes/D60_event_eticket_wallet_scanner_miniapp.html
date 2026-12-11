@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>D60｜线下活动电子票夹与扫码核销小程序</title>
+<style>
+:root { --app-bg:#090d16;--app-surface:#111827;--app-text:#f8fafc;--app-muted:#94a3b8;--app-accent:#38bdf8;--app-border:rgba(255,255,255,0.1);--app-tab:rgba(9,13,22,0.92);--app-ind:rgba(255,255,255,0.28); }
+
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  background:#0f172a; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px; font-variant-numeric:tabular-nums; color:#0f172a;
+}
+body.fullscreen { padding:0; background:var(--app-bg,#fff); }
+.frame-toggle {
+  position:fixed; top:16px; right:18px; z-index:999;
+  background:rgba(15,23,42,0.85); color:#f8fafc; border:1px solid rgba(255,255,255,0.18);
+  padding:7px 13px; border-radius:999px; font-size:12px; cursor:pointer; backdrop-filter:blur(8px);
+}
+.phone {
+  width:390px; height:844px; background:var(--app-bg,#ffffff); color:var(--app-text,#0f172a);
+  border-radius:48px; border:10px solid #1e293b;
+  box-shadow:0 28px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12);
+  position:relative; overflow:hidden; display:flex; flex-direction:column;
+}
+body.fullscreen .phone {
+  width:100vw; max-width:430px; height:100vh; border-radius:0; border:none; box-shadow:none;
+}
+@media(max-width:440px) {
+  body { padding:0; background:var(--app-bg,#fff); }
+  .frame-toggle { display:none; }
+  .phone { width:100vw; height:100vh; border-radius:0; border:none; box-shadow:none; }
+}
+.status-bar {
+  height:44px; padding:12px 24px 0; display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; font-weight:700; flex-shrink:0; position:relative; z-index:20;
+}
+.island {
+  position:absolute; left:50%; top:10px; transform:translateX(-50%);
+  width:104px; height:26px; background:#000; border-radius:999px;
+}
+.app-scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding:12px 18px 20px; position:relative; }
+.app-scroll::-webkit-scrollbar { display:none; }
+.tabbar {
+  height:68px; border-top:1px solid var(--app-border,rgba(15,23,42,0.08));
+  background:var(--app-tab,rgba(255,255,255,0.92)); backdrop-filter:blur(14px);
+  display:flex; align-items:flex-start; justify-content:space-around; padding-top:8px; flex-shrink:0; z-index:20;
+}
+.tab-btn {
+  border:none; background:none; color:var(--app-muted,#64748b); font-size:10px;
+  display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:2px 10px;
+}
+.tab-btn .ic { font-size:19px; line-height:1; }
+.tab-btn.active { color:var(--app-accent,#2563eb); font-weight:700; }
+.home-ind {
+  position:absolute; bottom:7px; left:50%; transform:translateX(-50%);
+  width:130px; height:5px; border-radius:999px; background:var(--app-ind,rgba(15,23,42,0.22)); z-index:40; pointer-events:none;
+}
+.sheet-mask {
+  position:absolute; inset:0; background:rgba(0,0,0,0.45); z-index:50;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.sheet-mask.open { display:flex; }
+.sheet {
+  width:100%; background:var(--app-surface,#fff); color:var(--app-text,#0f172a);
+  border-radius:24px 24px 0 0; padding:18px 20px 30px; max-height:78%; overflow:auto;
+}
+.pill-btn {
+  border:none; padding:9px 16px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer;
+}
+.num { font-variant-numeric:tabular-nums; }
+
+
+    .ticket {
+      border-radius:24px; padding:22px; color:#fff; position:relative; overflow:hidden;
+      background:linear-gradient(135deg,#1d4ed8,#7c3aed 55%,#0d9488);
+      box-shadow:0 20px 50px rgba(37,99,235,0.35); transition:transform 0.15s ease-out;
+    }
+    .ticket::after {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,0.26) 48%,transparent 65%);
+    }
+    
+</style>
+</head>
+<body>
+<button class="frame-toggle" onclick="document.body.classList.toggle('fullscreen');this.textContent=document.body.classList.contains('fullscreen')?'显示手机框':'全屏真机模式'">全屏真机模式</button>
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="island"></div>
+    <span style="font-size:11px;">5G · 94%</span>
+  </div>
+  
+    <div class="app-scroll">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="font-size:20px;">我的电子票夹</h2>
+        <button onclick="switchTicket()" class="pill-btn" style="background:#1e293b;color:#fff;font-size:11.5px;">切换下一张 ↻</button>
+      </div>
+      <div class="ticket" id="tCard" onmousemove="tilt(event)" onmouseleave="resetTilt()">
+        <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.85;margin-bottom:8px;">
+          <span id="tTag">DESIGN SUMMIT 2026</span><span>VIP PASS</span>
+        </div>
+        <h3 id="tTitle" style="font-size:20px;margin-bottom:16px;">全球数据可视化与设计峰会</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:12px 0;border-top:1px dashed rgba(255,255,255,0.3);border-bottom:1px dashed rgba(255,255,255,0.3);margin-bottom:16px;">
+          <div><div style="font-size:10px;opacity:.75;">检票口</div><strong class="num" style="font-size:20px;" id="tGate">B04</strong></div>
+          <div><div style="font-size:10px;opacity:.75;">座位号</div><strong class="num" style="font-size:20px;" id="tSeat">3排12</strong></div>
+          <div><div style="font-size:10px;opacity:.75;">距开场</div><strong class="num" style="font-size:18px;">01:42</strong></div>
+        </div>
+        <div style="background:#fff;border-radius:14px;padding:14px;text-align:center;color:#0f172a;">
+          <svg width="118" height="118" viewBox="0 0 100 100" style="display:block;margin:0 auto;">
+            <rect width="100" height="100" fill="#fff"/>
+            <rect x="8" y="8" width="24" height="24" fill="#0f172a"/><rect x="13" y="13" width="14" height="14" fill="#fff"/><rect x="17" y="17" width="6" height="6" fill="#0f172a"/>
+            <rect x="68" y="8" width="24" height="24" fill="#0f172a"/><rect x="73" y="13" width="14" height="14" fill="#fff"/><rect x="77" y="17" width="6" height="6" fill="#0f172a"/>
+            <rect x="8" y="68" width="24" height="24" fill="#0f172a"/><rect x="13" y="73" width="14" height="14" fill="#fff"/><rect x="17" y="77" width="6" height="6" fill="#0f172a"/>
+            <rect x="40" y="14" width="8" height="8" fill="#0f172a"/><rect x="52" y="24" width="8" height="16" fill="#0f172a"/>
+            <rect x="38" y="42" width="16" height="10" fill="#0f172a"/><rect x="62" y="48" width="22" height="8" fill="#0f172a"/>
+            <rect x="44" y="64" width="12" height="24" fill="#0f172a"/><rect x="66" y="68" width="20" height="18" fill="#0f172a"/>
+          </svg>
+          <div class="num" style="font-size:11px;color:#64748b;margin-top:6px;">动态防伪核销码 · 每 30 秒刷新</div>
+        </div>
+      </div>
+      <div style="background:#111827;border-radius:16px;padding:14px;margin-top:14px;font-size:12.5px;">
+        <div style="font-weight:700;margin-bottom:8px;">现场议程速查</div>
+        <div style="color:#94a3b8;line-height:1.8;">14:00 主题演讲 · 高数据墨水比架构<br>15:30 闪电分享 · 移动端微动效实践</div>
+      </div>
+    </div>
+    
+  <div class="tabbar"><button class="tab-btn active"><span class="ic">🎫</span>票夹</button><button class="tab-btn"><span class="ic">📋</span>议程</button><button class="tab-btn"><span class="ic">👤</span>我的</button></div>
+  
+  <div class="home-ind"></div>
+</div>
+<script>
+
+const tks = [
+  { tag:'DESIGN SUMMIT 2026', title:'全球数据可视化与设计峰会', gate:'B04', seat:'3排12', bg:'linear-gradient(135deg,#1d4ed8,#7c3aed 55%,#0d9488)' },
+  { tag:'LIVE CONCERT', title:'坂本龙一作品室内乐致敬专场', gate:'A01', seat:'1排08', bg:'linear-gradient(135deg,#0f172a,#334155 55%,#b45309)' }
+];
+let ti = 0;
+function switchTicket(){
+  ti = (ti+1)%tks.length; const t = tks[ti];
+  document.getElementById('tTag').textContent = t.tag;
+  document.getElementById('tTitle').textContent = t.title;
+  document.getElementById('tGate').textContent = t.gate;
+  document.getElementById('tSeat').textContent = t.seat;
+  document.getElementById('tCard').style.background = t.bg;
+}
+function tilt(e){
+  const r = e.currentTarget.getBoundingClientRect();
+  const rx = ((e.clientY - r.top)/r.height - 0.5)*-14;
+  const ry = ((e.clientX - r.left)/r.width - 0.5)*14;
+  e.currentTarget.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+}
+function resetTilt(){ document.getElementById('tCard').style.transform = ''; }
+
+</script>
+</body>
+</html>

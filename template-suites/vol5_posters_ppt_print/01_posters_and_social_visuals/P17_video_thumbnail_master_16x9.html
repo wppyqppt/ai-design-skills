@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P17｜16:9 B站 / YouTube 高点击率视频封面</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 297mm 167mm; margin: 0; }
+    .thumb-wrap { transition: transform 0.25s ease; transform-origin: top center; }
+    .thumb-wrap.feed-320 { transform: scale(0.3333); }
+    .poster {
+      width: 960px; height: 540px;
+      background: #0F1117; color: #FFFFFF;
+      display: grid; grid-template-columns: 55% 45%;
+      position: relative; overflow: hidden;
+    }
+    .yt-left {
+      padding: 44px 36px 44px 48px; display: flex; flex-direction: column; justify-content: center; gap: 18px;
+    }
+    .yt-tag {
+      display: inline-block; width: fit-content; padding: 6px 14px;
+      background: #FF3B00; color: #FFFFFF; font-weight: 900; font-size: 16px; border-radius: 6px;
+    }
+    .yt-left h1 {
+      margin: 0; font-size: 68px; line-height: 1.08; font-weight: 900; letter-spacing: -0.02em;
+    }
+    .yt-hl {
+      display: inline-block; background: #FFE600; color: #000000;
+      padding: 2px 12px; border-radius: 8px;
+    }
+    .yt-sub { font-size: 20px; color: #CBD5E1; font-weight: 600; }
+    .yt-right {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.28) 0%, transparent 70%);
+    }
+    .safe-zone {
+      position: absolute; right: 16px; bottom: 16px;
+      width: 90px; height: 35px; /* 180x70 at 1920x1080 */
+      border: 1.5px dashed rgba(255,255,255,0.55); border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 12px; color: rgba(255,255,255,0.8);
+      background: rgba(0,0,0,0.65);
+    }
+    @media print { .safe-zone { display: none; } }
+    
+</style>
+</head>
+<body data-template-id="P17">
+<div class="v5-stage">
+
+    <div class="thumb-wrap" id="thumbWrap">
+      <div class="v5-canvas poster">
+        <div class="yt-left">
+          <div class="yt-tag" data-slot="ctr_kicker">实测对比 · 效率提升 10X</div>
+          <h1 data-slot="main_title">1 套代码生成<br><span class="yt-hl">60 张商业海报</span></h1>
+          <div class="yt-sub" data-slot="sub_line">全开源本地运行 · 彻底告别重复切图</div>
+        </div>
+        <div class="yt-right">
+          <svg viewBox="0 0 380 420" width="350" height="390">
+            <rect x="20" y="30" width="160" height="220" rx="14" fill="#1E293B" stroke="#475569" stroke-width="2" transform="rotate(-6 100 140)"/>
+            <text x="55" y="135" fill="#94A3B8" font-size="20" font-weight="800" transform="rotate(-6 100 140)">BEFORE</text>
+            <rect x="145" y="65" width="200" height="270" rx="16" fill="#FFE600" stroke="#000" stroke-width="4" transform="rotate(4 245 200)"/>
+            <text x="180" y="190" fill="#000" font-size="34" font-weight="900" transform="rotate(4 245 200)">AFTER</text>
+            <text x="180" y="236" fill="#000" font-size="18" font-weight="800" transform="rotate(4 245 200)">60× TEMPLATES</text>
+          </svg>
+        </div>
+        <div class="safe-zone" title="平台时长角标防遮挡安全区 (180×70px)">14:28</div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+<script>
+
+    window.addEventListener('v5:toolbar-ready', (e) => {
+      const wrap = document.getElementById('thumbWrap');
+      const btn = document.createElement('button');
+      btn.textContent = '缩小至 320px 模拟首页流';
+      btn.onclick = () => {
+        const active = wrap.classList.toggle('feed-320');
+        btn.classList.toggle('active', active);
+        btn.textContent = active ? '还原 100% 画布' : '缩小至 320px 模拟首页流';
+      };
+      e.detail.mount.appendChild(btn);
+    });
+    
+</script>
+</body>
+</html>

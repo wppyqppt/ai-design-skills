@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P43｜精品餐饮 / 咖啡馆印刷菜单（A4）</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 297mm; margin: 0; }
+    .menu {
+      width: 210mm; min-height: 297mm;
+      background: #F6F1E7; color: #23201B;
+      padding: 18mm 20mm; font-family: var(--font-serif);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .m-head { text-align: center; border-bottom: 1px solid rgba(35,32,27,0.28); padding-bottom: 14px; }
+    .m-head h1 { margin: 8px 0 4px; font-size: 32pt; letter-spacing: 0.14em; font-weight: 700; }
+    .m-head p { margin: 0; font-size: 9.5pt; letter-spacing: 0.2em; color: #6B6256; font-family: var(--font-display); }
+    .m-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin: 16px 0; flex: 1; }
+    .m-cat { font-size: 12pt; letter-spacing: 0.18em; border-bottom: 1.5px solid #23201B; padding-bottom: 4px; margin: 0 0 12px; }
+    .dish { margin-bottom: 14px; }
+    .dish-top { display: flex; align-items: baseline; gap: 8px; }
+    .dish-name { font-weight: 700; font-size: 11pt; }
+    .dish-dots { flex: 1; border-bottom: 1px dotted rgba(35,32,27,0.45); }
+    .dish-price { font-family: var(--font-mono); font-size: 10.5pt; font-weight: 700; }
+    .dish-desc { font-size: 8.8pt; color: #6B6256; margin-top: 3px; font-family: var(--font-display); }
+    .diet { font-size: 7.5pt; padding: 1px 5px; border: 1px solid #6B6256; border-radius: 3px; margin-left: 6px; font-family: var(--font-mono); }
+    .m-foot { text-align: center; font-size: 8.5pt; color: #6B6256; border-top: 1px solid rgba(35,32,27,0.25); padding-top: 10px; font-family: var(--font-display); }
+    
+</style>
+</head>
+<body data-template-id="P43" data-default-brand="celadon_day">
+<div class="v5-stage">
+
+    <div class="v5-canvas v5-paper-grain menu">
+      <div class="m-head">
+        <svg viewBox="0 0 120 36" width="84" height="26" fill="none" stroke="#23201B" stroke-width="1.2">
+          <path d="M10 18 Q60 2 110 18 Q60 34 10 18 Z"/>
+          <circle cx="60" cy="18" r="5"/>
+        </svg>
+        <h1 data-slot="cafe_name">ATELIER ROASTERY</h1>
+        <p data-slot="cafe_sub">SPECIALTY COFFEE &amp; SEASONAL BISTRO · WINTER MENU</p>
+      </div>
+      <div class="m-cols">
+        <div>
+          <h2 class="m-cat">手冲单品 · POUR OVER</h2>
+          <div class="dish"><div class="dish-top"><span class="dish-name">巴拿马翡翠庄园 · 艺伎</span><span class="dish-dots"></span><span class="dish-price">¥78</span></div><div class="dish-desc">水洗处理 · 茉莉花、白桃、佛手柑余韵</div></div>
+          <div class="dish"><div class="dish-top"><span class="dish-name">埃塞俄比亚 · 耶加雪菲</span><span class="dish-dots"></span><span class="dish-price">¥46</span></div><div class="dish-desc">日晒处理 · 蓝莓果酱、柑橘与蜂蜜甜感</div></div>
+          <div class="dish"><div class="dish-top"><span class="dish-name">哥伦比亚 · 粉红波旁</span><span class="dish-dots"></span><span class="dish-price">¥52</span></div><div class="dish-desc">厌氧水洗 · 红西柚、焦糖与乌龙茶感</div></div>
+
+          <h2 class="m-cat" style="margin-top:22px;">意式特调 · ESPRESSO</h2>
+          <div class="dish"><div class="dish-top"><span class="dish-name">燕麦澳白 Flat White <span class="diet">V</span></span><span class="dish-dots"></span><span class="dish-price">¥38</span></div><div class="dish-desc">双份精萃浓缩 · 有机燕麦奶微绵奶泡</div></div>
+          <div class="dish"><div class="dish-top"><span class="dish-name">冬季肉桂橙皮 Dirty</span><span class="dish-dots"></span><span class="dish-price">¥42</span></div><div class="dish-desc">冰博克基底 · 自制糖渍血橙与锡兰肉桂</div></div>
+        </div>
+        <div>
+          <h2 class="m-cat">全日轻食 · ALL-DAY BISTRO</h2>
+          <div class="dish"><div class="dish-top"><span class="dish-name">黑松露野菌酸种吐司 <span class="diet">V</span></span><span class="dish-dots"></span><span class="dish-price">¥68</span></div><div class="dish-desc">天然鲁邦种酸面包 · 慢炒牛肝菌、水波蛋与黑松露油</div></div>
+          <div class="dish"><div class="dish-top"><span class="dish-name">烟熏三文鱼牛油果开放三明治</span><span class="dish-dots"></span><span class="dish-price">¥76</span></div><div class="dish-desc">挪威冷熏三文鱼 · 莳萝奶油奶酪、酸豆与柠檬皮屑</div></div>
+          <div class="dish"><div class="dish-top"><span class="dish-name">低温慢烤迷迭香春鸡</span><span class="dish-dots"></span><span class="dish-price">¥98</span></div><div class="dish-desc">配烤小土豆、焦糖胡萝卜与法式芥末籽汁</div></div>
+
+          <h2 class="m-cat" style="margin-top:22px;">手作甜点 · PATISSERIE</h2>
+          <div class="dish"><div class="dish-top"><span class="dish-name">伯爵红茶巴斯克芝士蛋糕</span><span class="dish-dots"></span><span class="dish-price">¥48</span></div><div class="dish-desc">流心焦香质地 · 严选英国佛手柑伯爵茶现煮萃取</div></div>
+          <div class="dish"><div class="dish-top"><span class="dish-name">海盐焦糖可颂华夫 <span class="diet">NUTS</span></span><span class="dish-dots"></span><span class="dish-price">¥44</span></div><div class="dish-desc">法国发酵黄油起酥 · 现烤外脆内软配香草冰淇淋</div></div>
+        </div>
+      </div>
+      <div class="m-foot" data-slot="allergen_note">
+        [V] 可选纯素 / 植物奶 &nbsp;·&nbsp; [NUTS] 含坚果制品 &nbsp;·&nbsp; 如有麸质或乳制品过敏，点单时请告知咖啡师 · 上海市安福路 198 号
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

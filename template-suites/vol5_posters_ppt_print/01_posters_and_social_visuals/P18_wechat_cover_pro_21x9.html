@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P18｜21:9 公众号 2.35:1 头图与朋友圈 1:1 套装</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 235mm 100mm; margin: 0; }
+    .wc-stack { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+    .poster {
+      width: 940px; height: 400px; /* exact 2.35:1 (1880x800) */
+      background: var(--bg); color: var(--ink);
+      position: relative; display: grid; grid-template-columns: 270px 400px 270px;
+      align-items: center;
+    }
+    .side-wing {
+      padding: 28px; height: 100%; display: flex; flex-direction: column; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+    }
+    .center-safe {
+      width: 400px; height: 400px;
+      border-left: 1px dashed var(--accent); border-right: 1px dashed var(--accent);
+      padding: 36px 32px; display: flex; flex-direction: column; justify-content: center;
+      text-align: center; background: var(--surface);
+    }
+    .center-safe .k { font-family: var(--font-mono); font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: 0.14em; }
+    .center-safe h1 { margin: 14px 0; font-size: 40px; line-height: 1.18; font-weight: 900; }
+    .center-safe p { margin: 0; font-size: 14px; color: var(--ink-muted); }
+    .crop-preview-box {
+      display: flex; align-items: center; gap: 18px; color: #E2E8F0; font-size: 13px;
+    }
+    .crop-1x1 {
+      width: 140px; height: 140px; background: var(--surface); color: var(--ink);
+      border-radius: 10px; padding: 14px; display: flex; flex-direction: column;
+      justify-content: center; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .crop-1x1 strong { font-size: 15px; line-height: 1.25; }
+    @media print { .crop-preview-box { display: none; } .center-safe { border: none; } }
+    
+</style>
+</head>
+<body data-template-id="P18" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="wc-stack">
+      <div class="v5-canvas poster">
+        <div class="side-wing">
+          <div data-slot="pub_brand">ATELIER JOURNAL</div>
+          <svg viewBox="0 0 180 180" width="140" height="140">
+            <circle cx="90" cy="90" r="76" fill="none" stroke="var(--border-subtle)" stroke-width="1.5"/>
+            <circle cx="90" cy="90" r="46" fill="var(--accent)" opacity="0.16"/>
+            <line x1="14" y1="90" x2="166" y2="90" stroke="var(--border-subtle)"/>
+          </svg>
+          <div data-slot="issue_left">ISSUE NO. 088</div>
+        </div>
+        <div class="center-safe">
+          <div class="k" data-slot="center_kicker">DEPTH ESSAY · 深度长文</div>
+          <h1 data-slot="main_title">设计系统的<br>下一站是资产化</h1>
+          <p data-slot="center_sub">安全区 800×800 居中锁定 · 朋友圈 1:1 零丢字</p>
+        </div>
+        <div class="side-wing" style="text-align:right;align-items:flex-end;">
+          <div data-slot="pub_date">2026 · 12</div>
+          <svg viewBox="0 0 180 180" width="140" height="140">
+            <rect x="24" y="24" width="132" height="132" fill="none" stroke="var(--border-subtle)" stroke-width="1.5"/>
+            <rect x="52" y="52" width="76" height="76" fill="var(--ink)" opacity="0.1"/>
+          </svg>
+          <div data-slot="read_time">8 MIN READ</div>
+        </div>
+      </div>
+
+      <div class="crop-preview-box">
+        <div class="crop-1x1">
+          <span style="font-size:10px;color:var(--accent);font-family:var(--font-mono);">1:1 朋友圈预览</span>
+          <strong id="syncTitle">设计系统的下一站是资产化</strong>
+        </div>
+        <div>虚线框内为 <code>800×800</code> 居中安全区，确保公众号会话 <code>2.35:1</code> 与朋友圈 <code>1:1</code> 双场景完整呈现。</div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+<script>
+
+    const main = document.querySelector('[data-slot="main_title"]');
+    const sync = document.getElementById('syncTitle');
+    if (main && sync) {
+      main.addEventListener('input', () => { sync.textContent = main.textContent; });
+    }
+    
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S10｜光学色散棱镜玻璃 Shader</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S10</span><span>光学色散棱镜玻璃 Shader</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <label>长虹柱密度 <input id="ribs" type="range" min="12" max="48" value="24" /></label>
+  </div>
+  <script>
+
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function createShaderProgram(gl, vsSource, fsSource) {
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader compile error:', gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+  const vs = compile(gl.VERTEX_SHADER, vsSource);
+  const fs = compile(gl.FRAGMENT_SHADER, fsSource);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.error('Program link error:', gl.getProgramInfoLog(prog));
+    return null;
+  }
+  return prog;
+}
+
+const FULLSCREEN_VS = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}`;
+
+function initFullscreenGL(canvas, fsSource, onInit) {
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false })
+          || canvas.getContext('webgl', { antialias: true, alpha: false });
+  if (!gl) {
+    const ctx = canvas.getContext('2d');
+    const resize2d = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#0b1020');
+      grad.addColorStop(0.5, '#1e3a8a');
+      grad.addColorStop(1, '#312e81');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    };
+    resize2d();
+    window.addEventListener('resize', resize2d);
+    return null;
+  }
+  const prog = createShaderProgram(gl, FULLSCREEN_VS, fsSource);
+  if (!prog) return null;
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  const posLoc = gl.getAttribLocation(prog, 'a_pos');
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+  gl.useProgram(prog);
+
+  const state = {
+    gl, prog,
+    mouse: [0.5, 0.5],
+    targetMouse: [0.5, 0.5],
+    speed: 1.0,
+    time: 0,
+    manualTime: null,
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+  };
+  state.resize();
+  window.addEventListener('resize', () => state.resize());
+  window.addEventListener('pointermove', (e) => {
+    state.targetMouse[0] = e.clientX / window.innerWidth;
+    state.targetMouse[1] = 1.0 - e.clientY / window.innerHeight;
+  });
+  window.setTime = (t) => { state.manualTime = Number(t); };
+
+  const uRes = gl.getUniformLocation(prog, 'u_res');
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+  const extra = onInit ? onInit(gl, prog, state) : null;
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (!REDUCED_MOTION) state.time += dt * state.speed;
+    state.mouse[0] += (state.targetMouse[0] - state.mouse[0]) * 0.08;
+    state.mouse[1] += (state.targetMouse[1] - state.mouse[1]) * 0.08;
+    const t = state.manualTime !== null ? state.manualTime : state.time;
+    gl.useProgram(prog);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t);
+    if (uMouse) gl.uniform2f(uMouse, state.mouse[0], state.mouse[1]);
+    if (extra && extra.onFrame) extra.onFrame(gl, prog, state, t, dt);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return state;
+}
+
+let ribs = 24;
+initFullscreenGL(document.getElementById('c'), `precision highp float;
+uniform vec2 u_res; uniform float u_time; uniform vec2 u_mouse; uniform float u_ribs;
+vec3 sceneColor(vec2 uv){
+  vec2 p = uv - 0.5;
+  float r1 = smoothstep(0.36, 0.05, length(p - vec2(-0.18, 0.08)));
+  float r2 = smoothstep(0.38, 0.06, length(p - vec2(0.18, -0.06)));
+  float r3 = smoothstep(0.28, 0.04, length(p - vec2(0.0, 0.22 * sin(u_time * 0.6))));
+  vec3 c = vec3(0.05, 0.06, 0.11);
+  c += vec3(0.28, 0.48, 0.98) * r1 * 1.1;
+  c += vec3(0.94, 0.36, 0.52) * r2 * 1.05;
+  c += vec3(0.18, 0.88, 0.82) * r3 * 0.95;
+  return c;
+}
+void main(){
+  vec2 uv = gl_FragCoord.xy / u_res;
+  float x = uv.x * u_ribs + (u_mouse.x - 0.5) * 2.5;
+  float rib = fract(x) - 0.5;
+  float refractX = sin(rib * 6.28318) * 0.022;
+  float disp = 0.008;
+  vec3 col;
+  col.r = sceneColor(uv + vec2(refractX + disp, 0.0)).r;
+  col.g = sceneColor(uv + vec2(refractX, 0.0)).g;
+  col.b = sceneColor(uv + vec2(refractX - disp, 0.0)).b;
+  float spec = pow(max(0.0, 1.0 - abs(rib - 0.28) * 6.0), 4.0) * 0.18;
+  col += vec3(spec);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`, (gl, prog) => {
+  const loc = gl.getUniformLocation(prog, 'u_ribs');
+  gl.uniform1f(loc, ribs);
+  document.getElementById('ribs').oninput = (e) => { ribs = +e.target.value; gl.uniform1f(loc, ribs); };
+});
+  </script>
+</body>
+</html>

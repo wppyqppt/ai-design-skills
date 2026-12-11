@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S25｜3D 螺旋时间轴画廊</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S25</span><span>3D 螺旋时间轴画廊</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls" id="nav"><span>滚轮沿螺旋推进：</span></div>
+  <script>
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (typeof THREE === 'undefined') {
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:14px;">需要联网加载 Three.js CDN（three@0.147.0）以运行 3D 场景</div>');
+  throw new Error('Three.js not loaded');
+}
+function createRenderer(canvas, alpha=false) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(window.innerWidth, window.innerHeight);
+  return r;
+}
+
+const canvas = document.getElementById('c');
+const renderer = createRenderer(canvas);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060812);
+scene.fog = new THREE.FogExp2(0x060812, 0.065);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 80);
+
+const years = ['2020','2021','2022','2023','2024','2025','2026'];
+const nav = document.getElementById('nav');
+let targetP = 0, curP = 0;
+
+function makeCard(year, idx) {
+  const cv = document.createElement('canvas'); cv.width = 480; cv.height = 300;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 480, 300);
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.strokeRect(8, 8, 464, 284);
+  ctx.fillStyle = '#38bdf8'; ctx.font = '700 58px sans-serif'; ctx.fillText(year, 36, 98);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '500 24px sans-serif'; ctx.fillText('Milestone #' + (idx + 1), 36, 154);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '400 18px sans-serif'; ctx.fillText('3D Helix Interactive Archive', 36, 200);
+  return new THREE.CanvasTexture(cv);
+}
+
+years.forEach((yr, i) => {
+  const a = i * 0.95;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.75), new THREE.MeshBasicMaterial({ map: makeCard(yr, i), side: THREE.DoubleSide }));
+  mesh.position.set(Math.cos(a) * 2.4, Math.sin(a) * 1.4, -i * 4.2);
+  scene.add(mesh);
+  const btn = document.createElement('button'); btn.textContent = yr;
+  btn.onclick = () => { targetP = i * 4.2; };
+  nav.appendChild(btn);
+});
+
+window.addEventListener('wheel', (e) => { targetP = Math.max(0, Math.min((years.length - 1) * 4.2, targetP + e.deltaY * 0.01)); }, { passive: true });
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+function animate() {
+  curP += (targetP - curP) * 0.08;
+  camera.position.set(Math.sin(curP * 0.16) * 0.6, Math.cos(curP * 0.16) * 0.3, 4.8 - curP);
+  camera.lookAt(0, 0, -curP - 4.0);
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+  </script>
+</body>
+</html>

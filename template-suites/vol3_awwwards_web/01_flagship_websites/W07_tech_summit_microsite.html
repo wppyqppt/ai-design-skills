@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W07｜大型科技峰会 / 发布会专题微站</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    .wrap{max-width:1140px;margin:0 auto;padding:36px 24px 80px}
+    .hero{padding:64px 28px;border-radius:24px;border:1px solid var(--border);background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--accent) 42%,transparent),var(--surface) 65%);text-align:center}
+    .cd{display:flex;justify-content:center;gap:14px;margin:24px 0;flex-wrap:wrap}
+    .cd-box{min-width:86px;padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--bg)}
+    .cd-box strong{font-size:32px;display:block}
+    .speakers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:24px 0}
+    .sp{padding:18px;border-radius:16px;border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:border-color .2s}
+    .sp:hover{border-color:var(--accent)}
+    .tags{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+    .tag{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}
+    .tag.active{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+    .agenda-item{display:flex;justify-content:space-between;gap:14px;padding:16px;border-bottom:1px solid var(--border)}
+    dialog{border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);padding:24px;max-width:440px}
+    dialog::backdrop{background:rgba(0,0,0,0.65);backdrop-filter:blur(6px)}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <section class="hero">
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-2)">SAN FRANCISCO · MOSCONE WEST · JUNE 18–20</div>
+        <h1 style="font-size:clamp(36px,6vw,68px);letter-spacing:-0.04em;margin:10px 0">FUTURE CONF 2027</h1>
+        <div class="cd tabular" id="cd"></div>
+        <button onclick="document.getElementById('reg').scrollIntoView()" style="padding:12px 24px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-contrast);font-weight:700;cursor:pointer">立即抢票 →</button>
+      </section>
+      <h2 style="margin-top:48px">特邀演讲嘉宾（点击查看演讲摘要）</h2>
+      <div class="speakers">
+        <div class="sp" data-n="Dr. Elena Vance" data-t="主论坛：下一代空间计算交互范式"><strong>Dr. Elena Vance</strong><p style="color:var(--muted);font-size:13px">Chief Design Scientist</p></div>
+        <div class="sp" data-n="Kenji Sato" data-t="AI 分会场：端侧实时渲染与神经着色器"><strong>Kenji Sato</strong><p style="color:var(--muted);font-size:13px">Principal Graphics Lead</p></div>
+        <div class="sp" data-n="Maya Lin" data-t="设计分会场：设计系统与动态 Token 架构"><strong>Maya Lin</strong><p style="color:var(--muted);font-size:13px">VP of Design Systems</p></div>
+        <div class="sp" data-n="Marcus Chen" data-t="工程分会场：60fps Web 物理弹簧引擎"><strong>Marcus Chen</strong><p style="color:var(--muted);font-size:13px">Staff Frontend Architect</p></div>
+      </div>
+      <h2>会议议程</h2>
+      <div class="tags"><button class="tag active" data-tr="全部">全部</button><button class="tag" data-tr="主论坛">主论坛</button><button class="tag" data-tr="AI">AI</button><button class="tag" data-tr="设计">设计</button><button class="tag" data-tr="工程">工程</button></div>
+      <div id="ag" style="border:1px solid var(--border);border-radius:16px;background:var(--surface)"></div>
+      <section id="reg" style="margin-top:48px;border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:24px;max-width:520px">
+        <h3 style="margin-top:0">峰会报名</h3>
+        <form id="reg-form" style="display:grid;gap:10px">
+          <input required placeholder="姓名" style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+          <input required type="email" placeholder="工作邮箱" style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+          <select style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)"><option>早鸟全通票 $299</option><option>VIP 嘉宾席 $699</option></select>
+          <button style="padding:11px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-contrast);font-weight:700;cursor:pointer">提交报名</button>
+        </form>
+      </section>
+    </main>
+    <dialog id="dlg"><h3 id="dlg-n" style="margin-top:0"></h3><p id="dlg-t" style="color:var(--muted)"></p><button onclick="document.getElementById('dlg').close()" style="padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer">关闭</button></dialog>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const target = Date.now() + 14*86400000 + 6*3600000;
+    function tick(){
+      const d = Math.max(0, target - Date.now());
+      const vals = [['DAYS',Math.floor(d/86400000)],['HRS',Math.floor(d/3600000)%24],['MIN',Math.floor(d/60000)%60],['SEC',Math.floor(d/1000)%60]];
+      document.getElementById('cd').innerHTML = vals.map(([k,v])=>`<div class="cd-box"><strong>${String(v).padStart(2,'0')}</strong><span style="font-size:11px;color:var(--muted)">${k}</span></div>`).join('');
+    }
+    tick(); setInterval(tick,1000);
+    document.querySelectorAll('.sp').forEach(s=>s.onclick=()=>{
+      document.getElementById('dlg-n').textContent=s.dataset.n;
+      document.getElementById('dlg-t').textContent=s.dataset.t;
+      document.getElementById('dlg').showModal();
+    });
+    const AG = [
+      {time:'09:30', tr:'主论坛', title:'Opening Keynote: 空间智能的下一个十年'},
+      {time:'11:00', tr:'AI', title:'WebGPU 神经渲染管线深度实践'},
+      {time:'14:00', tr:'设计', title:'多品牌 Design Token 自动化工作流'},
+      {time:'15:30', tr:'工程', title:'零布局抖动的微交互状态机设计'}
+    ];
+    function renderAg(f){
+      document.getElementById('ag').innerHTML = AG.filter(x=>f==='全部'||x.tr===f).map(x=>`<div class="agenda-item"><span class="tabular" style="font-family:var(--font-mono);color:var(--accent-2)">${x.time}</span><strong style="flex:1">${x.title}</strong><span style="font-size:12px;color:var(--muted)">${x.tr}</span></div>`).join('');
+    }
+    renderAg('全部');
+    document.querySelectorAll('.tag').forEach(t=>t.onclick=()=>{
+      document.querySelectorAll('.tag').forEach(x=>x.classList.remove('active')); t.classList.add('active'); renderAg(t.dataset.tr);
+    });
+    document.getElementById('reg-form').onsubmit = e => { e.preventDefault(); alert('报名成功！电子入场券已生成。'); };
+    
+</script>
+</body>
+</html>

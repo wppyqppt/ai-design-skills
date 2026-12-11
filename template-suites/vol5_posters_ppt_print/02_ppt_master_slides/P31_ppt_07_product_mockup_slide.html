@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P31｜PPT 07：产品界面样机与卖点标注页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .mock-grid { flex: 1; display: grid; grid-template-columns: 58% 42%; gap: 40px; align-items: center; }
+    .browser-frame {
+      background: #0F172A; border-radius: 16px; border: 1px solid rgba(148,163,184,0.3);
+      box-shadow: 0 24px 56px rgba(0,0,0,0.22); overflow: hidden;
+    }
+    .b-top { background: #1E293B; padding: 12px 16px; display: flex; align-items: center; gap: 8px; }
+    .b-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .b-url {
+      margin-left: 12px; flex: 1; background: #0F172A; color: #94A3B8;
+      font-family: var(--font-mono); font-size: 11px; padding: 4px 12px; border-radius: 6px;
+    }
+    .b-body { padding: 24px; color: #F8FAFC; display: grid; grid-template-columns: 160px 1fr; gap: 18px; min-height: 360px; }
+    .b-side { background: #1E293B; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; color: #CBD5E1; }
+    .b-side .act { background: var(--accent); color: var(--accent-contrast); padding: 8px 10px; border-radius: 6px; font-weight: 700; }
+    .b-main { display: flex; flex-direction: column; gap: 14px; }
+    .b-card { background: #1E293B; border-radius: 10px; padding: 16px; border: 1px solid rgba(255,255,255,0.08); }
+    .callouts { display: flex; flex-direction: column; gap: 22px; }
+    .c-item {
+      display: flex; gap: 16px; align-items: flex-start;
+      background: var(--surface); border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: 20px;
+    }
+    .c-num {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast);
+      display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-weight: 900; flex-shrink: 0;
+    }
+    .c-item h3 { margin: 0 0 6px; font-size: 18px; }
+    .c-item p { margin: 0; font-size: 14px; color: var(--ink-muted); line-height: 1.55; }
+    
+</style>
+</head>
+<body data-template-id="P31" data-slide-master="true" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide">
+      <div class="slide-head">
+        <div>
+          <div class="slide-eyebrow" data-slot="kicker">PRODUCT WALKTHROUGH</div>
+          <h1 class="slide-title" data-slot="action_title">所见即所得的工作台：换肤、编辑、导出一步到位</h1>
+        </div>
+      </div>
+      <div class="mock-grid">
+        <div class="browser-frame">
+          <div class="b-top">
+            <span class="b-dot" style="background:#EF4444"></span>
+            <span class="b-dot" style="background:#F59E0B"></span>
+            <span class="b-dot" style="background:#10B981"></span>
+            <div class="b-url">studio.atelier.design/workspace/vol5</div>
+          </div>
+          <div class="b-body">
+            <div class="b-side">
+              <div class="act">● 品牌皮肤库</div>
+              <div>海报与社媒 (24)</div>
+              <div>PPT 母版库 (12)</div>
+              <div>印刷出版 (24)</div>
+              <div style="margin-top:auto;font-family:var(--font-mono);font-size:10px;opacity:0.7;">WCAG AA+ PASS</div>
+            </div>
+            <div class="b-main">
+              <div class="b-card" style="display:flex;justify-content:space-between;align-items:center;">
+                <div><strong style="font-size:15px;">Swiss Editorial · 实时画布</strong><div style="font-size:11px;color:#94A3B8;margin-top:4px;">已挂载 14 个 data-slot 槽位</div></div>
+                <span style="padding:4px 10px;background:#10B981;color:#052E16;font-weight:800;font-size:11px;border-radius:999px;">SYNCED</span>
+              </div>
+              <div class="b-card" style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div style="background:#0F172A;border-radius:8px;padding:12px;border:1px dashed var(--accent);">
+                  <div style="font-size:10px;color:var(--accent);font-family:var(--font-mono);">SLOT: main_title</div>
+                  <div style="font-size:18px;font-weight:900;margin-top:6px;">秩序与网格系统</div>
+                </div>
+                <div style="background:#0F172A;border-radius:8px;padding:12px;">
+                  <div style="font-size:10px;color:#94A3B8;font-family:var(--font-mono);">EXPORT TARGETS</div>
+                  <div style="font-size:12px;margin-top:8px;line-height:1.9;">✓ PNG 300DPI<br>✓ Vector PDF<br>✓ Editable PPTX</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="callouts">
+          <div class="c-item"><div class="c-num">1</div><div><h3 data-slot="f1_t">实时 Token 皮肤切换</h3><p data-slot="f1_d">无需重新渲染项目，下拉即刻在 6 套内置品牌主题与自定义 JSON 间无缝切换。</p></div></div>
+          <div class="c-item"><div class="c-num">2</div><div><h3 data-slot="f2_t">语义化槽位安全编辑</h3><p data-slot="f2_d">锁定版式结构与边距，点击任意 `data-slot` 直接修改文案，杜绝误拖跑版。</p></div></div>
+          <div class="c-item"><div class="c-num">3</div><div><h3 data-slot="f3_t">浏览器原生印刷直出</h3><p data-slot="f3_d">自动隐藏工具栏并激活 `@page` 精确毫米裁切规格，一键直出印刷级 PDF。</p></div></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>PRODUCT INTERFACE</span><span>07 / 12</span></div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

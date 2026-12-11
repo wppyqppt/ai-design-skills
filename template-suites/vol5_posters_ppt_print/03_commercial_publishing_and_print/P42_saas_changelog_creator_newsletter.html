@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P42｜SaaS 产品周报 / 创作者 Newsletter 邮件模板</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 180mm 260mm; margin: 0; }
+    .nl-shell { width: 600px; max-width: 100%; background: var(--surface); color: var(--ink); padding: 36px 34px; }
+    .nl-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 22px; }
+    .nl-head h2 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -0.02em; }
+    .nl-lead { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); }
+    .nl-lead h1 { margin: 8px 0 10px; font-size: 26px; line-height: 1.25; }
+    .nl-lead p { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--ink-muted); }
+    .nl-digest { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+    .nl-row { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; }
+    .nl-pic { width: 84px; height: 64px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: var(--accent); font-weight: 800; }
+    .nl-quote { background: var(--bg); border-left: 3px solid var(--accent); padding: 14px 18px; font-family: var(--font-serif); font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+    .nl-foot { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+    
+</style>
+</head>
+<body data-template-id="P42" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas nl-shell">
+      <div class="nl-head">
+        <h2 data-slot="nl_title">CHANGELOG &amp; DESIGN WEEKLY</h2>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-muted);" data-slot="issue_date">ISSUE #142 · 2026.12.10</span>
+      </div>
+      <div class="nl-lead">
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:800;">LEAD STORY · 本周头条</span>
+        <h1 data-slot="lead_title">v5.0 发布：浏览器原生印刷出版工作流全面就绪</h1>
+        <p data-slot="lead_body">本周我们正式上线 60 套支持 Brand Token 的全品类视觉母版。无论你是独立开发者撰写开源文档，还是市场团队制作线下峰会物料，现在都可以直接在本地浏览器完成编辑与矢量 PDF 输出。</p>
+      </div>
+      <div class="nl-digest">
+        <div class="nl-row"><div class="nl-pic">NEW</div><div><strong>一键导入自定义 Brand JSON</strong><div style="font-size:13px;color:var(--ink-muted);margin-top:3px;">无需修改 CSS，拖入企业色板 JSON 即可全局换肤。</div></div></div>
+        <div class="nl-row"><div class="nl-pic">FIX</div><div><strong>公众号 2.35:1 头图朋友圈裁切预览</strong><div style="font-size:13px;color:var(--ink-muted);margin-top:3px;">实时同步中心 800×800 安全区标题，彻底告别转发丢字。</div></div></div>
+        <div class="nl-row"><div class="nl-pic">TIP</div><div><strong>为什么我们坚持 11pt 正文下限？</strong><div style="font-size:13px;color:var(--ink-muted);margin-top:3px;">从印刷光学与屏幕可读性出发的排版微调笔记。</div></div></div>
+      </div>
+      <div class="nl-quote" data-slot="weekly_quote">“Simplicity is about subtracting the obvious and adding the meaningful.” — John Maeda</div>
+      <div class="nl-foot">
+        <span>X / GITHUB / RSS</span>
+        <span>UNSUBSCRIBE · ARCHIVE</span>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

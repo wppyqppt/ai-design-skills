@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>D55｜旅行攻略与城市地图打卡 App</title>
+<style>
+:root { --app-bg:#ffffff;--app-surface:#ffffff;--app-text:#0f172a;--app-muted:#64748b;--app-accent:#0d9488; }
+
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  background:#0f172a; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px; font-variant-numeric:tabular-nums; color:#0f172a;
+}
+body.fullscreen { padding:0; background:var(--app-bg,#fff); }
+.frame-toggle {
+  position:fixed; top:16px; right:18px; z-index:999;
+  background:rgba(15,23,42,0.85); color:#f8fafc; border:1px solid rgba(255,255,255,0.18);
+  padding:7px 13px; border-radius:999px; font-size:12px; cursor:pointer; backdrop-filter:blur(8px);
+}
+.phone {
+  width:390px; height:844px; background:var(--app-bg,#ffffff); color:var(--app-text,#0f172a);
+  border-radius:48px; border:10px solid #1e293b;
+  box-shadow:0 28px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12);
+  position:relative; overflow:hidden; display:flex; flex-direction:column;
+}
+body.fullscreen .phone {
+  width:100vw; max-width:430px; height:100vh; border-radius:0; border:none; box-shadow:none;
+}
+@media(max-width:440px) {
+  body { padding:0; background:var(--app-bg,#fff); }
+  .frame-toggle { display:none; }
+  .phone { width:100vw; height:100vh; border-radius:0; border:none; box-shadow:none; }
+}
+.status-bar {
+  height:44px; padding:12px 24px 0; display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; font-weight:700; flex-shrink:0; position:relative; z-index:20;
+}
+.island {
+  position:absolute; left:50%; top:10px; transform:translateX(-50%);
+  width:104px; height:26px; background:#000; border-radius:999px;
+}
+.app-scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding:12px 18px 20px; position:relative; }
+.app-scroll::-webkit-scrollbar { display:none; }
+.tabbar {
+  height:68px; border-top:1px solid var(--app-border,rgba(15,23,42,0.08));
+  background:var(--app-tab,rgba(255,255,255,0.92)); backdrop-filter:blur(14px);
+  display:flex; align-items:flex-start; justify-content:space-around; padding-top:8px; flex-shrink:0; z-index:20;
+}
+.tab-btn {
+  border:none; background:none; color:var(--app-muted,#64748b); font-size:10px;
+  display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:2px 10px;
+}
+.tab-btn .ic { font-size:19px; line-height:1; }
+.tab-btn.active { color:var(--app-accent,#2563eb); font-weight:700; }
+.home-ind {
+  position:absolute; bottom:7px; left:50%; transform:translateX(-50%);
+  width:130px; height:5px; border-radius:999px; background:var(--app-ind,rgba(15,23,42,0.22)); z-index:40; pointer-events:none;
+}
+.sheet-mask {
+  position:absolute; inset:0; background:rgba(0,0,0,0.45); z-index:50;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.sheet-mask.open { display:flex; }
+.sheet {
+  width:100%; background:var(--app-surface,#fff); color:var(--app-text,#0f172a);
+  border-radius:24px 24px 0 0; padding:18px 20px 30px; max-height:78%; overflow:auto;
+}
+.pill-btn {
+  border:none; padding:9px 16px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer;
+}
+.num { font-variant-numeric:tabular-nums; }
+
+
+</style>
+</head>
+<body>
+<button class="frame-toggle" onclick="document.body.classList.toggle('fullscreen');this.textContent=document.body.classList.contains('fullscreen')?'显示手机框':'全屏真机模式'">全屏真机模式</button>
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="island"></div>
+    <span style="font-size:11px;">5G · 94%</span>
+  </div>
+  
+    <div style="position:relative;flex:1;overflow:hidden;">
+      <svg viewBox="0 0 390 420" style="width:100%;height:340px;background:#e2e8f0;display:block;">
+        <path d="M0,180 Q140,150 220,210 T390,170" fill="none" stroke="#93c5fd" stroke-width="24"/>
+        <path d="M90,90 L195,140 L290,115" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="6 4"/>
+        <g onclick="focusSpot(0)" style="cursor:pointer;"><circle cx="90" cy="90" r="14" fill="#0d9488" stroke="#fff" stroke-width="3"/><text x="90" y="94" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text></g>
+        <g onclick="focusSpot(1)" style="cursor:pointer;"><circle cx="195" cy="140" r="14" fill="#2563eb" stroke="#fff" stroke-width="3"/><text x="195" y="144" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">2</text></g>
+        <g onclick="focusSpot(2)" style="cursor:pointer;"><circle cx="290" cy="115" r="14" fill="#d97706" stroke="#fff" stroke-width="3"/><text x="290" y="119" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">3</text></g>
+      </svg>
+      <div id="bsheet" style="position:absolute;left:0;right:0;bottom:0;top:270px;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,0.12);padding:12px 18px;transition:top .25s;overflow:auto;">
+        <div onclick="toggleSheet()" style="width:42px;height:5px;background:#cbd5e1;border-radius:999px;margin:0 auto 12px;cursor:pointer;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong>京都 3 日建筑漫步</strong>
+          <button onclick="toggleSheet()" style="border:none;background:#f1f5f9;padding:4px 10px;border-radius:999px;font-size:11px;cursor:pointer;">展开 / 收起</button>
+        </div>
+        <div id="spotList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+    
+  <div class="tabbar"><button class="tab-btn active"><span class="ic">🗺</span>行程</button><button class="tab-btn"><span class="ic">📍</span>打卡</button><button class="tab-btn"><span class="ic">🎒</span>攻略</button></div>
+  
+  <div class="home-ind"></div>
+</div>
+<script>
+
+const spots = [
+  { name:'1. 鸭川沿岸建筑群', time:'09:30 · 步行 12min', note:'清晨光线最佳，推荐河畔咖啡馆。' },
+  { name:'2. 京都现代美术馆', time:'11:30 · 地铁 8min', note:'红砖与极简玻璃中庭完美融合。' },
+  { name:'3. 清水寺周边茶室', time:'15:00 · 步行 15min', note:'日落前俯瞰古都屋脊天际线。' }
+];
+let expanded = false, activeSpot = 0;
+function toggleSheet(){ expanded = !expanded; document.getElementById('bsheet').style.top = expanded ? '80px' : '270px'; }
+function focusSpot(i){ activeSpot = i; render(); }
+function render(){
+  document.getElementById('spotList').innerHTML = spots.map((s,i)=>`
+    <div onclick="focusSpot(${i})" style="padding:12px;border-radius:14px;border:1.5px solid ${i===activeSpot?'#0d9488':'#e2e8f0'};background:${i===activeSpot?'#f0fdfa':'#fff'};cursor:pointer;">
+      <div style="font-size:13.5px;font-weight:700;">${s.name}</div>
+      <div style="font-size:11px;color:#0d9488;margin:2px 0;">${s.time}</div>
+      <div style="font-size:12px;color:#64748b;">${s.note}</div>
+    </div>`).join('');
+}
+render();
+
+</script>
+</body>
+</html>

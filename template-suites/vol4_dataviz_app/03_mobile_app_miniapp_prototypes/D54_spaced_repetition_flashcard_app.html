@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>D54｜语言学习与闪卡记忆 App</title>
+<style>
+:root { --app-bg:#f8fafc;--app-surface:#ffffff;--app-text:#0f172a;--app-muted:#64748b;--app-accent:#7c3aed; }
+
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  background:#0f172a; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px; font-variant-numeric:tabular-nums; color:#0f172a;
+}
+body.fullscreen { padding:0; background:var(--app-bg,#fff); }
+.frame-toggle {
+  position:fixed; top:16px; right:18px; z-index:999;
+  background:rgba(15,23,42,0.85); color:#f8fafc; border:1px solid rgba(255,255,255,0.18);
+  padding:7px 13px; border-radius:999px; font-size:12px; cursor:pointer; backdrop-filter:blur(8px);
+}
+.phone {
+  width:390px; height:844px; background:var(--app-bg,#ffffff); color:var(--app-text,#0f172a);
+  border-radius:48px; border:10px solid #1e293b;
+  box-shadow:0 28px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12);
+  position:relative; overflow:hidden; display:flex; flex-direction:column;
+}
+body.fullscreen .phone {
+  width:100vw; max-width:430px; height:100vh; border-radius:0; border:none; box-shadow:none;
+}
+@media(max-width:440px) {
+  body { padding:0; background:var(--app-bg,#fff); }
+  .frame-toggle { display:none; }
+  .phone { width:100vw; height:100vh; border-radius:0; border:none; box-shadow:none; }
+}
+.status-bar {
+  height:44px; padding:12px 24px 0; display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; font-weight:700; flex-shrink:0; position:relative; z-index:20;
+}
+.island {
+  position:absolute; left:50%; top:10px; transform:translateX(-50%);
+  width:104px; height:26px; background:#000; border-radius:999px;
+}
+.app-scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding:12px 18px 20px; position:relative; }
+.app-scroll::-webkit-scrollbar { display:none; }
+.tabbar {
+  height:68px; border-top:1px solid var(--app-border,rgba(15,23,42,0.08));
+  background:var(--app-tab,rgba(255,255,255,0.92)); backdrop-filter:blur(14px);
+  display:flex; align-items:flex-start; justify-content:space-around; padding-top:8px; flex-shrink:0; z-index:20;
+}
+.tab-btn {
+  border:none; background:none; color:var(--app-muted,#64748b); font-size:10px;
+  display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:2px 10px;
+}
+.tab-btn .ic { font-size:19px; line-height:1; }
+.tab-btn.active { color:var(--app-accent,#2563eb); font-weight:700; }
+.home-ind {
+  position:absolute; bottom:7px; left:50%; transform:translateX(-50%);
+  width:130px; height:5px; border-radius:999px; background:var(--app-ind,rgba(15,23,42,0.22)); z-index:40; pointer-events:none;
+}
+.sheet-mask {
+  position:absolute; inset:0; background:rgba(0,0,0,0.45); z-index:50;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.sheet-mask.open { display:flex; }
+.sheet {
+  width:100%; background:var(--app-surface,#fff); color:var(--app-text,#0f172a);
+  border-radius:24px 24px 0 0; padding:18px 20px 30px; max-height:78%; overflow:auto;
+}
+.pill-btn {
+  border:none; padding:9px 16px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer;
+}
+.num { font-variant-numeric:tabular-nums; }
+
+.flip-card { perspective:1000px; height:260px; cursor:pointer; } .flip-inner { position:relative; width:100%; height:100%; transition:transform 0.55s; transform-style:preserve-3d; } .flip-card.flipped .flip-inner { transform:rotateY(180deg); } .face { position:absolute; inset:0; backface-visibility:hidden; background:#fff; border-radius:22px; border:1px solid #e2e8f0; padding:24px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; box-shadow:0 10px 30px rgba(15,23,42,0.06); } .back { transform:rotateY(180deg); background:#f5f3ff; border-color:#c4b5fd; }
+</style>
+</head>
+<body>
+<button class="frame-toggle" onclick="document.body.classList.toggle('fullscreen');this.textContent=document.body.classList.contains('fullscreen')?'显示手机框':'全屏真机模式'">全屏真机模式</button>
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="island"></div>
+    <span style="font-size:11px;">5G · 94%</span>
+  </div>
+  
+    <div class="app-scroll">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <span style="background:#fef3c7;color:#b45309;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;">🔥 连续学习 28 天</span>
+        <span class="num" id="progLbl" style="font-size:12px;color:#64748b;">1 / 3</span>
+      </div>
+      <div class="flip-card" id="fcard" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="face"><div style="font-size:11px;color:#7c3aed;font-weight:700;margin-bottom:8px;">点击翻转看释义与例句</div><div id="wFront" style="font-size:32px;font-weight:800;">Ephemeral</div><div id="wPhon" style="font-size:13px;color:#64748b;margin-top:6px;">/ɪˈfem.ər.əl/</div></div>
+          <div class="face back"><div id="wMean" style="font-size:18px;font-weight:700;margin-bottom:10px;">短暂的；转瞬即逝的</div><div id="wEx" style="font-size:13px;color:#475569;line-height:1.6;">Fashion trends are often ephemeral, whereas good design endures.</div></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;">
+        <button onclick="grade(false)" class="pill-btn" style="background:#fee2e2;color:#e11d48;padding:13px;">← 模糊，稍后重现</button>
+        <button onclick="grade(true)" class="pill-btn" style="background:#dcfce7;color:#059669;padding:13px;">已掌握 →</button>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:14px;margin-top:18px;border:1px solid #e2e8f0;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:8px;">本周记忆掌握度</div>
+        <div style="display:flex;align-items:flex-end;gap:10px;height:64px;">
+          ${[42,58,70,64,82,91,88].map? '': ''}
+          <div style="flex:1;height:48%;background:#c4b5fd;border-radius:4px;"></div><div style="flex:1;height:62%;background:#c4b5fd;border-radius:4px;"></div>
+          <div style="flex:1;height:75%;background:#a78bfa;border-radius:4px;"></div><div style="flex:1;height:68%;background:#a78bfa;border-radius:4px;"></div>
+          <div style="flex:1;height:86%;background:#7c3aed;border-radius:4px;"></div><div style="flex:1;height:95%;background:#7c3aed;border-radius:4px;"></div>
+        </div>
+      </div>
+    </div>
+    
+  <div class="tabbar"><button class="tab-btn active"><span class="ic">🃏</span>复习</button><button class="tab-btn"><span class="ic">📚</span>词库</button><button class="tab-btn"><span class="ic">📈</span>统计</button></div>
+  
+  <div class="home-ind"></div>
+</div>
+<script>
+
+const deck = [
+  { w:'Ephemeral', p:'/ɪˈfem.ər.əl/', m:'短暂的；转瞬即逝的', e:'Fashion trends are often ephemeral, whereas good design endures.' },
+  { w:'Ubiquitous', p:'/juːˈbɪk.wɪ.təs/', m:'无处不在的；普遍存在的', e:'Minimalist interfaces have become ubiquitous in modern mobile apps.' },
+  { w:'Pragmatic', p:'/præɡˈmæt.ɪk/', m:'务实的；实用主义的', e:'We took a pragmatic approach to balancing aesthetics and speed.' }
+];
+let idx = 0;
+function show() {
+  const c = deck[idx];
+  document.getElementById('fcard').classList.remove('flipped');
+  document.getElementById('wFront').textContent = c.w;
+  document.getElementById('wPhon').textContent = c.p;
+  document.getElementById('wMean').textContent = c.m;
+  document.getElementById('wEx').textContent = c.e;
+  document.getElementById('progLbl').textContent = `${idx+1} / ${deck.length}`;
+}
+function grade() { idx = (idx+1)%deck.length; show(); }
+show();
+
+</script>
+</body>
+</html>

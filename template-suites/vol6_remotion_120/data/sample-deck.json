@@ -1,0 +1,52 @@
+{
+  "brandId": "apple-dark",
+  "transitionFrames": 18,
+  "slides": [
+    {
+      "slideType": "cover",
+      "durationSec": 4,
+      "props": {
+        "title": "2026 年度产品汇报",
+        "subtitle": "全链路自动化视频引擎",
+        "presenter": "Design Engineering",
+        "date": "2026-12-10"
+      }
+    },
+    {
+      "slideType": "kpi",
+      "durationSec": 5,
+      "props": {
+        "headline": "核心业务实现跨越式增长",
+        "items": [
+          {
+            "label": "月活创作者",
+            "value": 128500,
+            "suffix": "+",
+            "delta": "+142% YoY"
+          },
+          {
+            "label": "渲染提速",
+            "value": 8.5,
+            "suffix": "x",
+            "delta": "零掉帧"
+          },
+          {
+            "label": "模板复用率",
+            "value": 94,
+            "suffix": "%",
+            "delta": "+31pt"
+          }
+        ]
+      }
+    },
+    {
+      "slideType": "closing",
+      "durationSec": 4,
+      "props": {
+        "headline": "感谢聆听",
+        "website": "https://example.com",
+        "email": "hello@example.com"
+      }
+    }
+  ]
+}

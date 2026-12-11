@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P33｜PPT 09：数据图表与核心洞察页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .chart-grid { flex: 1; display: grid; grid-template-columns: 64% 36%; gap: 32px; align-items: stretch; margin: 12px 0; }
+    .chart-box {
+      background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 14px;
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .insights { display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+    .ins-card {
+      background: var(--surface); border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent); border-radius: 10px; padding: 18px 20px;
+    }
+    .ins-card strong { display: block; font-size: 16px; margin-bottom: 6px; }
+    .ins-card p { margin: 0; font-size: 13.5px; color: var(--ink-muted); line-height: 1.55; }
+    
+</style>
+</head>
+<body data-template-id="P33" data-slide-master="true" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide">
+      <div class="slide-head">
+        <div>
+          <div class="slide-eyebrow" data-slot="kicker">QUARTERLY GROWTH TRAJECTORY</div>
+          <h1 class="slide-title" data-slot="action_title">企业订阅增速显著领先行业均值，Q4 单季突破 $5.6M</h1>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-box">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+            <span data-slot="chart_title">季度新增 ARR 对比（单位：$M）</span>
+            <span style="font-family:var(--font-mono);color:var(--accent);">● 我方增速  <span style="color:var(--ink-muted);margin-left:10px;">● 行业基准</span></span>
+          </div>
+          <svg viewBox="0 0 680 340" width="100%" height="320">
+            <g stroke="var(--border-subtle)" stroke-width="1">
+              <line x1="50" y1="40" x2="650" y2="40"/><line x1="50" y1="105" x2="650" y2="105"/>
+              <line x1="50" y1="170" x2="650" y2="170"/><line x1="50" y1="235" x2="650" y2="235"/>
+              <line x1="50" y1="300" x2="650" y2="300"/>
+            </g>
+            <!-- Industry Benchmark Bars (muted) -->
+            <g fill="var(--ink)" opacity="0.16">
+              <rect x="85" y="248" width="38" height="52" rx="4"/>
+              <rect x="235" y="232" width="38" height="68" rx="4"/>
+              <rect x="385" y="216" width="38" height="84" rx="4"/>
+              <rect x="535" y="198" width="38" height="102" rx="4"/>
+            </g>
+            <!-- Hero Series Bars (Accent) -->
+            <g fill="var(--accent)">
+              <rect x="130" y="210" width="38" height="90" rx="4"/>
+              <rect x="280" y="164" width="38" height="136" rx="4"/>
+              <rect x="430" y="112" width="38" height="188" rx="4"/>
+              <rect x="580" y="54" width="38" height="246" rx="4"/>
+            </g>
+            <!-- Data Labels -->
+            <g fill="var(--ink)" font-family="monospace" font-size="13" font-weight="700" text-anchor="middle">
+              <text x="149" y="200">$2.1M</text><text x="299" y="154">$3.2M</text>
+              <text x="449" y="102">$4.4M</text><text x="599" y="44">$5.6M</text>
+            </g>
+            <g fill="var(--ink-muted)" font-family="monospace" font-size="12" text-anchor="middle">
+              <text x="126" y="324">2026 Q1</text><text x="276" y="324">2026 Q2</text>
+              <text x="426" y="324">2026 Q3</text><text x="576" y="324">2026 Q4</text>
+            </g>
+          </svg>
+          <div style="font-size:11px;color:var(--ink-muted);" data-slot="data_source">数据来源：内部财务审计报表 &amp; SaaS 行业基准报告（2026 Q4）。</div>
+        </div>
+        <div class="insights">
+          <div class="ins-card"><strong data-slot="ins_1_t">01 · 大客户客单价翻倍</strong><p data-slot="ins_1_d">企业版私有部署与品牌 Token 定制推动平均 ACV 从 $18K 升至 $39K。</p></div>
+          <div class="ins-card"><strong data-slot="ins_2_t">02 · 获客回本周期缩短</strong><p data-slot="ins_2_d">开源社区自然转化占比达 58%，CAC Payback 压缩至 6.2 个月。</p></div>
+          <div class="ins-card"><strong data-slot="ins_3_t">03 · Q1 管线储备充足</strong><p data-slot="ins_3_d">已签署意向书 (LOI) 金额覆盖明年 Q1 目标的 74%。</p></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>DATA &amp; INSIGHTS</span><span>09 / 12</span></div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

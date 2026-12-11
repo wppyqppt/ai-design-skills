@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W11｜播客 / 独立创作者个人主页与 Newsletter 站</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    .wrap{max-width:1020px;margin:0 auto;padding:48px 24px 120px}
+    .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin-top:36px}
+    .ep{padding:16px;border-radius:14px;border:1px solid var(--border);background:var(--surface);margin-bottom:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .ep.playing{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+    .mini-player{position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--surface);border-top:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    @media(max-width:768px){.cols{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-2)">RADIO & ESSAYS · WEEKLY DISPATCH</div>
+      <h1 style="font-family:var(--font-serif);font-size:clamp(32px,5vw,52px);margin:10px 0">Signal & Craft</h1>
+      <p style="color:var(--muted);max-width:560px">每周三与一线设计师、独立开发者对谈产品直觉与数字工艺。</p>
+      <div class="cols">
+        <section>
+          <h3>最新播客单集（点击切换底部播放器）</h3>
+          <div class="ep playing" data-t="EP.48 为什么顶级交互都带有物理阻尼" data-freq="220"><div><strong>EP.48 为什么顶级交互都带有物理阻尼</strong><div style="font-size:12px;color:var(--muted)">42:18 · 声音合成演示</div></div><span>▶</span></div>
+          <div class="ep" data-t="EP.47 从 Dieter Rams 到空间界面" data-freq="261.6"><div><strong>EP.47 从 Dieter Rams 到空间界面</strong><div style="font-size:12px;color:var(--muted)">38:05 · 声音合成演示</div></div><span>▶</span></div>
+          <div class="ep" data-t="EP.46 一人独立工作室的十年复利" data-freq="329.6"><div><strong>EP.46 一人独立工作室的十年复利</strong><div style="font-size:12px;color:var(--muted)">51:40 · 声音合成演示</div></div><span>▶</span></div>
+        </section>
+        <aside style="padding:24px;border-radius:16px;border:1px solid var(--border);background:var(--surface);height:fit-content">
+          <h3 style="margin-top:0">订阅每周长文 Newsletter</h3>
+          <p style="font-size:13px;color:var(--muted)">已有 18,400+ 创作者订阅，零广告，随时退订。</p>
+          <form id="nl" style="display:grid;gap:10px">
+            <input id="nl-em" type="email" required placeholder="you@studio.com" style="padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+            <button style="padding:11px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-contrast);font-weight:600;cursor:pointer">免费订阅</button>
+          </form>
+          <p id="nl-msg" style="font-size:12px;color:#34d399;margin:10px 0 0"></p>
+        </aside>
+      </div>
+    </main>
+    <div class="mini-player">
+      <div><strong id="p-title">EP.48 为什么顶级交互都带有物理阻尼</strong><div style="font-size:12px;color:var(--muted)" id="p-st">已就绪 · 点击播放氛围音轨</div></div>
+      <button id="p-btn" style="padding:9px 18px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-contrast);font-weight:600;cursor:pointer">▶ 播放</button>
+    </div>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    let ctx, osc, playing=false, curFreq=220;
+    function stopAudio(){ if(osc){ osc.stop(); osc=null; } playing=false; document.getElementById('p-btn').textContent='▶ 播放'; document.getElementById('p-st').textContent='已暂停'; }
+    function startAudio(){
+      ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+      osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type='sine'; osc.frequency.value=curFreq; gain.gain.value=0.04;
+      osc.connect(gain); gain.connect(ctx.destination); osc.start();
+      playing=true; document.getElementById('p-btn').textContent='⏸ 暂停'; document.getElementById('p-st').textContent='正在播放本地合成音频…';
+    }
+    document.getElementById('p-btn').onclick = () => playing ? stopAudio() : startAudio();
+    document.querySelectorAll('.ep').forEach(el => el.onclick = () => {
+      document.querySelectorAll('.ep').forEach(x=>x.classList.remove('playing')); el.classList.add('playing');
+      document.getElementById('p-title').textContent = el.dataset.t; curFreq = +el.dataset.freq;
+      if(playing){ stopAudio(); startAudio(); }
+    });
+    document.getElementById('nl').onsubmit = e => { e.preventDefault(); document.getElementById('nl-msg').textContent = '✓ 订阅成功！欢迎加入 Signal & Craft。'; };
+    
+</script>
+</body>
+</html>

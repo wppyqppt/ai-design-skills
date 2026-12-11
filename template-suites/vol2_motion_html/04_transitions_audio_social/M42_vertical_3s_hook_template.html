@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M42｜9:16 3 秒强 Hook 竖屏短视频母版</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: linear-gradient(170deg, #111827 0%, #090b10 100%); position:relative; }
+.safe-zone { position:absolute; top:14%; bottom:22%; left:7%; right:14%; border:1px dashed rgba(56,189,248,0.28); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+.hook-big { font-size:44px; font-weight:900; line-height:1.15; color:#fde047; text-align:center; }
+.tip-card { background:rgba(255,255,255,0.08); border-left:4px solid #38bdf8; border-radius:10px; padding:14px 16px; opacity:0; }
+.cta-end { text-align:center; font-size:24px; font-weight:800; color:#34d399; opacity:0; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="vertical">
+
+<div class="safe-zone">
+  <div id="hookBox" class="hook-big">为什么你的视频<br/>3 秒就被划走？</div>
+  <div id="tips" style="display:none;flex-direction:column;gap:12px;">
+    <div class="tip-card" id="tp0"><strong>01 · 强对比开场</strong><div style="font-size:13px;color:#cbd5e1;margin-top:4px;">前 3 秒抛出痛点与视觉重击</div></div>
+    <div class="tip-card" id="tp1"><strong>02 · 结构化干货卡</strong><div style="font-size:13px;color:#cbd5e1;margin-top:4px;">错峰弹簧弹入，保证小屏可读</div></div>
+    <div class="tip-card" id="tp2"><strong>03 · 安全视窗防遮挡</strong><div style="font-size:13px;color:#cbd5e1;margin-top:4px;">避开右侧头像与底部文案栏</div></div>
+  </div>
+  <div class="cta-end" id="ctaEnd">点赞 · 收藏 · 关注不迷路</div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M42',
+  title: '9:16 抖音/小红书 3 秒强 Hook 短视频母版 (Vertical 3s Hook)',
+  duration: 9.0,
+  fps: 60,
+  width: 1080,
+  height: 1920,
+  holds: [{ start: 7.4, end: 9.0, label: '收藏关注尾版' }],
+  beats: [0.0, 3.0, 4.0, 5.0, 7.2]
+};
+
+window.renderAt = function (t) {
+  const { springAt, interpolate } = window.MotionCore;
+  const hook = document.getElementById('hookBox');
+  const tips = document.getElementById('tips');
+  const cta = document.getElementById('ctaEnd');
+
+  if (t < 3.0) {
+    hook.style.display = 'block';
+    tips.style.display = 'none';
+    cta.style.opacity = '0';
+    const sp = springAt(t, 0.05, { damping: 12, stiffness: 210 });
+    hook.style.transform = `scale(${interpolate(sp, [0, 1], [1.4, 1.0]).toFixed(3)})`;
+  } else if (t < 7.2) {
+    hook.style.display = 'none';
+    tips.style.display = 'flex';
+    cta.style.opacity = '0';
+    [0, 1, 2].forEach((i) => {
+      const d = 3.05 + i * 0.9;
+      const sp = springAt(t, d, { damping: 14, stiffness: 180 });
+      const el = document.getElementById('tp' + i);
+      el.style.opacity = interpolate(t, [d, d + 0.25], [0, 1]).toFixed(3);
+      el.style.transform = `translateY(${((1 - sp) * 26).toFixed(1)}px)`;
+    });
+  } else {
+    hook.style.display = 'none';
+    tips.style.display = 'none';
+    const sp = springAt(t, 7.2, { damping: 14, stiffness: 180 });
+    cta.style.opacity = interpolate(t, [7.2, 7.5], [0, 1]).toFixed(3);
+    cta.style.transform = `scale(${(0.85 + sp * 0.15).toFixed(3)})`;
+  }
+};
+
+</script>
+</body>
+</html>

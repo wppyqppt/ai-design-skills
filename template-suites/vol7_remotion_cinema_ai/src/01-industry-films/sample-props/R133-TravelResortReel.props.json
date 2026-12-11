@@ -1,0 +1,55 @@
+{
+  "brand": {
+    "brandName": "松岚山居 · PINE VALLEY",
+    "tagline": "莫干山海拔 680 米 · 推窗见云海与竹林",
+    "website": "pinevalley.stay",
+    "accentColor": "#3F6212",
+    "secondaryColor": "#B45309",
+    "ctaText": "预订秋季私汤房型"
+  },
+  "variant": "9:16",
+  "hookHeadline": "逃离喧嚣 2 小时 · 住进晨雾松林里",
+  "acts": [
+    {
+      "label": "01 · MORNING MIST",
+      "headline": "晨雾山林慢速推镜与轻柔风声",
+      "sub": "暖调胶片颗粒包裹松弛假期"
+    },
+    {
+      "label": "02 · SUITES & SEASONS",
+      "headline": "全景私汤 · 山野下午茶 · 星空露台",
+      "sub": "春采茶 / 夏避暑 / 秋观云 / 冬泡汤"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "独栋套房",
+      "value": 18,
+      "suffix": "间",
+      "delta": "户户全景露台"
+    },
+    {
+      "label": "负氧离子",
+      "value": 12000,
+      "suffix": "+",
+      "delta": "天然氧吧"
+    },
+    {
+      "label": "宾客评分",
+      "value": 4.96,
+      "decimals": 2,
+      "suffix": "★",
+      "delta": "年度必住榜"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "复住好评率",
+      "score": 98
+    },
+    {
+      "label": "私密静谧度",
+      "score": 96
+    }
+  ]
+}

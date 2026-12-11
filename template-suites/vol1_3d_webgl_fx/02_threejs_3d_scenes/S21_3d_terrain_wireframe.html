@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S21｜3D 建筑地形等高线数字孪生</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S21</span><span>3D 建筑地形等高线数字孪生</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <button data-v="iso" class="active">35° 轴测</button>
+    <button data-v="top">俯视正交</button>
+  </div>
+  <script>
+
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (typeof THREE === 'undefined') {
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:14px;">需要联网加载 Three.js CDN（three@0.147.0）以运行 3D 场景</div>');
+  throw new Error('Three.js not loaded');
+}
+function createRenderer(canvas, alpha=false) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.setSize(window.innerWidth, window.innerHeight);
+  return r;
+}
+
+const canvas = document.getElementById('c');
+const renderer = createRenderer(canvas);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060a12);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 6.2, 8.8);
+
+const geo = new THREE.PlaneGeometry(14, 14, 96, 96);
+geo.rotateX(-Math.PI / 2);
+const pos = geo.attributes.position;
+const col = new Float32Array(pos.count * 3);
+for (let i = 0; i < pos.count; i++) {
+  const x = pos.getX(i), z = pos.getZ(i);
+  const h = Math.sin(x * 0.55) * Math.cos(z * 0.55) * 1.4 + Math.sin(x * 1.2 + z * 0.9) * 0.45 + Math.exp(-(x*x + z*z) * 0.06) * 2.0;
+  pos.setY(i, h);
+  const t = Math.max(0, Math.min(1, (h + 1.5) / 4.2));
+  col[i*3] = 0.08 + t * 0.2;
+  col[i*3+1] = 0.32 + t * 0.56;
+  col[i*3+2] = 0.55 + t * 0.45;
+}
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+const wire = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, wireframe: true, transparent: true, opacity: 0.72 }));
+scene.add(wire);
+
+const scanner = new THREE.Mesh(new THREE.PlaneGeometry(14.2, 3.6), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.16, side: THREE.DoubleSide }));
+scanner.position.y = 1.2;
+scene.add(scanner);
+
+let mode = 'iso';
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+  mode = b.dataset.v;
+  document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('active', x === b));
+});
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+function animate(t) {
+  const targetCam = mode === 'iso' ? new THREE.Vector3(Math.sin(t * 0.00025) * 3.5, 6.0, 9.2) : new THREE.Vector3(0, 14.5, 0.01);
+  camera.position.lerp(targetCam, 0.06);
+  camera.lookAt(0, 0.6, 0);
+  if (!REDUCED) scanner.position.z = Math.sin(t * 0.0008) * 6.5;
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+  </script>
+</body>
+</html>

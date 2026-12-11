@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P20｜峰会单嘉宾与多嘉宾联合演讲海报</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 280mm; margin: 0; }
+    .poster {
+      width: 780px; height: 1040px;
+      background: var(--bg); color: var(--ink);
+      padding: 44px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sp-head {
+      display: flex; justify-content: space-between; border-bottom: 2px solid var(--border);
+      padding-bottom: 14px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    }
+    .single-view {
+      flex: 1; display: grid; grid-template-columns: 1fr 1.05fr; gap: 32px; align-items: center;
+      padding: 28px 0;
+    }
+    .portrait-frame {
+      width: 100%; aspect-ratio: 3/4; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sp-info h1 { margin: 12px 0 8px; font-size: 46px; font-weight: 900; line-height: 1.1; }
+    .sp-info .role { font-size: 16px; color: var(--accent); font-weight: 700; margin-bottom: 22px; }
+    .sp-topic {
+      background: var(--surface); border-left: 4px solid var(--accent);
+      padding: 18px 20px; font-size: 20px; font-weight: 800; line-height: 1.45;
+    }
+    .grid-view {
+      display: none; flex: 1; padding: 28px 0;
+      grid-template-columns: repeat(2, 1fr); gap: 20px; align-content: center;
+    }
+    .poster.panel-mode .single-view { display: none; }
+    .poster.panel-mode .grid-view { display: grid; }
+    .panel-card {
+      background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 12px;
+      padding: 18px; display: flex; align-items: center; gap: 16px;
+    }
+    .mini-av {
+      width: 68px; height: 68px; border-radius: 50%; background: var(--surface-alt);
+      border: 2px solid var(--border); flex-shrink: 0; overflow: hidden;
+    }
+    .sp-foot {
+      border-top: 2px solid var(--border); padding-top: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    
+</style>
+</head>
+<body data-template-id="P20" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas poster" id="speakerPoster">
+      <div class="sp-head">
+        <span data-slot="summit_name">FUTURE DESIGN SUMMIT 2026</span>
+        <span data-slot="track_name">KEYNOTE &amp; PANEL</span>
+      </div>
+
+      <!-- Single Speaker Mode -->
+      <div class="single-view">
+        <div class="portrait-frame">
+          <svg viewBox="0 0 280 360" width="100%" height="100%">
+            <rect width="280" height="360" fill="var(--surface-alt)"/>
+            <circle cx="140" cy="128" r="52" fill="var(--ink)" opacity="0.78"/>
+            <path d="M52 360 C52 248 228 248 228 360 Z" fill="var(--ink)" opacity="0.78"/>
+          </svg>
+        </div>
+        <div class="sp-info">
+          <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-muted);" data-slot="speaker_tag">KEYNOTE SPEAKER · 主题演讲</span>
+          <h1 data-slot="speaker_name">林知微</h1>
+          <div class="role" data-slot="speaker_role">Atelier Design 创始合伙人 / 前首席设计官</div>
+          <div class="sp-topic" data-slot="talk_title">《从像素工匠到系统建筑师：AI 时代的设计资产革命》</div>
+          <p style="margin-top:18px;font-size:14px;line-height:1.7;color:var(--ink-muted);" data-slot="speaker_bio">
+            深耕跨平台设计系统 14 年，主导过多款千万级日活产品的视觉架构重塑与出版物设计规范落地。
+          </p>
+        </div>
+      </div>
+
+      <!-- 4-Speaker Roundtable Grid Mode -->
+      <div class="grid-view">
+        <div style="grid-column:1/-1;margin-bottom:8px;">
+          <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:700;">ROUNDTABLE PANEL · 圆桌对谈</span>
+          <h2 style="margin:6px 0 0;font-size:34px;font-weight:900;" data-slot="panel_title">2026 设计工程与商业出版的边界重构</h2>
+        </div>
+        <div class="panel-card"><div class="mini-av"></div><div><strong>林知微</strong><div style="font-size:13px;color:var(--ink-muted);">Atelier 创始合伙人</div></div></div>
+        <div class="panel-card"><div class="mini-av"></div><div><strong>陈明远</strong><div style="font-size:13px;color:var(--ink-muted);">开源图形引擎作者</div></div></div>
+        <div class="panel-card"><div class="mini-av"></div><div><strong>苏清扬</strong><div style="font-size:13px;color:var(--ink-muted);">独立艺术出版主编</div></div></div>
+        <div class="panel-card"><div class="mini-av"></div><div><strong>陆景深</strong><div style="font-size:13px;color:var(--ink-muted);">AI 产品设计总监</div></div></div>
+      </div>
+
+      <div class="sp-foot">
+        <div style="font-size:14px;line-height:1.7;">
+          <strong data-slot="event_datetime">2026.12.20 · 14:00–15:30</strong><br>
+          <span style="color:var(--ink-muted);" data-slot="event_venue">上海 · 徐汇西岸艺术中心主会场 A 厅</span>
+        </div>
+        <div style="padding:10px 18px;background:var(--accent);color:var(--accent-contrast);font-weight:800;border-radius:8px;" data-slot="rsvp_cta">
+          扫码免费预约直播 →
+        </div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+<script>
+
+    window.addEventListener('v5:toolbar-ready', (e) => {
+      const p = document.getElementById('speakerPoster');
+      const btn = document.createElement('button');
+      btn.textContent = '切换单嘉宾 / 4人圆桌';
+      btn.onclick = () => p.classList.toggle('panel-mode');
+      e.detail.mount.appendChild(btn);
+    });
+    
+</script>
+</body>
+</html>

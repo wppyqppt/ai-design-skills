@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W30｜像素风独立游戏 / 创意工作室官网</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    body{background:#121324;color:#f8fafc;font-family:var(--font-mono);image-rendering:pixelated}
+    .wrap{max-width:960px;margin:0 auto;padding:32px 24px 80px}
+    .px-box{border:4px solid #f8fafc;box-shadow:6px 6px 0 #4f46e5;background:#1e1b4b;padding:20px}
+    canvas{display:block;width:100%;max-width:640px;height:220px;background:#0f172a;border:4px solid #38bdf8;margin:16px auto;cursor:pointer}
+    .px-btn{border:3px solid #fff;background:#f59e0b;color:#000;font-family:inherit;font-weight:900;padding:8px 16px;cursor:pointer;box-shadow:4px 4px 0 #000}
+    .px-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+    
+</style>
+</head>
+<body>
+
+    <main class="wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+        <h1 style="margin:0;color:#facc15">★ BITFORGE STUDIO</h1>
+        <button class="px-btn" id="sfx-btn">SFX: ON 🔊</button>
+      </div>
+      <section class="px-box" style="text-align:center">
+        <div>首屏互动彩蛋：点击画布或按 <kbd>Space</kbd> 跳跃收集星币！得分：<strong id="sc" style="color:#facc15">0</strong></div>
+        <canvas id="gc" width="640" height="220"></canvas>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+          <button class="px-btn" onclick="alert('Wishlist added on Steam!')">STEAM 愿望单</button>
+          <button class="px-btn" style="background:#38bdf8" onclick="alert('Devlog #14: Pixel Lighting Engine')">阅读开发日志</button>
+        </div>
+      </section>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const cv=document.getElementById('gc'), ctx=cv.getContext('2d');
+    let py=160, vy=0, cx=560, score=0, sfx=true, actx;
+    function beep(f){ if(!sfx) return; actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(), g=actx.createGain(); o.type='square'; o.frequency.value=f; g.gain.value=0.05; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.09); }
+    function jump(){ if(py>=160){ vy=-11; beep(440); } }
+    document.getElementById('sfx-btn').onclick=function(){ sfx=!sfx; this.textContent=sfx?'SFX: ON 🔊':'SFX: OFF 🔇'; };
+    cv.onclick=jump; document.addEventListener('keydown',e=>{ if(e.code==='Space'){ e.preventDefault(); jump(); } });
+    function loop(){
+      ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,640,220);
+      ctx.fillStyle='#334155'; ctx.fillRect(0,192,640,28);
+      py+=vy; vy+=0.65; if(py>160){ py=160; vy=0; }
+      cx-=4; if(cx<-20) cx=660;
+      if(Math.abs(cx-96)<26 && Math.abs(145-py)<32){ score+=10; document.getElementById('sc').textContent=score; cx=660; beep(880); }
+      ctx.fillStyle='#38bdf8'; ctx.fillRect(80,py,32,32);
+      ctx.fillStyle='#facc15'; ctx.fillRect(cx,140,18,18);
+      requestAnimationFrame(loop);
+    }
+    loop();
+    
+</script>
+</body>
+</html>

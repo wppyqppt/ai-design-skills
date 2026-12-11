@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>D46｜AI 多模态对话与语音助手 App</title>
+<style>
+:root { --app-bg:#ffffff;--app-surface:#ffffff;--app-text:#0f172a;--app-muted:#64748b;--app-accent:#0f172a;--app-border:#e2e8f0; }
+
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  background:#0f172a; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px; font-variant-numeric:tabular-nums; color:#0f172a;
+}
+body.fullscreen { padding:0; background:var(--app-bg,#fff); }
+.frame-toggle {
+  position:fixed; top:16px; right:18px; z-index:999;
+  background:rgba(15,23,42,0.85); color:#f8fafc; border:1px solid rgba(255,255,255,0.18);
+  padding:7px 13px; border-radius:999px; font-size:12px; cursor:pointer; backdrop-filter:blur(8px);
+}
+.phone {
+  width:390px; height:844px; background:var(--app-bg,#ffffff); color:var(--app-text,#0f172a);
+  border-radius:48px; border:10px solid #1e293b;
+  box-shadow:0 28px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12);
+  position:relative; overflow:hidden; display:flex; flex-direction:column;
+}
+body.fullscreen .phone {
+  width:100vw; max-width:430px; height:100vh; border-radius:0; border:none; box-shadow:none;
+}
+@media(max-width:440px) {
+  body { padding:0; background:var(--app-bg,#fff); }
+  .frame-toggle { display:none; }
+  .phone { width:100vw; height:100vh; border-radius:0; border:none; box-shadow:none; }
+}
+.status-bar {
+  height:44px; padding:12px 24px 0; display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; font-weight:700; flex-shrink:0; position:relative; z-index:20;
+}
+.island {
+  position:absolute; left:50%; top:10px; transform:translateX(-50%);
+  width:104px; height:26px; background:#000; border-radius:999px;
+}
+.app-scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding:12px 18px 20px; position:relative; }
+.app-scroll::-webkit-scrollbar { display:none; }
+.tabbar {
+  height:68px; border-top:1px solid var(--app-border,rgba(15,23,42,0.08));
+  background:var(--app-tab,rgba(255,255,255,0.92)); backdrop-filter:blur(14px);
+  display:flex; align-items:flex-start; justify-content:space-around; padding-top:8px; flex-shrink:0; z-index:20;
+}
+.tab-btn {
+  border:none; background:none; color:var(--app-muted,#64748b); font-size:10px;
+  display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:2px 10px;
+}
+.tab-btn .ic { font-size:19px; line-height:1; }
+.tab-btn.active { color:var(--app-accent,#2563eb); font-weight:700; }
+.home-ind {
+  position:absolute; bottom:7px; left:50%; transform:translateX(-50%);
+  width:130px; height:5px; border-radius:999px; background:var(--app-ind,rgba(15,23,42,0.22)); z-index:40; pointer-events:none;
+}
+.sheet-mask {
+  position:absolute; inset:0; background:rgba(0,0,0,0.45); z-index:50;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.sheet-mask.open { display:flex; }
+.sheet {
+  width:100%; background:var(--app-surface,#fff); color:var(--app-text,#0f172a);
+  border-radius:24px 24px 0 0; padding:18px 20px 30px; max-height:78%; overflow:auto;
+}
+.pill-btn {
+  border:none; padding:9px 16px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer;
+}
+.num { font-variant-numeric:tabular-nums; }
+
+
+    .bubble { max-width:82%; padding:11px 14px; border-radius:18px; font-size:13.5px; line-height:1.55; margin-bottom:10px; }
+    .b-user { background:#0f172a; color:#fff; margin-left:auto; border-bottom-right-radius:5px; }
+    .b-ai { background:#f1f5f9; color:#0f172a; border-bottom-left-radius:5px; }
+    @keyframes breathe { 0%,100%{transform:scale(0.92);opacity:.85;} 50%{transform:scale(1.12);opacity:1;} }
+    .voice-orb { width:168px; height:168px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#38bdf8,#2563eb,#7c3aed); animation:breathe 3.2s ease-in-out infinite; box-shadow:0 0 60px rgba(37,99,235,0.55); }
+    .drawer { position:absolute; top:0; bottom:0; left:0; width:260px; background:#fff; z-index:60; padding:54px 18px 24px; box-shadow:10px 0 32px rgba(0,0,0,0.18); transform:translateX(-100%); transition:transform .25s; }
+    .drawer.open { transform:translateX(0); }
+    
+</style>
+</head>
+<body>
+<button class="frame-toggle" onclick="document.body.classList.toggle('fullscreen');this.textContent=document.body.classList.contains('fullscreen')?'显示手机框':'全屏真机模式'">全屏真机模式</button>
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="island"></div>
+    <span style="font-size:11px;">5G · 94%</span>
+  </div>
+  
+    <div style="padding:8px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;">
+      <button onclick="document.getElementById('histDrawer').classList.toggle('open')" style="border:none;background:none;font-size:18px;cursor:pointer;">☰</button>
+      <strong style="font-size:14px;">Gemini Voice · Pro</strong>
+      <button onclick="openVoice()" style="border:none;background:#0f172a;color:#fff;padding:5px 10px;border-radius:999px;font-size:11px;cursor:pointer;">🎙 实时语音</button>
+    </div>
+    <div class="app-scroll" id="chatBox"></div>
+    <div style="padding:10px 14px 22px;border-top:1px solid #f1f5f9;background:#fff;">
+      <div style="display:flex;gap:8px;align-items:center;background:#f1f5f9;border-radius:22px;padding:6px 10px;">
+        <button onclick="quickSend('帮我拍一张咖啡馆极简构图建议')" style="border:none;background:none;font-size:16px;cursor:pointer;">📷</button>
+        <input id="msgIn" type="text" placeholder="发消息、传图或语音提问..." style="flex:1;border:none;background:transparent;font-size:13.5px;outline:none;">
+        <button onclick="sendMsg()" style="border:none;background:#0f172a;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;">↑</button>
+      </div>
+    </div>
+    
+  
+  
+    <div class="drawer" id="histDrawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <strong>历史会话</strong><button onclick="document.getElementById('histDrawer').classList.remove('open')" style="border:none;background:none;font-size:18px;cursor:pointer;">×</button>
+      </div>
+      <div style="font-size:13px;display:flex;flex-direction:column;gap:10px;color:#475569;">
+        <div style="padding:9px;border-radius:9px;background:#f1f5f9;color:#0f172a;font-weight:600;">当前：多模态产品设计灵感</div>
+        <div style="padding:9px;border-radius:9px;">昨日：东京三日建筑漫步路线</div>
+        <div style="padding:9px;border-radius:9px;">本周：SVG 桑基图性能优化</div>
+      </div>
+    </div>
+    <div id="voiceModal" style="position:absolute;inset:0;background:#0b1120;color:#fff;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:70px 24px 48px;">
+      <div style="font-size:13px;color:#94a3b8;">正在聆听 · 实时全双工语音</div>
+      <div class="voice-orb"></div>
+      <div style="text-align:center;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:18px;">“帮我把今天的日程重点朗读一遍”</div>
+        <button onclick="document.getElementById('voiceModal').style.display='none'" style="border:none;background:#e11d48;color:#fff;padding:12px 28px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;">结束语音</button>
+      </div>
+    </div>
+    
+  <div class="home-ind"></div>
+</div>
+<script>
+
+const msgs = [
+  ['ai','你好！我是你的多模态 AI 助手。你可以输入文字、点击相机传图，或点击右上角进入全屏呼吸波纹实时语音模式。'],
+  ['user','帮我总结一下极简移动端 App 的 3 条核心原则'],
+  ['ai','1. 清晰的首屏焦点：每屏只保留一个核心任务。\n2. 拇指热区优先：高频操作置于底部 1/3 区域。\n3. 物理微动效反馈：用平滑弹簧过渡替代生硬跳变。']
+];
+function render() {
+  const box = document.getElementById('chatBox');
+  box.innerHTML = msgs.map(([r,t])=>`<div class="bubble ${r==='user'?'b-user':'b-ai'}">${t.replace(/\n/g,'<br>')}</div>`).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function sendMsg() {
+  const inp = document.getElementById('msgIn');
+  if (!inp.value.trim()) return;
+  quickSend(inp.value.trim()); inp.value = '';
+}
+function quickSend(txt) {
+  msgs.push(['user', txt]); render();
+  setTimeout(()=>{ msgs.push(['ai','收到！已结合你的上下文为你生成精简方案，点击右上角「实时语音」还可以边走边聊。']); render(); }, 350);
+}
+function openVoice() { document.getElementById('voiceModal').style.display = 'flex'; }
+render();
+
+</script>
+</body>
+</html>

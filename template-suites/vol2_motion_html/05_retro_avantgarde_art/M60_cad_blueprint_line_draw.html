@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M60｜建筑工程蓝图 CAD 逐线绘制动效</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #0b2447; position:relative; }
+.bp-grid { position:absolute; inset:0; background-image: linear-gradient(rgba(147,197,253,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(147,197,253,0.12) 1px, transparent 1px); background-size: 32px 32px; pointer-events:none; }
+svg { position:relative; z-index:2; width:100%; height:100%; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="bp-grid"></div>
+<svg viewBox="0 0 1200 675">
+  <rect id="bpFrame" x="40" y="34" width="1120" height="607" fill="none" stroke="#93c5fd" stroke-width="2" />
+  <g id="bpOutline" fill="none" stroke="#eff6ff" stroke-width="2.5">
+    <path d="M 220 480 L 220 220 L 480 140 L 760 220 L 760 480 Z" />
+    <path d="M 480 140 L 480 480 M 220 340 L 760 340" />
+    <circle cx="940" cy="300" r="110" />
+    <circle cx="940" cy="300" r="56" />
+  </g>
+  <g id="bpHatch" stroke="rgba(147,197,253,0.45)" stroke-width="1" opacity="0">
+    <line x1="240" y1="480" x2="320" y2="340" /><line x1="290" y1="480" x2="370" y2="340" />
+    <line x1="340" y1="480" x2="420" y2="340" /><line x1="390" y1="480" x2="470" y2="340" />
+  </g>
+  <g id="bpDims" stroke="#38bdf8" fill="#bae6fd" font-family="ui-monospace, monospace" font-size="13" opacity="0">
+    <line x1="220" y1="520" x2="760" y2="520" stroke-width="1.5" />
+    <text x="490" y="544" text-anchor="middle">SPAN: 5400.0 mm // SCALE 1:50</text>
+    <rect x="850" y="545" width="290" height="76" fill="rgba(11,36,71,0.85)" stroke="#93c5fd" />
+    <text x="866" y="574">DWG NO: ARC-2026-M60</text>
+    <text x="866" y="600">ORTHO PROJECTION · CAD READY</text>
+  </g>
+</svg>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M60',
+  title: '建筑工程蓝图 CAD 逐线绘制动效 (CAD Blueprint Line Draw)',
+  duration: 5.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.6, end: 5.5, label: '三视图尺寸标注定格' }],
+  beats: [0.2, 1.0, 2.4, 3.2]
+};
+
+const frameEl = document.getElementById('bpFrame');
+const fLen = frameEl.getTotalLength();
+frameEl.style.strokeDasharray = fLen;
+
+const outlineEls = Array.from(document.querySelectorAll('#bpOutline path, #bpOutline circle')).map((el) => {
+  const len = el.getTotalLength();
+  el.style.strokeDasharray = len;
+  return { el, len };
+});
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const pF = interpolate(t, [0.1, 0.9], [0, 1], { easing: Easings.easeOutCubic });
+  frameEl.style.strokeDashoffset = (fLen * (1 - pF)).toFixed(1);
+
+  const pO = interpolate(t, [0.85, 2.45], [0, 1], { easing: Easings.easeInOutCubic });
+  outlineEls.forEach((o) => {
+    o.el.style.strokeDashoffset = (o.len * (1 - pO)).toFixed(1);
+  });
+
+  document.getElementById('bpHatch').setAttribute('opacity', interpolate(t, [2.35, 2.9], [0, 1]).toFixed(2));
+  document.getElementById('bpDims').setAttribute('opacity', interpolate(t, [2.8, 3.4], [0, 1]).toFixed(2));
+};
+
+</script>
+</body>
+</html>

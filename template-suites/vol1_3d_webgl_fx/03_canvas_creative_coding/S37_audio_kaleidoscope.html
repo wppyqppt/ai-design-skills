@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S37｜音频 FFT 驱动几何万花筒</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S37</span><span>音频 FFT 驱动几何万花筒</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <button data-f="6">6 折对称</button>
+    <button data-f="8" class="active">8 折对称</button>
+    <button data-f="12">12 折对称</button>
+  </div>
+  <script>
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, folds = 8;
+function resize() { const dpr = Math.min(devicePixelRatio||1,2); W=c.width=innerWidth*dpr; H=c.height=innerHeight*dpr; }
+resize(); window.addEventListener('resize', resize);
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+  folds = +b.dataset.f;
+  document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('active', x === b));
+});
+
+function loop(t) {
+  ctx.fillStyle = 'rgba(7, 9, 15, 0.16)'; ctx.fillRect(0, 0, W, H);
+  const s = (REDUCED ? 0 : t) * 0.001;
+  const R = Math.min(W, H) * 0.36;
+  ctx.save(); ctx.translate(W/2, H/2);
+  for (let i = 0; i < folds; i++) {
+    ctx.save();
+    ctx.rotate((i / folds) * Math.PI * 2 + s * 0.15);
+    if (i % 2 === 1) ctx.scale(1, -1);
+    for (let k = 0; k < 5; k++) {
+      const bass = 0.7 + Math.sin(s * 2.4 + k * 0.9) * 0.25;
+      const mid = 0.5 + Math.cos(s * 1.7 - k) * 0.4;
+      ctx.strokeStyle = `hsla(${190 + k * 28 + Math.sin(s)*25}, 82%, 68%, 0.55)`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(R * 0.28 * mid, R * 0.12 * k, R * 0.18 * bass, 0, Math.PI * 1.2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+  </script>
+</body>
+</html>

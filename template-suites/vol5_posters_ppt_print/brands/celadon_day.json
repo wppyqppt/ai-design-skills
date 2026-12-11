@@ -1,0 +1,28 @@
+{
+  "id": "celadon_day",
+  "name": "宋韵天青昼 · Celadon Day",
+  "mode": "light",
+  "colors": {
+    "bg": "#F5F2EA",
+    "surface": "#FBF9F4",
+    "surface_alt": "#EAE5D9",
+    "ink": "#222A28",
+    "ink_muted": "#5E6B66",
+    "accent": "#B83B2A",
+    "accent_2": "#5B7D73",
+    "accent_contrast": "#FBF9F4",
+    "border": "#222A28",
+    "border_subtle": "rgba(34, 42, 40, 0.16)"
+  },
+  "typography": {
+    "display": "'Noto Serif SC', 'Songti SC', Georgia, serif",
+    "serif": "'Noto Serif SC', 'Songti SC', Georgia, serif",
+    "mono": "'JetBrains Mono', Menlo, monospace"
+  },
+  "brand_meta": {
+    "org": "青瓷雅集 · CELADON STUDIO",
+    "tagline": "格物致知 · 东方器物与文化出版",
+    "website": "celadon.studio",
+    "email": "curate@celadon.studio"
+  }
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P30｜PPT 06：三列 / 四列特性与方法论卡片页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .pillars { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 24px 0; }
+    .pillar-card {
+      background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 16px;
+      padding: 32px 24px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .p-icon {
+      width: 48px; height: 48px; border-radius: 12px; background: var(--surface-alt);
+      color: var(--accent); display: flex; align-items: center; justify-content: center;
+    }
+    .pillar-card h3 { margin: 0; font-size: 22px; font-weight: 800; }
+    .pillar-card p { margin: 0; font-size: 15px; line-height: 1.65; color: var(--ink-muted); }
+    .pillar-foot {
+      margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent); font-weight: 700;
+    }
+    
+</style>
+</head>
+<body data-template-id="P30" data-slide-master="true" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide">
+      <div class="slide-head">
+        <div>
+          <div class="slide-eyebrow" data-slot="kicker">FOUR CORE PILLARS</div>
+          <h1 class="slide-title" data-slot="action_title">四大工程化支柱，确保每一份输出均达出版级水准</h1>
+        </div>
+      </div>
+      <div class="pillars">
+        <div class="pillar-card">
+          <div class="p-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+          <h3 data-slot="p1_t">严格网格体系</h3>
+          <p data-slot="p1_d">基于 8px 基准网格与瑞士 12 列比例，彻底杜绝元素错位与留白失衡。</p>
+          <div class="pillar-foot">01 · GRID DISCIPLINE</div>
+        </div>
+        <div class="pillar-card">
+          <div class="p-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div>
+          <h3 data-slot="p2_t">一键品牌换肤</h3>
+          <p data-slot="p2_d">统一语义化 CSS 变量对接 `brands/*.json`，瞬时切换昼夜与行业主题。</p>
+          <div class="pillar-foot">02 · BRAND TOKENS</div>
+        </div>
+        <div class="pillar-card">
+          <div class="p-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></div>
+          <h3 data-slot="p3_t">WCAG 对比度</h3>
+          <p data-slot="p3_d">正文与背景严格满足 ≥4.5:1 可读标准，兼顾投影仪与移动端小屏浏览。</p>
+          <div class="pillar-foot">03 · ACCESSIBILITY</div>
+        </div>
+        <div class="pillar-card">
+          <div class="p-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
+          <h3 data-slot="p4_t">多端矢量导出</h3>
+          <p data-slot="p4_d">同一套源码无缝输出高清 PNG、A4/A0 矢量 PDF 以及可编辑 PPTX。</p>
+          <div class="pillar-foot">04 · MULTI-TARGET</div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>METHODOLOGY &amp; STANDARDS</span><span>06 / 12</span></div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

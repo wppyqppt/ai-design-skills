@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P07｜暗场奢品腕表 / 香氛无按钮跨页海报</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 297mm 167mm; margin: 0; }
+    .poster {
+      width: 1120px; height: 630px;
+      background: #070707; color: #F4F0E8;
+      display: grid; grid-template-columns: 58% 42%;
+      font-family: var(--font-serif);
+    }
+    .lux-left {
+      padding: 64px 72px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .lux-maison {
+      font-size: 12px; letter-spacing: 0.34em; color: #C9A96E; text-transform: uppercase;
+      font-family: var(--font-display);
+    }
+    .lux-title h1 {
+      margin: 0; font-size: 54px; font-weight: 400; letter-spacing: 0.08em; line-height: 1.18;
+    }
+    .lux-title .en {
+      margin-top: 14px; font-size: 14px; letter-spacing: 0.24em; color: #9D968A;
+      text-transform: uppercase; font-style: italic;
+    }
+    .lux-specs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+      border-top: 1px solid rgba(201,169,110,0.28); padding-top: 24px;
+    }
+    .lux-specs .k { font-size: 11px; letter-spacing: 0.16em; color: #9D968A; text-transform: uppercase; font-family: var(--font-display); }
+    .lux-specs .v { font-size: 16px; margin-top: 8px; color: #F4F0E8; letter-spacing: 0.04em; }
+    .lux-colophon {
+      font-size: 11px; letter-spacing: 0.2em; color: #7C756A; font-family: var(--font-display);
+    }
+    .lux-right {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 55% 48%, rgba(201,169,110,0.16) 0%, #070707 68%);
+      border-left: 1px solid rgba(244,240,232,0.06);
+    }
+    
+</style>
+</head>
+<body data-template-id="P07" data-default-brand="obsidian_luxury">
+<div class="v5-stage">
+
+    <div class="v5-canvas poster">
+      <div class="lux-left">
+        <div class="lux-maison" data-slot="brand_header">MAISON NOIR · GENÈVE 1892</div>
+        <div class="lux-title">
+          <h1 data-slot="main_title">曜夜陀飞轮<br>典藏腕表</h1>
+          <div class="en" data-slot="subtitle">CALIBRE MN-09 · L'ART DU TEMPS SILENCIEUX</div>
+        </div>
+        <div class="lux-specs">
+          <div>
+            <div class="k" data-slot="craft_1_k">MOVEMENT</div>
+            <div class="v" data-slot="craft_1_v">手动上链 72h</div>
+          </div>
+          <div>
+            <div class="k" data-slot="craft_2_k">CASE MATERIAL</div>
+            <div class="v" data-slot="craft_2_v">18K 玫瑰金 · 39mm</div>
+          </div>
+          <div>
+            <div class="k" data-slot="craft_3_k">EDITION</div>
+            <div class="v" data-slot="craft_3_v">全球限量 28 枚</div>
+          </div>
+        </div>
+        <div class="lux-colophon" data-slot="curatorial_note">
+          EXPOSITION PRIVÉE · PLACE VENDÔME, PARIS &amp; RUE DU RHÔNE, GENÈVE
+        </div>
+      </div>
+      <div class="lux-right">
+        <svg viewBox="0 0 380 480" width="340" height="430" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldBezel" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E5D3B3"/>
+              <stop offset="50%" stop-color="#C9A96E"/>
+              <stop offset="100%" stop-color="#6F562C"/>
+            </linearGradient>
+          </defs>
+          <!-- Watch Strap -->
+          <rect x="136" y="20" width="108" height="120" rx="6" fill="#141414" stroke="#26221C"/>
+          <rect x="136" y="340" width="108" height="120" rx="6" fill="#141414" stroke="#26221C"/>
+          <!-- Lugs & Crown -->
+          <rect x="304" y="224" width="18" height="32" rx="4" fill="url(#goldBezel)"/>
+          <!-- Case & Dial -->
+          <circle cx="190" cy="240" r="122" fill="url(#goldBezel)"/>
+          <circle cx="190" cy="240" r="110" fill="#0A0A0B"/>
+          <circle cx="190" cy="240" r="98" fill="none" stroke="rgba(201,169,110,0.35)" stroke-width="0.8"/>
+          <!-- Minimal Hour Indices -->
+          <g stroke="#C9A96E" stroke-width="1.8">
+            <line x1="190" y1="146" x2="190" y2="162"/>
+            <line x1="284" y1="240" x2="268" y2="240"/>
+            <line x1="190" y1="334" x2="190" y2="318"/>
+            <line x1="96" y1="240" x2="112" y2="240"/>
+          </g>
+          <!-- Tourbillon Aperture -->
+          <circle cx="190" cy="282" r="22" fill="none" stroke="#C9A96E" stroke-width="1.2"/>
+          <circle cx="190" cy="282" r="6" fill="#C9A96E"/>
+          <!-- Dauphine Hands -->
+          <line x1="190" y1="240" x2="146" y2="202" stroke="#F4F0E8" stroke-width="3" stroke-linecap="round"/>
+          <line x1="190" y1="240" x2="248" y2="188" stroke="#E5D3B3" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="190" cy="240" r="5" fill="#C9A96E"/>
+          <text x="190" y="196" text-anchor="middle" fill="#C9A96E" font-size="9" letter-spacing="4" font-family="serif">MAISON NOIR</text>
+        </svg>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P09｜Risograph 孔版双色独立艺术海报</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 280mm; margin: 0; }
+    .poster {
+      width: 780px; height: 1040px;
+      background: #F6F1E5; color: #00788C;
+      padding: 44px; position: relative;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .riso-title-wrap { position: relative; margin: 10px 0 24px; }
+    .riso-title {
+      font-size: 84px; line-height: 0.96; font-weight: 900; margin: 0;
+      color: #00788C; mix-blend-mode: multiply; letter-spacing: -0.03em;
+    }
+    .riso-title.ghost {
+      position: absolute; top: 3px; left: 3px; color: #FF4C5B;
+      mix-blend-mode: multiply; pointer-events: none; user-select: none;
+    }
+    .riso-art {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .riso-info {
+      border-top: 3px solid #00788C; border-bottom: 3px solid #FF4C5B;
+      padding: 18px 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+      font-family: var(--font-mono); font-size: 13px; color: #00788C; font-weight: 700;
+    }
+    .riso-info span { color: #FF4C5B; display: block; font-size: 11px; margin-bottom: 4px; }
+    
+</style>
+</head>
+<body data-template-id="P09">
+<div class="v5-stage">
+
+    <div class="v5-canvas v5-paper-grain poster">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;font-weight:700;">
+        <span data-slot="studio_tag">RISO PRESS STUDIO · SOY INK DUOTONE</span>
+        <span style="color:#FF4C5B;" data-slot="ink_spec">TEAL #00788C + FLUO CORAL #FF4C5B</span>
+      </div>
+      <div class="riso-title-wrap">
+        <h1 class="riso-title" data-slot="main_title">独立孔版<br>艺术书展</h1>
+        <div class="riso-title ghost" aria-hidden="true">独立孔版<br>艺术书展</div>
+      </div>
+      <div class="riso-art">
+        <svg viewBox="0 0 640 460" width="100%" height="440">
+          <!-- Teal Layer -->
+          <g fill="#00788C" style="mix-blend-mode:multiply">
+            <circle cx="240" cy="230" r="150"/>
+            <rect x="340" y="80" width="220" height="220" rx="18"/>
+            <path d="M90 380 Q320 260 550 380 Z"/>
+          </g>
+          <!-- Coral Offset Overprint Layer -->
+          <g fill="#FF4C5B" style="mix-blend-mode:multiply">
+            <circle cx="264" cy="212" r="150"/>
+            <polygon points="440,60 580,320 300,320"/>
+            <circle cx="150" cy="110" r="46"/>
+          </g>
+          <!-- Cream Knockout Details -->
+          <g stroke="#F6F1E5" stroke-width="4" fill="none">
+            <circle cx="252" cy="221" r="72"/>
+            <line x1="180" y1="221" x2="324" y2="221"/>
+            <line x1="252" y1="149" x2="252" y2="293"/>
+          </g>
+        </svg>
+      </div>
+      <div class="riso-info">
+        <div><span>WHEN</span><div data-slot="event_date">2026.11.21 — 11.23</div></div>
+        <div><span>WHERE</span><div data-slot="event_venue">北京 798 独立印刷工坊</div></div>
+        <div><span>PRINT RUN</span><div data-slot="edition_run">LIMITED 300 COPIES</div></div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

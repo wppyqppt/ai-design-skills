@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S53｜Risograph 孔版双色套印错位滤镜</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+body { display:grid; place-items:center; background:#f5f0e6; }
+.riso-wrap { position:relative; text-align:center; padding:48px; }
+.riso {
+  position:relative; font-size:clamp(44px, 9vw, 108px); font-weight:900; letter-spacing:-0.03em;
+  color:transparent; user-select:none;
+}
+.riso::before, .riso::after {
+  content: attr(data-text); position:absolute; inset:0; mix-blend-mode:multiply; transition: transform 0.25s ease;
+}
+.riso::before { color:#2a9d8f; transform: translate(-2px, -1.5px); }
+.riso::after { color:#e76f51; transform: translate(2px, 1.5px); }
+.riso:hover::before { transform: translate(-4px, -2px); }
+.riso:hover::after { transform: translate(4px, 2px); }
+.sub { margin-top:14px; font-size:13px; letter-spacing:0.18em; color:#57534e; }
+
+  </style>
+</head>
+<body class="light-hud">
+  <div class="hud-badge"><span class="code">S53</span><span>Risograph 孔版双色套印错位滤镜</span></div>
+  <div class="riso-wrap">
+    <div class="riso" data-text="RISOGRAPH">RISOGRAPH</div>
+    <div class="sub">SOY INK DUOTONE · #2A9D8F × #E76F51 · 2PX MISREGISTER</div>
+  </div>
+  <script>
+
+  </script>
+</body>
+</html>

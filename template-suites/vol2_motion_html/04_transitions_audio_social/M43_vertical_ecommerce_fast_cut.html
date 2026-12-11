@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M43｜9:16 竖屏新消费电商快剪母版</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #f5f3ee; color:#18181b; position:relative; padding: 10% 8%; display:flex; flex-direction:column; justify-content:space-between; }
+.prod-img { height: 48%; border-radius: 18px; background: radial-gradient(circle at 45% 35%, #d6d3cb, #a8a29e); display:flex; align-items:center; justify-content:center; font-family:var(--font-serif); font-size:28px; color:#292524; will-change: transform; }
+.spec-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; }
+.spec-cell { background:#ebe7de; border-radius:10px; padding:12px 8px; text-align:center; }
+.price-box { display:flex; justify-content:space-between; align-items:baseline; border-top:1px solid #d6d3cd; padding-top:16px; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="vertical">
+
+<div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.2em;color:#78716c;">AESOP / BRAUN EDITION</div>
+<div class="prod-img" id="prodImg">雪松琥珀香氛 · 50ml</div>
+<div class="spec-grid" id="specGrid">
+  <div class="spec-cell"><div style="font-size:11px;color:#78716c;">留香</div><div style="font-weight:800;margin-top:4px;">12h+</div></div>
+  <div class="spec-cell"><div style="font-size:11px;color:#78716c;">前调</div><div style="font-weight:800;margin-top:4px;">佛手柑</div></div>
+  <div class="spec-cell"><div style="font-size:11px;color:#78716c;">瓶身</div><div style="font-weight:800;margin-top:4px;">防紫外琥珀</div></div>
+</div>
+<div class="price-box" id="priceBox">
+  <div><span style="text-decoration:line-through;color:#a8a29e;font-size:15px;">¥680</span> <span style="font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;" id="priceVal">¥680</span></div>
+  <span style="background:#18181b;color:#faf8f4;padding:6px 12px;border-radius:999px;font-size:12px;">限时礼遇</span>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M43',
+  title: '9:16 竖屏新消费/电商带货快剪母版 (Vertical E-Commerce Fast Cut)',
+  duration: 6.0,
+  fps: 60,
+  width: 1080,
+  height: 1920,
+  holds: [{ start: 4.5, end: 6.0, label: '价格锚点定格' }],
+  beats: [0.0, 2.0, 4.0]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const zoom = interpolate(t, [0, 6.0], [1.0, 1.07]);
+  document.getElementById('prodImg').style.transform = `scale(${zoom.toFixed(4)})`;
+
+  const sgP = interpolate(t, [1.6, 2.2], [0, 1], { easing: Easings.easeOutExpo });
+  document.getElementById('specGrid').style.opacity = sgP.toFixed(3);
+  document.getElementById('specGrid').style.transform = `translateY(${((1 - sgP) * 18).toFixed(1)}px)`;
+
+  const prP = interpolate(t, [3.4, 4.3], [0, 1], { easing: Easings.easeOutExpo });
+  const price = Math.round(interpolate(prP, [0, 1], [680, 498]));
+  document.getElementById('priceVal').textContent = `¥${price}`;
+};
+
+</script>
+</body>
+</html>

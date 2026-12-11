@@ -1,0 +1,59 @@
+{
+  "brand": {
+    "brandName": "MONO-1 FIELD",
+    "tagline": "CNC 阳极氧化铝 · 工业级声学参考随身听",
+    "website": "mono-audio.design",
+    "accentColor": "#EA580C",
+    "secondaryColor": "#0F766E",
+    "ctaText": "探索 3 款限定配色 · ¥2,499 起"
+  },
+  "variant": "16:9",
+  "hookHeadline": "LESS, BUT BETTER — 0.02mm PRECISION",
+  "acts": [
+    {
+      "label": "01 · MILLIMETER GRID",
+      "headline": "Dieter Rams 暖灰刻度标尺切入",
+      "sub": "每一道倒角皆遵循功能主义秩序"
+    },
+    {
+      "label": "02 · MACRO GLIDE",
+      "headline": "微距机械旋钮与阻尼手感特写",
+      "sub": "64 级精密步进衰减 · 零底噪输出"
+    },
+    {
+      "label": "03 · SPEC & FINISH",
+      "headline": "三格规格书与三色圆点切换",
+      "sub": "钛灰 / 陶瓷白 / 信号橙"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "整机重量",
+      "value": 148,
+      "suffix": "g",
+      "delta": "一体 CNC 机身"
+    },
+    {
+      "label": "连续续航",
+      "value": 36,
+      "suffix": "h",
+      "delta": "USB-C 快充"
+    },
+    {
+      "label": "信噪比",
+      "value": 132,
+      "suffix": "dB",
+      "delta": "双 DAC 平衡"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "动态范围",
+      "score": 97
+    },
+    {
+      "label": "失真抑制",
+      "score": 99
+    }
+  ]
+}

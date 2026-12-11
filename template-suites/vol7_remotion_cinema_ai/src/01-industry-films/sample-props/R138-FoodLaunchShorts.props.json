@@ -1,0 +1,54 @@
+{
+  "brand": {
+    "brandName": "炭火和牛研究所",
+    "tagline": "澳洲 M9 谷饲和牛 · 备长炭现烤厚切",
+    "website": "全国 48 家门店同步上新",
+    "accentColor": "#DC2626",
+    "secondaryColor": "#D97706",
+    "ctaText": "限时尝鲜价 ¥68 · 立即核销"
+  },
+  "variant": "9:16",
+  "hookHeadline": "备长炭 300°C 锁汁 · 一口爆香 M9 厚切和牛",
+  "acts": [
+    {
+      "label": "01 · SIZZLE MACRO",
+      "headline": "现烤雪花纹理微距慢推 + 热气微粒",
+      "sub": "谷饲 300 天 · 每日鲜切 · 秘制黑椒汁"
+    },
+    {
+      "label": "02 · LIMITED DEAL",
+      "headline": "新品尝鲜立减 ¥30 · 仅限本周",
+      "sub": "附近门店扫码免排队"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "尝鲜特惠",
+      "value": 68,
+      "prefix": "¥",
+      "delta": "原价 ¥98"
+    },
+    {
+      "label": "谷饲天数",
+      "value": 300,
+      "suffix": "天",
+      "delta": "M9 级雪花"
+    },
+    {
+      "label": "覆盖门店",
+      "value": 48,
+      "suffix": "家",
+      "delta": "全城即刻享"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "复购推荐率",
+      "score": 97
+    },
+    {
+      "label": "出餐鲜度",
+      "score": 99
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M39｜几何图形匹配剪辑转场</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #f4f4f0; color:#111315; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+.morph-el { position:absolute; background:#111315; display:flex; align-items:center; justify-content:center; color:#f8fafc; overflow:hidden; }
+.m39-s1 { position:absolute; top:22%; font-size:28px; font-weight:800; letter-spacing:0.06em; }
+.m39-s2 { font-size:48px; font-weight:900; opacity:0; text-align:center; padding: 0 40px; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m39-s1" id="s1">SHOT 01 · 焦点圆点</div>
+<div class="morph-el" id="morph">
+  <div class="m39-s2" id="s2">SHOT 02 · 无缝形变为全屏视窗</div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M39',
+  title: '几何图形匹配剪辑转场 (Match Cut Morph)',
+  duration: 4.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 2.6, end: 4.5, label: '镜2 全屏视窗定格' }],
+  beats: [1.1, 2.2]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const p = interpolate(t, [1.0, 2.2], [0, 1], { easing: Easings.easeInOutExpo });
+  const w = interpolate(p, [0, 1], [68, 100]); // vw/pct mix handled via %
+  const morph = document.getElementById('morph');
+  morph.style.width = `${interpolate(p, [0, 1], [7, 100]).toFixed(2)}%`;
+  morph.style.height = `${interpolate(p, [0, 1], [12.5, 100]).toFixed(2)}%`;
+  morph.style.borderRadius = `${interpolate(p, [0, 1], [999, 0]).toFixed(1)}px`;
+
+  document.getElementById('s1').style.opacity = interpolate(t, [1.0, 1.4], [1, 0]).toFixed(3);
+  document.getElementById('s2').style.opacity = interpolate(t, [1.85, 2.35], [0, 1]).toFixed(3);
+};
+
+</script>
+</body>
+</html>

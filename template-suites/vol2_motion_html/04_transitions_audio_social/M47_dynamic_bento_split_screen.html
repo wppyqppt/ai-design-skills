@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M47｜多画面分屏与画中画动态重组</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #090b10; padding: 24px; }
+.split-grid { width:100%; height:100%; display:grid; gap:14px; }
+.pane { border-radius:14px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; font-weight:800; font-size:20px; border:1px solid rgba(255,255,255,0.12); overflow:hidden; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="split-grid" id="grid">
+  <div class="pane" style="background:linear-gradient(135deg,#1d4ed8,#0f172a);grid-row:span 3;" id="p0"><span style="font-family:var(--font-mono);font-size:12px;color:#93c5fd;">CAM A · MAIN</span><span>主画面视窗</span></div>
+  <div class="pane" style="background:linear-gradient(135deg,#0f766e,#042f2e);"><span style="font-family:var(--font-mono);font-size:12px;color:#5eead4;">CAM B</span><span>特写镜头 01</span></div>
+  <div class="pane" style="background:linear-gradient(135deg,#6d28d9,#1e1b4b);"><span style="font-family:var(--font-mono);font-size:12px;color:#c4b5fd;">CAM C</span><span>特写镜头 02</span></div>
+  <div class="pane" style="background:linear-gradient(135deg,#b45309,#451a03);"><span style="font-family:var(--font-mono);font-size:12px;color:#fcd34d;">CAM D</span><span>特写镜头 03</span></div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M47',
+  title: '多画面分屏与画中画动态重组 (Dynamic Bento Split-Screen)',
+  duration: 5.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.2, end: 5.0, label: '70/30 主副分屏定格' }],
+  beats: [1.2, 3.0]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const p = interpolate(t, [1.2, 2.8], [0, 1], { easing: Easings.easeInOutExpo });
+  const leftW = interpolate(p, [0, 1], [50, 70]);
+  const rightW = 100 - leftW;
+  const grid = document.getElementById('grid');
+  grid.style.gridTemplateColumns = `${leftW.toFixed(2)}% ${rightW.toFixed(2)}%`;
+  grid.style.gridTemplateRows = 'repeat(3, 1fr)';
+};
+
+</script>
+</body>
+</html>

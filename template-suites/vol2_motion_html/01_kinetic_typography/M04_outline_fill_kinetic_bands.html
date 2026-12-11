@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M04｜空心描边字与实心字交错横移</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #0a0a0c; display:flex; flex-direction:column; justify-content:center; gap: 14px; overflow:hidden; }
+.band { white-space:nowrap; font-size: clamp(44px, 7.6vw, 122px); font-weight: 900; line-height: 0.96; letter-spacing: 0.02em; text-transform: uppercase; will-change: transform; }
+.outline { color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,0.42); }
+.focus-wrap { position:relative; display:inline-block; color: transparent; -webkit-text-stroke: 2px #d9f99d; }
+.focus-fill { position:absolute; inset:0; color: #d9f99d; -webkit-text-stroke: 0; overflow:hidden; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="band outline" id="b0">FESTIVAL 2026 · SOUND &amp; VISION · FESTIVAL 2026 · SOUND &amp; VISION</div>
+<div class="band" id="b1">
+  <span class="outline">FUTURE · </span>
+  <span class="focus-wrap">PULSE LIVE<span class="focus-fill" id="fill">PULSE LIVE</span></span>
+  <span class="outline"> · FUTURE · PULSE LIVE</span>
+</div>
+<div class="band outline" id="b2">ANNUAL EDITION · SHANGHAI · TOKYO · ANNUAL EDITION · SHANGHAI</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M04',
+  title: '空心描边字与实心字交错横移 (Outline-Fill Kinetic Bands)',
+  duration: 4.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 2.0, end: 4.5, label: '实心高亮定格' }],
+  beats: [0.0, 1.5, 1.75]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const slideP = interpolate(t, [0, 1.65], [0, 1], { easing: Easings.easeOutCubic });
+  document.getElementById('b0').style.transform = `translateX(${interpolate(slideP, [0, 1], [-18, 2]).toFixed(2)}%)`;
+  document.getElementById('b1').style.transform = `translateX(${interpolate(slideP, [0, 1], [16, -8]).toFixed(2)}%)`;
+  document.getElementById('b2').style.transform = `translateX(${interpolate(slideP, [0, 1], [-22, -2]).toFixed(2)}%)`;
+
+  const fillP = interpolate(t, [1.5, 1.75], [0, 1], { easing: Easings.easeOutExpo });
+  document.getElementById('fill').style.clipPath = `inset(${((1 - fillP) * 100).toFixed(1)}% 0 0 0)`;
+};
+
+</script>
+</body>
+</html>

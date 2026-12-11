@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P02｜包豪斯几何碰撞先锋海报</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 280mm; margin: 0; }
+    .poster {
+      width: 780px; height: 1040px;
+      background: #F4EFE6; color: #141414;
+      position: relative; padding: 44px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .bh-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+    .bh-content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+    .bh-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      border-bottom: 4px solid #141414; padding-bottom: 16px;
+    }
+    .bh-year { font-family: var(--font-mono); font-weight: 900; font-size: 28px; letter-spacing: 0.12em; }
+    .bh-tag { background: #141414; color: #F4EFE6; padding: 6px 14px; font-weight: 700; font-size: 13px; letter-spacing: 0.1em; }
+    .bh-title-card {
+      background: #F4EFE6; border: 4px solid #141414;
+      padding: 28px 32px; max-width: 540px; margin-top: 24px;
+    }
+    .bh-title-card h1 {
+      margin: 0; font-size: 74px; line-height: 0.98; font-weight: 900;
+      letter-spacing: -0.03em; color: #141414;
+    }
+    .bh-title-card p {
+      margin: 14px 0 0; font-size: 17px; font-weight: 600; letter-spacing: 0.06em; color: #141414;
+    }
+    .bh-bottom {
+      display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: end;
+    }
+    .bh-info-box {
+      background: #141414; color: #F4EFE6; padding: 24px 28px;
+      font-size: 14px; line-height: 1.7;
+    }
+    .bh-info-box strong { color: #F2C94C; font-size: 16px; display: block; margin-bottom: 6px; }
+    .bh-meta-box {
+      background: #F4EFE6; border: 4px solid #141414; padding: 20px;
+      font-family: var(--font-mono); font-size: 13px; line-height: 1.8;
+    }
+    
+</style>
+</head>
+<body data-template-id="P02">
+<div class="v5-stage">
+
+    <div class="v5-canvas v5-paper-grain poster">
+      <svg class="bh-bg-svg" viewBox="0 0 780 1040" xmlns="http://www.w3.org/2000/svg">
+        <rect width="780" height="1040" fill="#F4EFE6"/>
+        <circle cx="590" cy="430" r="195" fill="#D9381E"/>
+        <path d="M 60 720 A 220 220 0 0 1 500 720 Z" fill="#1D4ED8"/>
+        <polygon points="480,540 730,540 605,780" fill="#F2C94C"/>
+        <line x1="120" y1="920" x2="720" y2="260" stroke="#141414" stroke-width="26"/>
+        <rect x="60" y="450" width="110" height="110" fill="#141414"/>
+        <circle cx="115" cy="505" r="28" fill="#F4EFE6"/>
+      </svg>
+      <div class="bh-content">
+        <div class="bh-top">
+          <div class="bh-year" data-slot="edition_year">BAUHAUS · 1919–2026</div>
+          <div class="bh-tag" data-slot="event_badge">DESSAU WORKSHOP</div>
+        </div>
+        <div class="bh-title-card">
+          <h1 data-slot="main_title">形式追随<br>功能先锋展</h1>
+          <p data-slot="subtitle">FORM FOLLOWS FUNCTION · GEOMETRIC COLLISION</p>
+        </div>
+        <div class="bh-bottom">
+          <div class="bh-info-box">
+            <strong data-slot="venue_title">德绍包豪斯实验空间 · B 馆</strong>
+            <div data-slot="event_desc">红、黄、蓝三原色与圆、方、三角的纯粹构造碰撞。特邀 12 位当代工业与平面设计师呈现跨媒介构造装置。</div>
+          </div>
+          <div class="bh-meta-box">
+            <div data-slot="event_date">DATE: 2026.11.08–12.20</div>
+            <div data-slot="event_time">TIME: 10:00 — 20:00</div>
+            <div data-slot="ticket_info">ENTRY: FREE / RSVP</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

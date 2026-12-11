@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="360" viewBox="0 0 240 360" fill="none" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter">
+  <line x1="120" y1="24" x2="120" y2="336" stroke-width="0.75" stroke-dasharray="4 3"/>
+  <ellipse cx="120" cy="76" rx="76" ry="24" stroke-width="1.5"/>
+  <ellipse cx="120" cy="76" rx="22" ry="7" stroke-width="0.75"/>
+  <ellipse cx="120" cy="180" rx="60" ry="19" stroke-width="1.5"/>
+  <ellipse cx="120" cy="180" rx="18" ry="6" stroke-width="0.75"/>
+  <ellipse cx="120" cy="280" rx="84" ry="27" stroke-width="1.5"/>
+  <ellipse cx="120" cy="280" rx="26" ry="8" stroke-width="0.75"/>
+  <line x1="112" y1="128" x2="128" y2="128" stroke-width="1"/>
+  <line x1="112" y1="230" x2="128" y2="230" stroke-width="1"/>
+</svg>

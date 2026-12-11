@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P14｜3:4 小红书 6 页干货轮播整套</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 120mm 160mm; margin: 0; }
+    .carousel-grid {
+      display: grid; grid-template-columns: repeat(3, 420px); gap: 24px;
+    }
+    .carousel-grid.single-mode {
+      grid-template-columns: 540px;
+    }
+    .carousel-grid.single-mode .slide-card { display: none; width: 540px; height: 720px; }
+    .carousel-grid.single-mode .slide-card.active { display: flex; }
+    .slide-card {
+      width: 420px; height: 560px;
+      background: var(--bg); color: var(--ink);
+      padding: 28px 30px; display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid var(--border-subtle); break-after: page;
+    }
+    .c-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+      border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px;
+    }
+    .c-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 14px 0; }
+    .c-body h2 { margin: 0; font-size: 32px; line-height: 1.2; font-weight: 900; }
+    .c-body p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--ink-muted); }
+    .c-box {
+      background: var(--surface); border: 1px solid var(--border-subtle);
+      border-radius: 10px; padding: 14px 16px; font-size: 13.5px; line-height: 1.6;
+    }
+    .c-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .c-table th, .c-table td { border: 1px solid var(--border-subtle); padding: 8px; text-align: left; }
+    .c-table th { background: var(--surface-alt); }
+    .c-foot {
+      display: flex; align-items: center; gap: 12px; padding-top: 10px;
+      border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 11px;
+    }
+    .prog-track { flex: 1; height: 4px; background: var(--border-subtle); border-radius: 2px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--accent); }
+    @media print {
+      .carousel-grid { display: block !important; }
+      .slide-card { display: flex !important; width: 120mm !important; height: 160mm !important; border: none !important; }
+    }
+    
+</style>
+</head>
+<body data-template-id="P14" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="carousel-grid" id="carouselGrid">
+      <!-- Page 1: Cover -->
+      <article class="v5-canvas slide-card active">
+        <div class="c-head"><span data-slot="series_name">DESIGN WORKFLOW</span><span>01 / 06</span></div>
+        <div class="c-body">
+          <span style="display:inline-block;width:fit-content;padding:4px 10px;background:var(--accent);color:var(--accent-contrast);font-size:12px;font-weight:700;border-radius:4px;" data-slot="p1_badge">保姆级干货 · 建议收藏</span>
+          <h2 style="font-size:40px;" data-slot="p1_title">如何用 4 步搭建<br>高质感视觉母版库？</h2>
+          <p data-slot="p1_desc">告别重复造轮子：从色彩 Token、栅格比例到批量出图的完整方法论拆解。</p>
+        </div>
+        <div class="c-foot"><span>SWIPE →</span><div class="prog-track"><div class="prog-fill" style="width:16.6%"></div></div><span>01/06</span></div>
+      </article>
+      <!-- Page 2: Pain Points -->
+      <article class="v5-canvas slide-card">
+        <div class="c-head"><span>PAIN POINTS &amp; CONCLUSION</span><span>02 / 06</span></div>
+        <div class="c-body">
+          <h2 data-slot="p2_title">为什么你的排版<br>总显得“不够高级”？</h2>
+          <div class="c-box"><strong data-slot="p2_item1_t">❌ 缺乏稳定栅格</strong><br><span data-slot="p2_item1_d">元素随意对齐，留白忽大忽小，视觉重心漂移。</span></div>
+          <div class="c-box"><strong data-slot="p2_item2_t">❌ 配色与字阶混乱</strong><br><span data-slot="p2_item2_d">超过 4 种主色互相打架，正文与标题缺乏对比。</span></div>
+          <div class="c-box" style="border-left:4px solid var(--accent);"><strong data-slot="p2_concl">核心结论：用 Token + 固定版式母版替代每次手调。</strong></div>
+        </div>
+        <div class="c-foot"><span>SWIPE →</span><div class="prog-track"><div class="prog-fill" style="width:33.3%"></div></div><span>02/06</span></div>
+      </article>
+      <!-- Page 3: Step-by-step -->
+      <article class="v5-canvas slide-card">
+        <div class="c-head"><span>METHODOLOGY · PART 1</span><span>03 / 06</span></div>
+        <div class="c-body">
+          <h2 data-slot="p3_title">三步建立品牌 Token</h2>
+          <div class="c-box"><strong>STEP 01 · 定义底色与文字</strong><br>锁定主背景 `--bg`、表面 `--surface` 与高对比文字 `--ink`。</div>
+          <div class="c-box"><strong>STEP 02 · 仅保留 1 个主角强调色</strong><br>把 `--accent` 留给核心数字、索引点或主 CTA。</div>
+          <div class="c-box"><strong>STEP 03 · 标注 `data-slot`</strong><br>内容与样式彻底解耦，一份代码服务全品牌线。</div>
+        </div>
+        <div class="c-foot"><span>SWIPE →</span><div class="prog-track"><div class="prog-fill" style="width:50%"></div></div><span>03/06</span></div>
+      </article>
+      <!-- Page 4: Comparison Table -->
+      <article class="v5-canvas slide-card">
+        <div class="c-head"><span>METHODOLOGY · PART 2</span><span>04 / 06</span></div>
+        <div class="c-body">
+          <h2 data-slot="p4_title">各平台画幅对照表</h2>
+          <table class="c-table">
+            <thead><tr><th>场景</th><th>推荐比例</th><th>像素基准</th></tr></thead>
+            <tbody>
+              <tr><td>小红书单图</td><td>4:5 / 3:4</td><td>1200×1500</td></tr>
+              <tr><td>公众号头图</td><td>2.35:1</td><td>1880×800</td></tr>
+              <tr><td>B站 / YT 封面</td><td>16:9</td><td>1920×1080</td></tr>
+              <tr><td>实体印刷出版</td><td>A4 / A0</td><td>@page mm</td></tr>
+            </tbody>
+          </table>
+          <p data-slot="p4_tip">提示：公众号头图务必把主标题锁在中心 800×800 区域，防止朋友圈 1:1 裁切丢字。</p>
+        </div>
+        <div class="c-foot"><span>SWIPE →</span><div class="prog-track"><div class="prog-fill" style="width:66.6%"></div></div><span>04/06</span></div>
+      </article>
+      <!-- Page 5: Pitfall Checklist with SVG Hand-drawn Circle -->
+      <article class="v5-canvas slide-card">
+        <div class="c-head"><span>PITFALL CHECKLIST</span><span>05 / 06</span></div>
+        <div class="c-body">
+          <h2 data-slot="p5_title">新手最常踩的 3 个坑</h2>
+          <div class="c-box" style="position:relative;">
+            <strong>1. 忽略缩略图可读性</strong><br>在 320px 宽的信息流中字号太小直接糊成一团。
+            <svg viewBox="0 0 180 42" style="position:absolute;right:10px;top:6px;width:110px;height:30px;pointer-events:none;">
+              <ellipse cx="90" cy="21" rx="82" ry="16" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 3"/>
+            </svg>
+          </div>
+          <div class="c-box"><strong>2. 过度堆砌阴影与渐变</strong><br>先用 1px 栏线和负空间建立秩序，再决定是否加质感。</div>
+          <div class="c-box"><strong>3. 忘记预留平台角标区</strong><br>视频封面右下角必须避开 180×70px 时长标签。</div>
+        </div>
+        <div class="c-foot"><span>SWIPE →</span><div class="prog-track"><div class="prog-fill" style="width:83.3%"></div></div><span>05/06</span></div>
+      </article>
+      <!-- Page 6: Closing Quote & Follow CTA -->
+      <article class="v5-canvas slide-card" style="background:var(--ink);color:var(--bg);">
+        <div class="c-head" style="color:rgba(255,255,255,0.65);border-color:rgba(255,255,255,0.18);"><span>TAKEAWAY</span><span>06 / 06</span></div>
+        <div class="c-body" style="text-align:center;">
+          <div style="font-size:44px;color:var(--accent);font-family:var(--font-serif);">“</div>
+          <h2 style="font-size:28px;font-family:var(--font-serif);" data-slot="p6_quote">好的设计系统，让你把 90% 的精力留给内容本身。</h2>
+          <div style="margin-top:20px;padding:12px 18px;border:1px solid var(--accent);border-radius:999px;font-size:13px;color:var(--accent);" data-slot="p6_cta">
+            点赞 + 关注 · 持续分享设计工程实战
+          </div>
+        </div>
+        <div class="c-foot" style="color:rgba(255,255,255,0.65);border-color:rgba(255,255,255,0.18);"><span>DONE</span><div class="prog-track"><div class="prog-fill" style="width:100%"></div></div><span>06/06</span></div>
+      </article>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+<script>
+
+    window.addEventListener('v5:toolbar-ready', (e) => {
+      const mount = e.detail.mount;
+      const grid = document.getElementById('carouselGrid');
+      const cards = Array.from(grid.querySelectorAll('.slide-card'));
+      let single = false, idx = 0;
+      const btnMode = document.createElement('button');
+      btnMode.textContent = '切换单页翻看';
+      const btnNext = document.createElement('button');
+      btnNext.textContent = '下一页 →';
+      btnNext.style.display = 'none';
+      btnMode.onclick = () => {
+        single = !single;
+        grid.classList.toggle('single-mode', single);
+        btnMode.textContent = single ? '切换 6 页全览' : '切换单页翻看';
+        btnNext.style.display = single ? 'inline-block' : 'none';
+      };
+      btnNext.onclick = () => {
+        cards[idx].classList.remove('active');
+        idx = (idx + 1) % cards.length;
+        cards[idx].classList.add('active');
+      };
+      mount.appendChild(btnMode);
+      mount.appendChild(btnNext);
+    });
+    
+</script>
+</body>
+</html>

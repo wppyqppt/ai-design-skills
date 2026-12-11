@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W37｜多步骤丝滑向导表单（Multi-Step Animated Wizard）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .pbar{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-bottom:24px}
+    .pfill{height:100%;background:var(--accent);transition:width .35s var(--ease-spring)}
+    .wstep{display:none;animation:slide .3s var(--ease-spring)}
+    .wstep.active{display:block}
+    @keyframes slide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+    .shake{animation:shake .28s}
+    input.wi{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-top:8px}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W37 · MICRO-INTERACTION COMPONENT</span><h1>多步骤丝滑向导表单（Multi-Step Animated Wizard）</h1><p>4 步引导式表单，动态进度条、方向感知滑入与字段校验错误微抖动提示。</p></header>
+    <section class="playground">
+    <div style="max-width:460px;margin:0 auto" id="wbox">
+      <div class="pbar"><div class="pfill" id="pf" style="width:25%"></div></div>
+      <div class="wstep active"><h3>Step 1/4 · 工作区名称</h3><input class="wi" id="s1" placeholder="例如：Design Studio"></div>
+      <div class="wstep"><h3>Step 2/4 · 管理员邮箱</h3><input class="wi" id="s2" type="email" placeholder="name@company.com"></div>
+      <div class="wstep"><h3>Step 3/4 · 团队规模</h3><select class="wi"><option>1–10 人</option><option>11–50 人</option><option>50+ 人</option></select></div>
+      <div class="wstep"><h3>Step 4/4 · 全部就绪 🎉</h3><p style="color:var(--muted)">点击完成立即初始化你的工作区。</p></div>
+      <div class="ctrl-row" style="justify-content:space-between;margin-top:24px"><button class="cbtn" id="prev">← 上一步</button><button class="cbtn active" id="next">下一步 →</button></div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    let st=0; const steps=[...document.querySelectorAll('.wstep')], box=document.getElementById('wbox');
+    function sync(){ steps.forEach((s,i)=>s.classList.toggle('active',i===st)); document.getElementById('pf').style.width=((st+1)*25)+'%'; document.getElementById('next').textContent=st===3?'完成创建 ✓':'下一步 →'; }
+    document.getElementById('next').onclick=()=>{
+      if(st===0 && !document.getElementById('s1').value.trim()){ box.classList.add('shake'); setTimeout(()=>box.classList.remove('shake'),300); return; }
+      if(st===1 && !document.getElementById('s2').value.includes('@')){ box.classList.add('shake'); setTimeout(()=>box.classList.remove('shake'),300); return; }
+      if(st<3){ st++; sync(); } else alert('工作区已初始化！');
+    };
+    document.getElementById('prev').onclick=()=>{ if(st>0){ st--; sync(); } };
+    </script>
+</body>
+</html>

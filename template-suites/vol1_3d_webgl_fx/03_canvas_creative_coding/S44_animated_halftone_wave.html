@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S44｜动态半调网点波浪</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S44</span><span>动态半调网点波浪</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <button data-m="mono" class="active">单色极简</button>
+    <button data-m="riso">双色 Riso 错位叠印</button>
+  </div>
+  <script>
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mode = 'mono';
+function resize(){ const dpr=Math.min(devicePixelRatio||1,2); c.width=innerWidth*dpr; c.height=innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+resize(); window.addEventListener('resize', resize);
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+  mode = b.dataset.m;
+  document.body.classList.toggle('light-hud', mode === 'riso');
+  document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('active', x === b));
+});
+
+function drawLayer(t, ox, oy, color) {
+  const gap = 22;
+  ctx.fillStyle = color;
+  for (let y = gap / 2; y < innerHeight + gap; y += gap) {
+    for (let x = gap / 2; x < innerWidth + gap; x += gap) {
+      const wave = Math.sin(x * 0.012 + t) * Math.cos(y * 0.012 - t * 0.7) * 0.5 + 0.5;
+      const r = 1.5 + wave * 7.8;
+      ctx.beginPath(); ctx.arc(x + ox, y + oy, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+function loop(now) {
+  const t = REDUCED ? 0 : now * 0.0016;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = mode === 'riso' ? '#f5f0e6' : '#07090f';
+  ctx.fillRect(0, 0, innerWidth, innerHeight);
+  if (mode === 'mono') {
+    drawLayer(t, 0, 0, '#e2e8f0');
+  } else {
+    ctx.globalCompositeOperation = 'multiply';
+    drawLayer(t, -2, -1, 'rgba(42, 157, 143, 0.85)');
+    drawLayer(t + 0.35, 2, 1, 'rgba(231, 111, 81, 0.85)');
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+  </script>
+</body>
+</html>

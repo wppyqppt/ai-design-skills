@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S38｜二维波动方程交互水面</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S38</span><span>二维波动方程交互水面</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls"><span>滑动鼠标或点击滴落水滴</span></div>
+  <script>
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const W = 280, H = 180; c.width = W; c.height = H;
+let cur = new Float32Array(W * H), prev = new Float32Array(W * H);
+function drop(x, y, strength=260) {
+  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+    const gx = x + dx, gy = y + dy;
+    if (gx > 1 && gx < W - 2 && gy > 1 && gy < H - 2 && dx*dx+dy*dy <= 9) prev[gy*W+gx] = strength;
+  }
+}
+window.addEventListener('pointermove', (e) => drop(Math.floor(e.clientX/innerWidth*W), Math.floor(e.clientY/innerHeight*H), 140));
+window.addEventListener('pointerdown', (e) => drop(Math.floor(e.clientX/innerWidth*W), Math.floor(e.clientY/innerHeight*H), 340));
+
+// Base calm backdrop texture
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+const bctx = bg.getContext('2d');
+const g = bctx.createLinearGradient(0, 0, W, H);
+g.addColorStop(0, '#0f2537'); g.addColorStop(1, '#1a3b4c');
+bctx.fillStyle = g; bctx.fillRect(0, 0, W, H);
+bctx.fillStyle = 'rgba(226, 242, 248, 0.28)'; bctx.font = '600 32px serif'; bctx.textAlign = 'center';
+bctx.fillText('STILL WATER', W/2, H/2 + 10);
+const baseData = bctx.getImageData(0, 0, W, H).data;
+const outImg = ctx.createImageData(W, H);
+let tick = 0;
+
+function step() {
+  tick++;
+  if (tick % 75 === 0) drop(40 + Math.floor(Math.random()*(W-80)), 30 + Math.floor(Math.random()*(H-60)), 240);
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      cur[i] = ((prev[i-1] + prev[i+1] + prev[i-W] + prev[i+W]) * 0.5 - cur[i]) * 0.97;
+    }
+  }
+  const d = outImg.data;
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      const dx = cur[i-1] - cur[i+1], dy = cur[i-W] - cur[i+W];
+      const sx = Math.max(0, Math.min(W-1, Math.round(x + dx * 0.12)));
+      const sy = Math.max(0, Math.min(H-1, Math.round(y + dy * 0.12)));
+      const sp = (sy * W + sx) * 4, dp = i * 4;
+      const spec = Math.max(0, dx * 0.35);
+      d[dp] = Math.min(255, baseData[sp] + spec);
+      d[dp+1] = Math.min(255, baseData[sp+1] + spec * 1.1);
+      d[dp+2] = Math.min(255, baseData[sp+2] + spec * 1.2);
+      d[dp+3] = 255;
+    }
+  }
+  ctx.putImageData(outImg, 0, 0);
+  [cur, prev] = [prev, cur];
+  requestAnimationFrame(step);
+}
+drop(W >> 1, H >> 1, 320);
+requestAnimationFrame(step);
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M33｜金融 K 线回放与趋势突破信号</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #070b12; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<canvas class="stage-canvas" id="cv" width="1280" height="720"></canvas>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M33',
+  title: '金融 K 线回放与趋势突破信号 (Financial Candlestick Replay)',
+  duration: 5.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 4.0, end: 5.5, label: '突破信号定格' }],
+  beats: [2.8, 3.8]
+};
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const rng = window.MotionCore.seededRandom(2026033);
+const BARS = [];
+let price = 142;
+for (let i = 0; i < 36; i++) {
+  const drift = i < 22 ? (rng() - 0.46) * 4.2 : (rng() - 0.25) * 6.5;
+  const open = price;
+  const close = open + drift;
+  const high = Math.max(open, close) + rng() * 3.5;
+  const low = Math.min(open, close) - rng() * 3.5;
+  const vol = 25 + rng() * 75 + (i >= 22 ? 40 : 0);
+  BARS.push({ open, close, high, low, vol });
+  price = close;
+}
+const RESIST = Math.max(...BARS.slice(0, 22).map((b) => b.high));
+
+window.renderAt = function (t) {
+  const { interpolate, clamp } = window.MotionCore;
+  const count = Math.floor(interpolate(t, [0.2, 4.0], [1, BARS.length]));
+  ctx.fillStyle = '#070b12';
+  ctx.fillRect(0, 0, 1280, 720);
+
+  const minP = Math.min(...BARS.map((b) => b.low)) - 4;
+  const maxP = Math.max(...BARS.map((b) => b.high)) + 6;
+  const mapY = (p) => 500 - ((p - minP) / (maxP - minP)) * 410;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(148,163,184,0.1)';
+  for (let y = 90; y <= 500; y += 82) {
+    ctx.beginPath(); ctx.moveTo(80, y); ctx.lineTo(1200, y); ctx.stroke();
+  }
+
+  // Candlesticks & volume
+  const stepX = 1080 / BARS.length;
+  ctx.beginPath();
+  for (let i = 0; i < count; i++) {
+    const b = BARS[i];
+    const x = 95 + i * stepX;
+    const up = b.close >= b.open;
+    const col = up ? '#10b981' : '#ef4444';
+    ctx.strokeStyle = col;
+    ctx.fillStyle = col;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, mapY(b.high)); ctx.lineTo(x, mapY(b.low)); ctx.stroke();
+    const yO = mapY(b.open), yC = mapY(b.close);
+    ctx.fillRect(x - 7, Math.min(yO, yC), 14, Math.max(2, Math.abs(yC - yO)));
+    // Volume bar
+    ctx.fillStyle = up ? 'rgba(16,185,129,0.28)' : 'rgba(239,68,68,0.28)';
+    ctx.fillRect(x - 6, 650 - b.vol * 0.9, 12, b.vol * 0.9);
+  }
+
+  // Moving average
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i < count; i++) {
+    const start = Math.max(0, i - 4);
+    let sum = 0;
+    for (let j = start; j <= i; j++) sum += BARS[j].close;
+    const avg = sum / (i - start + 1);
+    const x = 95 + i * stepX;
+    if (i === 0) ctx.moveTo(x, mapY(avg));
+    else ctx.lineTo(x, mapY(avg));
+  }
+  ctx.stroke();
+
+  // Breakout resistance line & callout
+  if (count >= 23) {
+    const ry = mapY(RESIST);
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(80, ry); ctx.lineTo(1200, ry); ctx.stroke();
+    ctx.restore();
+
+    const op = clamp((count - 23) / 4, 0, 1);
+    ctx.fillStyle = `rgba(251,191,36,${op.toFixed(2)})`;
+    ctx.fillRect(820, ry - 44, 240, 34);
+    ctx.fillStyle = '#090b10';
+    ctx.font = '800 14px ui-monospace, monospace';
+    ctx.fillText('▲ BREAKOUT CONFIRMED', 836, ry - 22);
+  }
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '700 18px ui-monospace, monospace';
+  ctx.fillText('NDX-TECH // 1D CANDLESTICK REPLAY', 80, 52);
+};
+
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S56｜探照灯文字揭示特效</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+body { display:grid; place-items:center; background:#06080e; }
+.wrap { position:relative; text-align:center; padding:32px; user-select:none; }
+.base-txt, .lit-txt { font-size:clamp(42px, 9vw, 112px); font-weight:800; letter-spacing:-0.03em; line-height:1.05; }
+.base-txt { color: rgba(248,250,252,0.18); }
+.lit-txt {
+  position:absolute; inset:32px; pointer-events:none;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  -webkit-mask-image: radial-gradient(circle 150px at var(--x, 50%) var(--y, 50%), #000 0%, transparent 100%);
+  mask-image: radial-gradient(circle 150px at var(--x, 50%) var(--y, 50%), #000 0%, transparent 100%);
+}
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S56</span><span>探照灯文字揭示特效</span></div>
+  <div class="wrap" id="w">
+    <div class="base-txt">ILLUMINATE<br/>THE CRAFT</div>
+    <div class="lit-txt" id="lit">ILLUMINATE<br/>THE CRAFT</div>
+  </div>
+  <script>
+
+const lit = document.getElementById('lit'), w = document.getElementById('w');
+window.addEventListener('pointermove', (e) => {
+  const r = w.getBoundingClientRect();
+  lit.style.setProperty('--x', (e.clientX - r.left) + 'px');
+  lit.style.setProperty('--y', (e.clientY - r.top) + 'px');
+});
+  </script>
+</body>
+</html>

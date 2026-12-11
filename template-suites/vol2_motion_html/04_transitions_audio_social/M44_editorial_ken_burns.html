@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M44｜2.5D 画展与杂志摄影视差纪录片</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #111110; position:relative; overflow:hidden; }
+.kb-bg { position:absolute; inset:-6%; background: linear-gradient(125deg, #272522 0%, #3f3b35 45%, #171614 100%); will-change: transform; }
+.kb-frame { position:absolute; left:50%; top:46%; width:46%; height:64%; transform:translate(-50%,-50%); border:1px solid rgba(255,255,255,0.28); background: linear-gradient(160deg, #57534e, #1c1917); box-shadow: 0 30px 80px rgba(0,0,0,0.65); display:flex; align-items:center; justify-content:center; font-family:var(--font-serif); font-size:26px; color:rgba(255,255,255,0.85); }
+.kb-cap { position:absolute; left:50%; bottom:6%; transform:translateX(-50%); font-family:var(--font-mono); font-size:12px; letter-spacing:0.22em; color:#d6d3cd; white-space:nowrap; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="cinema">
+
+<div class="kb-bg" id="bg"></div>
+<div class="kb-frame" id="frame">EXHIBITION NO. 07 · CONCRETE &amp; LIGHT</div>
+<div class="kb-cap" id="cap">2.39:1 ANAMORPHIC · TRI-X FILM GRAIN · CURATORIAL NOTE</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M44',
+  title: '2.5D 画展与杂志摄影视差纪录片 (Editorial Ken Burns)',
+  duration: 6.0,
+  fps: 60,
+  width: 1920,
+  height: 804,
+  holds: [{ start: 3.5, end: 6.0, label: '静谧呼吸定格' }],
+  beats: [0.0, 3.0]
+};
+
+window.renderAt = function (t) {
+  const { interpolate } = window.MotionCore;
+  const p = interpolate(t, [0, 6.0], [0, 1]);
+  document.getElementById('bg').style.transform = `scale(${(1.0 + p * 0.06).toFixed(4)}) translateX(${(-p * 18).toFixed(1)}px)`;
+  document.getElementById('frame').style.transform = `translate(-50%,-50%) scale(${(1.0 + p * 0.035).toFixed(4)}) translateX(${(p * 12).toFixed(1)}px)`;
+  document.getElementById('cap').style.opacity = interpolate(t, [0.4, 1.4], [0, 0.88]).toFixed(3);
+};
+
+</script>
+</body>
+</html>

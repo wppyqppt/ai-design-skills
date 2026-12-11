@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W04｜Scrollytelling 滚动叙事长文 / 数据新闻页</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+
+    .lead{max-width:760px;margin:0 auto;padding:72px 24px 36px;font-family:var(--font-serif)}
+    .lead h1{font-size:clamp(34px,5vw,56px);line-height:1.12;margin:12px 0}
+    .scrolly{max-width:1200px;margin:0 auto;padding:24px;display:grid;grid-template-columns:55fr 45fr;gap:40px;align-items:start}
+    .story{max-width:64ch}
+    .ch{min-height:58vh;padding:28px;border-left:3px solid var(--border);margin-bottom:24px;transition:border-color .3s}
+    .ch.active{border-left-color:var(--accent)}
+    .stage{position:sticky;top:64px;border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:24px}
+    svg{width:100%;height:300px;display:block}
+    path,circle{transition:all .65s var(--ease-spring)}
+    @media(max-width:820px){.scrolly{grid-template-columns:1fr}.stage{position:sticky;top:12px;order:-1;z-index:20}}
+    
+</style>
+</head>
+<body>
+
+    <header class="lead">
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-2)">DATA JOURNALISM · INTERACTIVE REPORT</div>
+      <h1>全球清洁能源装机拐点：十年曲线如何被光伏改写</h1>
+      <p style="color:var(--muted);font-family:var(--font-sans)">向下阅读六个叙事章节，右侧纯 SVG 图表将随阅读进度平滑变形并高亮关键节点。</p>
+    </header>
+    <main class="scrolly">
+      <div class="story">
+        <section class="ch active" data-i="0"><h2>01 · 2016：平价上网前夜</h2><p>十年前，光伏发电成本仍显著高于传统火电，全球新增装机处于缓慢爬坡阶段。</p></section>
+        <section class="ch" data-i="1"><h2>02 · 2018：硅片效率突破</h2><p>单晶 PERC 技术大规模普及，组件成本在 24 个月内下降近四成，商业电站开始自发扩张。</p></section>
+        <section class="ch" data-i="2"><h2>03 · 2020：供应链重构与韧性</h2><p>尽管全球物流承压，分布式屋顶装机却逆势增长，曲线首次出现明显上扬斜率。</p></section>
+        <section class="ch" data-i="3"><h2>04 · 2022：能源危机加速替代</h2><p>欧洲与亚太地区大幅上调可再生能源目标，光伏新增装机首次突破 240GW 大关。</p></section>
+        <section class="ch" data-i="4"><h2>05 · 2024：储能耦合释放消纳</h2><p>锂电储能成本腰斩，光储一体化项目成为电网调峰主力，年增量跃升至 450GW+。</p></section>
+        <section class="ch" data-i="5"><h2>06 · 2026：新常态下的指数增长</h2><p>清洁能源贡献超过 82% 的全球新增电力装机，正式跨入低边际成本的丰裕时代。</p></section>
+      </div>
+      <aside class="stage">
+        <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-2)" id="cap-year">YEAR 2016</div>
+        <h3 id="cap-title" style="margin:6px 0 14px">全球光伏新增装机：75 GW</h3>
+        <svg viewBox="0 0 420 260" aria-label="能源增长曲线">
+          <line x1="30" y1="230" x2="400" y2="230" stroke="currentColor" opacity="0.2"/>
+          <path id="curve" d="M30,220 L100,210 L170,196 L240,170 L310,115 L390,42" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/>
+          <circle id="dot" cx="30" cy="220" r="8" fill="var(--accent-2)"/>
+        </svg>
+        <p id="cap-note" style="font-size:13px;color:var(--muted);margin:8px 0 0">图注：坐标点随章节实时移动并更新装机规模。</p>
+      </aside>
+    </main>
+    
+<script src="../shared/inspector.js"></script>
+<script>
+
+    const pts = [
+      {y:'YEAR 2016', t:'全球光伏新增装机：75 GW', cx:30, cy:220, n:'早期补贴驱动阶段，装机基数较小。'},
+      {y:'YEAR 2018', t:'全球光伏新增装机：108 GW', cx:100, cy:210, n:'单晶技术普及带来首轮成本陡降。'},
+      {y:'YEAR 2020', t:'全球光伏新增装机：142 GW', cx:170, cy:196, n:'分布式装机崛起，跨越平价门槛。'},
+      {y:'YEAR 2022', t:'全球光伏新增装机：240 GW', cx:240, cy:170, n:'能源独立诉求推动装机加速。'},
+      {y:'YEAR 2024', t:'全球光伏新增装机：455 GW', cx:310, cy:115, n:'光储平价打开大规模并网空间。'},
+      {y:'YEAR 2026', t:'全球光伏新增装机：640 GW', cx:390, cy:42, n:'清洁电力成为全球新增装机绝对主力。'}
+    ];
+    const io = new IntersectionObserver(es => {
+      es.forEach(en => {
+        if(!en.isIntersecting) return;
+        document.querySelectorAll('.ch').forEach(c=>c.classList.remove('active'));
+        en.target.classList.add('active');
+        const p = pts[+en.target.dataset.i];
+        document.getElementById('cap-year').textContent = p.y;
+        document.getElementById('cap-title').textContent = p.t;
+        document.getElementById('cap-note').textContent = p.n;
+        document.getElementById('dot').setAttribute('cx', p.cx);
+        document.getElementById('dot').setAttribute('cy', p.cy);
+      });
+    }, {threshold:0.55});
+    document.querySelectorAll('.ch').forEach(c=>io.observe(c));
+    
+</script>
+</body>
+</html>

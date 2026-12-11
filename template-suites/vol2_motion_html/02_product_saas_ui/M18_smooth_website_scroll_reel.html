@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M18｜Web 官网长页面丝滑自动滚动演示</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 55%, #064e3b 100%); display:flex; align-items:center; justify-content:center; perspective: 1200px; }
+.browser { width: 78%; height: 80%; border-radius: 14px; overflow:hidden; background:#0b0f19; border:1px solid rgba(255,255,255,0.16); box-shadow: 0 36px 90px rgba(0,0,0,0.65); transform: rotateX(4deg) rotateY(-5deg); }
+.b-chrome { height: 34px; background:#141a29; display:flex; align-items:center; gap:7px; padding:0 14px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.dot { width:10px; height:10px; border-radius:50%; background:#475569; }
+.b-viewport { position:relative; height: calc(100% - 34px); overflow:hidden; }
+.page-long { padding: 36px 44px; will-change: transform; }
+.sec { padding: 48px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.sec-highlight { border: 2px solid transparent; border-radius: 14px; padding: 28px; transition: none; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="browser" id="browser">
+  <div class="b-chrome"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#22c55e"></span><span style="margin-left:10px;font-family:var(--font-mono);font-size:11px;color:#94a3b8;">https://studio.design/2026</span></div>
+  <div class="b-viewport">
+    <div class="page-long" id="pageLong">
+      <div class="sec">
+        <div style="font-size:12px;color:#38bdf8;font-family:var(--font-mono);">HERO SECTION</div>
+        <h1 style="font-size:44px;font-weight:900;margin:10px 0;">Design Systems That Move.</h1>
+        <p style="color:#94a3b8;">首屏停顿 1.5s，随后进入变速丝滑长页浏览。</p>
+      </div>
+      <div class="sec">
+        <div class="sec-highlight" id="featBox">
+          <div style="font-size:12px;color:#34d399;font-family:var(--font-mono);">KEY FEATURE SPOTLIGHT</div>
+          <h2 style="font-size:30px;margin:8px 0;">确定性时间轴 · 像素级复现</h2>
+          <p style="color:#cbd5e1;">到达特性区自动减速停顿并框选高亮，突出核心价值主张。</p>
+        </div>
+      </div>
+      <div class="sec">
+        <div style="font-size:12px;color:#a78bfa;font-family:var(--font-mono);">PRICING</div>
+        <h2 style="font-size:32px;margin:8px 0;">Pro Plan · $29 / mo</h2>
+        <p style="color:#94a3b8;">包含全部 60 套 Remotion 与离线 HTML 动效母版。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M18',
+  title: 'Web 官网长页面丝滑自动滚动演示 (Smooth Website Scroll Reel)',
+  duration: 7.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [
+    { start: 0.0, end: 1.5, label: '首屏停顿' },
+    { start: 3.1, end: 4.5, label: '特性区高亮停顿' },
+    { start: 5.8, end: 7.0, label: '定价区定格' }
+  ],
+  beats: [1.5, 3.1, 4.5, 5.8]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  let scrollY = 0;
+  if (t < 1.5) {
+    scrollY = 0;
+  } else if (t < 3.1) {
+    scrollY = interpolate(t, [1.5, 3.1], [0, 210], { easing: Easings.easeInOutCubic });
+  } else if (t < 4.5) {
+    scrollY = 210;
+  } else {
+    scrollY = interpolate(t, [4.5, 5.8], [210, 420], { easing: Easings.easeInOutCubic });
+  }
+  document.getElementById('pageLong').style.transform = `translateY(${(-scrollY).toFixed(1)}px)`;
+
+  const hl = t >= 3.0 && t <= 4.6 ? interpolate(t, [3.0, 3.3], [0, 1]) : 0;
+  const feat = document.getElementById('featBox');
+  feat.style.borderColor = `rgba(52,211,153,${(hl * 0.85).toFixed(2)})`;
+  feat.style.background = `rgba(52,211,153,${(hl * 0.08).toFixed(3)})`;
+};
+
+</script>
+</body>
+</html>

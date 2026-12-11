@@ -95,9 +95,17 @@ def run_pixel_level_audit(
     im = Image.open(io.BytesIO(png_bytes)).convert("RGB")
     arr = np.asarray(im, dtype=np.float32)
     H, W, _ = arr.shape
-    sx = W / max(logical_w, 1)
-    sy = H / max(logical_h, 1)
-    dpr = float(report.get("viewport", {}).get("device_scale_factor") or sx)
+    vp = report.get("viewport", {})
+    is_full_page = bool(vp.get("full_page"))
+    dpr = float(vp.get("device_scale_factor") or (W / max(logical_w, 1)))
+    if is_full_page and dpr > 0:
+        # In full-page web mode, align document CSS coordinates directly with the full-page screenshot scale.
+        # If Chromium capped screenshot height below scrollHeight, keep exact DPR scale and skip out-of-bounds rects.
+        sx = dpr if abs((W / dpr) - logical_w) > 8.0 else (W / max(logical_w, 1))
+        sy = dpr if abs((H / dpr) - logical_h) > 8.0 else (H / max(logical_h, 1))
+    else:
+        sx = W / max(logical_w, 1)
+        sy = H / max(logical_h, 1)
     is_narrow_or_1x = (logical_w <= 1100) or (dpr <= 1.05) or (sx <= 1.05)
 
     pixel_contrast_checked = 0
@@ -114,6 +122,8 @@ def run_pixel_level_audit(
             continue
 
         r = item["rect"]
+        if r["top"] * sy >= H - 2 or r["left"] * sx >= W - 2 or r["bottom"] * sy <= 2 or r["right"] * sx <= 2:
+            continue
         x0 = max(0, min(W - 1, int(round(r["left"] * sx))))
         y0 = max(0, min(H - 1, int(round(r["top"] * sy))))
         x1 = max(x0 + 1, min(W, int(round(r["right"] * sx))))

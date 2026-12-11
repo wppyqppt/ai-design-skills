@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P54｜电商详情页 9:16 模块化拼接长图</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 135mm 480mm; margin: 0; }
+    .pdp { width: 540px; background: var(--bg); color: var(--ink); }
+    .pdp-screen { padding: 40px 32px; border-bottom: 1px solid var(--border-subtle); }
+    .pdp-hero { background: #0C0D10; color: #F8FAFC; text-align: center; padding: 52px 32px; }
+    .pdp-hero h1 { margin: 12px 0; font-size: 38px; font-weight: 900; }
+    .spec-tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; }
+    .spec-tbl td { padding: 10px; border-bottom: 1px solid var(--border-subtle); }
+    .spec-tbl td:first-child { color: var(--ink-muted); width: 38%; }
+    
+</style>
+</head>
+<body data-template-id="P54" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas pdp">
+      <section class="pdp-screen pdp-hero">
+        <div style="font-family:var(--font-mono);font-size:11px;color:#C9A96E;letter-spacing:0.2em;">SCREEN 01 · FLAGSHIP ACOUSTICS</div>
+        <h1 data-slot="pdp_title">AURA-01 桌面参考级音箱</h1>
+        <p style="opacity:0.78;font-size:15px;" data-slot="pdp_hook">整块 CNC 航空铝切削箱体 · 还原录音室级纯净声场</p>
+      </section>
+      <section class="pdp-screen">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:700;">SCREEN 02 · CORE ACOUSTIC ARCHITECTURE</div>
+        <h2 style="margin:8px 0 12px;font-size:26px;">三腔体独立声学解耦结构</h2>
+        <p style="font-size:14px;color:var(--ink-muted);line-height:1.7;">高音丝膜球顶与 4.5 英寸碳纤维中低音单元独立隔离，彻底消除箱体谐振，瞬态响应提升 38%。</p>
+      </section>
+      <section class="pdp-screen" style="background:var(--surface);">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:700;">SCREEN 03 · LIVING SPACE GALLERY</div>
+        <h2 style="margin:8px 0 12px;font-size:26px;">融入每一种极简空间</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div style="height:120px;background:var(--surface-alt);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;">书房桌面场景</div>
+          <div style="height:120px;background:var(--surface-alt);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;">客厅黑胶角场景</div>
+        </div>
+      </section>
+      <section class="pdp-screen">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:700;">SCREEN 04 · TECHNICAL SPECS</div>
+        <h2 style="margin:8px 0 0;font-size:24px;">核心参数规格</h2>
+        <table class="spec-tbl">
+          <tr><td>频响范围</td><td><strong>38Hz — 28kHz (±1.5dB)</strong></td></tr>
+          <tr><td>无线连接</td><td>Wi-Fi 6 / AirPlay 2 / Bluetooth 5.3 LDAC</td></tr>
+          <tr><td>箱体材质</td><td>6061-T6 阳极氧化铝合金</td></tr>
+          <tr><td>整机重量</td><td>3.4 kg</td></tr>
+        </table>
+      </section>
+      <section class="pdp-screen" style="background:var(--surface-alt);">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:700;">SCREEN 05 · IN THE BOX &amp; WARRANTY</div>
+        <p style="font-size:13.5px;line-height:1.8;margin:8px 0 0;">包装清单：AURA-01 主机 ×1、编织电源线 ×1、快速上手卡 ×1。<br>售后保障：30 天无理由试听 · 2 年官方只换不修质保。</p>
+      </section>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

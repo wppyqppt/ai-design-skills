@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D04｜力导向关系网络与知识图谱</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+.kg-layout { display:grid; grid-template-columns: 1fr 290px; gap:16px; } @media(max-width:860px){ .kg-layout{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D04 · DATA VISUALIZATION</div>
+      <h1 class="title">力导向关系网络与知识图谱</h1>
+      <p class="subtitle">Force-Directed Knowledge Graph · 物理斥力与碰撞检测 · 1-hop/2-hop 邻接高亮</p>
+    </div>
+    <div class="controls">
+      
+    <input type="search" id="searchBox" placeholder="搜索节点名称..." oninput="onSearch(this.value)" style="width:170px;">
+    <select id="typeFilter" onchange="onFilter(this.value)">
+      <option value="all">全部实体类型</option>
+      <option value="model">基础模型</option>
+      <option value="agent">Agent 能力</option>
+      <option value="tool">外部工具</option>
+      <option value="data">数据源</option>
+    </select>
+    <button class="btn" onclick="resetView()">重置视角</button>
+    
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">暗色大屏</button>
+    </div>
+  </header>
+  
+    <div class="kg-layout">
+      <div class="card" style="padding:12px;position:relative;">
+        <canvas id="cv" width="840" height="500" style="width:100%;height:500px;display:block;border-radius:8px;cursor:grab;"></canvas>
+        <div style="position:absolute;bottom:20px;left:22px;font-size:11px;color:var(--text-muted);background:var(--surface);padding:4px 9px;border-radius:6px;border:1px solid var(--border);">
+          滚轮缩放 · 拖拽画布平移 · 拖拽节点固定 · 点击查看 1-hop / 2-hop 邻接关系
+        </div>
+      </div>
+      <div class="card" id="detailPanel">
+        <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px;">实体详情侧栏</div>
+        <div style="font-size:13px;color:var(--text-muted);">点击画布中任意节点，自动高亮 1-hop（实线）与 2-hop（虚线）邻接网络并展示实体属性。</div>
+      </div>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+const typeColors = { model:'#2563eb', agent:'#7c3aed', tool:'#0d9488', data:'#d97706' };
+const typeNames = { model:'基础模型', agent:'Agent 能力', tool:'外部工具', data:'数据源' };
+const nodes = [
+  { id:'gemini', label:'Gemini Core', type:'model', r:22, desc:'多模态推理基座模型，支持超长上下文与工具编排。' },
+  { id:'planner', label:'Task Planner', type:'agent', r:17, desc:'任务拆解与 DAG 调度器。' },
+  { id:'coder', label:'Code Sandbox', type:'agent', r:17, desc:'安全隔离代码执行与验证器。' },
+  { id:'designer', label:'Design Agent', type:'agent', r:17, desc:'资产驱动设计引擎，遵循 Tufte 视觉规范。' },
+  { id:'search', label:'Web Search', type:'tool', r:14, desc:'实时全网信息检索工具。' },
+  { id:'browser', label:'Browser Actuate', type:'tool', r:14, desc:'端到端浏览器自动化交互工具。' },
+  { id:'sql', label:'SQLite Query', type:'tool', r:14, desc:'结构化本地元数据检索。' },
+  { id:'svg', label:'SVG Renderer', type:'tool', r:14, desc:'高精矢量图表与组件生成。' },
+  { id:'assets', label:'assets.db (2610)', type:'data', r:16, desc:'多模态设计素材索引库。' },
+  { id:'memory', label:'User Memory', type:'data', r:15, desc:'持久化用户偏好与历史项目记忆。' },
+  { id:'drive', label:'Workspace Docs', type:'data', r:15, desc:'云端协作文档与电子表格数据源。' },
+  { id:'telemetry', label:'Trace Metrics', type:'data', r:14, desc:'实时遥测与评测指标日志。' }
+].map((n,i)=>({ ...n, x:420 + Math.cos(i*0.6)*170, y:250 + Math.sin(i*0.6)*140, vx:0, vy:0, pinned:false }));
+
+const edges = [
+  ['gemini','planner'],['gemini','coder'],['gemini','designer'],['gemini','memory'],
+  ['planner','search'],['planner','browser'],['planner','drive'],
+  ['coder','sql'],['coder','svg'],['coder','telemetry'],
+  ['designer','svg'],['designer','assets'],['designer','memory'],
+  ['sql','assets'],['search','drive'],['browser','telemetry']
+];
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let cam = { x:0, y:0, k:1 }, selected = null, filterType = 'all', searchQ = '';
+let dragNode = null, panning = false, lastM = {x:0,y:0};
+
+function adj(id) {
+  const s = new Set();
+  edges.forEach(([a,b])=>{ if(a===id) s.add(b); if(b===id) s.add(a); });
+  return s;
+}
+function getHops(id) {
+  if (!id) return { h1:new Set(), h2:new Set() };
+  const h1 = adj(id), h2 = new Set();
+  h1.forEach(n1 => adj(n1).forEach(n2 => { if (n2!==id && !h1.has(n2)) h2.add(n2); }));
+  return { h1, h2 };
+}
+function toWorld(cx, cy) {
+  const rect = cv.getBoundingClientRect();
+  const x = (cx - rect.left) * (cv.width / rect.width);
+  const y = (cy - rect.top) * (cv.height / rect.height);
+  return { x: (x - cam.x) / cam.k, y: (y - cam.y) / cam.k };
+}
+function hitNode(wx, wy) {
+  return nodes.find(n => Math.hypot(n.x - wx, n.y - wy) <= n.r + 4);
+}
+function onFilter(v) { filterType = v; }
+function onSearch(v) {
+  searchQ = v.trim().toLowerCase();
+  if (searchQ) {
+    const f = nodes.find(n => n.label.toLowerCase().includes(searchQ));
+    if (f) { selected = f.id; showDetail(f); }
+  }
+}
+function resetView() { cam = {x:0,y:0,k:1}; selected = null; nodes.forEach(n=>n.pinned=false); }
+function showDetail(n) {
+  const { h1, h2 } = getHops(n.id);
+  document.getElementById('detailPanel').innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <span class="dot" style="background:${typeColors[n.type]};width:11px;height:11px;"></span>
+      <span style="font-size:11px;color:var(--text-muted);font-weight:600;">${typeNames[n.type]}</span>
+    </div>
+    <h3 style="font-size:17px;margin-bottom:6px;">${n.label}</h3>
+    <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">${n.desc}</p>
+    <div style="font-size:11px;font-weight:700;margin-bottom:6px;">1-Hop 直接邻接 (${h1.size})</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+      ${[...h1].map(id=>`<span class="btn" style="padding:3px 8px;font-size:11px;" onclick="selectById('${id}')">${nodes.find(x=>x.id===id).label}</span>`).join('')}
+    </div>
+    <div style="font-size:11px;font-weight:700;margin-bottom:6px;">2-Hop 间接关联 (${h2.size})</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      ${[...h2].map(id=>`<span class="btn" style="padding:3px 8px;font-size:11px;opacity:.75;" onclick="selectById('${id}')">${nodes.find(x=>x.id===id).label}</span>`).join('')}
+    </div>`;
+}
+function selectById(id) { selected = id; showDetail(nodes.find(x=>x.id===id)); }
+
+cv.addEventListener('mousedown', e => {
+  const w = toWorld(e.clientX, e.clientY);
+  const hit = hitNode(w.x, w.y);
+  lastM = { x:e.clientX, y:e.clientY };
+  if (hit) { dragNode = hit; hit.pinned = true; selected = hit.id; showDetail(hit); }
+  else { panning = true; cv.style.cursor = 'grabbing'; }
+});
+window.addEventListener('mousemove', e => {
+  if (dragNode) {
+    const w = toWorld(e.clientX, e.clientY);
+    dragNode.x = w.x; dragNode.y = w.y; dragNode.vx = 0; dragNode.vy = 0;
+  } else if (panning) {
+    cam.x += (e.clientX - lastM.x); cam.y += (e.clientY - lastM.y);
+    lastM = { x:e.clientX, y:e.clientY };
+  }
+});
+window.addEventListener('mouseup', () => { dragNode = null; panning = false; cv.style.cursor = 'grab'; });
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.91;
+  cam.k = Math.max(0.45, Math.min(2.5, cam.k * factor));
+}, { passive:false });
+
+function step() {
+  // Repulsion & collision
+  for (let i=0;i<nodes.length;i++) {
+    for (let j=i+1;j<nodes.length;j++) {
+      const a = nodes[i], b = nodes[j];
+      let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      const f = 2600 / (d * d);
+      const fx = (dx/d)*f, fy = (dy/d)*f;
+      if (!a.pinned) { a.vx -= fx; a.vy -= fy; }
+      if (!b.pinned) { b.vx += fx; b.vy += fy; }
+      const minD = a.r + b.r + 18;
+      if (d < minD) {
+        const push = (minD - d) * 0.15;
+        if (!a.pinned) { a.x -= (dx/d)*push; a.y -= (dy/d)*push; }
+        if (!b.pinned) { b.x += (dx/d)*push; b.y += (dy/d)*push; }
+      }
+    }
+  }
+  // Springs
+  edges.forEach(([ai, bi]) => {
+    const a = nodes.find(x=>x.id===ai), b = nodes.find(x=>x.id===bi);
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+    const f = (d - 115) * 0.014;
+    if (!a.pinned) { a.vx += (dx/d)*f; a.vy += (dy/d)*f; }
+    if (!b.pinned) { b.vx -= (dx/d)*f; b.vy -= (dy/d)*f; }
+  });
+  // Center gravity + integrate
+  nodes.forEach(n => {
+    if (!n.pinned) {
+      n.vx = (n.vx + (420 - n.x)*0.0025) * 0.86;
+      n.vy = (n.vy + (250 - n.y)*0.0025) * 0.86;
+      n.x += n.vx; n.y += n.vy;
+    }
+  });
+  draw();
+  requestAnimationFrame(step);
+}
+function draw() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.save();
+  ctx.translate(cam.x, cam.y);
+  ctx.scale(cam.k, cam.k);
+  const { h1, h2 } = getHops(selected);
+
+  edges.forEach(([ai, bi]) => {
+    const a = nodes.find(x=>x.id===ai), b = nodes.find(x=>x.id===bi);
+    const isH1 = selected && ((ai===selected && h1.has(bi)) || (bi===selected && h1.has(ai)));
+    const isH2 = selected && ((h1.has(ai) && h2.has(bi)) || (h1.has(bi) && h2.has(ai)));
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.setLineDash(isH2 ? [5,4] : []);
+    ctx.strokeStyle = isH1 ? '#2563eb' : (isH2 ? '#0d9488' : (dark ? 'rgba(148,163,184,0.22)' : 'rgba(15,23,42,0.14)'));
+    ctx.lineWidth = isH1 ? 2.4 : (isH2 ? 1.6 : 1.1);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  nodes.forEach(n => {
+    const matchFilter = filterType === 'all' || n.type === filterType;
+    const matchSearch = !searchQ || n.label.toLowerCase().includes(searchQ);
+    const active = !selected || n.id === selected || h1.has(n.id) || h2.has(n.id);
+    ctx.globalAlpha = (matchFilter && matchSearch && active) ? 1 : 0.16;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+    ctx.fillStyle = typeColors[n.type];
+    ctx.fill();
+    if (n.id === selected || n.pinned) {
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = dark ? '#f8fafc' : '#0f172a';
+      ctx.stroke();
+    }
+    ctx.fillStyle = dark ? '#f1f5f9' : '#0f172a';
+    ctx.font = '600 11px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(n.label, n.x, n.y + n.r + 14);
+  });
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+step();
+
+</script>
+</body>
+</html>

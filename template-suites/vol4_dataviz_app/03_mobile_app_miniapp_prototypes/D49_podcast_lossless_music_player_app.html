@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>D49｜播客与高解析无损音乐播放器 App</title>
+<style>
+:root { --app-bg:#111827;--app-surface:#1e293b;--app-text:#f8fafc;--app-muted:#94a3b8;--app-accent:#38bdf8;--app-border:rgba(255,255,255,0.1);--app-tab:rgba(15,23,42,0.92);--app-ind:rgba(255,255,255,0.3); }
+
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  background:#0f172a; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px; font-variant-numeric:tabular-nums; color:#0f172a;
+}
+body.fullscreen { padding:0; background:var(--app-bg,#fff); }
+.frame-toggle {
+  position:fixed; top:16px; right:18px; z-index:999;
+  background:rgba(15,23,42,0.85); color:#f8fafc; border:1px solid rgba(255,255,255,0.18);
+  padding:7px 13px; border-radius:999px; font-size:12px; cursor:pointer; backdrop-filter:blur(8px);
+}
+.phone {
+  width:390px; height:844px; background:var(--app-bg,#ffffff); color:var(--app-text,#0f172a);
+  border-radius:48px; border:10px solid #1e293b;
+  box-shadow:0 28px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12);
+  position:relative; overflow:hidden; display:flex; flex-direction:column;
+}
+body.fullscreen .phone {
+  width:100vw; max-width:430px; height:100vh; border-radius:0; border:none; box-shadow:none;
+}
+@media(max-width:440px) {
+  body { padding:0; background:var(--app-bg,#fff); }
+  .frame-toggle { display:none; }
+  .phone { width:100vw; height:100vh; border-radius:0; border:none; box-shadow:none; }
+}
+.status-bar {
+  height:44px; padding:12px 24px 0; display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; font-weight:700; flex-shrink:0; position:relative; z-index:20;
+}
+.island {
+  position:absolute; left:50%; top:10px; transform:translateX(-50%);
+  width:104px; height:26px; background:#000; border-radius:999px;
+}
+.app-scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding:12px 18px 20px; position:relative; }
+.app-scroll::-webkit-scrollbar { display:none; }
+.tabbar {
+  height:68px; border-top:1px solid var(--app-border,rgba(15,23,42,0.08));
+  background:var(--app-tab,rgba(255,255,255,0.92)); backdrop-filter:blur(14px);
+  display:flex; align-items:flex-start; justify-content:space-around; padding-top:8px; flex-shrink:0; z-index:20;
+}
+.tab-btn {
+  border:none; background:none; color:var(--app-muted,#64748b); font-size:10px;
+  display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:2px 10px;
+}
+.tab-btn .ic { font-size:19px; line-height:1; }
+.tab-btn.active { color:var(--app-accent,#2563eb); font-weight:700; }
+.home-ind {
+  position:absolute; bottom:7px; left:50%; transform:translateX(-50%);
+  width:130px; height:5px; border-radius:999px; background:var(--app-ind,rgba(15,23,42,0.22)); z-index:40; pointer-events:none;
+}
+.sheet-mask {
+  position:absolute; inset:0; background:rgba(0,0,0,0.45); z-index:50;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.sheet-mask.open { display:flex; }
+.sheet {
+  width:100%; background:var(--app-surface,#fff); color:var(--app-text,#0f172a);
+  border-radius:24px 24px 0 0; padding:18px 20px 30px; max-height:78%; overflow:auto;
+}
+.pill-btn {
+  border:none; padding:9px 16px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer;
+}
+.num { font-variant-numeric:tabular-nums; }
+
+
+</style>
+</head>
+<body>
+<button class="frame-toggle" onclick="document.body.classList.toggle('fullscreen');this.textContent=document.body.classList.contains('fullscreen')?'显示手机框':'全屏真机模式'">全屏真机模式</button>
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="island"></div>
+    <span style="font-size:11px;">5G · 94%</span>
+  </div>
+  
+    <div class="app-scroll" style="background:radial-gradient(circle at 50% 20%,rgba(56,189,248,0.32),rgba(17,24,39,1) 68%);display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;background:rgba(255,255,255,0.12);padding:3px 9px;border-radius:999px;">Hi-Res 无损 · 24-bit</span>
+        <button onclick="toggleLyrics()" style="border:none;background:rgba(255,255,255,0.12);color:#fff;padding:4px 10px;border-radius:999px;font-size:11px;cursor:pointer;">词 / 封面</button>
+      </div>
+      <div id="coverBox" style="width:270px;height:270px;margin:16px auto;border-radius:22px;background:linear-gradient(135deg,#0ea5e9,#6366f1,#ec4899);box-shadow:0 24px 50px rgba(0,0,0,0.5);display:flex;align-items:flex-end;padding:18px;">
+        <div><div style="font-size:11px;opacity:.85;">DESIGN PODCAST · EP.42</div><div style="font-size:18px;font-weight:800;">Dieter Rams 与克制之美</div></div>
+      </div>
+      <div id="lyricsBox" style="display:none;height:270px;margin:16px 0;padding:12px;overflow:auto;font-size:17px;line-height:2.1;font-weight:700;">
+        <div style="opacity:.4;">好的设计是尽可能少的设计</div>
+        <div style="color:#fff;">回到纯粹、回到简单</div>
+        <div style="opacity:.45;">每一个像素都应当为信息服务</div>
+        <div style="opacity:.35;">让工具退居幕后，让体验浮现</div>
+      </div>
+      <div>
+        <div style="font-size:18px;font-weight:800;">Dieter Rams 与克制之美</div>
+        <div style="font-size:13px;color:#94a3b8;margin-bottom:14px;">设计电台 · 无损母带</div>
+        <input type="range" id="prog" min="0" max="240" value="84" style="width:100%;" oninput="updTime(this.value)">
+        <div class="num" style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-top:4px;"><span id="tCur">01:24</span><span>04:00</span></div>
+        <div style="display:flex;justify-content:space-around;align-items:center;margin:18px 0 8px;">
+          <button onclick="chgSpeed()" id="spdBtn" style="border:none;background:none;color:#cbd5e1;font-size:13px;font-weight:700;cursor:pointer;">1.0x</button>
+          <button style="border:none;background:none;color:#fff;font-size:24px;cursor:pointer;">⏮</button>
+          <button id="playBtn" onclick="togglePlay()" style="border:none;background:#fff;color:#0f172a;width:58px;height:58px;border-radius:50%;font-size:22px;cursor:pointer;">⏸</button>
+          <button style="border:none;background:none;color:#fff;font-size:24px;cursor:pointer;">⏭</button>
+          <button onclick="alert('已设定 30 分钟后自动停止播放')" style="border:none;background:none;color:#cbd5e1;font-size:16px;cursor:pointer;">⏱</button>
+        </div>
+      </div>
+    </div>
+    
+  
+  
+  <div class="home-ind"></div>
+</div>
+<script>
+
+let playing = true, showLyr = false, spdIdx = 0; const spds = ['1.0x','1.25x','1.5x','2.0x'];
+function togglePlay(){ playing=!playing; document.getElementById('playBtn').textContent=playing?'⏸':'▶'; }
+function toggleLyrics(){ showLyr=!showLyr; document.getElementById('coverBox').style.display=showLyr?'none':'flex'; document.getElementById('lyricsBox').style.display=showLyr?'block':'none'; }
+function chgSpeed(){ spdIdx=(spdIdx+1)%spds.length; document.getElementById('spdBtn').textContent=spds[spdIdx]; }
+function updTime(v){ document.getElementById('tCur').textContent=`0${Math.floor(v/60)}:${String(v%60).padStart(2,'0')}`; }
+
+</script>
+</body>
+</html>

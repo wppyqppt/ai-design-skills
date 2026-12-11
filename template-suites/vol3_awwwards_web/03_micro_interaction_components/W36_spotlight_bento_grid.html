@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W36｜Bento 鼠标追随光效卡片组（Spotlight Bento Grid）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .bgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .bc{position:relative;border-radius:16px;padding:1px;background:radial-gradient(280px circle at var(--x,-200px) var(--y,-200px),var(--accent-2),var(--border) 60%);grid-column:span 4}
+    .bc.w8{grid-column:span 8}
+    .bc-in{border-radius:15px;background:var(--surface);padding:22px;height:100%}
+    @media(max-width:720px){.bc,.bc.w8{grid-column:span 12}}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W36 · MICRO-INTERACTION COMPONENT</span><h1>Bento 鼠标追随光效卡片组（Spotlight Bento Grid）</h1><p>12 列非对称卡片网格，鼠标移动时实时照亮周围卡片的 1px 渐变边框与内部光斑。</p></header>
+    <section class="playground">
+    <div class="bgrid" id="bg">
+      <div class="bc w8"><div class="bc-in"><h3>全局边缘光斑追踪</h3><p style="color:var(--muted)">在网格上移动鼠标，观察相邻卡片边框同步泛起 1px 渐变高光。</p></div></div>
+      <div class="bc"><div class="bc-in"><strong style="font-size:32px" class="tabular">99.9%</strong><p style="color:var(--muted)">可用性 SLA</p></div></div>
+      <div class="bc"><div class="bc-in"><strong style="font-size:32px" class="tabular">14ms</strong><p style="color:var(--muted)">边缘路由延迟</p></div></div>
+      <div class="bc w8"><div class="bc-in"><h3>明暗双主题自适应</h3><p style="color:var(--muted)">按 Shift+D 切换 Light/Dark 主题实时预览光效表现。</p></div></div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const cards=[...document.querySelectorAll('.bc')];
+    document.getElementById('bg').onmousemove=e=>{
+      cards.forEach(c=>{ const r=c.getBoundingClientRect(); c.style.setProperty('--x',(e.clientX-r.left)+'px'); c.style.setProperty('--y',(e.clientY-r.top)+'px'); });
+    };
+    </script>
+</body>
+</html>

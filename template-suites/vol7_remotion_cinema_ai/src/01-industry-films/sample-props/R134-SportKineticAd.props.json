@@ -1,0 +1,55 @@
+{
+  "brand": {
+    "brandName": "AERO CARBON X",
+    "tagline": "全掌铲形碳板 · 能量回馈 89%",
+    "website": "aerorun.co/drop",
+    "accentColor": "#CCFF00",
+    "secondaryColor": "#FF3B30",
+    "ctaText": "12 月 18 日 10:00 限量抽签"
+  },
+  "variant": "9:16",
+  "hookHeadline": "128 BPM · BREAK YOUR PERSONAL BEST",
+  "acts": [
+    {
+      "label": "01 · KINETIC SPLIT",
+      "headline": "182g 超轻 · 全掌碳板 · 临界发泡",
+      "sub": "128 BPM 强鼓点拆词冲击"
+    },
+    {
+      "label": "02 · COLORWAY DROP",
+      "headline": "霓虹荧光 / 暗夜黑曜 / 极光银限量发售",
+      "sub": "SNKRS 级能量张力与精准留白"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "单只重量",
+      "value": 182,
+      "suffix": "g",
+      "delta": "US 9 实测"
+    },
+    {
+      "label": "能量回馈",
+      "value": 89,
+      "suffix": "%",
+      "delta": "PEBA 超临界"
+    },
+    {
+      "label": "配速提升",
+      "value": 4.2,
+      "decimals": 1,
+      "suffix": "%",
+      "delta": "马拉松实测"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "AERO CARBON X 回弹",
+      "score": 89
+    },
+    {
+      "label": "常规 EVA 中底",
+      "score": 54
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P59｜企业文化手册与新员工入职指南（A4）</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 297mm; margin: 0; }
+    .a4 {
+      width: 210mm; min-height: 297mm; background: var(--surface); color: var(--ink);
+      padding: 16mm 18mm; display: flex; flex-direction: column; gap: 16px; font-size: 9.8pt;
+    }
+    .ob-hero { background: var(--bg); border-left: 5px solid var(--accent); padding: 16px 20px; border-radius: 8px; }
+    .val-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .val-card { background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px 14px; }
+    .plan-30 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .p-col { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px; }
+    .p-col strong { display: block; color: var(--accent); font-family: var(--font-mono); margin-bottom: 6px; }
+    .p-col ul { margin: 0; padding-left: 16px; font-size: 9pt; line-height: 1.7; color: var(--ink-muted); }
+    
+</style>
+</head>
+<body data-template-id="P59" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="v5-canvas a4">
+      <div class="ob-hero">
+        <div style="font-family:var(--font-mono);font-size:8.5pt;color:var(--accent);font-weight:700;">ONBOARDING PLAYBOOK · WELCOME ABOARD</div>
+        <h1 style="margin:6px 0;font-size:22pt;font-weight:900;" data-slot="welcome_title">欢迎加入 Atelier Labs！</h1>
+        <p style="margin:0;color:var(--ink-muted);line-height:1.65;" data-slot="welcome_note">这份指南将帮助你在入职前 90 天快速了解我们的使命、协作工具与工作节奏。有任何问题，随时在团队频道 @你的入职导师。</p>
+      </div>
+      <div>
+        <h2 style="font-size:11.5pt;margin:0 0 8px;">01 · 四大核心价值观</h2>
+        <div class="val-grid">
+          <div class="val-card"><strong>克制即高级 · Craft First</strong><div style="font-size:9pt;color:var(--ink-muted);margin-top:4px;">拒绝凑合，把每一像素与每一行代码都当作署名作品。</div></div>
+          <div class="val-card"><strong>文档优先 · Write to Think</strong><div style="font-size:9pt;color:var(--ink-muted);margin-top:4px;">异步清晰表达胜过冗长会议，重要决策留痕共享。</div></div>
+          <div class="val-card"><strong>用户视角 · Solve Real Pain</strong><div style="font-size:9pt;color:var(--ink-muted);margin-top:4px;">所有功能必须能缩短创作者的真实交付路径。</div></div>
+          <div class="val-card"><strong>开放共创 · Default Open</strong><div style="font-size:9pt;color:var(--ink-muted);margin-top:4px;">默认共享进度与资产，鼓励跨职能直接反馈。</div></div>
+        </div>
+      </div>
+      <div>
+        <h2 style="font-size:11.5pt;margin:0 0 8px;">02 · 常用协作工具栈</h2>
+        <div style="font-size:9.3pt;color:var(--ink-muted);line-height:1.8;">
+          代码与文档：GitHub / Linear / Notion &nbsp;·&nbsp; 设计资产：Local DesignAssets &amp; Brand JSON &nbsp;·&nbsp; 即时沟通：Slack / Google Meet
+        </div>
+      </div>
+      <div>
+        <h2 style="font-size:11.5pt;margin:0 0 8px;">03 · 30-60-90 天入职打卡清单</h2>
+        <div class="plan-30">
+          <div class="p-col"><strong>DAY 01–30 · 融入与探索</strong><ul><li>完成开发环境与权限配置</li><li>与 5 位跨组伙伴 1v1 咖啡聊</li><li>独立交付首个小型 PR / 设计稿</li></ul></div>
+          <div class="p-col"><strong>DAY 31–60 · 独立主导</strong><ul><li>负责 1 个完整模块迭代上线</li><li>参与客户访谈并输出改进提案</li><li>沉淀 1 篇团队内部实践文档</li></ul></div>
+          <div class="p-col"><strong>DAY 61–90 · 创造影响</strong><ul><li>主导跨团队协作项目里程碑</li><li>参与季度 OKR 规划与评审</li><li>完成试用期复盘与成长对齐</li></ul></div>
+        </div>
+      </div>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

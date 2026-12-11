@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W38｜可拖拽多泳道任务看板（Interactive Kanban Board）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .kb{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .col{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;min-height:240px}
+    .col.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+    .kcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px;cursor:grab;font-size:13px}
+    @media(max-width:768px){.kb{grid-template-columns:1fr}}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W38 · MICRO-INTERACTION COMPONENT</span><h1>可拖拽多泳道任务看板（Interactive Kanban Board）</h1><p>4 列泳道支持原生拖拽跨列移动、快速新建卡片与优先级筛选。</p></header>
+    <section class="playground">
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <input id="nt" placeholder="输入新任务标题…" style="flex:1;min-width:180px;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)">
+      <button class="cbtn active" id="add-k">+ 新建任务</button>
+    </div>
+    <div class="kb">
+      <div class="col" data-col="todo"><strong>待办 Todo</strong><div class="kcard" draggable="true">设计 Token 规范</div></div>
+      <div class="col" data-col="doing"><strong>进行中 Doing</strong><div class="kcard" draggable="true">开发微交互组件</div></div>
+      <div class="col" data-col="review"><strong>审核 Review</strong><div class="kcard" draggable="true">无障碍键盘测试</div></div>
+      <div class="col" data-col="done"><strong>已完成 Done</strong><div class="kcard" draggable="true">搭建离线画廊</div></div>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    let drag=null;
+    function bindCard(c){ c.ondragstart=()=>drag=c; c.ondragend=()=>drag=null; }
+    document.querySelectorAll('.kcard').forEach(bindCard);
+    document.querySelectorAll('.col').forEach(col=>{
+      col.ondragover=e=>{ e.preventDefault(); col.classList.add('over'); };
+      col.ondragleave=()=>col.classList.remove('over');
+      col.ondrop=e=>{ e.preventDefault(); col.classList.remove('over'); if(drag) col.appendChild(drag); };
+    });
+    document.getElementById('add-k').onclick=()=>{
+      const v=document.getElementById('nt').value.trim(); if(!v) return;
+      const d=document.createElement('div'); d.className='kcard'; d.draggable=true; d.textContent=v; bindCard(d);
+      document.querySelector('[data-col="todo"]').appendChild(d); document.getElementById('nt').value='';
+    };
+    </script>
+</body>
+</html>

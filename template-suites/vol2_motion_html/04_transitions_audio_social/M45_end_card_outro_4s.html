@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M45｜通用高转化片尾 CTA 与关注定版 4s</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: radial-gradient(circle at 50% 40%, #172554 0%, #07090f 72%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center; }
+.ec-logo { width:76px; height:76px; border-radius:20px; background:#2563eb; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:28px; box-shadow:0 14px 40px rgba(37,99,235,0.45); }
+.ec-actions { display:flex; gap:14px; margin-top:8px; }
+.ec-pill { padding:10px 20px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); font-size:14px; font-weight:700; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="ec-logo" id="logo">M2</div>
+<div style="font-size:38px;font-weight:900;" id="slogan">让每一帧都值得被记住</div>
+<div style="font-family:var(--font-mono);color:#93c5fd;font-size:15px;" id="url">motion.studio / 2026</div>
+<div class="ec-actions" id="acts">
+  <div class="ec-pill">👍 点赞</div>
+  <div class="ec-pill">★ 收藏</div>
+  <div class="ec-pill" style="background:#38bdf8;color:#090b10;border-color:#38bdf8;">+ 关注</div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M45',
+  title: '通用高转化片尾 CTA 与关注定版 (End-Card Outro 4s)',
+  duration: 4.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  supportsAspectSwitch: true,
+  holds: [{ start: 1.8, end: 4.0, label: '呼吸态定格' }],
+  beats: [0.2, 0.7, 1.2]
+};
+
+window.renderAt = function (t) {
+  const { springAt, interpolate } = window.MotionCore;
+  const items = ['logo', 'slogan', 'url', 'acts'];
+  items.forEach((id, i) => {
+    const d = 0.15 + i * 0.22;
+    const sp = springAt(t, d, { damping: 14, stiffness: 180 });
+    const el = document.getElementById(id);
+    const breath = t > 1.8 && id === 'acts' ? 1 + Math.sin((t - 1.8) * 3.5) * 0.03 : 1;
+    el.style.opacity = interpolate(t, [d, d + 0.25], [0, 1]).toFixed(3);
+    el.style.transform = `translateY(${((1 - sp) * 22).toFixed(1)}px) scale(${breath.toFixed(4)})`;
+  });
+};
+
+</script>
+</body>
+</html>

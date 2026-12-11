@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W47｜可折叠多级文件资源树（Interactive File Explorer Tree）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .tree ul{list-style:none;padding-left:18px;margin:4px 0}
+    .trow{padding:6px 10px;border-radius:8px;cursor:pointer;font-family:var(--font-mono);font-size:13px;display:flex;align-items:center;gap:8px}
+    .trow:hover,.trow.sel{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W47 · MICRO-INTERACTION COMPONENT</span><h1>可折叠多级文件资源树（Interactive File Explorer Tree）</h1><p>支持多级目录折叠、关键词过滤高亮与选中预览。</p></header>
+    <section class="playground">
+    <input id="tf" placeholder="过滤文件名（如 tokens / index）…" style="width:100%;max-width:340px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-bottom:14px">
+    <div class="tree" id="tree"></div>
+    <p id="tsel" style="margin-top:16px;font-family:var(--font-mono);font-size:12px;color:var(--accent-2)">当前选中：未选择</p>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const DATA=[
+      {n:'src/', dir:true, open:true, ch:[{n:'components/',dir:true,open:true,ch:[{n:'DynamicIsland.tsx'},{n:'KanbanBoard.tsx'}]},{n:'tokens.css'},{n:'index.ts'}]},
+      {n:'README.md'},{n:'manifest.json'}
+    ];
+    const tree=document.getElementById('tree'); let kw='';
+    function renderNodes(list){
+      return '<ul>'+list.map((it,i)=>{
+        if(it.dir){
+          return `<li><div class="trow" data-toggle="${it.n}">${it.open?'▾ 📁':'▸ 📁'} ${it.n}</div>${it.open?renderNodes(it.ch):''}</li>`;
+        }
+        if(kw && !it.n.toLowerCase().includes(kw)) return '';
+        return `<li><div class="trow" data-file="${it.n}">📄 ${it.n}</div></li>`;
+      }).join('')+'</ul>';
+    }
+    function toggle(list,name){ list.forEach(x=>{ if(x.n===name) x.open=!x.open; if(x.ch) toggle(x.ch,name); }); }
+    function draw(){ tree.innerHTML=renderNodes(DATA); }
+    draw();
+    tree.onclick=e=>{
+      const t=e.target.closest('.trow'); if(!t) return;
+      if(t.dataset.toggle){ toggle(DATA,t.dataset.toggle); draw(); }
+      if(t.dataset.file){ document.querySelectorAll('.trow').forEach(x=>x.classList.remove('sel')); t.classList.add('sel'); document.getElementById('tsel').textContent='当前选中：'+t.dataset.file; }
+    };
+    document.getElementById('tf').oninput=e=>{ kw=e.target.value.toLowerCase(); draw(); };
+    </script>
+</body>
+</html>

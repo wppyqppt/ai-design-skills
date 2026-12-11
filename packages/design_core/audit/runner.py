@@ -40,6 +40,16 @@ def resolve_layout_mode(layout_mode: Optional[str], full_page: bool = False) -> 
     return "web" if full_page else "poster"
 
 
+def parse_click_selectors(click_selectors: Optional[Any]) -> List[str]:
+    if not click_selectors:
+        return []
+    if isinstance(click_selectors, str):
+        return [s.strip() for s in click_selectors.split(",") if s.strip()]
+    if isinstance(click_selectors, (list, tuple)):
+        return [str(s).strip() for s in click_selectors if str(s).strip()]
+    return []
+
+
 def _strip_internal_uids(report: Dict[str, Any]) -> None:
     for bucket in ("errors", "warnings"):
         for item in report.get(bucket, []):
@@ -57,7 +67,14 @@ def _run_audit_pass(
     network_status: Dict[str, int],
     failed_requests: List[Dict[str, Any]],
     layout_mode: str = "poster",
+    full_page: bool = False,
 ) -> Tuple[Dict[str, Any], bytes]:
+    capture_full = bool(full_page and layout_mode == "web")
+    if capture_full:
+        try:
+            page.evaluate("() => window.scrollTo(0, 0)")
+        except Exception:
+            pass
     report: Dict[str, Any] = page.evaluate(
         load_js("audit.js"),
         {
@@ -66,6 +83,7 @@ def _run_audit_pass(
             "viewportH": height,
             "networkStatusMap": network_status,
             "layoutMode": layout_mode,
+            "fullPage": capture_full,
         },
     )
 
@@ -85,6 +103,7 @@ def _run_audit_pass(
                 )
     report["viewport"]["device_scale_factor"] = scale
     report["viewport"]["layout_mode"] = layout_mode
+    report["viewport"]["full_page"] = capture_full
     report["ratio"] = ratio_tag
     report["network_notes"] = [
         fr for fr in failed_requests if fr.get("resource_type") not in ("image", "media")
@@ -109,15 +128,17 @@ def _run_audit_pass(
     report["summary"]["error_count"] = len(report["errors"])
     report["status"] = "PASS" if report["summary"]["error_count"] == 0 else "FAIL"
 
-    viewport_png_bytes = page.screenshot(type="png", full_page=False)
+    audit_png_bytes = page.screenshot(type="png", full_page=capture_full)
+    pixel_logical_w = int(report["viewport"].get("audit_width") or width) if capture_full else width
+    pixel_logical_h = int(report["viewport"].get("audit_height") or height) if capture_full else height
     run_pixel_level_audit(
-        png_bytes=viewport_png_bytes,
-        logical_w=width,
-        logical_h=height,
+        png_bytes=audit_png_bytes,
+        logical_w=pixel_logical_w,
+        logical_h=pixel_logical_h,
         report=report,
     )
-    plugins.run_audit_rules(report, viewport_png_bytes, width, height)
-    return report, viewport_png_bytes
+    plugins.run_audit_rules(report, audit_png_bytes, pixel_logical_w, pixel_logical_h)
+    return report, audit_png_bytes
 
 
 def audit_and_render_single(
@@ -140,8 +161,10 @@ def audit_and_render_single(
     max_fix_rounds: int = 3,
     fixed_html_out: Optional[Path] = None,
     layout_mode: Optional[str] = None,
+    click_selectors: Optional[Any] = None,
 ) -> Dict[str, Any]:
     effective_layout_mode = resolve_layout_mode(layout_mode, full_page)
+    parsed_click_selectors = parse_click_selectors(click_selectors)
     context = browser.new_context(
         viewport={"width": width, "height": height},
         device_scale_factor=scale,
@@ -189,6 +212,7 @@ def audit_and_render_single(
         network_status=network_status,
         failed_requests=failed_requests,
         layout_mode=effective_layout_mode,
+        full_page=full_page,
     )
 
     if auto_fix:
@@ -233,6 +257,7 @@ def audit_and_render_single(
                 network_status=network_status,
                 failed_requests=failed_requests,
                 layout_mode=effective_layout_mode,
+                full_page=full_page,
             )
             fix_trace.append(
                 {
@@ -282,7 +307,7 @@ def audit_and_render_single(
 
         if "png" in export_formats:
             png_path = out_dir / f"{stem}_@{int(scale) if float(scale).is_integer() else scale}x.png"
-            if not full_page:
+            if (not full_page) or (full_page and effective_layout_mode == "web"):
                 png_path.write_bytes(viewport_png_bytes)
             else:
                 page.screenshot(path=str(png_path), full_page=True, type="png")
@@ -318,6 +343,135 @@ def audit_and_render_single(
             )
 
     report["exports"] = exports
+
+    # Optional post-pass interactive trigger re-audit (`--click-selectors "<css1>,<css2>"`):
+    # clicks each trigger sequentially (e.g. cart drawer, risk drawer, confirm modal) and re-audits
+    # the opened overlay/drawer for contrast, overlap, and overflow.
+    if parsed_click_selectors:
+        existing_err_keys = {
+            (e.get("code"), e.get("selector"), e.get("message")) for e in report.get("errors", [])
+        }
+        existing_warn_keys = {
+            (w.get("code"), w.get("selector"), w.get("message")) for w in report.get("warnings", [])
+        }
+        interactive_audits: List[Dict[str, Any]] = []
+        click_timeout = min(timeout_ms, 3500)
+
+        for sel in parsed_click_selectors:
+            loc = page.locator(sel).first
+            if loc.count() == 0:
+                not_found_err = {
+                    "code": "CLICK_SELECTOR_NOT_FOUND",
+                    "category": "interaction",
+                    "selector": sel,
+                    "interaction_selector": sel,
+                    "message": f"Interactive audit trigger selector not found in DOM: {sel}",
+                }
+                interactive_audits.append(
+                    {
+                        "selector": sel,
+                        "clicked": False,
+                        "status": "FAIL",
+                        "error_count": 1,
+                        "warning_count": 0,
+                        "errors": [not_found_err],
+                        "warnings": [],
+                    }
+                )
+                report["errors"].append(not_found_err)
+                continue
+
+            click_error: Optional[str] = None
+            try:
+                loc.click(timeout=click_timeout)
+            except Exception as first_exc:
+                # If an earlier drawer/modal backdrop intercepted pointer events, dismiss via Escape and retry once.
+                try:
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(160)
+                    loc.click(timeout=click_timeout)
+                except Exception as retry_exc:
+                    click_error = f"{first_exc} (after Escape retry: {retry_exc})"
+
+            if click_error is not None:
+                fail_err = {
+                    "code": "CLICK_SELECTOR_FAILED",
+                    "category": "interaction",
+                    "selector": sel,
+                    "interaction_selector": sel,
+                    "message": f"Failed to click interactive trigger {sel}: {click_error}",
+                }
+                interactive_audits.append(
+                    {
+                        "selector": sel,
+                        "clicked": False,
+                        "status": "FAIL",
+                        "error_count": 1,
+                        "warning_count": 0,
+                        "errors": [fail_err],
+                        "warnings": [],
+                    }
+                )
+                report["errors"].append(fail_err)
+                continue
+
+            page.evaluate("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            page.wait_for_timeout(280)
+
+            click_rep, _ = _run_audit_pass(
+                page=page,
+                width=width,
+                height=height,
+                scale=scale,
+                safe_margin_pct=safe_margin_pct,
+                ratio_tag=f"{ratio_tag}[click:{sel}]",
+                network_status=network_status,
+                failed_requests=failed_requests,
+                layout_mode=effective_layout_mode,
+                full_page=False,
+            )
+            _strip_internal_uids(click_rep)
+
+            new_errors: List[Dict[str, Any]] = []
+            for err in click_rep.get("errors", []):
+                key = (err.get("code"), err.get("selector"), err.get("message"))
+                if key not in existing_err_keys:
+                    existing_err_keys.add(key)
+                    tagged = {**err, "interaction_selector": sel}
+                    report["errors"].append(tagged)
+                    new_errors.append(tagged)
+
+            new_warnings: List[Dict[str, Any]] = []
+            for warn in click_rep.get("warnings", []):
+                key = (warn.get("code"), warn.get("selector"), warn.get("message"))
+                if key not in existing_warn_keys:
+                    existing_warn_keys.add(key)
+                    tagged = {**warn, "interaction_selector": sel}
+                    report["warnings"].append(tagged)
+                    new_warnings.append(tagged)
+
+            interactive_audits.append(
+                {
+                    "selector": sel,
+                    "clicked": True,
+                    "status": click_rep["status"],
+                    "error_count": len(click_rep.get("errors", [])),
+                    "warning_count": len(click_rep.get("warnings", [])),
+                    "new_error_count": len(new_errors),
+                    "new_warning_count": len(new_warnings),
+                    "checked_text_elements": click_rep["summary"].get("checked_text_elements", 0),
+                    "pixel_contrast_checked": click_rep["summary"].get("pixel_contrast_checked", 0),
+                    "errors": click_rep.get("errors", []),
+                    "warnings": click_rep.get("warnings", []),
+                }
+            )
+
+        report["interactive_audits"] = interactive_audits
+        report["summary"]["error_count"] = len(report["errors"])
+        report["summary"]["warning_count"] = len(report["warnings"])
+        report["summary"]["interactive_triggers_checked"] = len(interactive_audits)
+        report["status"] = "PASS" if report["summary"]["error_count"] == 0 else "FAIL"
+
     context.close()
     return report
 
@@ -342,6 +496,7 @@ def audit_and_render(
     fixed_html_out: Optional[Path] = None,
     use_pool: bool = True,
     layout_mode: Optional[str] = None,
+    click_selectors: Optional[Any] = None,
 ) -> Dict[str, Any]:
     input_path = Path(input_path).expanduser().resolve()
     if not input_path.exists():
@@ -432,6 +587,7 @@ def audit_and_render(
                     max_fix_rounds=max_fix_rounds,
                     fixed_html_out=resolved_fixed_out,
                     layout_mode=effective_layout_mode,
+                    click_selectors=click_selectors,
                 )
                 runs.append(rep)
 

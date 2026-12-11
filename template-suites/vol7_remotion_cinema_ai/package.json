@@ -1,0 +1,36 @@
+{
+  "name": "remotion-vol7-cinema-ai-suite",
+  "version": "1.0.0",
+  "description": "卷七｜Remotion 行业全案剧本、电影级镜头语言与 AI 自动化工作流（R121–R220 全套 100 项工业级组件与管线）",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "build": "remotion bundle src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render:example": "remotion render src/index.ts R121-AIModelLaunchFilm out/R121.mp4",
+    "qa:gate": "tsx src/03-ai-workflows/R185-video-qa-gate.ts",
+    "preflight": "tsx src/05-grading-audio-delivery/R216-preflight-check.ts",
+    "deliver": "tsx src/05-grading-audio-delivery/R220-deliver-pack.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.220",
+    "@remotion/lambda": "^4.0.220",
+    "@remotion/media-utils": "^4.0.220",
+    "@remotion/renderer": "^4.0.220",
+    "@remotion/three": "^4.0.220",
+    "@remotion/transitions": "^4.0.220",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.220",
+    "three": "^0.169.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.4",
+    "@types/react": "^18.3.11",
+    "@types/three": "^0.169.0",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3"
+  }
+}

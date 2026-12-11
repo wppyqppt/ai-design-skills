@@ -1,0 +1,55 @@
+{
+  "brand": {
+    "brandName": "深水电台 · DEEP SIGNAL",
+    "tagline": "每周二晚更新 · 科技、设计与独立创作者深度对谈",
+    "website": "小宇宙 / Apple Podcasts / Spotify",
+    "accentColor": "#F59E0B",
+    "secondaryColor": "#22D3EE",
+    "ctaText": "立即订阅第 4 季"
+  },
+  "variant": "1:1",
+  "hookHeadline": "第 4 季回归 · 12 位构建者最真实的一线思考",
+  "acts": [
+    {
+      "label": "01 · VINYL DROP",
+      "headline": "黑胶旋转落针 · 沉浸声波唤醒",
+      "sub": "16:9 与 1:1 双版无缝适配"
+    },
+    {
+      "label": "02 · GUEST QUOTES",
+      "headline": "「好产品不是堆功能，而是削掉噪音。」",
+      "sub": "3 位重磅嘉宾逐词高亮原声金句"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "累计订阅",
+      "value": 14.5,
+      "decimals": 1,
+      "suffix": "万",
+      "delta": "年度口碑播客"
+    },
+    {
+      "label": "本季期数",
+      "value": 12,
+      "suffix": "期",
+      "delta": "每期 60 分钟"
+    },
+    {
+      "label": "单集完播率",
+      "value": 82,
+      "suffix": "%",
+      "delta": "深度干货"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "小宇宙好评",
+      "score": 98
+    },
+    {
+      "label": "听友复听率",
+      "score": 86
+    }
+  ]
+}

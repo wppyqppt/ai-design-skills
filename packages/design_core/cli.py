@@ -6,6 +6,7 @@ import subprocess
 import sys
 from typing import Dict, List
 
+from . import __version__
 from .paths import REPO_ROOT, SCRIPTS_DIR
 
 SCRIPT_COMMANDS: Dict[str, str] = {
@@ -23,8 +24,8 @@ SCRIPT_COMMANDS: Dict[str, str] = {
     "test": "self_test.py",
 }
 
-HELP_TEXT = """\
-ads — Asset-Driven Designer Unified CLI (ai-design-skills v2.3.0)
+HELP_TEXT = f"""\
+ads — Asset-Driven Designer Unified CLI (ai-design-skills v{__version__})
 
 Usage:
   ads <command> [options...]
@@ -35,7 +36,7 @@ Commands:
   ingest      Incrementally scan local/GitHub/video assets into SQLite + FTS5
   query       Multi-dimensional asset retrieval (FTS5 + CIE Lab ΔE + safe zones + Iconify)
   brand       Synthesize WCAG-verified 102-var Brand Tokens (--hex/--accent-hex/--bg-hex/--ink-hex/--font-style/--monochrome/--style)
-  audit       Playwright DOM + pixel audit (--layout-mode poster|web, --all-slides, --auto-fix) & PNG/PDF/PPTX export
+  audit       Playwright DOM + pixel audit (--layout-mode poster|web, --full-page, --click-selectors, --all-slides, --auto-fix) & PNG/PDF/PPTX export
   pptx        Export HTML/CSS designs or multi-slide decks into natively editable .pptx
   motion      Deterministic code-motion renderer, Contact Sheet & -16dB SFX MP4/GIF export
   voice       Synthesize voiceover MP3 + exact SRT + TIMELINE_SPEC from plain text

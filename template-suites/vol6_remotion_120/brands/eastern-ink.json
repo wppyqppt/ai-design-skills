@@ -1,0 +1,28 @@
+{
+  "id": "eastern-ink",
+  "name": "Eastern Xuan Paper & Vermilion",
+  "mode": "light",
+  "colors": {
+    "bg": "#F4EFE6",
+    "surface": "#FAF6EE",
+    "surfaceElevated": "#EAE2D3",
+    "textPrimary": "#1F1D1A",
+    "textSecondary": "#5C564D",
+    "accent": "#B92B27",
+    "accentSecondary": "#2C5E5A",
+    "positive": "#2E6F5E",
+    "negative": "#B92B27",
+    "border": "rgba(31,29,26,0.14)"
+  },
+  "typography": {
+    "display": "'Noto Serif SC', 'Songti SC', Georgia, serif",
+    "body": "'Noto Serif SC', 'PingFang SC', serif",
+    "mono": "'JetBrains Mono', monospace",
+    "serif": "'Noto Serif SC', 'Songti SC', serif"
+  },
+  "radii": {
+    "card": 8,
+    "pill": 999,
+    "sm": 4
+  }
+}

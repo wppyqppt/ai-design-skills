@@ -1,0 +1,60 @@
+{
+  "brand": {
+    "brandName": "ATLAS LOGISTICS OS",
+    "tagline": "全域智能调度 · 让每一票跨境干线透明可控",
+    "website": "atlas-scm.com",
+    "accentColor": "#22D3EE",
+    "secondaryColor": "#10B981",
+    "ctaText": "申请企业级供应链诊断"
+  },
+  "variant": "16:9",
+  "hookHeadline": "45 秒看懂端到端智能供应链协同网络",
+  "acts": [
+    {
+      "label": "01 · GLOBAL ROUTES",
+      "headline": "覆盖 38 国 120+ 枢纽航线飞线网络",
+      "sub": "3D 点阵地球实时追踪在途运单"
+    },
+    {
+      "label": "02 · 3-TIER FLOW",
+      "headline": "智能仓配 → 干线拼箱 → 末端履约三层联动",
+      "sub": "异常拥堵提前 48 小时自动重路由"
+    },
+    {
+      "label": "03 · COST WATERFALL",
+      "headline": "综合履约成本下降 23% · 准点率达 99.2%",
+      "sub": "服务 300+ 头部出海制造品牌"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "履约准点率",
+      "value": 99.2,
+      "decimals": 1,
+      "suffix": "%",
+      "delta": "实时预警"
+    },
+    {
+      "label": "综合物流降本",
+      "value": 23,
+      "suffix": "%",
+      "delta": "AI 路径优化"
+    },
+    {
+      "label": "全球枢纽",
+      "value": 128,
+      "suffix": "座",
+      "delta": "全链路可视"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "Atlas 智能调度",
+      "score": 99.2
+    },
+    {
+      "label": "传统多级货代",
+      "score": 76.5
+    }
+  ]
+}

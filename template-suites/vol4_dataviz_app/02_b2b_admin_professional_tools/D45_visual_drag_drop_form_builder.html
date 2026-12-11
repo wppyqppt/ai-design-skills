@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D45｜可视化拖拽表单 / 问卷搭建器</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+.b2b-shell { max-width: 1360px; margin: 0 auto; padding: 20px 24px 36px; }
+.pill { display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600; }
+.pill-ok { background:rgba(5,150,105,0.14);color:var(--green); }
+.pill-warn { background:rgba(217,119,6,0.14);color:var(--amber); }
+.pill-err { background:rgba(225,29,72,0.14);color:var(--coral); }
+.pill-info { background:var(--accent-soft);color:var(--accent); }
+table.clean { width:100%; border-collapse:collapse; font-size:12.5px; }
+table.clean th { text-align:left; padding:9px 12px; color:var(--text-muted); font-weight:600; border-bottom:1px solid var(--border); font-size:11.5px; }
+table.clean td { padding:10px 12px; border-bottom:1px solid var(--border); }
+table.clean tr:hover td { background:var(--surface-2); }
+
+</style>
+</head>
+<body>
+<div class="b2b-shell">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D45 · B2B PROFESSIONAL WORKSPACE</div>
+      <h1 class="title">可视化拖拽表单 / 问卷搭建器</h1>
+      <p class="subtitle">Visual Form Builder · 所见即所得画布 · 一键切换真实预览填写态</p>
+    </div>
+    <div class="controls">
+      
+    <div class="seg" id="fbSeg">
+      <button class="active" onclick="previewMode=false;setSeg(this);render()">搭建编辑态</button>
+      <button onclick="previewMode=true;setSeg(this);render()">预览填写态</button>
+    </div>
+    
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">暗色模式</button>
+    </div>
+  </header>
+  
+    <div id="fbGrid" style="display:grid;grid-template-columns:200px 1fr 260px;gap:14px;min-height:480px;">
+      <div class="card" id="palette" style="padding:12px;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:10px;">字段控件库（点击添加）</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn" onclick="addField('text')">🔤 单行文本</button>
+          <button class="btn" onclick="addField('radio')">🔘 单项选择</button>
+          <button class="btn" onclick="addField('rate')">⭐ 满意度评分</button>
+          <button class="btn" onclick="addField('date')">📅 日期选择</button>
+        </div>
+      </div>
+      <div class="card" id="canvas"></div>
+      <div class="card" id="prop"></div>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+let previewMode = false, selIdx = 0;
+let fields = [
+  { type:'text', label:'您的企业或团队名称', req:true, placeholder:'例如：星辰智能科技' },
+  { type:'radio', label:'当前团队规模', req:true, opts:['1–20 人','21–100 人','100 人以上'] },
+  { type:'rate', label:'您对本次产品体验的整体评分', req:false }
+];
+function setSeg(el){ document.querySelectorAll('#fbSeg button').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
+function addField(type) {
+  const lbl = { text:'补充说明', radio:'偏好方案', rate:'推荐意愿评分', date:'期望上线日期' }[type];
+  fields.push({ type, label:lbl, req:false, placeholder:'请输入...', opts:['选项 A','选项 B'] });
+  selIdx = fields.length - 1; render();
+}
+function move(i, d) {
+  const ni = i + d; if (ni < 0 || ni >= fields.length) return;
+  [fields[i], fields[ni]] = [fields[ni], fields[i]]; selIdx = ni; render();
+}
+function del(i) { fields.splice(i,1); selIdx = Math.max(0, selIdx-1); render(); }
+function render() {
+  document.getElementById('palette').style.display = previewMode ? 'none' : 'block';
+  document.getElementById('prop').style.display = previewMode ? 'none' : 'block';
+  document.getElementById('fbGrid').style.gridTemplateColumns = previewMode ? '1fr' : '200px 1fr 260px';
+
+  document.getElementById('canvas').innerHTML = `<h3 style="font-size:16px;margin-bottom:14px;">企业客户调研问卷</h3>` +
+    fields.map((f, i) => {
+      let ctrl = `<input type="text" placeholder="${f.placeholder||''}" style="width:100%;">`;
+      if (f.type === 'radio') ctrl = `<div style="display:flex;gap:14px;flex-wrap:wrap;">${(f.opts||[]).map(o=>`<label style="font-size:12.5px;"><input type="radio" name="r_${i}"> ${o}</label>`).join('')}</div>`;
+      if (f.type === 'rate') ctrl = `<div style="font-size:20px;color:#f59e0b;letter-spacing:4px;">★★★★★</div>`;
+      if (f.type === 'date') ctrl = `<input type="date" style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);">`;
+      return `<div onclick="selIdx=${i};render()" style="padding:12px;border-radius:10px;margin-bottom:10px;border:1.5px solid ${!previewMode&&i===selIdx?'var(--accent)':'var(--border)'};cursor:pointer;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <label style="font-size:13px;font-weight:600;">${f.label} ${f.req?'<span style="color:var(--coral);">*</span>':''}</label>
+          ${!previewMode?`<div style="display:flex;gap:4px;"><button class="btn" style="padding:2px 6px;" onclick="event.stopPropagation();move(${i},-1)">↑</button><button class="btn" style="padding:2px 6px;" onclick="event.stopPropagation();move(${i},1)">↓</button><button class="btn" style="padding:2px 6px;color:var(--coral);" onclick="event.stopPropagation();del(${i})">×</button></div>`:''}
+        </div>${ctrl}</div>`;
+    }).join('') + (previewMode ? `<button class="btn active" onclick="alert('问卷提交成功！')">提交问卷</button>` : '');
+
+  const cur = fields[selIdx];
+  if (cur && !previewMode) {
+    document.getElementById('prop').innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:12px;">字段属性配置</div>
+      <div style="margin-bottom:10px;"><label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">标题文案</label>
+        <input type="text" value="${cur.label}" style="width:100%;" oninput="fields[selIdx].label=this.value;render()"></div>
+      <label style="font-size:12.5px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+        <input type="checkbox" ${cur.req?'checked':''} onchange="fields[selIdx].req=this.checked;render()"> 设为必填字段</label>`;
+  }
+}
+render();
+
+</script>
+</body>
+</html>

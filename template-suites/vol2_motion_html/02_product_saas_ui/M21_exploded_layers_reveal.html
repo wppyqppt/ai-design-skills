@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M21｜硬件架构 3D 爆炸分层拆解动效</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: radial-gradient(circle at 42% 50%, #162033 0%, #070a10 75%); display:flex; align-items:center; justify-content:center; perspective: 1200px; }
+.stack { position:relative; width: 320px; height: 220px; transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-36deg); }
+.plate { position:absolute; inset:0; border-radius:18px; border:1px solid rgba(255,255,255,0.22); backdrop-filter: blur(8px); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:13px; letter-spacing:0.14em; box-shadow: 0 18px 40px rgba(0,0,0,0.4); }
+.labels { position:absolute; right: 9%; top: 50%; transform: translateY(-50%); display:flex; flex-direction:column; gap: 36px; }
+.lbl-row { display:flex; align-items:center; gap: 14px; opacity:0; }
+.lbl-line { width: 64px; height: 1px; background: rgba(148,163,184,0.6); }
+.lbl-text { font-size: 15px; font-weight: 600; color: #e2e8f0; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="stack" id="stack">
+  <div class="plate" id="pl0" style="background:rgba(56,189,248,0.18);">01 // UI RENDER LAYER</div>
+  <div class="plate" id="pl1" style="background:rgba(99,102,241,0.22);">02 // SPRING ENGINE</div>
+  <div class="plate" id="pl2" style="background:rgba(16,185,129,0.20);">03 // TIMELINE SPEC</div>
+  <div class="plate" id="pl3" style="background:rgba(248,250,252,0.12);">04 // ASSET LIBRARY</div>
+</div>
+<div class="labels">
+  <div class="lbl-row" id="lb0"><span class="lbl-line"></span><span class="lbl-text">玻璃态视觉渲染层</span></div>
+  <div class="lbl-row" id="lb1"><span class="lbl-line"></span><span class="lbl-text">物理弹簧动力学引擎</span></div>
+  <div class="lbl-row" id="lb2"><span class="lbl-line"></span><span class="lbl-text">确定性时间轴规范</span></div>
+  <div class="lbl-row" id="lb3"><span class="lbl-line"></span><span class="lbl-text">本地高阶素材底座</span></div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M21',
+  title: '硬件/架构 3D 爆炸分层拆解动效 (Exploded Layers Reveal)',
+  duration: 6.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 1.8, end: 4.2, label: '2.4s 稳定分层阅读帧' }],
+  beats: [0.4, 1.8, 4.4]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  let spread = 0;
+  if (t < 4.2) {
+    spread = interpolate(t, [0.4, 1.8], [0, 1], { easing: Easings.easeOutExpo });
+  } else {
+    spread = interpolate(t, [4.2, 5.4], [1, 0], { easing: Easings.easeInOutCubic });
+  }
+
+  const zOffsets = [120, 40, -40, -120];
+  zOffsets.forEach((z, i) => {
+    document.getElementById('pl' + i).style.transform = `translateZ(${(z * spread).toFixed(1)}px)`;
+    const lb = document.getElementById('lb' + i);
+    lb.style.opacity = interpolate(spread, [0.35 + i * 0.08, 0.85], [0, 1]).toFixed(3);
+    lb.style.transform = `translateX(${((1 - spread) * 24).toFixed(1)}px)`;
+  });
+};
+
+</script>
+</body>
+</html>

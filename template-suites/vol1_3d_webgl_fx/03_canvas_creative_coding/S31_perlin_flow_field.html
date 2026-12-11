@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S31｜Perlin Flow Field 流场丝绸线条生成艺术</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S31</span><span>Perlin Flow Field 流场丝绸线条生成艺术</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls">
+    <button id="reseed">换随机种子</button>
+    <button id="exportPng">导出透明 PNG</button>
+  </div>
+  <script>
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, seed = 42, pts = [];
+function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return s - Math.floor(s); }
+function noise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = hash(ix, iy), b = hash(ix + 1, iy), d = hash(ix, iy + 1), e = hash(ix + 1, iy + 1);
+  return a + (b - a) * u + (d - a) * v + (a - b - d + e) * u * v;
+}
+function reset() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = c.width = Math.floor(innerWidth * dpr); H = c.height = Math.floor(innerHeight * dpr);
+  ctx.fillStyle = '#07090f'; ctx.fillRect(0, 0, W, H);
+  pts = Array.from({ length: 1800 }, (_, i) => ({
+    x: hash(i, 1) * W, y: hash(i, 2) * H,
+    hue: 195 + hash(i, 3) * 85, life: 40 + hash(i, 4) * 180
+  }));
+}
+reset();
+window.addEventListener('resize', reset);
+document.getElementById('reseed').onclick = () => { seed = Math.floor(Math.random() * 9999); reset(); };
+document.getElementById('exportPng').onclick = () => {
+  const a = document.createElement('a'); a.download = `S31_flow_field_seed_${seed}.png`; a.href = c.toDataURL('image/png'); a.click();
+};
+function loop() {
+  ctx.lineWidth = 0.85;
+  for (const p of pts) {
+    const ang = noise(p.x * 0.0022, p.y * 0.0022) * Math.PI * 4;
+    const nx = p.x + Math.cos(ang) * 1.8, ny = p.y + Math.sin(ang) * 1.8;
+    ctx.strokeStyle = `hsla(${p.hue}, 78%, 68%, 0.09)`;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny); ctx.stroke();
+    p.x = nx; p.y = ny; p.life--;
+    if (p.life < 0 || p.x < 0 || p.x > W || p.y < 0 || p.y > H) {
+      p.x = Math.random() * W; p.y = Math.random() * H; p.life = 80 + Math.random() * 140;
+    }
+  }
+  if (!REDUCED) requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+  </script>
+</body>
+</html>

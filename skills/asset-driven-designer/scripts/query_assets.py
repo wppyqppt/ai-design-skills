@@ -79,6 +79,17 @@ BRAND_PATH_MARKERS = ("/svgl", "/logos/", "/simple-icons/", "/gilbarbara", "svgl
 BRAND_STEM_PREFIXES = ("lobe_", "svgl_", "svgl-", "brand_", "logo_")
 
 
+def resolve_local_path(uri: str) -> Optional[str]:
+    """Return an existing absolute on-disk path for local/cached assets, or None for remote URLs / missing files."""
+    raw = (uri or "").strip()
+    if not raw or raw.startswith(("http://", "https://")):
+        return None
+    p = Path(raw)
+    if p.is_file():
+        return str(p.resolve())
+    return None
+
+
 def is_brand_logo_asset(row: sqlite3.Row) -> bool:
     """Detect third-party software / AI vendor brand logos so generic UI icon searches stay unpolluted."""
     source_type = str(row["source_type"] or "").strip().lower()
@@ -417,6 +428,17 @@ ZH_TO_EN_SYNONYMS: Dict[str, List[str]] = {
     "环境音": ["ambience", "audio"],
     "片头": ["intro", "outro", "podcast", "sting"],
     "中间调": ["midtone"],
+    "腕表": ["watch", "tourbillon", "horology"],
+    "香氛": ["perfume", "flacon", "decanter"],
+    "公众号": ["wechat", "wx", "21x9"],
+    "肖像": ["portrait", "portraits", "founder", "speaker"],
+    "嘉宾": ["speaker", "founder", "portrait"],
+    "科研": ["sci", "science", "optics", "quantum"],
+    "转场": ["trans", "transitions", "matte", "wipe"],
+    "终端": ["cli", "terminal", "dev"],
+    "定价": ["tier", "pricing"],
+    "路线图": ["roadmap", "timeline"],
+    "材质": ["swatch", "brand", "material"],
 }
 
 
@@ -680,6 +702,7 @@ def query_assets(
     require_current_color: bool = False,
     include_brands: bool = False,
     icon_set: Optional[str] = None,
+    local_only: Optional[bool] = None,
     top_k: int = 5,
     auto_ingest: bool = False,
 ) -> Dict[str, Any]:
@@ -804,6 +827,32 @@ def query_assets(
             else:
                 icon_set_filtered_count += 1
         candidates = family_candidates
+
+    # Drop stale non-HTTP SQLite entries whose disk files no longer exist, and apply --local-only
+    # (enabled by default for `--type icon` so returned icons always carry a copyable on-disk `local_path`
+    # and remote GitHub Raw URLs never short-circuit local caching).
+    effective_local_only = local_only if local_only is not None else ((asset_type or "").lower() == "icon")
+    stale_missing_filtered = 0
+    remote_urls_filtered = 0
+    verified_candidates = []
+    local_path_by_id: Dict[int, Optional[str]] = {}
+    for row in candidates:
+        uri_str = str(row["uri"] or "").strip()
+        is_remote_url = uri_str.startswith(("http://", "https://"))
+        if is_remote_url:
+            if effective_local_only:
+                remote_urls_filtered += 1
+                continue
+            local_path_by_id[int(row["id"])] = None
+            verified_candidates.append(row)
+        else:
+            lp = resolve_local_path(uri_str)
+            if lp is None:
+                stale_missing_filtered += 1
+                continue
+            local_path_by_id[int(row["id"])] = lp
+            verified_candidates.append(row)
+    candidates = verified_candidates
 
     # Step 3: Score every candidate across active dimensions
     weights: Dict[str, float] = {}
@@ -935,6 +984,7 @@ def query_assets(
                 "source_type": row["source_type"],
                 "asset_type": row["asset_type"],
                 "uri": row["uri"],
+                "local_path": local_path_by_id.get(row_id),
                 "format": row["format"],
                 "width": row["width"],
                 "height": row["height"],
@@ -961,7 +1011,11 @@ def query_assets(
             }
         )
 
-    scored.sort(key=lambda item: (-item["score"], item["id"]))
+    if (asset_type or "").lower() in ("icon", "svg"):
+        # Always prioritize locally cached on-disk SVGs ahead of remote GitHub Raw URLs
+        scored.sort(key=lambda item: (-int(bool(item["local_path"])), -item["score"], item["id"]))
+    else:
+        scored.sort(key=lambda item: (-item["score"], item["id"]))
     top_results = scored[: max(1, top_k)]
     max_score = top_results[0]["score"] if top_results else 0.0
 
@@ -976,11 +1030,14 @@ def query_assets(
             "category": category,
             "include_brands": include_brands,
             "icon_set": norm_icon_set,
+            "local_only": effective_local_only,
             "top_k": top_k,
         },
         "auto_ingested": auto_ingested,
         "brand_logos_filtered": brand_filtered_count,
         "icon_set_filtered": icon_set_filtered_count,
+        "remote_urls_filtered": remote_urls_filtered,
+        "stale_missing_filtered": stale_missing_filtered,
         "total_candidates": len(candidates),
         "returned": len(top_results),
         "max_score": max_score,
@@ -1680,6 +1737,7 @@ def query_assets_federated(
     include_brands: bool = False,
     force_remote: bool = False,
     icon_set: Optional[str] = None,
+    local_only: Optional[bool] = None,
     top_k: int = 5,
     auto_ingest: bool = False,
     fetch_iconify: bool = False,
@@ -1708,6 +1766,7 @@ def query_assets_federated(
         require_current_color=require_current_color,
         include_brands=effective_include_brands,
         icon_set=local_icon_set,
+        local_only=local_only,
         top_k=top_k,
         auto_ingest=auto_ingest,
     )
@@ -1796,6 +1855,7 @@ def query_assets_federated(
             require_current_color=require_current_color,
             include_brands=effective_include_brands,
             icon_set=local_icon_set,
+            local_only=local_only,
             top_k=top_k,
             auto_ingest=False,
         )
@@ -1813,6 +1873,7 @@ def query_icons_batch(
     force_remote: bool = False,
     fetch_iconify: bool = True,
     iconify_limit: int = 1,
+    local_only: bool = True,
     top_k: int = 3,
     auto_ingest: bool = False,
     iconify_dir: Path = DEFAULT_ICON_DIR,
@@ -1850,6 +1911,7 @@ def query_icons_batch(
             require_current_color=require_current_color,
             include_brands=include_brands,
             icon_set=eff_icon_set,
+            local_only=local_only,
             top_k=top_k,
             auto_ingest=auto_ingest and idx == 0,
         )
@@ -1878,6 +1940,7 @@ def query_icons_batch(
                     require_current_color=require_current_color,
                     include_brands=include_brands,
                     icon_set=eff_icon_set,
+                    local_only=local_only,
                     top_k=top_k,
                     auto_ingest=False,
                 )
@@ -1901,6 +1964,7 @@ def query_icons_batch(
             "score": top["score"] if top else 0.0,
             "match_tier": top_tier or "none",
             "uri": top["uri"] if top else None,
+            "local_path": top.get("local_path") if top else None,
             "icon_family": top.get("icon_family") if top else None,
             "svg_viewbox": top.get("svg_viewbox") if top else None,
             "supports_current_color": top.get("supports_current_color") if top else None,
@@ -1948,6 +2012,12 @@ def main() -> int:
         default=None,
         help="Filter local SQLite icons and lock --fetch-iconify to a single icon family (lucide|tabler|phosphor) for AP-10 consistency (--fetch-iconify defaults to lucide when omitted)",
     )
+    parser.add_argument(
+        "--local-only",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Restrict results to verified on-disk local files with copyable local_path (enabled by default for --type icon; pass --no-local-only to include GitHub Raw URLs ranked after local files)",
+    )
     parser.add_argument("--fetch-iconify", action="store_true", help="Auto-fetch & cache icons from Iconify Public API when local max_score < 0.65")
     parser.add_argument("--fetch-lobe-icon", action="store_true", help="Auto-fetch & cache AI/LLM brand SVGs from LobeHub Icons CDN when local max_score < 0.65")
     parser.add_argument("--fetch-openverse", action="store_true", help="Auto-fetch & cache CC0/PDM images from Openverse API when local max_score < 0.65")
@@ -1975,6 +2045,7 @@ def main() -> int:
                 force_remote=args.force_remote,
                 fetch_iconify=True,
                 iconify_limit=max(1, min(args.iconify_limit, 2)),
+                local_only=True if args.local_only is None else bool(args.local_only),
                 top_k=args.top_k,
                 auto_ingest=args.auto_ingest,
                 iconify_dir=args.iconify_dir,
@@ -1993,6 +2064,7 @@ def main() -> int:
                 include_brands=args.include_brands,
                 force_remote=args.force_remote,
                 icon_set=args.icon_set,
+                local_only=args.local_only,
                 top_k=args.top_k,
                 auto_ingest=args.auto_ingest,
                 fetch_iconify=args.fetch_iconify,

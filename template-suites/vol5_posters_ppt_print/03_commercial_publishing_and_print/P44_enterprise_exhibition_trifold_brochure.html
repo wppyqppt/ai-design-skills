@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P44｜高端企业 / 展览三折页宣传册（A4 Tri-Fold）</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 297mm 210mm; margin: 0; }
+    .tri-stack { display: flex; flex-direction: column; gap: 24px; }
+    .sheet {
+      width: 297mm; height: 210mm;
+      background: var(--surface); color: var(--ink);
+      display: grid; grid-template-columns: 99mm 99mm 99mm;
+      break-after: page; position: relative;
+    }
+    .panel {
+      padding: 12mm 11mm; border-right: 1px dashed var(--border-subtle);
+      display: flex; flex-direction: column; justify-content: space-between;
+      font-size: 9.5pt; line-height: 1.65;
+    }
+    .panel:last-child { border-right: none; }
+    .panel-tag { font-family: var(--font-mono); font-size: 8pt; color: var(--accent); font-weight: 700; letter-spacing: 0.1em; }
+    .panel h2 { margin: 8px 0 10px; font-size: 18pt; font-weight: 900; line-height: 1.2; }
+    .cover-panel { background: var(--ink); color: var(--bg); }
+    @media print { .panel { border-right-color: transparent !important; } }
+    
+</style>
+</head>
+<body data-template-id="P44" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <div class="tri-stack">
+      <!-- Side A: Outside (Inside Flap | Back Cover | Front Cover) -->
+      <section class="v5-canvas sheet">
+        <div class="panel">
+          <div>
+            <div class="panel-tag">INSIDE FLAP · 内折页</div>
+            <h2 data-slot="flap_title">核心数据与里程碑</h2>
+            <p data-slot="flap_body">自 2021 年创立以来，Atelier 持续服务全球 420+ 品牌团队，累计输出超过 120 万份印刷级数字与实体设计物料。</p>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:var(--font-mono);">
+            <div style="background:var(--surface-alt);padding:10px;border-radius:6px;"><strong style="font-size:16pt;color:var(--accent);">420+</strong><div style="font-size:8pt;">企业客户</div></div>
+            <div style="background:var(--surface-alt);padding:10px;border-radius:6px;"><strong style="font-size:16pt;color:var(--accent);">99.4%</strong><div style="font-size:8pt;">印前通过率</div></div>
+          </div>
+        </div>
+        <div class="panel" style="background:var(--bg);">
+          <div>
+            <div class="panel-tag">BACK COVER · 封底联系</div>
+            <h2 data-slot="back_title">联系与展厅地址</h2>
+            <p data-slot="back_addr">上海西岸创意园 B 座 12F<br>电话：+86 21 6000 2026<br>官网：atelier.design</p>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:8.5pt;color:var(--ink-muted);">
+            注：每栏两侧已预留 10mm 折痕安全边距，打印请勾选“无边距 / 实际大小”。
+          </div>
+        </div>
+        <div class="panel cover-panel">
+          <div class="panel-tag">FRONT COVER · 封面</div>
+          <div>
+            <div style="width:36px;height:4px;background:var(--accent);margin-bottom:14px;"></div>
+            <h1 style="font-size:28pt;line-height:1.1;margin:0 0 12px;" data-slot="front_title">资产驱动<br>企业视觉系统</h1>
+            <p style="opacity:0.78;margin:0;" data-slot="front_sub">2026 企业宣传与展览手册 · VOL.5</p>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:8.5pt;opacity:0.7;">ATELIER DESIGN STUDIO</div>
+        </div>
+      </section>
+
+      <!-- Side B: Inside 3-Panel Spread -->
+      <section class="v5-canvas sheet">
+        <div class="panel">
+          <div><div class="panel-tag">01 · ABOUT US</div><h2>关于我们</h2><p>我们致力于将百年平面出版审美与现代前端工程深度融合，为高速成长的品牌提供零门槛、高一致性的跨媒介出版解决方案。</p></div>
+          <div style="font-family:var(--font-mono);font-size:8.5pt;color:var(--ink-muted);">INSIDE LEFT</div>
+        </div>
+        <div class="panel">
+          <div><div class="panel-tag">02 · PRODUCT MATRIX</div><h2>三大产品矩阵</h2><p><strong>海报与社媒：</strong>24 套全流派视觉母版。<br><strong>商业路演：</strong>12 套 16:9 完整 PPT 页型。<br><strong>实体出版：</strong>24 套毫米级精确印刷 PDF 模板。</p></div>
+          <div style="font-family:var(--font-mono);font-size:8.5pt;color:var(--ink-muted);">INSIDE CENTER</div>
+        </div>
+        <div class="panel">
+          <div><div class="panel-tag">03 · WORKFLOW</div><h2>三步极速落地</h2><p>1. 配置企业专属 `brands/*.json` 色板与字体。<br>2. 通过浏览器或脚本填充 `data-slot` 业务内容。<br>3. 一键导出高清 PNG、PPTX 或直出印厂 PDF。</p></div>
+          <div style="font-family:var(--font-mono);font-size:8.5pt;color:var(--ink-muted);">INSIDE RIGHT</div>
+        </div>
+      </section>
+    </div>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

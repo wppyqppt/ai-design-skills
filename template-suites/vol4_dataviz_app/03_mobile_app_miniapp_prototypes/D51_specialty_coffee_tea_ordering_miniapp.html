@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>D51｜精品咖啡 / 茶饮扫码点单小程序</title>
+<style>
+:root { --app-bg:#faf8f5;--app-surface:#ffffff;--app-text:#1c1917;--app-muted:#78716c;--app-accent:#0284c7; }
+
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  background:#0f172a; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px; font-variant-numeric:tabular-nums; color:#0f172a;
+}
+body.fullscreen { padding:0; background:var(--app-bg,#fff); }
+.frame-toggle {
+  position:fixed; top:16px; right:18px; z-index:999;
+  background:rgba(15,23,42,0.85); color:#f8fafc; border:1px solid rgba(255,255,255,0.18);
+  padding:7px 13px; border-radius:999px; font-size:12px; cursor:pointer; backdrop-filter:blur(8px);
+}
+.phone {
+  width:390px; height:844px; background:var(--app-bg,#ffffff); color:var(--app-text,#0f172a);
+  border-radius:48px; border:10px solid #1e293b;
+  box-shadow:0 28px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.12);
+  position:relative; overflow:hidden; display:flex; flex-direction:column;
+}
+body.fullscreen .phone {
+  width:100vw; max-width:430px; height:100vh; border-radius:0; border:none; box-shadow:none;
+}
+@media(max-width:440px) {
+  body { padding:0; background:var(--app-bg,#fff); }
+  .frame-toggle { display:none; }
+  .phone { width:100vw; height:100vh; border-radius:0; border:none; box-shadow:none; }
+}
+.status-bar {
+  height:44px; padding:12px 24px 0; display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; font-weight:700; flex-shrink:0; position:relative; z-index:20;
+}
+.island {
+  position:absolute; left:50%; top:10px; transform:translateX(-50%);
+  width:104px; height:26px; background:#000; border-radius:999px;
+}
+.app-scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding:12px 18px 20px; position:relative; }
+.app-scroll::-webkit-scrollbar { display:none; }
+.tabbar {
+  height:68px; border-top:1px solid var(--app-border,rgba(15,23,42,0.08));
+  background:var(--app-tab,rgba(255,255,255,0.92)); backdrop-filter:blur(14px);
+  display:flex; align-items:flex-start; justify-content:space-around; padding-top:8px; flex-shrink:0; z-index:20;
+}
+.tab-btn {
+  border:none; background:none; color:var(--app-muted,#64748b); font-size:10px;
+  display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:2px 10px;
+}
+.tab-btn .ic { font-size:19px; line-height:1; }
+.tab-btn.active { color:var(--app-accent,#2563eb); font-weight:700; }
+.home-ind {
+  position:absolute; bottom:7px; left:50%; transform:translateX(-50%);
+  width:130px; height:5px; border-radius:999px; background:var(--app-ind,rgba(15,23,42,0.22)); z-index:40; pointer-events:none;
+}
+.sheet-mask {
+  position:absolute; inset:0; background:rgba(0,0,0,0.45); z-index:50;
+  display:none; align-items:flex-end; justify-content:center;
+}
+.sheet-mask.open { display:flex; }
+.sheet {
+  width:100%; background:var(--app-surface,#fff); color:var(--app-text,#0f172a);
+  border-radius:24px 24px 0 0; padding:18px 20px 30px; max-height:78%; overflow:auto;
+}
+.pill-btn {
+  border:none; padding:9px 16px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer;
+}
+.num { font-variant-numeric:tabular-nums; }
+
+
+</style>
+</head>
+<body>
+<button class="frame-toggle" onclick="document.body.classList.toggle('fullscreen');this.textContent=document.body.classList.contains('fullscreen')?'显示手机框':'全屏真机模式'">全屏真机模式</button>
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="island"></div>
+    <span style="font-size:11px;">5G · 94%</span>
+  </div>
+  
+    <div style="padding:10px 16px;background:#fff;border-bottom:1px solid #ede9e3;display:flex;justify-content:space-between;align-items:center;">
+      <div><strong style="font-size:14px;">静安寺烘焙工坊店 ›</strong><div style="font-size:11px;color:#78716c;">距您 180m · 预计 4 分钟取餐</div></div>
+      <span style="font-size:11px;background:#e0f2fe;color:#0284c7;padding:4px 9px;border-radius:999px;font-weight:700;">自提</span>
+    </div>
+    <div style="flex:1;display:grid;grid-template-columns:84px 1fr;overflow:hidden;">
+      <div style="background:#f5f2ec;padding:10px 6px;font-size:12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="background:#fff;padding:8px;border-radius:8px;font-weight:700;">招牌手冲</div>
+        <div style="padding:8px;color:#78716c;">冰博克奶咖</div>
+        <div style="padding:8px;color:#78716c;">季节特调</div>
+      </div>
+      <div class="app-scroll" style="padding:12px;" id="menuList"></div>
+    </div>
+    <div style="padding:10px 16px 26px;background:#faf8f5;">
+      <div style="background:#1c1917;color:#fff;border-radius:999px;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;">
+        <div><span style="font-size:12px;opacity:.8;">已选 <strong id="cCnt">0</strong> 杯 · </span><strong class="num" id="cTot">¥0</strong></div>
+        <button onclick="alert('下单成功！取餐号：A048')" style="border:none;background:#0284c7;color:#fff;padding:7px 16px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;">去结算</button>
+      </div>
+    </div>
+    
+  
+  
+    <div class="sheet-mask" id="specSheet" onclick="if(event.target===this)this.classList.remove('open')">
+      <div class="sheet">
+        <h3 id="spName" style="margin-bottom:12px;"></h3>
+        <div style="font-size:12px;color:#78716c;margin-bottom:6px;">温度</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;"><button class="pill-btn" style="background:#0284c7;color:#fff;">少冰</button><button class="pill-btn" style="background:#f5f2ec;">热饮</button></div>
+        <div style="font-size:12px;color:#78716c;margin-bottom:6px;">糖度</div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;"><button class="pill-btn" style="background:#0284c7;color:#fff;">不额外加糖</button><button class="pill-btn" style="background:#f5f2ec;">微甜</button></div>
+        <button onclick="addToCart()" style="width:100%;border:none;background:#1c1917;color:#fff;padding:12px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;">加入购物袋</button>
+      </div>
+    </div>
+    
+  <div class="home-ind"></div>
+</div>
+<script>
+
+const drinks = [
+  { name:'埃塞俄比亚 耶加雪菲手冲', desc:'白桃 / 茉莉花 / 柑橘尾韵', price:36 },
+  { name:'海盐燕麦丝绒拿铁', desc:'Oatly 燕麦奶 · 双份浓缩', price:32 },
+  { name:'桂花酒酿冷萃特调', desc:'18小时低温冷萃 · 季节限定', price:38 }
+];
+let cartCnt = 0, cartTot = 0, picking = null;
+document.getElementById('menuList').innerHTML = drinks.map((d,i)=>`
+  <div style="background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+    <div><div style="font-size:13.5px;font-weight:700;">${d.name}</div><div style="font-size:11px;color:#78716c;margin:3px 0 6px;">${d.desc}</div><strong class="num">¥${d.price}</strong></div>
+    <button onclick="openSpec(${i})" style="border:none;background:#0284c7;color:#fff;padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">选规格</button>
+  </div>`).join('');
+function openSpec(i){ picking = drinks[i]; document.getElementById('spName').textContent = picking.name + ' · ¥' + picking.price; document.getElementById('specSheet').classList.add('open'); }
+function addToCart(){ cartCnt++; cartTot += picking.price; document.getElementById('cCnt').textContent=cartCnt; document.getElementById('cTot').textContent='¥'+cartTot; document.getElementById('specSheet').classList.remove('open'); }
+
+</script>
+</body>
+</html>

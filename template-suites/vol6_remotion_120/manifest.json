@@ -1,0 +1,812 @@
+{
+  "name": "remotion-vol6-120",
+  "version": "1.0.0",
+  "totalModules": 120,
+  "modules": [
+    {
+      "id": "R01",
+      "category": "core",
+      "name": "BrandToken & Zod Scaffolding",
+      "file": "src/core/brandTokens.ts"
+    },
+    {
+      "id": "R02",
+      "category": "core",
+      "name": "Motion Presets Physics Library",
+      "file": "src/core/motionPresets.ts"
+    },
+    {
+      "id": "R03",
+      "category": "core",
+      "name": "VirtualCamera",
+      "file": "src/core/VirtualCamera.tsx"
+    },
+    {
+      "id": "R04",
+      "category": "core",
+      "name": "Audio Beat Sync Engine",
+      "file": "src/core/audioBeatSync.ts"
+    },
+    {
+      "id": "R05",
+      "category": "core",
+      "name": "SmartAsset",
+      "file": "src/core/SmartAsset.tsx"
+    },
+    {
+      "id": "R06",
+      "category": "core",
+      "name": "MultiAspectProvider & Root",
+      "file": "src/core/MultiAspectProvider.tsx"
+    },
+    {
+      "id": "R07",
+      "category": "core",
+      "name": "SafeAreaOverlay",
+      "file": "src/core/SafeAreaOverlay.tsx"
+    },
+    {
+      "id": "R08",
+      "category": "core",
+      "name": "KineticSubtitles",
+      "file": "src/core/KineticSubtitles.tsx"
+    },
+    {
+      "id": "R09",
+      "category": "scripts",
+      "name": "Batch Render CLI Pipeline",
+      "file": "scripts/batch-render.ts"
+    },
+    {
+      "id": "R10",
+      "category": "core",
+      "name": "PrintTextureOverlay",
+      "file": "src/core/PrintTextureOverlay.tsx"
+    },
+    {
+      "id": "R11",
+      "category": "core",
+      "name": "TransitionsLib (Light Sweep & Luma Matte)",
+      "file": "src/core/TransitionsLib.tsx"
+    },
+    {
+      "id": "R12",
+      "category": "core",
+      "name": "DeterministicParticles",
+      "file": "src/core/DeterministicParticles.tsx"
+    },
+    {
+      "id": "R13",
+      "category": "core",
+      "name": "ThreeBridge",
+      "file": "src/core/ThreeBridge.tsx"
+    },
+    {
+      "id": "R14",
+      "category": "core",
+      "name": "SyncedLottie",
+      "file": "src/core/SyncedLottie.tsx"
+    },
+    {
+      "id": "R15",
+      "category": "scripts",
+      "name": "Auto Still & QA Gate CLI",
+      "file": "scripts/still-and-qa.ts"
+    },
+    {
+      "id": "R16",
+      "category": "slides",
+      "name": "SlideCover",
+      "file": "src/slides/SlideCover.tsx",
+      "compositionId": "R16-SlideCover"
+    },
+    {
+      "id": "R17",
+      "category": "slides",
+      "name": "SlideSectionDivider",
+      "file": "src/slides/SlideSectionDivider.tsx",
+      "compositionId": "R17-SlideSectionDivider"
+    },
+    {
+      "id": "R18",
+      "category": "slides",
+      "name": "SlideAgenda",
+      "file": "src/slides/SlideAgenda.tsx",
+      "compositionId": "R18-SlideAgenda"
+    },
+    {
+      "id": "R19",
+      "category": "slides",
+      "name": "SlideMonumentalKPI",
+      "file": "src/slides/SlideMonumentalKPI.tsx",
+      "compositionId": "R19-SlideMonumentalKPI"
+    },
+    {
+      "id": "R20",
+      "category": "slides",
+      "name": "SlideProblemSolution",
+      "file": "src/slides/SlideProblemSolution.tsx",
+      "compositionId": "R20-SlideProblemSolution"
+    },
+    {
+      "id": "R21",
+      "category": "slides",
+      "name": "SlideFeaturePillars",
+      "file": "src/slides/SlideFeaturePillars.tsx",
+      "compositionId": "R21-SlideFeaturePillars"
+    },
+    {
+      "id": "R22",
+      "category": "slides",
+      "name": "SlideConsultingChart",
+      "file": "src/slides/SlideConsultingChart.tsx",
+      "compositionId": "R22-SlideConsultingChart"
+    },
+    {
+      "id": "R23",
+      "category": "slides",
+      "name": "SlideMarketPositioning",
+      "file": "src/slides/SlideMarketPositioning.tsx",
+      "compositionId": "R23-SlideMarketPositioning"
+    },
+    {
+      "id": "R24",
+      "category": "slides",
+      "name": "SlideProductMockup",
+      "file": "src/slides/SlideProductMockup.tsx",
+      "compositionId": "R24-SlideProductMockup"
+    },
+    {
+      "id": "R25",
+      "category": "slides",
+      "name": "SlideArchitectureFlow",
+      "file": "src/slides/SlideArchitectureFlow.tsx",
+      "compositionId": "R25-SlideArchitectureFlow"
+    },
+    {
+      "id": "R26",
+      "category": "slides",
+      "name": "SlideRoadmapTimeline",
+      "file": "src/slides/SlideRoadmapTimeline.tsx",
+      "compositionId": "R26-SlideRoadmapTimeline"
+    },
+    {
+      "id": "R27",
+      "category": "slides",
+      "name": "SlideLogoWall",
+      "file": "src/slides/SlideLogoWall.tsx",
+      "compositionId": "R27-SlideLogoWall"
+    },
+    {
+      "id": "R28",
+      "category": "slides",
+      "name": "SlideTeamGrid",
+      "file": "src/slides/SlideTeamGrid.tsx",
+      "compositionId": "R28-SlideTeamGrid"
+    },
+    {
+      "id": "R29",
+      "category": "slides",
+      "name": "SlidePricingTiers",
+      "file": "src/slides/SlidePricingTiers.tsx",
+      "compositionId": "R29-SlidePricingTiers"
+    },
+    {
+      "id": "R30",
+      "category": "slides",
+      "name": "SlideFinancialBridge",
+      "file": "src/slides/SlideFinancialBridge.tsx",
+      "compositionId": "R30-SlideFinancialBridge"
+    },
+    {
+      "id": "R31",
+      "category": "slides",
+      "name": "SlideFrameworkMatrix",
+      "file": "src/slides/SlideFrameworkMatrix.tsx",
+      "compositionId": "R31-SlideFrameworkMatrix"
+    },
+    {
+      "id": "R32",
+      "category": "slides",
+      "name": "SlideCaseStudy",
+      "file": "src/slides/SlideCaseStudy.tsx",
+      "compositionId": "R32-SlideCaseStudy"
+    },
+    {
+      "id": "R33",
+      "category": "slides",
+      "name": "SlideWithPresenterPiP",
+      "file": "src/slides/SlideWithPresenterPiP.tsx",
+      "compositionId": "R33-SlideWithPresenterPiP"
+    },
+    {
+      "id": "R34",
+      "category": "slides",
+      "name": "AutoNarratedDeck",
+      "file": "src/slides/AutoNarratedDeck.tsx",
+      "compositionId": "R34-AutoNarratedDeck"
+    },
+    {
+      "id": "R35",
+      "category": "slides",
+      "name": "SlideClosing",
+      "file": "src/slides/SlideClosing.tsx",
+      "compositionId": "R35-SlideClosing"
+    },
+    {
+      "id": "R36",
+      "category": "promo",
+      "name": "FlagshipLaunchFilm",
+      "file": "src/promo/FlagshipLaunchFilm.tsx",
+      "compositionId": "R36-FlagshipLaunchFilm"
+    },
+    {
+      "id": "R37",
+      "category": "promo",
+      "name": "LinearSpeedPromo",
+      "file": "src/promo/LinearSpeedPromo.tsx",
+      "compositionId": "R37-LinearSpeedPromo"
+    },
+    {
+      "id": "R38",
+      "category": "promo",
+      "name": "AIAgentDemoFilm",
+      "file": "src/promo/AIAgentDemoFilm.tsx",
+      "compositionId": "R38-AIAgentDemoFilm"
+    },
+    {
+      "id": "R39",
+      "category": "promo",
+      "name": "DevCLIMagicMove",
+      "file": "src/promo/DevCLIMagicMove.tsx",
+      "compositionId": "R39-DevCLIMagicMove"
+    },
+    {
+      "id": "R40",
+      "category": "promo",
+      "name": "App3DShowcase",
+      "file": "src/promo/App3DShowcase.tsx",
+      "compositionId": "R40-App3DShowcase"
+    },
+    {
+      "id": "R41",
+      "category": "promo",
+      "name": "SaaSDashboardZoom",
+      "file": "src/promo/SaaSDashboardZoom.tsx",
+      "compositionId": "R41-SaaSDashboardZoom"
+    },
+    {
+      "id": "R42",
+      "category": "promo",
+      "name": "BeforeAfterSlider",
+      "file": "src/promo/BeforeAfterSlider.tsx",
+      "compositionId": "R42-BeforeAfterSlider"
+    },
+    {
+      "id": "R43",
+      "category": "promo",
+      "name": "Exploded3DArchitecture",
+      "file": "src/promo/Exploded3DArchitecture.tsx",
+      "compositionId": "R43-Exploded3DArchitecture"
+    },
+    {
+      "id": "R44",
+      "category": "promo",
+      "name": "WebsiteShowcaseReel",
+      "file": "src/promo/WebsiteShowcaseReel.tsx",
+      "compositionId": "R44-WebsiteShowcaseReel"
+    },
+    {
+      "id": "R45",
+      "category": "promo",
+      "name": "ConsumerLifestyleFilm",
+      "file": "src/promo/ConsumerLifestyleFilm.tsx",
+      "compositionId": "R45-ConsumerLifestyleFilm"
+    },
+    {
+      "id": "R46",
+      "category": "promo",
+      "name": "DarkLuxuryStillLife",
+      "file": "src/promo/DarkLuxuryStillLife.tsx",
+      "compositionId": "R46-DarkLuxuryStillLife"
+    },
+    {
+      "id": "R47",
+      "category": "promo",
+      "name": "BentoFeatureMatrix",
+      "file": "src/promo/BentoFeatureMatrix.tsx",
+      "compositionId": "R47-BentoFeatureMatrix"
+    },
+    {
+      "id": "R48",
+      "category": "promo",
+      "name": "EcommerceFlashPromo",
+      "file": "src/promo/EcommerceFlashPromo.tsx",
+      "compositionId": "R48-EcommerceFlashPromo"
+    },
+    {
+      "id": "R49",
+      "category": "promo",
+      "name": "ChangelogVerticalReel",
+      "file": "src/promo/ChangelogVerticalReel.tsx",
+      "compositionId": "R49-ChangelogVerticalReel"
+    },
+    {
+      "id": "R50",
+      "category": "promo",
+      "name": "GitHubReleaseFilm",
+      "file": "src/promo/GitHubReleaseFilm.tsx",
+      "compositionId": "R50-GitHubReleaseFilm"
+    },
+    {
+      "id": "R51",
+      "category": "promo",
+      "name": "BrandLogoStinger",
+      "file": "src/promo/BrandLogoStinger.tsx",
+      "compositionId": "R51-BrandLogoStinger"
+    },
+    {
+      "id": "R52",
+      "category": "promo",
+      "name": "TeaserCountdownFilm",
+      "file": "src/promo/TeaserCountdownFilm.tsx",
+      "compositionId": "R52-TeaserCountdownFilm"
+    },
+    {
+      "id": "R53",
+      "category": "promo",
+      "name": "BauhausFlashSale",
+      "file": "src/promo/BauhausFlashSale.tsx",
+      "compositionId": "R53-BauhausFlashSale"
+    },
+    {
+      "id": "R54",
+      "category": "promo",
+      "name": "TestimonialWallReel",
+      "file": "src/promo/TestimonialWallReel.tsx",
+      "compositionId": "R54-TestimonialWallReel"
+    },
+    {
+      "id": "R55",
+      "category": "promo",
+      "name": "IntegrationsHubFilm",
+      "file": "src/promo/IntegrationsHubFilm.tsx",
+      "compositionId": "R55-IntegrationsHubFilm"
+    },
+    {
+      "id": "R56",
+      "category": "data-story",
+      "name": "KineticWordSlam",
+      "file": "src/data-story/KineticWordSlam.tsx",
+      "compositionId": "R56-KineticWordSlam"
+    },
+    {
+      "id": "R57",
+      "category": "data-story",
+      "name": "MaskSlideTitle",
+      "file": "src/data-story/MaskSlideTitle.tsx",
+      "compositionId": "R57-MaskSlideTitle"
+    },
+    {
+      "id": "R58",
+      "category": "data-story",
+      "name": "TrackingSqueeze",
+      "file": "src/data-story/TrackingSqueeze.tsx",
+      "compositionId": "R58-TrackingSqueeze"
+    },
+    {
+      "id": "R59",
+      "category": "data-story",
+      "name": "OutlineFillMarquee",
+      "file": "src/data-story/OutlineFillMarquee.tsx",
+      "compositionId": "R59-OutlineFillMarquee"
+    },
+    {
+      "id": "R60",
+      "category": "data-story",
+      "name": "SplitFlapText",
+      "file": "src/data-story/SplitFlapText.tsx",
+      "compositionId": "R60-SplitFlapText"
+    },
+    {
+      "id": "R61",
+      "category": "data-story",
+      "name": "ScrambleText",
+      "file": "src/data-story/ScrambleText.tsx",
+      "compositionId": "R61-ScrambleText"
+    },
+    {
+      "id": "R62",
+      "category": "data-story",
+      "name": "BrushDrawReveal",
+      "file": "src/data-story/BrushDrawReveal.tsx",
+      "compositionId": "R62-BrushDrawReveal"
+    },
+    {
+      "id": "R63",
+      "category": "data-story",
+      "name": "EasternSealTitle",
+      "file": "src/data-story/EasternSealTitle.tsx",
+      "compositionId": "R63-EasternSealTitle"
+    },
+    {
+      "id": "R64",
+      "category": "data-story",
+      "name": "NewspaperFlash",
+      "file": "src/data-story/NewspaperFlash.tsx",
+      "compositionId": "R64-NewspaperFlash"
+    },
+    {
+      "id": "R65",
+      "category": "data-story",
+      "name": "WrappedYearReview",
+      "file": "src/data-story/WrappedYearReview.tsx",
+      "compositionId": "R65-WrappedYearReview"
+    },
+    {
+      "id": "R66",
+      "category": "data-story",
+      "name": "BarChartRace",
+      "file": "src/data-story/BarChartRace.tsx",
+      "compositionId": "R66-BarChartRace"
+    },
+    {
+      "id": "R67",
+      "category": "data-story",
+      "name": "AnimatedLineArea",
+      "file": "src/data-story/AnimatedLineArea.tsx",
+      "compositionId": "R67-AnimatedLineArea"
+    },
+    {
+      "id": "R68",
+      "category": "data-story",
+      "name": "AnimatedBubbleMatrix",
+      "file": "src/data-story/AnimatedBubbleMatrix.tsx",
+      "compositionId": "R68-AnimatedBubbleMatrix"
+    },
+    {
+      "id": "R69",
+      "category": "data-story",
+      "name": "GeoFlightMap",
+      "file": "src/data-story/GeoFlightMap.tsx",
+      "compositionId": "R69-GeoFlightMap"
+    },
+    {
+      "id": "R70",
+      "category": "data-story",
+      "name": "AnimatedSankey",
+      "file": "src/data-story/AnimatedSankey.tsx",
+      "compositionId": "R70-AnimatedSankey"
+    },
+    {
+      "id": "R71",
+      "category": "data-story",
+      "name": "RadialBloomChart",
+      "file": "src/data-story/RadialBloomChart.tsx",
+      "compositionId": "R71-RadialBloomChart"
+    },
+    {
+      "id": "R72",
+      "category": "data-story",
+      "name": "CandlestickReplay",
+      "file": "src/data-story/CandlestickReplay.tsx",
+      "compositionId": "R72-CandlestickReplay"
+    },
+    {
+      "id": "R73",
+      "category": "data-story",
+      "name": "ScienceDualAxis",
+      "file": "src/data-story/ScienceDualAxis.tsx",
+      "compositionId": "R73-ScienceDualAxis"
+    },
+    {
+      "id": "R74",
+      "category": "data-story",
+      "name": "FunnelReveal",
+      "file": "src/data-story/FunnelReveal.tsx",
+      "compositionId": "R74-FunnelReveal"
+    },
+    {
+      "id": "R75",
+      "category": "data-story",
+      "name": "ForestPlotMotion",
+      "file": "src/data-story/ForestPlotMotion.tsx",
+      "compositionId": "R75-ForestPlotMotion"
+    },
+    {
+      "id": "R76",
+      "category": "data-story",
+      "name": "LLMBenchmarkReel",
+      "file": "src/data-story/LLMBenchmarkReel.tsx",
+      "compositionId": "R76-LLMBenchmarkReel"
+    },
+    {
+      "id": "R77",
+      "category": "data-story",
+      "name": "HeatmapCalendarMotion",
+      "file": "src/data-story/HeatmapCalendarMotion.tsx",
+      "compositionId": "R77-HeatmapCalendarMotion"
+    },
+    {
+      "id": "R78",
+      "category": "data-story",
+      "name": "PackedBubbleCloud",
+      "file": "src/data-story/PackedBubbleCloud.tsx",
+      "compositionId": "R78-PackedBubbleCloud"
+    },
+    {
+      "id": "R79",
+      "category": "data-story",
+      "name": "AnimatedTreeDiagram",
+      "file": "src/data-story/AnimatedTreeDiagram.tsx",
+      "compositionId": "R79-AnimatedTreeDiagram"
+    },
+    {
+      "id": "R80",
+      "category": "data-story",
+      "name": "VerticalInfographicPan",
+      "file": "src/data-story/VerticalInfographicPan.tsx",
+      "compositionId": "R80-VerticalInfographicPan"
+    },
+    {
+      "id": "R81",
+      "category": "social",
+      "name": "DouyinHookKnowledge",
+      "file": "src/social/DouyinHookKnowledge.tsx",
+      "compositionId": "R81-DouyinHookKnowledge"
+    },
+    {
+      "id": "R82",
+      "category": "social",
+      "name": "PodcastWaveformQuote",
+      "file": "src/social/PodcastWaveformQuote.tsx",
+      "compositionId": "R82-PodcastWaveformQuote"
+    },
+    {
+      "id": "R83",
+      "category": "social",
+      "name": "ChannelIntro5s",
+      "file": "src/social/ChannelIntro5s.tsx",
+      "compositionId": "R83-ChannelIntro5s"
+    },
+    {
+      "id": "R84",
+      "category": "social",
+      "name": "ChapterBumper",
+      "file": "src/social/ChapterBumper.tsx",
+      "compositionId": "R84-ChapterBumper"
+    },
+    {
+      "id": "R85",
+      "category": "social",
+      "name": "EndScreenOutro",
+      "file": "src/social/EndScreenOutro.tsx",
+      "compositionId": "R85-EndScreenOutro"
+    },
+    {
+      "id": "R86",
+      "category": "social",
+      "name": "ArchParallaxDoc",
+      "file": "src/social/ArchParallaxDoc.tsx",
+      "compositionId": "R86-ArchParallaxDoc"
+    },
+    {
+      "id": "R87",
+      "category": "social",
+      "name": "DynamicSplitScreen",
+      "file": "src/social/DynamicSplitScreen.tsx",
+      "compositionId": "R87-DynamicSplitScreen"
+    },
+    {
+      "id": "R88",
+      "category": "social",
+      "name": "ChatBubbleDialogue",
+      "file": "src/social/ChatBubbleDialogue.tsx",
+      "compositionId": "R88-ChatBubbleDialogue"
+    },
+    {
+      "id": "R89",
+      "category": "social",
+      "name": "DailyQuoteReel",
+      "file": "src/social/DailyQuoteReel.tsx",
+      "compositionId": "R89-DailyQuoteReel"
+    },
+    {
+      "id": "R90",
+      "category": "social",
+      "name": "SolarTermInkFilm",
+      "file": "src/social/SolarTermInkFilm.tsx",
+      "compositionId": "R90-SolarTermInkFilm"
+    },
+    {
+      "id": "R91",
+      "category": "social",
+      "name": "RetroOS9Popup",
+      "file": "src/social/RetroOS9Popup.tsx",
+      "compositionId": "R91-RetroOS9Popup"
+    },
+    {
+      "id": "R92",
+      "category": "social",
+      "name": "CyberHUDStartup",
+      "file": "src/social/CyberHUDStartup.tsx",
+      "compositionId": "R92-CyberHUDStartup"
+    },
+    {
+      "id": "R93",
+      "category": "social",
+      "name": "Y2KChromeIntro",
+      "file": "src/social/Y2KChromeIntro.tsx",
+      "compositionId": "R93-Y2KChromeIntro"
+    },
+    {
+      "id": "R94",
+      "category": "social",
+      "name": "BauhausLoop",
+      "file": "src/social/BauhausLoop.tsx",
+      "compositionId": "R94-BauhausLoop"
+    },
+    {
+      "id": "R95",
+      "category": "social",
+      "name": "RisoStopMotion12fps",
+      "file": "src/social/RisoStopMotion12fps.tsx",
+      "compositionId": "R95-RisoStopMotion12fps"
+    },
+    {
+      "id": "R96",
+      "category": "social",
+      "name": "PixelRPGIntro",
+      "file": "src/social/PixelRPGIntro.tsx",
+      "compositionId": "R96-PixelRPGIntro"
+    },
+    {
+      "id": "R97",
+      "category": "social",
+      "name": "Film35mmCountdown",
+      "file": "src/social/Film35mmCountdown.tsx",
+      "compositionId": "R97-Film35mmCountdown"
+    },
+    {
+      "id": "R98",
+      "category": "social",
+      "name": "CADBlueprintDraw",
+      "file": "src/social/CADBlueprintDraw.tsx",
+      "compositionId": "R98-CADBlueprintDraw"
+    },
+    {
+      "id": "R99",
+      "category": "social",
+      "name": "OrigamiTriFold3D",
+      "file": "src/social/OrigamiTriFold3D.tsx",
+      "compositionId": "R99-OrigamiTriFold3D"
+    },
+    {
+      "id": "R100",
+      "category": "social",
+      "name": "VinylRecordLyrics",
+      "file": "src/social/VinylRecordLyrics.tsx",
+      "compositionId": "R100-VinylRecordLyrics"
+    },
+    {
+      "id": "R101",
+      "category": "fx",
+      "name": "ShaderFluidBg",
+      "file": "src/components/fx/ShaderFluidBg.tsx"
+    },
+    {
+      "id": "R102",
+      "category": "fx",
+      "name": "ThreeParticleMorph",
+      "file": "src/components/fx/ThreeParticleMorph.tsx"
+    },
+    {
+      "id": "R103",
+      "category": "fx",
+      "name": "ThreeDotGlobe",
+      "file": "src/components/fx/ThreeDotGlobe.tsx"
+    },
+    {
+      "id": "R104",
+      "category": "fx",
+      "name": "ThreeGlassPrism",
+      "file": "src/components/fx/ThreeGlassPrism.tsx"
+    },
+    {
+      "id": "R105",
+      "category": "fx",
+      "name": "VolumetricBeamCanvas",
+      "file": "src/components/fx/VolumetricBeamCanvas.tsx"
+    },
+    {
+      "id": "R106",
+      "category": "fx",
+      "name": "AudioSpectrum",
+      "file": "src/components/fx/AudioSpectrum.tsx"
+    },
+    {
+      "id": "R107",
+      "category": "fx",
+      "name": "SvgDrawPath",
+      "file": "src/components/fx/SvgDrawPath.tsx"
+    },
+    {
+      "id": "R108",
+      "category": "fx",
+      "name": "DoodleCallout",
+      "file": "src/components/fx/DoodleCallout.tsx"
+    },
+    {
+      "id": "R109",
+      "category": "fx",
+      "name": "LiquidGlassCard",
+      "file": "src/components/fx/LiquidGlassCard.tsx"
+    },
+    {
+      "id": "R110",
+      "category": "fx",
+      "name": "OdometerNumber",
+      "file": "src/components/fx/OdometerNumber.tsx"
+    },
+    {
+      "id": "R111",
+      "category": "fx",
+      "name": "CodeSpotlightWindow",
+      "file": "src/components/fx/CodeSpotlightWindow.tsx"
+    },
+    {
+      "id": "R112",
+      "category": "fx",
+      "name": "SimulatedCursor",
+      "file": "src/components/fx/SimulatedCursor.tsx"
+    },
+    {
+      "id": "R113",
+      "category": "fx",
+      "name": "ParallaxPhotoCard",
+      "file": "src/components/fx/ParallaxPhotoCard.tsx"
+    },
+    {
+      "id": "R114",
+      "category": "fx",
+      "name": "HalftoneWaveBg",
+      "file": "src/components/fx/HalftoneWaveBg.tsx"
+    },
+    {
+      "id": "R115",
+      "category": "fx",
+      "name": "MoireOverlay",
+      "file": "src/components/fx/MoireOverlay.tsx"
+    },
+    {
+      "id": "R116",
+      "category": "fx",
+      "name": "ChromaticGlitch",
+      "file": "src/components/fx/ChromaticGlitch.tsx"
+    },
+    {
+      "id": "R117",
+      "category": "fx",
+      "name": "ScreenLightTransition",
+      "file": "src/components/fx/ScreenLightTransition.tsx"
+    },
+    {
+      "id": "R118",
+      "category": "fx",
+      "name": "MatchCutContainer",
+      "file": "src/components/fx/MatchCutContainer.tsx"
+    },
+    {
+      "id": "R119",
+      "category": "fx",
+      "name": "BilingualCaptionEngine",
+      "file": "src/components/fx/BilingualCaptionEngine.tsx"
+    },
+    {
+      "id": "R120",
+      "category": "scripts",
+      "name": "Multi-Language & Multi-Aspect Render Matrix",
+      "file": "scripts/render-matrix.ts"
+    }
+  ]
+}

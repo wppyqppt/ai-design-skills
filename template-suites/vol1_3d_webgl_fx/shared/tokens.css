@@ -1,0 +1,22 @@
+/* 卷一｜品牌 Token CSS 变量注入接口 */
+:root {
+  --brand-bg: #07090f;
+  --brand-surface: #10141f;
+  --brand-primary: #4f7cff;
+  --brand-secondary: #8b5cf6;
+  --brand-accent: #22d3ee;
+  --brand-warm: #f59e0b;
+  --brand-text: #f3f6fc;
+  --brand-muted: #94a3b8;
+  --brand-border: rgba(255, 255, 255, 0.1);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D31｜SaaS 综合运营分析控制台</title>
+<style>
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --grid: rgba(15, 23, 42, 0.08);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --purple: #7c3aed;
+  --green: #059669;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  --radius: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --grid: rgba(148, 163, 184, 0.12);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --purple: #a78bfa;
+  --green: #34d399;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.num, .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 40px; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.badge-id {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+[data-theme="dark"] .btn.active { color: #0b1120; font-weight: 600; }
+.seg {
+  display: inline-flex; background: var(--surface-2); padding: 3px;
+  border-radius: 9px; border: 1px solid var(--border);
+}
+.seg button {
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.seg button.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); transition: opacity 0.12s, transform 0.12s;
+  backdrop-filter: blur(8px); max-width: 280px;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+.legend-item {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 3px 7px; border-radius: 6px; transition: opacity 0.15s, background 0.15s;
+  user-select: none;
+}
+.legend-item:hover { background: var(--surface-2); }
+.legend-item.muted { opacity: 0.35; text-decoration: line-through; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi-mini {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.kpi-mini .k-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.kpi-mini .k-val { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi-mini .k-delta { font-size: 11px; margin-top: 2px; font-weight: 600; }
+.up { color: var(--green); }
+.down { color: var(--coral); }
+input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+input[type="text"], input[type="search"], select {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+.b2b-shell { max-width: 1360px; margin: 0 auto; padding: 20px 24px 36px; }
+.pill { display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600; }
+.pill-ok { background:rgba(5,150,105,0.14);color:var(--green); }
+.pill-warn { background:rgba(217,119,6,0.14);color:var(--amber); }
+.pill-err { background:rgba(225,29,72,0.14);color:var(--coral); }
+.pill-info { background:var(--accent-soft);color:var(--accent); }
+table.clean { width:100%; border-collapse:collapse; font-size:12.5px; }
+table.clean th { text-align:left; padding:9px 12px; color:var(--text-muted); font-weight:600; border-bottom:1px solid var(--border); font-size:11.5px; }
+table.clean td { padding:10px 12px; border-bottom:1px solid var(--border); }
+table.clean tr:hover td { background:var(--surface-2); }
+
+    .dash { display:grid; grid-template-columns:210px 1fr; gap:16px; transition:all .2s; }
+    .side { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; transition:all .2s; }
+    .side.collapsed { width:64px; overflow:hidden; }
+    .side.collapsed .nav-txt { display:none; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; font-size:13px; cursor:pointer; color:var(--text-muted); margin-bottom:4px; }
+    .nav-item.active, .nav-item:hover { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+    @media(max-width:860px){ .dash{grid-template-columns:1fr;} }
+    
+</style>
+</head>
+<body>
+<div class="b2b-shell">
+  <header class="topbar">
+    <div>
+      <div class="badge-id">D31 · B2B PROFESSIONAL WORKSPACE</div>
+      <h1 class="title">SaaS 综合运营分析控制台</h1>
+      <p class="subtitle">Executive Analytics Console · 日期区间全局联动 · 可折叠侧栏</p>
+    </div>
+    <div class="controls">
+      
+    <div class="seg" id="rangeSeg">
+      <button onclick="setRange('7d',this)">近 7 天</button>
+      <button class="active" onclick="setRange('30d',this)">近 30 天</button>
+      <button onclick="setRange('90d',this)">近 90 天</button>
+    </div>
+    <button class="btn" onclick="document.getElementById('side').classList.toggle('collapsed')">折叠侧栏</button>
+    
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">暗色模式</button>
+    </div>
+  </header>
+  
+    <div class="dash">
+      <aside class="side" id="side">
+        <div class="nav-item active">📊 <span class="nav-txt">经营总览</span></div>
+        <div class="nav-item">💳 <span class="nav-txt">订阅与收入</span></div>
+        <div class="nav-item">👥 <span class="nav-txt">活跃客户群</span></div>
+        <div class="nav-item">📡 <span class="nav-txt">渠道归因</span></div>
+        <div class="nav-item">⚙️ <span class="nav-txt">系统配置</span></div>
+      </aside>
+      <main>
+        <div class="kpi-strip" id="kpis"></div>
+        <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px;">
+          <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:10px;">营收增长趋势</div><svg id="trendSvg" viewBox="0 0 560 220" style="width:100%;height:auto;"></svg></div>
+          <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:10px;">获客渠道占比</div><svg id="donutSvg" viewBox="0 0 280 220" style="width:100%;height:auto;"></svg></div>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:10px;">实时企业订单动态</div>
+          <table class="clean"><thead><tr><th>订单号</th><th>企业客户</th><th>套餐</th><th style="text-align:right;">金额</th><th>状态</th></tr></thead><tbody id="orderBody"></tbody></table>
+        </div>
+      </main>
+    </div>
+    
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'dark' ? '浅色期刊' : '暗色大屏';
+  if (typeof window.onThemeChange === 'function') window.onThemeChange(next);
+}
+function showTip(e, html) {
+  const t = document.getElementById('tooltip');
+  if (!t) return;
+  t.innerHTML = html;
+  t.classList.add('show');
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = t.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = e.clientY - r.height - pad;
+  t.style.left = Math.max(8, x) + 'px';
+  t.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() {
+  const t = document.getElementById('tooltip');
+  if (t) t.classList.remove('show');
+}
+
+
+const datasets = {
+  '7d':  { kpis:[['周期营收','¥48.6万','+11.2%'],['新增付费','142 家','+8.4%'],['净留存 NDR','124.2%','+1.1%'],['客单价 ARPU','¥3,420','+3.6%']], pts:[5.4,6.1,5.9,7.2,7.8,8.4,7.8], donut:[42,28,18,12] },
+  '30d': { kpis:[['周期营收','¥214.8万','+16.8%'],['新增付费','618 家','+14.1%'],['净留存 NDR','126.5%','+2.3%'],['客单价 ARPU','¥3,475','+5.2%']], pts:[48,54,61,59,68,74,82], donut:[46,24,19,11] },
+  '90d': { kpis:[['周期营收','¥628.4万','+22.4%'],['新增付费','1,790 家','+19.6%'],['净留存 NDR','128.1%','+3.8%'],['客单价 ARPU','¥3,510','+7.4%']], pts:[150,172,188,205,219,240,265], donut:[49,22,17,12] }
+};
+const orders = [
+  ['SO-9041','星辰智能科技','Enterprise 年付','¥128,000','已入账'],
+  ['SO-9040','云帆数据实验室','Team 20席','¥36,800','已入账'],
+  ['SO-9039','极光跨境电商','Pro 增购','¥18,400','待核销'],
+  ['SO-9038','墨影工业视觉','Enterprise 年付','¥164,000','已入账']
+];
+let curRange = '30d';
+function setRange(r, el) {
+  curRange = r;
+  document.querySelectorAll('#rangeSeg button').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+function render() {
+  const ds = datasets[curRange];
+  document.getElementById('kpis').innerHTML = ds.kpis.map(([l,v,d])=>`<div class="kpi-mini"><div class="k-label">${l}</div><div class="k-val num">${v}</div><div class="k-delta up num">${d}</div></div>`).join('');
+  // Trend SVG
+  const max = Math.max(...ds.pts)*1.15, W=560, H=220, M=30;
+  const coords = ds.pts.map((v,i)=>[M + i/(ds.pts.length-1)*(W-M*2), H-M - (v/max)*(H-M*2)]);
+  const line = coords.map(([x,y],i)=>`${i===0?'M':'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  document.getElementById('trendSvg').innerHTML =
+    `<path d="${line} L${W-M} ${H-M} L${M} ${H-M} Z" fill="var(--accent)" fill-opacity="0.14"/>
+     <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.6"/>` +
+    coords.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/><text x="${x}" y="${H-8}" text-anchor="middle" fill="var(--text-muted)" font-size="10">T-${ds.pts.length-i}</text>`).join('');
+  // Donut SVG
+  const cols = ['#2563eb','#0d9488','#d97706','#7c3aed'], names = ['自然搜索','产品裂变','伙伴渠道','付费投放'];
+  let a = -Math.PI/2, dHtml = '';
+  const cx=95, cy=110, r=68;
+  ds.donut.forEach((v,i)=>{
+    const span = (v/100)*Math.PI*2;
+    const x1=cx+r*Math.cos(a), y1=cy+r*Math.sin(a), x2=cx+r*Math.cos(a+span), y2=cy+r*Math.sin(a+span);
+    dHtml += `<path d="M${x1} ${y1} A${r} ${r} 0 ${span>Math.PI?1:0} 1 ${x2} ${y2}" fill="none" stroke="${cols[i]}" stroke-width="22"/>`;
+    dHtml += `<rect x="182" y="${46+i*30}" width="10" height="10" rx="2" fill="${cols[i]}"/><text x="198" y="${55+i*30}" fill="var(--text)" font-size="11.5">${names[i]} ${v}%</text>`;
+    a += span;
+  });
+  document.getElementById('donutSvg').innerHTML = dHtml;
+  document.getElementById('orderBody').innerHTML = orders.map(o=>`<tr><td class="num">${o[0]}</td><td><strong>${o[1]}</strong></td><td>${o[2]}</td><td class="num" style="text-align:right;font-weight:700;">${o[3]}</td><td><span class="pill ${o[4]==='已入账'?'pill-ok':'pill-warn'}">${o[4]}</span></td></tr>`).join('');
+}
+render();
+
+</script>
+</body>
+</html>

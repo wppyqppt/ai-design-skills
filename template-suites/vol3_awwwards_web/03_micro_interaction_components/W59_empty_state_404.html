@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W59｜智能空状态与趣味 404 互动彩蛋页</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    .e404{text-align:center;padding:32px 0}
+    .compass{width:120px;height:120px;border-radius:50%;border:2px solid var(--accent-2);margin:0 auto 20px;display:grid;place-items:center;position:relative}
+    .needle{width:4px;height:78px;background:linear-gradient(#ef4444 50%,#e2e8f0 50%);border-radius:4px;transition:transform .08s linear}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W59 · MICRO-INTERACTION COMPONENT</span><h1>智能空状态与趣味 404 互动彩蛋页</h1><p>内置跟随鼠标旋转的星际罗盘 404 互动彩蛋与一键返回首页引导。</p></header>
+    <section class="playground">
+    <div class="e404">
+      <div class="compass" id="cp"><div class="needle" id="nd"></div></div>
+      <h2 style="font-size:42px;margin:0;letter-spacing:-0.04em">404 · 坐标偏离航线</h2>
+      <p style="color:var(--muted)">移动鼠标试试这个星际罗盘，或直接返回画廊首页。</p>
+      <a href="../index.html" class="cbtn active" style="text-decoration:none;display:inline-block;margin-top:10px">← 返回总览首页</a>
+    </div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const cp=document.getElementById('cp'), nd=document.getElementById('nd');
+    document.addEventListener('mousemove',e=>{
+      const r=cp.getBoundingClientRect();
+      const ang=Math.atan2(e.clientY-(r.top+r.height/2), e.clientX-(r.left+r.width/2))*180/Math.PI + 90;
+      nd.style.transform=`rotate(${ang}deg)`;
+    });
+    </script>
+</body>
+</html>

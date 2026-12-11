@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="obsidian">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W40｜液态玻璃模态弹窗与底部抽屉（Liquid Glass Modal & Drawer）</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .shell{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .meta{margin-bottom:24px}
+  .meta span{font:600 12px/1 var(--font-mono);color:var(--accent-2)}
+  .meta h1{margin:8px 0 6px;font-size:clamp(24px,4vw,34px);letter-spacing:-0.03em}
+  .meta p{margin:0;color:var(--muted);font-size:14px}
+  .playground{border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:32px;min-height:360px;position:relative;overflow:hidden}
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .cbtn{padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;font-size:12px;font-weight:600}
+  .cbtn.active,.cbtn:hover{background:var(--accent);color:var(--accent-contrast);border-color:transparent}
+  
+    body.mopen .shell{transform:scale(0.97);transition:transform .3s var(--ease-spring)}
+    .glass-bg{position:fixed;inset:0;z-index:110;background:rgba(2,6,23,0.6);backdrop-filter:blur(12px);display:none;place-items:center;padding:16px}
+    .glass-bg.open{display:grid}
+    .glass-box{width:min(460px,94vw);padding:28px;border-radius:24px;border:1px solid rgba(255,255,255,0.22);background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:var(--shadow)}
+    @media(max-width:600px){.glass-bg{align-items:end;padding:0}.glass-box{width:100%;border-radius:24px 24px 0 0}}
+    
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="meta"><span>W40 · MICRO-INTERACTION COMPONENT</span><h1>液态玻璃模态弹窗与底部抽屉（Liquid Glass Modal & Drawer）</h1><p>打开时背景页面轻微向后缩放营造空间纵深，移动端自动转为底部抽屉，支持 Esc 关闭。</p></header>
+    <section class="playground">
+    <div style="text-align:center;padding:80px 0">
+      <button class="cbtn active" id="om" style="padding:12px 24px;font-size:14px">唤出液态玻璃弹窗 / 抽屉</button>
+    </div>
+    <div class="glass-bg" id="gb"><div class="glass-box">
+      <h3 style="margin-top:0">液态玻璃空间弹窗</h3>
+      <p style="color:var(--muted)">注意后方主页面已同步缩放至 scale(0.97)，在窄屏下自动转为底部 Bottom Sheet。</p>
+      <button class="cbtn active" id="cm">关闭 (Esc)</button>
+    </div></div>
+    </section>
+  </main>
+  <script src="../shared/inspector.js"></script>
+  <script>
+    const gb=document.getElementById('gb');
+    const close=()=>{ gb.classList.remove('open'); document.body.classList.remove('mopen'); };
+    document.getElementById('om').onclick=()=>{ gb.classList.add('open'); document.body.classList.add('mopen'); };
+    document.getElementById('cm').onclick=close;
+    gb.onclick=e=>{ if(e.target===gb) close(); };
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+    </script>
+</body>
+</html>

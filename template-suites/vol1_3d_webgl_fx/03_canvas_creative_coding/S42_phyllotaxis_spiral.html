@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S42｜斐波那契螺旋与自然叶序生长</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="hud-badge"><span class="code">S42</span><span>斐波那契螺旋与自然叶序生长</span></div>
+  <canvas class="stage" id="c"></canvas>
+  <div class="hud-controls"><button id="exportSvg">导出矢量 SVG</button></div>
+  <script>
+
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GOLDEN = 137.507764 * Math.PI / 180;
+let W, H;
+function resize(){ const dpr=Math.min(devicePixelRatio||1,2); W=c.width=innerWidth*dpr; H=c.height=innerHeight*dpr; }
+resize(); window.addEventListener('resize', resize);
+
+function loop(t) {
+  ctx.fillStyle = '#07090f'; ctx.fillRect(0, 0, W, H);
+  const s = REDUCED ? 0 : t * 0.00035;
+  const maxR = Math.min(W, H) * 0.42;
+  const N = 480;
+  for (let i = 0; i < N; i++) {
+    const frac = i / N;
+    const r = Math.sqrt(frac) * maxR * (0.96 + Math.sin(s * 3 - frac * 6) * 0.04);
+    const a = i * GOLDEN + s;
+    const x = W/2 + Math.cos(a) * r, y = H/2 + Math.sin(a) * r;
+    ctx.fillStyle = `hsl(${185 + frac * 110}, 78%, ${68 - frac * 18}%)`;
+    ctx.beginPath(); ctx.arc(x, y, 2.2 + frac * 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+document.getElementById('exportSvg').onclick = () => {
+  let els = '';
+  for (let i = 0; i < 420; i++) {
+    const frac = i / 420, r = Math.sqrt(frac) * 260, a = i * GOLDEN;
+    els += `<circle cx="${(300+Math.cos(a)*r).toFixed(1)}" cy="${(300+Math.sin(a)*r).toFixed(1)}" r="${(1.5+frac*3.5).toFixed(1)}" fill="currentColor" opacity="${(0.35+frac*0.65).toFixed(2)}"/>`;
+  }
+  const blob = new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">${els}</svg>`], { type: 'image/svg+xml' });
+  const a = document.createElement('a'); a.download = 'S42_phyllotaxis.svg'; a.href = URL.createObjectURL(blob); a.click();
+};
+
+  </script>
+</body>
+</html>

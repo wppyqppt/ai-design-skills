@@ -1,0 +1,55 @@
+{
+  "brand": {
+    "brandName": "STERLING & PARTNERS",
+    "tagline": "跨境并购 · 资本市场 · 知识产权 · 合规争议解决",
+    "website": "北京 · 上海 · 香港 · 新加坡 · 伦敦",
+    "accentColor": "#1C1917",
+    "secondaryColor": "#B45309",
+    "ctaText": "联系全球合伙人团队"
+  },
+  "variant": "16:9",
+  "hookHeadline": "CLARITY IN COMPLEXITY · SINCE 1998",
+  "acts": [
+    {
+      "label": "01 · SWISS ORDER",
+      "headline": "建筑柱廊与瑞士网格克制开场",
+      "sub": "四象限核心业务矩阵清晰拆解"
+    },
+    {
+      "label": "02 · TRACK RECORD",
+      "headline": "累计护航跨境交易超 $480 亿",
+      "sub": "28 年专业积淀 · 全球五大金融中心协同"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "累计交易额",
+      "value": 480,
+      "prefix": "$",
+      "suffix": "亿",
+      "delta": "跨境并购领先"
+    },
+    {
+      "label": "深耕年限",
+      "value": 28,
+      "suffix": "年",
+      "delta": "Chambers Band 1"
+    },
+    {
+      "label": "全球办公室",
+      "value": 5,
+      "suffix": "座",
+      "delta": "24h 跨时区响应"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "客户长期续约率",
+      "score": 96
+    },
+    {
+      "label": "复杂交易胜诉率",
+      "score": 93
+    }
+  ]
+}

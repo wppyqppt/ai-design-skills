@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P27｜PPT 03：目录与议程导航页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .toc-grid { flex: 1; display: grid; grid-template-columns: 36% 64%; gap: 56px; align-items: center; }
+    .toc-left h1 { margin: 12px 0 18px; font-size: 52px; font-weight: 900; line-height: 1.1; }
+    .toc-left p { font-size: 17px; line-height: 1.7; color: var(--ink-muted); }
+    .toc-list { display: flex; flex-direction: column; }
+    .toc-row {
+      display: grid; grid-template-columns: 56px 1fr auto; gap: 16px; align-items: baseline;
+      padding: 20px 0; border-bottom: 1px solid var(--border-subtle);
+    }
+    .toc-row:first-child { border-top: 1px solid var(--border); }
+    .toc-num { font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: var(--accent); }
+    .toc-name { font-size: 22px; font-weight: 800; }
+    .toc-desc { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .toc-dur {
+      font-family: var(--font-mono); font-size: 12px; padding: 4px 10px;
+      background: var(--surface-alt); border-radius: 999px; color: var(--ink-muted);
+    }
+    
+</style>
+</head>
+<body data-template-id="P27" data-slide-master="true" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide">
+      <div class="toc-grid">
+        <div class="toc-left">
+          <div class="slide-eyebrow" data-slot="kicker">AGENDA &amp; ROADMAP</div>
+          <h1 data-slot="main_title">本次汇报议程</h1>
+          <p data-slot="overview">全程约 45 分钟，覆盖市场痛点、产品核心能力、商业化数据以及 2027 战略路线图，最后预留 10 分钟 Q&amp;A。</p>
+        </div>
+        <div class="toc-list">
+          <div class="toc-row"><div class="toc-num">01</div><div><div class="toc-name" data-slot="item_1_t">行业背景与效率瓶颈</div><div class="toc-desc">为什么传统设计交付难以匹配高频内容生产节奏</div></div><span class="toc-dur">08 MIN</span></div>
+          <div class="toc-row"><div class="toc-num">02</div><div><div class="toc-name" data-slot="item_2_t">资产驱动母版引擎架构</div><div class="toc-desc">Brand Token、data-slot 与印刷级 PDF/PPTX 管线</div></div><span class="toc-dur">12 MIN</span></div>
+          <div class="toc-row"><div class="toc-num">03</div><div><div class="toc-name" data-slot="item_3_t">核心增长指标与标杆案例</div><div class="toc-desc">过去 4 个季度 ARR 增速、客户留存与效率实测</div></div><span class="toc-dur">10 MIN</span></div>
+          <div class="toc-row"><div class="toc-num">04</div><div><div class="toc-name" data-slot="item_4_t">商业模式与融资规划</div><div class="toc-desc">企业版订阅定价、渠道合作与资金使用计划</div></div><span class="toc-dur">05 MIN</span></div>
+          <div class="toc-row"><div class="toc-num">05</div><div><div class="toc-name" data-slot="item_5_t">团队背景与现场 Q&amp;A</div><div class="toc-desc">核心创始团队履历与开放式问答交流</div></div><span class="toc-dur">10 MIN</span></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AGENDA OVERVIEW</span><span>03 / 12</span></div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

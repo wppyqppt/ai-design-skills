@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S49｜全自动印刷叠印质感层</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/common.css" />
+  
+  <style>
+
+body { display:grid; place-items:center; background:#f2ece1; color:#1c1917; }
+.poster {
+  position:relative; width:min(86vw, 520px); padding:52px 42px; border-radius:8px;
+  background: linear-gradient(160deg, #faf6ee, #e8dfd0);
+  box-shadow: 0 30px 60px rgba(28,25,23,0.16);
+}
+.poster h1 { font-size:44px; font-family:Georgia, serif; line-height:1.1; }
+.poster p { margin-top:14px; font-size:14px; line-height:1.7; color:#44403c; }
+.fx-layer { position:fixed; inset:0; pointer-events:none; z-index:20; transition:opacity 0.25s; }
+.fx-grain { opacity:0.24; mix-blend-mode:overlay; background-image: radial-gradient(rgba(0,0,0,0.45) 0.6px, transparent 0.6px); background-size: 3px 3px; }
+.fx-leak { opacity:0.42; mix-blend-mode:screen; background: radial-gradient(circle at 88% 12%, rgba(251,146,60,0.55), transparent 46%), radial-gradient(circle at 10% 90%, rgba(56,189,248,0.28), transparent 40%); }
+.fx-paper { opacity:0.18; mix-blend-mode:multiply; background: repeating-linear-gradient(90deg, rgba(120,100,70,0.12) 0 1px, transparent 1px 4px); }
+body.fx-clean .fx-layer { opacity:0 !important; }
+
+  </style>
+</head>
+<body class="light-hud">
+  <div class="hud-badge"><span class="code">S49</span><span>全自动印刷叠印质感层</span></div>
+  <article class="poster">
+    <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#78716c;margin-bottom:14px;">ISSUE 01 · PRINT STACK</div>
+    <h1>实体画册<br/>印刷叠印质感层</h1>
+    <p>自动组合纸纹（multiply）、银盐颗粒（overlay）与胶片漏光（screen），pointer-events: none 零交互阻挡，支持 ?fx=clean 一键零噪导出。</p>
+  </article>
+  <div class="fx-layer fx-paper"></div>
+  <div class="fx-layer fx-grain"></div>
+  <div class="fx-layer fx-leak"></div>
+  <div class="hud-controls"><button id="cleanBtn">切换 ?fx=clean 零噪模式</button></div>
+  <script>
+
+if (new URLSearchParams(location.search).get('fx') === 'clean') document.body.classList.add('fx-clean');
+document.getElementById('cleanBtn').onclick = (e) => {
+  const clean = document.body.classList.toggle('fx-clean');
+  e.target.classList.toggle('active', clean);
+};
+  </script>
+</body>
+</html>

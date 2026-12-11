@@ -1,0 +1,28 @@
+{
+  "id": "rams_industrial",
+  "name": "博朗工业 · Rams Industrial",
+  "mode": "light",
+  "colors": {
+    "bg": "#ECEAE5",
+    "surface": "#F6F5F1",
+    "surface_alt": "#E0DDD6",
+    "ink": "#1C1C1A",
+    "ink_muted": "#62605A",
+    "accent": "#EA580C",
+    "accent_2": "#2E7D32",
+    "accent_contrast": "#FFFFFF",
+    "border": "#1C1C1A",
+    "border_subtle": "rgba(28, 28, 26, 0.18)"
+  },
+  "typography": {
+    "display": "'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif",
+    "serif": "'Noto Serif SC', Georgia, serif",
+    "mono": "'JetBrains Mono', Menlo, monospace"
+  },
+  "brand_meta": {
+    "org": "BRAUNFORM STUDIO",
+    "tagline": "LESS, BUT BETTER · INDUSTRIAL DESIGN",
+    "website": "braunform.de",
+    "email": "spec@braunform.de"
+  }
+}

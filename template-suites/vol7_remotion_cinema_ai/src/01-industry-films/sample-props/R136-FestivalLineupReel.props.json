@@ -1,0 +1,54 @@
+{
+  "brand": {
+    "brandName": "SOLARIS MUSIC FEST",
+    "tagline": "2027.05.01–05.03 · 杭州未来公园双舞台",
+    "website": "solaris-fest.com/tickets",
+    "accentColor": "#CCFF00",
+    "secondaryColor": "#A855F7",
+    "ctaText": "早鸟双日票限量开抢"
+  },
+  "variant": "9:16",
+  "hookHeadline": "LINEUP ANNOUNCED · 3 DAYS · 28 ACTS",
+  "acts": [
+    {
+      "label": "01 · ACID STARBURST",
+      "headline": "Y2K 酸性星芒与透视网格脉冲",
+      "sub": "现场律动感拉满"
+    },
+    {
+      "label": "02 · HEADLINERS",
+      "headline": "NEON PULSE · THE DRIFTERS · 落日飞行",
+      "sub": "按鼓点分级弹入全阵容与电子票根"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "参演乐队",
+      "value": 28,
+      "suffix": "组",
+      "delta": "国内外顶流"
+    },
+    {
+      "label": "沉浸舞台",
+      "value": 3,
+      "suffix": "座",
+      "delta": "全景声效"
+    },
+    {
+      "label": "早鸟优惠",
+      "value": 388,
+      "prefix": "¥",
+      "delta": "限量 2000 张"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "主舞台音浪",
+      "score": 100
+    },
+    {
+      "label": "电子舞台",
+      "score": 92
+    }
+  ]
+}

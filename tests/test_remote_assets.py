@@ -437,8 +437,10 @@ class TestP01AndP02(unittest.TestCase):
             conn.commit()
             conn.close()
 
-            # 1. Without --icon-set, phosphor-duotone & radix match with score 1.0
-            unfiltered = query_assets.query_assets(db_path=db_path, query="chart line up", asset_type="icon", top_k=3)
+            # 1. Without --icon-set (and with local_only=False to include GitHub URLs), phosphor-duotone & radix match
+            unfiltered = query_assets.query_assets(
+                db_path=db_path, query="chart line up", asset_type="icon", local_only=False, top_k=3
+            )
             self.assertGreaterEqual(unfiltered["max_score"], 0.90)
             self.assertEqual(unfiltered["results"][0]["icon_family"], "phosphor-duotone")
 
@@ -458,6 +460,7 @@ class TestP01AndP02(unittest.TestCase):
                     query="chart line up",
                     asset_type="icon",
                     icon_set="lucide",
+                    local_only=False,
                     fetch_iconify=True,
                     iconify_dir=icon_dir,
                     top_k=3,
@@ -474,6 +477,7 @@ class TestP01AndP02(unittest.TestCase):
                 query="component",
                 asset_type="icon",
                 icon_set="lucide",
+                local_only=False,
                 top_k=3,
             )
             self.assertEqual(radix_excluded["returned"], 0)
@@ -484,6 +488,7 @@ class TestP01AndP02(unittest.TestCase):
                 query="droplets",
                 asset_type="icon",
                 icon_set="tabler",
+                local_only=False,
                 top_k=3,
             )
             self.assertEqual(tabler_only["returned"], 1)
@@ -494,6 +499,7 @@ class TestP01AndP02(unittest.TestCase):
                 query="compass",
                 asset_type="icon",
                 icon_set="phosphor",
+                local_only=False,
                 top_k=3,
             )
             self.assertEqual(phosphor_only["returned"], 1)
@@ -503,6 +509,7 @@ class TestP01AndP02(unittest.TestCase):
                 query="chart line up",
                 asset_type="icon",
                 icon_set="phosphor",
+                local_only=False,
                 top_k=3,
             )
             self.assertEqual(phosphor_no_duotone["returned"], 0)
@@ -622,6 +629,94 @@ class TestP01AndP02(unittest.TestCase):
             txt = p.read_text(encoding="utf-8")
             self.assertIn('viewBox="0 0 24 24"', txt)
             self.assertIn('stroke-width="2"', txt)
+            self.assertIn("currentColor", txt)
+
+    def test_icon_local_only_default_local_first_priority_and_web_ui_icons(self) -> None:
+        svg_24 = (
+            b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+            b'stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>'
+        )
+        with tempfile.TemporaryDirectory(prefix="ads_local_first_") as tmp:
+            db_path = Path(tmp) / "assets.db"
+            icon_dir = Path(tmp) / "icon"
+            icon_dir.mkdir(parents=True, exist_ok=True)
+            conn = ingest_assets.init_db(db_path)
+
+            local_p = icon_dir / "circle_alert.svg"
+            local_p.write_bytes(svg_24)
+            missing_p = icon_dir / "deleted_stale_alert.svg"  # intentionally never created on disk
+
+            seeded = [
+                # Remote GitHub Raw exact match seeded FIRST (lower id)
+                (
+                    "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/circle-alert.svg",
+                    "github",
+                    "ui-icons",
+                    "lucide outline icon svg circle alert",
+                ),
+                # Stale missing local file
+                (
+                    str(missing_p.resolve()),
+                    "local",
+                    "icon",
+                    "local icon svg deleted stale alert circle",
+                ),
+                # Real local on-disk SVG
+                (
+                    str(local_p.resolve()),
+                    "local",
+                    "icon",
+                    "local icon svg circle alert",
+                ),
+            ]
+            for idx, (uri, src_type, fc, tags) in enumerate(seeded):
+                ingest_assets.upsert_asset(
+                    conn,
+                    {
+                        "source_type": src_type,
+                        "uri": uri,
+                        "file_hash": ingest_assets.md5_bytes(svg_24 + f"lf_{idx}".encode()),
+                        "format": "svg",
+                        "width": 24,
+                        "height": 24,
+                        "aspect_ratio_label": "1:1",
+                        "dominant_hex_list": [],
+                        "brightness_score": 50.0,
+                        "safe_zones_json": {},
+                        "tags": tags,
+                        "folder_category": fc,
+                        "asset_type": "icon",
+                        "svg_viewbox": "0 0 24 24",
+                        "supports_current_color": 1,
+                    },
+                )
+            conn.commit()
+            conn.close()
+
+            # 1. Default `--type icon` enables local_only=True, filters GitHub Raw & stale missing files, returns local_path
+            default_res = query_assets.query_assets(db_path=db_path, query="circle alert", asset_type="icon", top_k=5)
+            self.assertTrue(default_res["query_params"]["local_only"])
+            self.assertEqual(default_res["remote_urls_filtered"], 1)
+            self.assertEqual(default_res["stale_missing_filtered"], 1)
+            self.assertEqual(default_res["returned"], 1)
+            self.assertEqual(default_res["results"][0]["local_path"], str(local_p.resolve()))
+
+            # 2. Even with local_only=False (--no-local-only), local on-disk SVG sorts strictly BEFORE GitHub Raw URL
+            both_res = query_assets.query_assets(
+                db_path=db_path, query="circle alert", asset_type="icon", local_only=False, top_k=5
+            )
+            self.assertEqual(both_res["returned"], 2)
+            self.assertEqual(both_res["results"][0]["local_path"], str(local_p.resolve()))
+            self.assertIsNone(both_res["results"][1]["local_path"])
+            self.assertTrue(both_res["results"][1]["uri"].startswith("https://raw.githubusercontent.com/"))
+
+        # 3. Verify high-frequency Web interaction icons exist on disk in local icon library
+        icon_lib = REPO_ROOT / "skills" / "asset-driven-designer" / "assets" / "library" / "icon"
+        for name in ("filter", "close", "x", "shopping_bag", "alert_circle", "circle_alert", "sliders"):
+            p = icon_lib / f"{name}.svg"
+            self.assertTrue(p.exists(), f"Missing Web interaction 24px icon: {p.name}")
+            txt = p.read_text(encoding="utf-8")
+            self.assertIn('viewBox="0 0 24 24"', txt)
             self.assertIn("currentColor", txt)
 
 

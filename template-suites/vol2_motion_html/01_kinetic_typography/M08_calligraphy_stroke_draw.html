@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M08｜手写毛笔路径描边显现</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: #faf8f4; color: #18181b; display:flex; align-items:center; justify-content:center; }
+.m08-card { position:relative; text-align:center; padding: 60px 80px; }
+.m08-sub { font-family:var(--font-mono); font-size:13px; letter-spacing:0.2em; color:#71717a; margin-bottom:16px; }
+.m08-headline { font-size: clamp(36px, 5.2vw, 76px); font-weight: 800; line-height: 1.25; }
+.m08-highlight { position:relative; display:inline-block; padding: 0 14px; }
+.m08-svg { position:absolute; left:-18px; top:-22px; width: calc(100% + 36px); height: calc(100% + 44px); pointer-events:none; overflow:visible; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="m08-card">
+  <div class="m08-sub">EDITORIAL EMPHASIS OVERLAY</div>
+  <div class="m08-headline">
+    让核心卖点成为
+    <span class="m08-highlight">第一焦点
+      <svg class="m08-svg" viewBox="0 0 360 120" preserveAspectRatio="none">
+        <path id="brushCircle" d="M 32,68 C 20,22 140,8 255,14 C 335,18 352,64 316,94 C 266,120 92,116 36,92 C 12,82 14,50 56,36"
+          fill="none" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+  </div>
+</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M08',
+  title: '手写毛笔路径描边显现 (Calligraphy Stroke Draw)',
+  duration: 4.0,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 1.9, end: 4.0, label: '圈注定格' }],
+  beats: [0.35, 1.65]
+};
+
+const pathEl = document.getElementById('brushCircle');
+const totalLen = pathEl.getTotalLength();
+pathEl.style.strokeDasharray = totalLen;
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  // 起笔慢、行笔快、收笔顿
+  const p = interpolate(t, [0.35, 1.65], [0, 1], { easing: Easings.easeInOutQuart });
+  pathEl.style.strokeDashoffset = (totalLen * (1 - p)).toFixed(2);
+};
+
+</script>
+</body>
+</html>

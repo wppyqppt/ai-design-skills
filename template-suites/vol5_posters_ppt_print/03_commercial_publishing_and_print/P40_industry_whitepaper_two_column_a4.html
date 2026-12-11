@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P40｜行业深度研报 / 白皮书双栏内页模板（A4）</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+    @page { size: 210mm 297mm; margin: 0; }
+    .a4 {
+      width: 210mm; min-height: 297mm;
+      background: var(--surface); color: var(--ink);
+      padding: 16mm 18mm; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .run-head {
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 8.5pt; color: var(--ink-muted); border-bottom: 1px solid var(--border);
+      padding-bottom: 6px; margin-bottom: 14px;
+    }
+    .wp-title { font-family: var(--font-serif); font-size: 22pt; font-weight: 900; margin: 0 0 12px; }
+    .wp-cols {
+      column-count: 2; column-gap: 10mm; font-size: 9.8pt; line-height: 1.75; text-align: justify;
+    }
+    .wp-cols p { margin: 0 0 10px; }
+    .chart-span {
+      margin: 14px 0; border: 1px solid var(--border-subtle); background: var(--bg);
+      padding: 12px 16px; border-radius: 6px;
+    }
+    .pull-quote {
+      border-left: 3.5px solid var(--accent); background: var(--surface-alt);
+      padding: 12px 16px; margin: 12px 0; font-family: var(--font-serif);
+      font-size: 12pt; font-weight: 700; line-height: 1.55;
+    }
+    .run-foot {
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 8.5pt; color: var(--ink-muted); border-top: 1px solid var(--border-subtle);
+      padding-top: 8px; margin-top: 14px;
+    }
+    
+</style>
+</head>
+<body data-template-id="P40" data-default-brand="swiss_editorial">
+<div class="v5-stage">
+
+    <article class="v5-canvas a4">
+      <div>
+        <div class="run-head">
+          <span data-slot="chapter_running">CHAPTER 03 · ENTERPRISE DESIGN AUTOMATION</span>
+          <span data-slot="report_running">ATELIER RESEARCH 2026</span>
+        </div>
+        <h1 class="wp-title" data-slot="section_heading">3.2 资产化母版如何重塑企业内容边际成本</h1>
+        <div class="wp-cols">
+          <p data-slot="p1">在对 180 家中大型科技与消费品企业的深度调研中，我们发现视觉物料的交付瓶颈并非源自创意匮乏，而是高度重复的版式适配工作。平均每场产品发布需要同步产出 14 种不同画幅的社媒海报、路演演示文稿及实体印刷品。</p>
+          <p data-slot="p2">当企业引入以 Brand JSON 为核心的声明式母版库后，设计规范从静态的 PDF 手册升级为可执行代码。市场团队只需更新 `data-slot` 业务文案，即可在保证 100% 品牌一致性的前提下同步生成多端成品。</p>
+        </div>
+
+        <div class="chart-span">
+          <div style="font-size:9.5pt;font-weight:800;margin-bottom:8px;" data-slot="fig_title">图 3-2：引入资产母版前后单次战役物料制作工时对比（单位：小时）</div>
+          <svg viewBox="0 0 620 150" width="100%" height="135">
+            <rect x="0" y="0" width="620" height="150" fill="transparent"/>
+            <text x="10" y="34" fill="var(--ink)" font-size="11">社媒矩阵 (12张)</text>
+            <rect x="140" y="18" width="380" height="16" fill="var(--ink)" opacity="0.2" rx="3"/>
+            <rect x="140" y="38" width="54" height="16" fill="var(--accent)" rx="3"/>
+            <text x="528" y="31" fill="var(--ink-muted)" font-size="10" font-family="monospace">28.0h → 4.0h</text>
+
+            <text x="10" y="94" fill="var(--ink)" font-size="11">路演 PPT (12页)</text>
+            <rect x="140" y="78" width="320" height="16" fill="var(--ink)" opacity="0.2" rx="3"/>
+            <rect x="140" y="98" width="48" height="16" fill="var(--accent)" rx="3"/>
+            <text x="468" y="91" fill="var(--ink-muted)" font-size="10" font-family="monospace">22.0h → 3.2h</text>
+          </svg>
+        </div>
+
+        <blockquote class="pull-quote" data-slot="pull_quote">
+          “未来的品牌视觉手册不再是一本束之高阁的画册，而是一个随业务数据实时呼吸的标准化出版引擎。”
+        </blockquote>
+
+        <div class="wp-cols">
+          <p data-slot="p3">展望 2027 年，随着浏览器原生打印引擎与矢量导出能力的成熟，HTML/CSS 正在成为连接数字屏幕与实体印刷的通用中间语言。率先完成资产结构化沉淀的团队，将在品牌响应速度与内容品质上建立显著护城河。</p>
+          <p data-slot="p4">建议企业在第一阶段优先梳理高频复用的 12 类核心版式（封面、对比矩阵、议程表、一页纸看板等），建立统一的品牌色阶与字阶 Token，再逐步向全员开放自助编辑能力。</p>
+        </div>
+      </div>
+      <div class="run-foot">
+        <span data-slot="copyright">© 2026 Atelier Research Institute. All Rights Reserved.</span>
+        <span data-slot="page_no">PAGE 18</span>
+      </div>
+    </article>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+</body>
+</html>

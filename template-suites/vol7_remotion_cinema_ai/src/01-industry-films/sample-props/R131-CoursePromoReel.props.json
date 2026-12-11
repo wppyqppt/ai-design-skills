@@ -1,0 +1,54 @@
+{
+  "brand": {
+    "brandName": "AI 工程实战营",
+    "tagline": "4 周从零上线你的生产级 Agent 应用",
+    "website": "aicamp.dev/enroll",
+    "accentColor": "#2563EB",
+    "secondaryColor": "#10B981",
+    "ctaText": "扫码领取首节免费试听课"
+  },
+  "variant": "9:16",
+  "hookHeadline": "学了 20 个教程，依然写不出能上线的 AI 产品？",
+  "acts": [
+    {
+      "label": "01 · 4-WEEK ROADMAP",
+      "headline": "4 周体系化项目制实战大纲",
+      "sub": "W1 架构 → W2 工具链 → W3 评测 → W4 商业部署"
+    },
+    {
+      "label": "02 · MENTOR & ALUMNI",
+      "headline": "一线架构师亲授 · 1,800+ 学员作品上线",
+      "sub": "每周直播 Code Review 与简历直推"
+    }
+  ],
+  "kpis": [
+    {
+      "label": "实战项目",
+      "value": 4,
+      "suffix": "个",
+      "delta": "完整源码交付"
+    },
+    {
+      "label": "完课率",
+      "value": 94,
+      "suffix": "%",
+      "delta": "助教 1v1 陪跑"
+    },
+    {
+      "label": "往期学员",
+      "value": 1860,
+      "suffix": "+",
+      "delta": "口碑推荐 96%"
+    }
+  ],
+  "benchmarkBars": [
+    {
+      "label": "实战营完课率",
+      "score": 94
+    },
+    {
+      "label": "传统录播课",
+      "score": 18
+    }
+  ]
+}

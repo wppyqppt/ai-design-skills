@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P32｜PPT 08：系统架构与流程泳道页</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+
+@page { size: 338.67mm 190.5mm; margin: 0; }
+.slide {
+  width: 1280px; height: 720px;
+  background: var(--bg); color: var(--ink);
+  padding: 56px 68px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.slide-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 24px;
+}
+.slide-eyebrow {
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.slide-title {
+  margin: 8px 0 0; font-size: 38px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+}
+.slide-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 20px;
+}
+
+
+    .slide.cad-mode { background: #F0F4F8; color: #0F172A; }
+    .arch-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+    .lane {
+      display: grid; grid-template-columns: 150px 1fr; gap: 20px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 12px;
+      padding: 18px 22px;
+    }
+    .lane-label {
+      font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: var(--accent);
+      border-right: 2px solid var(--border-subtle); padding-right: 14px;
+    }
+    .nodes { display: grid; grid-template-columns: 1fr 36px 1fr 36px 1fr 36px 1fr; align-items: center; }
+    .node {
+      background: var(--surface-alt); border: 1px solid var(--border-subtle); border-radius: 8px;
+      padding: 12px 14px; text-align: center;
+    }
+    .node strong { display: block; font-size: 14px; }
+    .node span { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+    .arrow { text-align: center; color: var(--accent); font-weight: 900; font-size: 18px; }
+    
+</style>
+</head>
+<body data-template-id="P32" data-slide-master="true" data-default-brand="vibrant_campaign">
+<div class="v5-stage">
+
+    <section class="v5-canvas slide" id="archSlide">
+      <div class="slide-head">
+        <div>
+          <div class="slide-eyebrow" data-slot="kicker">SYSTEM ARCHITECTURE &amp; PIPELINE</div>
+          <h1 class="slide-title" data-slot="action_title">三层解耦渲染管线：数据输入到多端交付全链路自动化</h1>
+        </div>
+      </div>
+      <div class="arch-wrap">
+        <div class="lane">
+          <div class="lane-label">LAYER 01<br>数据与资产层</div>
+          <div class="nodes">
+            <div class="node"><strong>Brand JSON</strong><span>Color &amp; Type</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>Content Slots</strong><span>data-slot API</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>Local Assets</strong><span>SVG / WebP</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>Schema Check</strong><span>&lt; 12ms</span></div>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-label">LAYER 02<br>布局引擎层</div>
+          <div class="nodes">
+            <div class="node"><strong>CSS Grid Core</strong><span>8px / 12-Col</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>Theme Runtime</strong><span>CSS Vars</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>WCAG Guard</strong><span>AA+ Contrast</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>@page Print</strong><span>Exact mm</span></div>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-label">LAYER 03<br>多端导出层</div>
+          <div class="nodes">
+            <div class="node"><strong>Browser View</strong><span>Interactive</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>PNG Capture</strong><span>300 DPI</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>Vector PDF</strong><span>⌘P Print</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>PPTX Bridge</strong><span>export_pptx.py</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>TECHNICAL ARCHITECTURE · LATENCY &lt; 150MS</span><span>08 / 12</span></div>
+    </section>
+    
+</div>
+<script src="../shared/theme-runtime.js"></script>
+<script>
+
+    window.addEventListener('v5:toolbar-ready', (e) => {
+      const s = document.getElementById('archSlide');
+      const btn = document.createElement('button');
+      btn.textContent = '切换暗色科技 / 浅色蓝图';
+      btn.onclick = () => {
+        const cad = s.classList.toggle('cad-mode');
+        if (cad && window.V5_APPLY_BRAND) window.V5_APPLY_BRAND(window.V5_BRANDS.swiss_editorial);
+        else if (window.V5_APPLY_BRAND) window.V5_APPLY_BRAND(window.V5_BRANDS.vibrant_campaign);
+      };
+      e.detail.mount.appendChild(btn);
+    });
+    
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M17｜移动端 App 多屏连续交互流</title>
+<link rel="stylesheet" href="../_shared/base.css" />
+<style>
+
+#stage { background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 75%); display:flex; align-items:center; justify-content:center; perspective: 1200px; }
+.phone { position:absolute; width: 220px; height: 430px; border-radius: 34px; background:#0f172a; border: 6px solid #334155; box-shadow: 0 30px 70px rgba(0,0,0,0.6); padding: 18px 14px; display:flex; flex-direction:column; gap:12px; will-change: transform, opacity; }
+.phone-notch { width: 72px; height: 14px; background:#020617; border-radius: 10px; margin: 0 auto 8px; }
+.p-card { background: rgba(255,255,255,0.07); border-radius: 12px; padding: 12px; }
+.p-tabs { margin-top:auto; display:flex; justify-content:space-around; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08); font-size:11px; color:#94a3b8; }
+.p-tab-active { color:#38bdf8; font-weight:700; }
+.m17-bar { position:absolute; bottom:24px; background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.12); padding:8px 20px; border-radius:999px; font-size:13px; color:#e2e8f0; }
+
+</style>
+</head>
+<body>
+<div id="stage" class="">
+
+<div class="phone" id="pLeft">
+  <div class="phone-notch"></div>
+  <div style="font-size:11px;color:#94a3b8;">STEP 01 · DISCOVER</div>
+  <div class="p-card" style="height:120px;background:linear-gradient(135deg,#2563eb,#1e3a8a);font-weight:700;">精选模板库</div>
+  <div class="p-card">60 套确定性动效</div>
+  <div class="p-tabs"><span class="p-tab-active">发现</span><span>编排</span><span>导出</span></div>
+</div>
+<div class="phone" id="pCenter" style="z-index:5;border-color:#64748b;">
+  <div class="phone-notch"></div>
+  <div style="font-size:11px;color:#38bdf8;">STEP 02 · LIVE EDIT</div>
+  <div class="p-card" id="centerHero" style="height:140px;background:linear-gradient(135deg,#0ea5e9,#6366f1);font-weight:800;font-size:18px;">实时弹簧预览</div>
+  <div class="p-card" id="centerStat">60fps · 0 掉帧</div>
+  <div class="p-tabs"><span>发现</span><span class="p-tab-active">编排</span><span>导出</span></div>
+</div>
+<div class="phone" id="pRight">
+  <div class="phone-notch"></div>
+  <div style="font-size:11px;color:#34d399;">STEP 03 · EXPORT</div>
+  <div class="p-card" style="height:120px;background:linear-gradient(135deg,#059669,#064e3b);font-weight:700;">4K MP4 已就绪</div>
+  <div class="p-card">一键同步社媒竖屏</div>
+  <div class="p-tabs"><span>发现</span><span>编排</span><span class="p-tab-active">导出</span></div>
+</div>
+<div class="m17-bar" id="caption">单屏交互 → 三屏扇形展开全景流程</div>
+
+</div>
+<script src="../_shared/motion_core.js"></script>
+<script>
+
+window.TIMELINE_SPEC = {
+  id: 'M17',
+  title: '移动端 App 多屏连续交互流 (Mobile Multi-Screen Flow)',
+  duration: 5.5,
+  fps: 60,
+  width: 1920,
+  height: 1080,
+  holds: [{ start: 3.2, end: 5.5, label: '三屏扇形展开定格' }],
+  beats: [0.8, 1.8, 3.0]
+};
+
+window.renderAt = function (t) {
+  const { interpolate, Easings } = window.MotionCore;
+  const fanP = interpolate(t, [1.8, 3.1], [0, 1], { easing: Easings.easeOutExpo });
+  const swipeP = interpolate(t, [0.6, 1.4], [0, 1], { easing: Easings.easeInOutCubic });
+
+  document.getElementById('centerHero').style.transform = `translateY(${(-swipeP * 10).toFixed(1)}px)`;
+  document.getElementById('pCenter').style.transform = `translateZ(${(fanP * 30).toFixed(1)}px) scale(${(1.06 - fanP * 0.04).toFixed(3)})`;
+
+  const pLeft = document.getElementById('pLeft');
+  pLeft.style.opacity = interpolate(t, [1.8, 2.3], [0, 0.95]).toFixed(3);
+  pLeft.style.transform = `translateX(${(-fanP * 255).toFixed(1)}px) rotateY(${(fanP * 16).toFixed(1)}deg) scale(0.92)`;
+
+  const pRight = document.getElementById('pRight');
+  pRight.style.opacity = interpolate(t, [1.8, 2.3], [0, 0.95]).toFixed(3);
+  pRight.style.transform = `translateX(${(fanP * 255).toFixed(1)}px) rotateY(${(-fanP * 16).toFixed(1)}deg) scale(0.92)`;
+
+  document.getElementById('caption').textContent = t < 1.8 ? '01 · 主屏滑动切换交互态' : '02 · 扇形展开前后完整用户旅程';
+};
+
+</script>
+</body>
+</html>
