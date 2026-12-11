@@ -158,7 +158,14 @@ def main() -> int:
         # ------------------------------------------------------------------
         manifest_data = json.loads((TEMPLATES_DIR / "manifest.json").read_text(encoding="utf-8"))
         static_cases = [
-            (tpl["file"], v["size"], v.get("query"))
+            (
+                tpl["file"],
+                v["size"],
+                v.get("query"),
+                v.get("layout_mode") or ("web" if str(tpl.get("ratio", "")).upper() == "WEB" else None),
+                bool(v.get("full_page", False)),
+                v.get("click_selectors"),
+            )
             for tpl in manifest_data.get("templates", [])
             if tpl.get("category") == "static"
             for v in tpl.get("audit_views", [])
@@ -167,7 +174,7 @@ def main() -> int:
 
         def check_static_templates() -> str:
             checked = 0
-            for tpl_name, sz, qs in static_cases:
+            for tpl_name, sz, qs, layout_mode, full_page, click_selectors in static_cases:
                 cmd = [
                     sys.executable, str(SCRIPTS_DIR / "render_and_audit.py"),
                     str(TEMPLATES_DIR / tpl_name),
@@ -176,6 +183,12 @@ def main() -> int:
                 ]
                 if qs:
                     cmd += ["--query-string", qs]
+                if layout_mode:
+                    cmd += ["--layout-mode", str(layout_mode)]
+                if full_page:
+                    cmd += ["--full-page"]
+                if click_selectors:
+                    cmd += ["--click-selectors", str(click_selectors)]
                 rc, out, err = run_cli(cmd, timeout=90)
                 assert rc == 0, f"{tpl_name} ({qs}) crashed: {err}"
                 rep = json.loads(out)
@@ -185,7 +198,7 @@ def main() -> int:
                 checked += 1
             return f"{checked}/{len(static_cases)} static template views PASS (0 errors)"
 
-        results.append(run_check("4. Static Templates Audit (x11)", check_static_templates))
+        results.append(run_check(f"4. Static Templates Audit (x{len(static_cases)})", check_static_templates))
 
         # ------------------------------------------------------------------
         # 5. Brand Switch + Multi-Size Export (16:9 & 9:16)
