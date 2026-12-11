@@ -1,0 +1,42 @@
+name: Release Launch Kit
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Output language (auto | en | zh)"
+        required: false
+        default: "en"
+      hex:
+        description: "Anchor Hex color (e.g. #0D9488)"
+        required: false
+        default: "#0D9488"
+      with_video:
+        description: "Include narrated CLI promo MP4"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  build-launch-kit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+
+      - name: Generate & Attach Release Launch Kit
+        uses: ./
+        with:
+          source: "."
+          lang: ${{ github.event.inputs.lang || 'en' }}
+          hex: ${{ github.event.inputs.hex || '#0D9488' }}
+          mode: "dark"
+          with_video: ${{ github.event.inputs.with_video || 'false' }}
+          upload_artifact: "true"
+          upload_to_release: ${{ github.event_name == 'release' }}

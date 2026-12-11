@@ -41,6 +41,7 @@ ASSETS_DIR = SKILL_ROOT / "assets" / "library"
 
 RATIO_DIMS: Dict[str, Tuple[int, int, str]] = {
     "16:9": (1920, 1080, "deck-landscape"),
+    "ph": (1270, 760, "deck-landscape"),
     "4:3": (1600, 1200, "deck-landscape"),
     "3:4": (1200, 1600, "deck-portrait"),
     "4:5": (1200, 1500, "deck-portrait"),

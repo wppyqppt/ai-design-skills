@@ -10,7 +10,7 @@ from .plugins import PluginRegistry, plugins
 from .registry import get_template, list_templates, load_template_manifest, sync_docs_bundle
 from .wechat_article import markdown_to_wechat_inline_html, render_wechat_article
 
-__version__ = "2.4.0"
+__version__ = "2.5.0"
 
 __all__ = [
     "__version__",

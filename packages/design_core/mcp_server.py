@@ -359,19 +359,26 @@ def generate_launch_kit(
     brand: str = "default_tech",
     hex_color: Optional[str] = None,
     mode: Optional[str] = None,
+    lang: str = "auto",
     with_video: bool = False,
+    with_ph: bool = True,
+    with_changelog: bool = True,
+    make_zip: bool = False,
     scale: float = 2.0,
     provider: str = "smart-local",
 ) -> str:
     """
-    One-command Project-to-Launch-Kit Factory: reads any local repository, README file, or
-    GitHub URL (`owner/repo`) and generates a complete Auto-Fix-verified launch package containing:
-      - GitHub / Blog Open Graph Card (1200x630 @2x PNG)
-      - 9-Node Fully Customized System Architecture Topology Diagram (1920x1080 @2x PNG)
+    Global Developer Launch Engine: reads any local repo, README, GitHub URL (`owner/repo`),
+    or product website URL and generates a complete bilingual (`auto|en|zh`) Auto-Fix-verified
+    launch package:
+      - GitHub / Blog Open Graph Card (1200x630 PNG)
+      - 9-Node Fully Customized System Architecture Diagram (1920x1080 PNG)
+      - Product Hunt 1270x760 3-Slide Gallery Pack (`with_ph=True`)
+      - Release Changelog 9:16 Vertical Infographic (`with_changelog=True`)
       - 5-Slide Native Editable Pitch Deck (HTML + .pptx + multi-page vector .pdf)
-      - 4-Card Xiaohongshu / IG 3:4 Social Carousel (1200x1600 @2x PNG x 4)
-      - Optional Narrated Promo Video (--with-video: TTS + SRT + -16dB SFX MP4)
-      - Interactive Visual Review Board (`launch_kit_preview.html`) + manifest JSON
+      - 4-Card Xiaohongshu / IG 3:4 Social Carousel (1200x1600 PNG x 4)
+      - Optional Narrated Promo Video (`with_video=True`) & release `.zip` archive (`make_zip=True`)
+      - Multi-platform `LAUNCH_POST.md` (Product Hunt + X + Show HN / 掘金 + V2EX) & Review Board
     """
     res = api.generate_launch_kit(
         source=source,
@@ -379,7 +386,11 @@ def generate_launch_kit(
         brand=brand,
         hex_color=hex_color,
         mode=mode,
+        lang=lang,
         with_video=with_video,
+        with_ph=with_ph,
+        with_changelog=with_changelog,
+        make_zip=make_zip,
         scale=scale,
         provider=provider,
     )

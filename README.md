@@ -72,7 +72,7 @@ ads studio
 |---|---|---|
 | ![Bento Showcase](./docs/showcase/bento_showcase.png) | ![Hero Composite](./docs/showcase/hero_composite.png) | ![v2.0 Promo Reel](./docs/showcase/promo_v2_release.gif) |
 
-- 🚀 **一键项目发布会物料工厂（`ads launch-kit`）**：指向任意本地仓库、`README.md` 或 GitHub URL，一条命令全自动生成 **96 变量品牌 Token + 1200×630 OG 封面 + 1920×1080 9 节点架构图 + 5 页原生可编辑 `.pptx` / 矢量 `.pdf` + 4 张 3:4 社媒套图 + 审片总览页**（支持 `--with-video` 追加有声终端打字机 MP4）。
+- 🚀 **开发者自动化发布引擎（`ads launch-kit` + 可复用 GitHub Action `action.yml` + `Dockerfile`）**：指向任意本地仓库、GitHub URL、**任意产品官网 URL** 或粘贴 README，支持 `--lang auto|en|zh` 双语全自动生成 **Product Hunt `1270×760` 三连展示图 + 1200×630 OG 封面 + 1920×1080 9 节点架构图 + 9:16 Release Changelog 更新长图 + 5 页原生可编辑 `.pptx` / 矢量 `.pdf` + 4 张 3:4 社媒套图 + 多平台 `LAUNCH_POST.md` + 一键 `.zip` 发行包**（支持 `--with-video` 追加有声终端打字机 MP4）；在任意仓库工作流中加入 `uses: wppyqppt/ai-design-skills@main` 即可每次发 Release 自动出包并挂载至 Release 附件。
 - 📝 **微信公众号免失效排版引擎（`ads wechat`）**：贴入 Markdown 实时切换 4 套杂志/科技/极简/活力皮肤，全部样式烘焙为**纯行内 `style="..."`** 直接复制到公众号后台零丢失，同步导出 `750px` 手机一图流长图与 `2.35:1` 头条封面。
 - 🎨 **24 套离线零 CDN 母版 + 7 套内置品牌预设**：覆盖海报、奢品画册（`poster_luxury_monograph`）、品牌规范活文档（`brand_spec_living_doc`）、CAD 泳道架构图（`cad_swimlane_architecture`）、科研双轴信息图（`science_dual_axis_infographic`）、Bento、PPT、3:4 小红书套图、OG/公众号封面，以及 4 套确定性动效母版（含 `motion_canvas_camera_master`）；内置 `default_tech` / `editorial_minimal` / `vibrant_campaign` / `celadon_day` / `celadon_night` / `riotgrid_brutal` / `wonder_forest`。
 - 🎬 **确定性代码动效与配音混音（`ads voice` / `ads motion`）**：纯函数 `window.renderAt(t)` + 双渲帧确定性校验 + SRT 呼吸停顿自动切镜 + 无版权氛围 BGM 闪避（`sidechaincompress`）与 `-16dB` SFX 混音。

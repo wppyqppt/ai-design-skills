@@ -389,7 +389,11 @@ def generate_launch_kit(
     brand: str = "default_tech",
     hex_color: Optional[str] = None,
     mode: Optional[str] = None,
+    lang: str = "auto",
     with_video: bool = False,
+    with_ph: bool = True,
+    with_changelog: bool = True,
+    make_zip: bool = False,
     scale: float = 2.0,
     raw_readme: Optional[str] = None,
     provider: str = "smart-local",
@@ -397,7 +401,7 @@ def generate_launch_kit(
     base_url: Optional[str] = None,
     model: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """One-command Project-to-Launch-Kit Factory (OG card, 9-node architecture diagram, 5-slide PPTX/PDF, 4-card carousel, review board)."""
+    """Global Developer Launch Engine (OG, 9-node Arch, Product Hunt 1270x760, Changelog 9:16, 5-slide PPTX/PDF, 4-card Carousel, ZIP)."""
     from .launch_kit import generate_launch_kit as _generate_launch_kit
 
     return _generate_launch_kit(
@@ -406,7 +410,11 @@ def generate_launch_kit(
         brand=brand,
         hex_color=hex_color,
         mode=mode,
+        lang=lang,
         with_video=with_video,
+        with_ph=with_ph,
+        with_changelog=with_changelog,
+        make_zip=make_zip,
         scale=scale,
         raw_readme=raw_readme,
         provider=provider,

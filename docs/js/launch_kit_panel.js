@@ -304,6 +304,19 @@ function renderLocalResults(res) {
   if (!host) return;
   const p = res.project || {};
   const u = res.urls || {};
+  const phCards = (u.ph_gallery_pngs || [])
+    .map(
+      (url, i) => `
+      <figure class="lk-card">
+        <a href="${escHtml(url)}" target="_blank" rel="noreferrer"><img src="${escHtml(url)}" alt="Product Hunt Slide ${i + 1}" /></a>
+        <figcaption>
+          <span>Product Hunt · 1270×760 · 0${i + 1}</span>
+          <a href="${escHtml(url)}" download class="lk-mini-link">下载 PNG</a>
+        </figcaption>
+      </figure>`
+    )
+    .join('');
+
   const carouselCards = (u.social_carousel_pngs || [])
     .map(
       (url, i) => `
@@ -317,31 +330,54 @@ function renderLocalResults(res) {
     )
     .join('');
 
+  const changelogCard = u.changelog_png
+    ? `<figure class="lk-card">
+        <a href="${escHtml(u.changelog_png)}" target="_blank" rel="noreferrer"><img src="${escHtml(u.changelog_png)}" alt="Release Changelog" /></a>
+        <figcaption>
+          <span>Changelog 9:16</span>
+          <a href="${escHtml(u.changelog_png)}" download class="lk-mini-link">下载 PNG</a>
+        </figcaption>
+      </figure>`
+    : '';
+
   host.innerHTML = `
     <div class="lk-result-banner">
       <div>
-        <div class="lk-eyebrow">LAUNCH KIT READY · ${escHtml(p.version || '')} · ${escHtml((res.enrichment_engine || 'smart-local').toUpperCase())} · ${Number(res.total_audit_errors || 0)} AUDIT ERRORS</div>
+        <div class="lk-eyebrow">LAUNCH ENGINE READY · ${escHtml(p.version || '')} · ${escHtml((res.lang || 'auto').toUpperCase())} · ${escHtml((res.enrichment_engine || 'smart-local').toUpperCase())} · ${Number(res.total_audit_errors || 0)} AUDIT ERRORS</div>
         <h2 class="lk-result-title">${escHtml(p.display_title || p.name || 'Launch Kit')} 全套发布会物料</h2>
         <p class="lk-result-sub">${escHtml(p.tagline || '')}</p>
       </div>
       <div class="lk-action-row">
-        ${u.deck_pptx ? `<a class="btn-primary" href="${escHtml(u.deck_pptx)}" download>📊 下载 5 页可编辑 PPTX</a>` : ''}
+        ${u.bundle_zip ? `<a class="btn-primary" href="${escHtml(u.bundle_zip)}" download>📦 一键下载 .ZIP 全家桶</a>` : ''}
+        ${u.deck_pptx ? `<a class="btn-secondary" href="${escHtml(u.deck_pptx)}" download>📊 5 页可编辑 PPTX</a>` : ''}
         ${u.deck_pdf ? `<a class="btn-secondary" href="${escHtml(u.deck_pdf)}" target="_blank">📄 矢量 PDF</a>` : ''}
-        ${u.promo_video_mp4 ? `<a class="btn-secondary" href="${escHtml(u.promo_video_mp4)}" download>🎬 下载有声宣传片 MP4</a>` : ''}
+        ${u.promo_video_mp4 ? `<a class="btn-secondary" href="${escHtml(u.promo_video_mp4)}" download>🎬 有声宣传片 MP4</a>` : ''}
         ${u.preview_board_html ? `<a class="btn-secondary" href="${escHtml(u.preview_board_html)}" target="_blank">🌐 独立审片看板 ↗</a>` : ''}
       </div>
     </div>
 
+    ${
+      phCards
+        ? `<div class="lk-section">
+      <div class="lk-section-head">
+        <h3>Product Hunt 1270×760 展示套图（3 页黄金比例）</h3>
+        <span class="lk-meta-note">可直接上传至 Product Hunt Gallery / Indie Hackers</span>
+      </div>
+      <div class="lk-grid-2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">${phCards}</div>
+    </div>`
+        : ''
+    }
+
     <div class="lk-section">
       <div class="lk-section-head">
-        <h3>1. GitHub OG 封面（1200×630）&amp; 9 节点全定制系统架构图（1920×1080）</h3>
+        <h3>GitHub OG 封面（1200×630）&amp; 9 节点全定制系统架构图（1920×1080）</h3>
         <span class="lk-meta-note">Hero 底图自动匹配：<code>${escHtml(res.hero_assets?.landscape || '')}</code></span>
       </div>
       <div class="lk-grid-2">
         <figure class="lk-card">
           <a href="${escHtml(u.og_card_png || '')}" target="_blank"><img src="${escHtml(u.og_card_png || '')}" alt="OG Card" /></a>
           <figcaption>
-            <span>Open Graph Card · 1200×630 @2x PNG</span>
+            <span>Open Graph Card · 1200×630 PNG</span>
             <div class="lk-card-btns">
               <button class="lk-mini-btn" id="lkEditOgBtn">✏️ 载入画布精修</button>
               <a href="${escHtml(u.og_card_png || '')}" download class="lk-mini-link">下载</a>
@@ -351,7 +387,7 @@ function renderLocalResults(res) {
         <figure class="lk-card">
           <a href="${escHtml(u.architecture_png || '')}" target="_blank"><img src="${escHtml(u.architecture_png || '')}" alt="Architecture Diagram" /></a>
           <figcaption>
-            <span>9-Node System Architecture · 1920×1080 @2x PNG</span>
+            <span>9-Node System Architecture · 1920×1080 PNG</span>
             <div class="lk-card-btns">
               <button class="lk-mini-btn" id="lkEditArchBtn">✏️ 载入画布精修</button>
               <a href="${escHtml(u.architecture_png || '')}" download class="lk-mini-link">下载</a>
@@ -363,10 +399,10 @@ function renderLocalResults(res) {
 
     <div class="lk-section">
       <div class="lk-section-head">
-        <h3>2. 小红书 / IG 3:4 滑动套图（4 页自动装配 + Auto-Fix 零报错）</h3>
+        <h3>3:4 社媒滑动套图（4 页）&amp; 9:16 Release Changelog 更新长图</h3>
         <span class="lk-meta-note">竖版底图：<code>${escHtml(res.hero_assets?.portrait || '')}</code></span>
       </div>
-      <div class="lk-grid-4">${carouselCards}</div>
+      <div class="lk-grid-4">${carouselCards}${changelogCard}</div>
     </div>
 
     ${
@@ -532,6 +568,7 @@ async function handleGenerateLaunchKit() {
   const rawReadme = ($('#lkReadmeInput')?.value || '').trim();
   const hexColor = ($('#lkHexInput')?.value || '#0D9488').trim();
   const mode = $('#lkModeSelect')?.value || 'dark';
+  const lang = $('#lkLangSelect')?.value || 'auto';
   const providerChoice = $('#lkProviderSelect')?.value || 'smart-local';
   const scaleVal = Number($('#lkScaleSelect')?.value || '2');
   const withVideo = Boolean($('#lkWithVideoCheck')?.checked);
@@ -559,8 +596,12 @@ async function handleGenerateLaunchKit() {
           raw_readme: rawReadme || null,
           hex_color: hexColor,
           mode,
+          lang,
           scale: scaleVal,
           with_video: withVideo,
+          with_ph: true,
+          with_changelog: true,
+          make_zip: true,
           provider: useCopilot ? copilotCfg.provider || 'auto' : 'smart-local',
           api_key: useCopilot ? copilotCfg.api_key || null : null,
           base_url: useCopilot ? copilotCfg.base_url || null : null,

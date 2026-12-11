@@ -326,6 +326,7 @@ body { width: 1280px; height: 720px; background: #070B14; font-family: sans-seri
         self.assertIn("data:image/", loaded["html"])
 
     def test_mcp_tool_generate_launch_kit(self) -> None:
+        import zipfile
         from pptx import Presentation
 
         with tempfile.TemporaryDirectory(prefix="ads_mcp_launch_kit_") as tmp:
@@ -337,22 +338,35 @@ body { width: 1280px; height: 720px; background: #070B14; font-family: sans-seri
                         "out_dir": tmp,
                         "hex_color": "#0D9488",
                         "mode": "dark",
+                        "lang": "en",
+                        "with_ph": True,
+                        "with_changelog": True,
+                        "make_zip": True,
                         "scale": 1.0,
                     },
                 )
             )
             data = _extract_json(raw)
             self.assertEqual(data["status"], "PASS")
+            self.assertEqual(data["lang"], "en")
             self.assertEqual(data["total_audit_errors"], 0)
             arts = data["artifacts"]
             self.assertTrue(Path(arts["og_card_png"]).exists())
             self.assertTrue(Path(arts["architecture_png"]).exists())
+            self.assertEqual(len(arts["ph_gallery_pngs"]), 3)
+            for p in arts["ph_gallery_pngs"]:
+                self.assertTrue(Path(p).exists())
+            self.assertTrue(Path(arts["changelog_png"]).exists())
             self.assertTrue(Path(arts["deck_html"]).exists())
             self.assertTrue(Path(arts["deck_pptx"]).exists())
             self.assertTrue(Path(arts["deck_pdf"]).exists())
             self.assertEqual(len(arts["social_carousel_pngs"]), 4)
             for p in arts["social_carousel_pngs"]:
                 self.assertTrue(Path(p).exists())
+            self.assertTrue(Path(arts["launch_post_md"]).exists())
+            self.assertTrue(Path(arts["bundle_zip"]).exists())
+            with zipfile.ZipFile(arts["bundle_zip"]) as zf:
+                self.assertGreaterEqual(len(zf.namelist()), 10)
             self.assertTrue(Path(arts["preview_board_html"]).exists())
             prs = Presentation(arts["deck_pptx"])
             self.assertEqual(len(prs.slides), 5)

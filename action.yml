@@ -1,0 +1,181 @@
+name: "AI Design Skills — Automated Launch Kit"
+description: "One-command Developer Launch Engine: auto-generate Product Hunt gallery, GitHub OG card, 9-node architecture diagram, 9:16 changelog, 5-slide editable PPTX/PDF, 3:4 social carousel & optional narrated promo MP4."
+author: "wppyqppt"
+branding:
+  icon: "layers"
+  color: "blue"
+
+inputs:
+  source:
+    description: "Target repository directory, README file, GitHub URL, or product website URL"
+    required: false
+    default: "."
+  lang:
+    description: "Output language: auto | en | zh"
+    required: false
+    default: "auto"
+  brand:
+    description: "Built-in brand preset (default_tech | editorial_minimal | vibrant_campaign) or token JSON path"
+    required: false
+    default: "default_tech"
+  hex:
+    description: "Optional anchor Hex color (e.g. #0D9488) to synthesize WCAG AA brand tokens"
+    required: false
+    default: ""
+  mode:
+    description: "Theme mode when hex is set: dark | light"
+    required: false
+    default: "dark"
+  scale:
+    description: "PNG HiDPI scale factor (1.0 or 2.0)"
+    required: false
+    default: "2.0"
+  with_video:
+    description: "Generate narrated CLI typewriter promo MP4 with procedural BGM ducking & -16dB SFX"
+    required: false
+    default: "false"
+  with_ph:
+    description: "Generate Product Hunt 1270x760 3-slide gallery PNGs"
+    required: false
+    default: "true"
+  with_changelog:
+    description: "Generate 9:16 Release Changelog vertical infographic PNG"
+    required: false
+    default: "true"
+  out_dir:
+    description: "Output directory for Launch Kit deliverables"
+    required: false
+    default: "./launch-kit-output"
+  upload_artifact:
+    description: "Upload generated Launch Kit as a GitHub Actions workflow artifact"
+    required: false
+    default: "true"
+  upload_to_release:
+    description: "On release events, attach the Launch Kit .zip, OG PNG & PPTX to the GitHub Release"
+    required: false
+    default: "false"
+
+outputs:
+  out_dir:
+    description: "Absolute path to generated Launch Kit directory"
+    value: ${{ steps.run_kit.outputs.out_dir }}
+  zip_path:
+    description: "Path to generated release .zip archive"
+    value: ${{ steps.run_kit.outputs.zip_path }}
+  og_card_png:
+    description: "Path to generated 1200x630 Open Graph PNG"
+    value: ${{ steps.run_kit.outputs.og_card_png }}
+  architecture_png:
+    description: "Path to generated 1920x1080 9-node architecture PNG"
+    value: ${{ steps.run_kit.outputs.architecture_png }}
+  deck_pptx:
+    description: "Path to generated 5-slide natively editable PPTX"
+    value: ${{ steps.run_kit.outputs.deck_pptx }}
+  changelog_png:
+    description: "Path to generated 9:16 Release Changelog PNG"
+    value: ${{ steps.run_kit.outputs.changelog_png }}
+  launch_post_md:
+    description: "Path to generated multi-platform LAUNCH_POST.md"
+    value: ${{ steps.run_kit.outputs.launch_post_md }}
+  total_audit_errors:
+    description: "Total blocking visual audit errors across all assets"
+    value: ${{ steps.run_kit.outputs.total_audit_errors }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install system fonts & FFmpeg
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        PKGS="fonts-noto-cjk fonts-dejavu-core"
+        if [ "${{ inputs.with_video }}" = "true" ]; then
+          PKGS="$PKGS ffmpeg"
+        fi
+        sudo apt-get install -y -qq $PKGS
+        fc-cache -f
+
+    - name: Install ai-design-skills & Playwright Chromium
+      shell: bash
+      run: |
+        python3 -m pip install --upgrade pip -q
+        if [ "${{ inputs.with_video }}" = "true" ]; then
+          pip install -q "${{ github.action_path }}[tts]"
+        else
+          pip install -q "${{ github.action_path }}"
+        fi
+        python3 -m playwright install chromium --with-deps
+
+    - name: Run ads launch-kit
+      id: run_kit
+      shell: bash
+      run: |
+        ARGS=(launch-kit "${{ inputs.source }}" --out-dir "${{ inputs.out_dir }}" --brand "${{ inputs.brand }}" --lang "${{ inputs.lang }}" --scale "${{ inputs.scale }}" --zip)
+        if [ -n "${{ inputs.hex }}" ]; then
+          ARGS+=(--hex "${{ inputs.hex }}" --mode "${{ inputs.mode }}")
+        fi
+        if [ "${{ inputs.with_video }}" = "true" ]; then
+          ARGS+=(--with-video)
+        fi
+        if [ "${{ inputs.with_ph }}" != "true" ]; then
+          ARGS+=(--no-ph)
+        fi
+        if [ "${{ inputs.with_changelog }}" != "true" ]; then
+          ARGS+=(--no-changelog)
+        fi
+
+        ads "${ARGS[@]}" > /tmp/ads_launch_kit_result.json
+        python3 - <<'PY'
+        import json, os
+        data = json.load(open("/tmp/ads_launch_kit_result.json", encoding="utf-8"))
+        arts = data.get("artifacts", {})
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+            fh.write(f"out_dir={data.get('out_dir', '')}\n")
+            fh.write(f"zip_path={arts.get('bundle_zip') or ''}\n")
+            fh.write(f"og_card_png={arts.get('og_card_png') or ''}\n")
+            fh.write(f"architecture_png={arts.get('architecture_png') or ''}\n")
+            fh.write(f"deck_pptx={arts.get('deck_pptx') or ''}\n")
+            fh.write(f"changelog_png={arts.get('changelog_png') or ''}\n")
+            fh.write(f"launch_post_md={arts.get('launch_post_md') or ''}\n")
+            fh.write(f"total_audit_errors={data.get('total_audit_errors', 0)}\n")
+
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            proj = data.get("project", {})
+            with open(summary_path, "a", encoding="utf-8") as sf:
+                sf.write(f"## 🚀 Launch Kit Generated for {proj.get('display_title', 'Project')} ({proj.get('version', '')})\n\n")
+                sf.write(f"- **Status**: `{data.get('status')}` (`{data.get('total_audit_errors', 0)}` blocking audit errors)\n")
+                sf.write(f"- **Language**: `{data.get('lang')}` · **Slides**: `{arts.get('deck_slides', 5)}` editable PPTX slides\n")
+                sf.write(f"- **Product Hunt Gallery**: `{len(arts.get('ph_gallery_pngs') or [])}` slides (`1270x760`)\n")
+                sf.write(f"- **Social Carousel**: `{len(arts.get('social_carousel_pngs') or [])}` slides (`3:4`)\n\n")
+                sf.write("### Ready-to-Post Copy\n\n```markdown\n")
+                sf.write(data.get("social_post", "") + "\n```\n")
+        PY
+
+    - name: Upload Launch Kit Artifact
+      if: ${{ inputs.upload_artifact == 'true' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: launch-kit-bundle
+        path: ${{ steps.run_kit.outputs.out_dir }}
+        retention-days: 30
+
+    - name: Attach Launch Kit to GitHub Release
+      if: ${{ inputs.upload_to_release == 'true' && github.event_name == 'release' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        TAG="${{ github.event.release.tag_name }}"
+        FILES=()
+        [ -f "${{ steps.run_kit.outputs.zip_path }}" ] && FILES+=("${{ steps.run_kit.outputs.zip_path }}")
+        [ -f "${{ steps.run_kit.outputs.og_card_png }}" ] && FILES+=("${{ steps.run_kit.outputs.og_card_png }}")
+        [ -f "${{ steps.run_kit.outputs.deck_pptx }}" ] && FILES+=("${{ steps.run_kit.outputs.deck_pptx }}")
+        if [ "${#FILES[@]}" -gt 0 ]; then
+          gh release upload "$TAG" "${FILES[@]}" --clobber
+        fi

@@ -875,6 +875,53 @@ class TestDesignCoreUnit(unittest.TestCase):
         self.assertIn("storybook-playful", sa_txt)
         self.assertIn("retro-pixel-os", sa_txt)
 
+    def test_launch_engine_bilingual_website_and_action_yaml(self) -> None:
+        from unittest.mock import patch
+        import yaml
+        from design_core import launch_kit
+
+        # 1. Verify --lang en prefers README_EN.md and produces zero CJK in architecture/social copy
+        en_raw = launch_kit.extract_project_brief(str(REPO_ROOT), lang="en")
+        self.assertEqual(en_raw["lang"], "en")
+        self.assertFalse(en_raw["tagline"].lower().startswith(("npx ", "expand:")))
+        en_enriched = launch_kit.enrich_brief_with_llm(en_raw, provider="smart-local")
+        self.assertIn("Product Hunt Tagline", en_enriched["social_post"])
+        self.assertIn("Show HN:", en_enriched["social_post"])
+
+        # 2. Verify non-GitHub product website URL extraction (mocked HTTP)
+        sample_html = (
+            '<!doctype html><html><head>'
+            '<title>ShipFast Engine — Automated Launch Assets</title>'
+            '<meta name="description" content="Turn any landing page into Product Hunt slides, OG cards, and PPTX decks.">'
+            '<meta name="theme-color" content="#0D9488">'
+            '</head><body><h1>ShipFast Engine</h1>'
+            '<h2>Instant Gallery</h2><p>Generates 1270x760 Product Hunt slides with zero overflow.</p>'
+            '<h2>Editable PPTX</h2><p>Exports native slides ready for investor pitches.</p>'
+            '</body></html>'
+        )
+
+        class _FakeResp:
+            status_code = 200
+            text = sample_html
+            def raise_for_status(self):
+                pass
+
+        with patch("design_core.launch_kit.requests.get", return_value=_FakeResp()):
+            web_brief = launch_kit.extract_project_brief("https://shipfast.example.com", lang="en")
+        self.assertEqual(web_brief["display_title"], "ShipFast Engine")
+        self.assertEqual(web_brief["detected_theme_color"], "#0D9488")
+        self.assertIn("Product Hunt", web_brief["tagline"])
+        self.assertGreaterEqual(len(web_brief["features"]), 3)
+
+        # 3. Verify reusable GitHub Action action.yml & Dockerfile exist and parse cleanly
+        action_path = REPO_ROOT / "action.yml"
+        self.assertTrue(action_path.exists())
+        action_cfg = yaml.safe_load(action_path.read_text(encoding="utf-8"))
+        self.assertEqual(action_cfg["runs"]["using"], "composite")
+        for inp in ("source", "lang", "hex", "with_video", "with_ph", "with_changelog", "upload_to_release"):
+            self.assertIn(inp, action_cfg["inputs"])
+        self.assertTrue((REPO_ROOT / "Dockerfile").exists())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

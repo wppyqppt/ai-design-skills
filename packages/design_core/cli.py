@@ -146,14 +146,18 @@ def main(argv: List[str] | None = None) -> int:
 
         p = argparse.ArgumentParser(
             prog="ads launch-kit",
-            description="Generate a complete, Auto-Fix-verified Launch Kit from any local repo, README, or GitHub URL.",
+            description="Generate a complete, bilingual Auto-Fix-verified Launch Kit from any repo, README, GitHub URL, or website URL.",
         )
-        p.add_argument("source", nargs="?", default=".", help="Local project dir, README.md path, or GitHub repo URL (default: .)")
+        p.add_argument("source", nargs="?", default=".", help="Local repo, README, GitHub URL/slug, or website URL (default: .)")
         p.add_argument("--out-dir", "-o", default=None, help="Output directory for Launch Kit deliverables")
         p.add_argument("--brand", default="default_tech", help="Built-in brand preset name or token JSON path")
-        p.add_argument("--hex", dest="hex_color", default=None, help="Optional anchor Hex color to synthesize 96-var WCAG brand tokens")
+        p.add_argument("--hex", dest="hex_color", default=None, help="Optional anchor Hex color to synthesize WCAG brand tokens")
         p.add_argument("--mode", choices=["dark", "light"], default=None, help="Theme mode when --hex is specified")
-        p.add_argument("--with-video", action="store_true", help="Also generate TTS + SRT + -16dB SFX narrated promo MP4")
+        p.add_argument("--lang", choices=["auto", "en", "zh"], default="auto", help="Output language: auto|en|zh (default: auto)")
+        p.add_argument("--with-video", action="store_true", help="Also generate TTS + SRT + Ambient BGM + -16dB SFX narrated promo MP4")
+        p.add_argument("--no-ph", action="store_true", help="Skip Product Hunt 1270x760 3-slide gallery generation")
+        p.add_argument("--no-changelog", action="store_true", help="Skip 9:16 Release Changelog infographic generation")
+        p.add_argument("--zip", dest="make_zip", action="store_true", help="Package all generated launch assets into a release .zip archive")
         p.add_argument("--scale", type=float, default=2.0, help="PNG HiDPI render scale (default: 2.0)")
         p.add_argument("--provider", default="smart-local", help="Brief enrichment provider: smart-local|auto|gemini|openai|ollama")
         p.add_argument("--model", default=None, help="Optional LLM model override when --provider uses an LLM")
@@ -166,7 +170,11 @@ def main(argv: List[str] | None = None) -> int:
                 brand=ns.brand,
                 hex_color=ns.hex_color,
                 mode=ns.mode,
+                lang=ns.lang,
                 with_video=ns.with_video,
+                with_ph=not ns.no_ph,
+                with_changelog=not ns.no_changelog,
+                make_zip=ns.make_zip,
                 scale=ns.scale,
                 provider=ns.provider,
                 base_url=ns.base_url,

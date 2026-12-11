@@ -1,0 +1,12 @@
+.git
+.github
+__pycache__
+*.pyc
+exports/
+release_assets/
+launch_kit_*/
+node_modules/
+mcp_app/
+tests/
+*.db
+*.db-*

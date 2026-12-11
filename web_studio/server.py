@@ -472,7 +472,11 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 brand = str(body.get("brand") or "default_tech").strip()
                 hex_color = body.get("hex_color") or body.get("hex")
                 mode = body.get("mode")
+                lang = str(body.get("lang") or "auto").strip()
                 with_video = bool(body.get("with_video", False))
+                with_ph = bool(body.get("with_ph", True))
+                with_changelog = bool(body.get("with_changelog", True))
+                make_zip = bool(body.get("make_zip", True))
                 scale = float(body.get("scale", 2.0))
                 provider = str(body.get("provider") or "smart-local").strip()
                 api_key = body.get("api_key")
@@ -486,7 +490,11 @@ class StudioHandler(SimpleHTTPRequestHandler):
                     brand=brand,
                     hex_color=str(hex_color) if hex_color else None,
                     mode=str(mode) if mode else None,
+                    lang=lang,
                     with_video=with_video,
+                    with_ph=with_ph,
+                    with_changelog=with_changelog,
+                    make_zip=make_zip,
                     scale=scale,
                     raw_readme=str(raw_readme) if raw_readme else None,
                     provider=provider,
@@ -505,11 +513,14 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 res["urls"] = {
                     "og_card_png": _kit_url(arts.get("og_card_png")),
                     "architecture_png": _kit_url(arts.get("architecture_png")),
+                    "ph_gallery_pngs": [_kit_url(p) for p in arts.get("ph_gallery_pngs", [])],
+                    "changelog_png": _kit_url(arts.get("changelog_png")),
                     "deck_html": _kit_url(arts.get("deck_html")),
                     "deck_pptx": _kit_url(arts.get("deck_pptx")),
                     "deck_pdf": _kit_url(arts.get("deck_pdf")),
                     "preview_board_html": _kit_url(arts.get("preview_board_html")),
                     "promo_video_mp4": _kit_url(arts.get("promo_video_mp4")),
+                    "bundle_zip": _kit_url(arts.get("bundle_zip")),
                     "social_carousel_pngs": [_kit_url(p) for p in arts.get("social_carousel_pngs", [])],
                 }
                 if arts.get("brand_tokens_json") and Path(arts["brand_tokens_json"]).exists():
