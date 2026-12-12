@@ -1850,3 +1850,9 @@ button { cursor: pointer; border: none; background: transparent; }
 @media (max-width: 1024px) {
   .wc-layout { grid-template-columns: 1fr; }
 }
+
+/* §2.4, §7.1 — distinguish previews from editing controls. */
+.tpl-preview {width:64px;height:48px;object-fit:cover;object-position:top;border-radius:var(--radius-sm);background:var(--bg-canvas)}
+.tpl-summary {flex:1;min-width:0}
+.tpl-summary .tpl-sub {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.5}
+.tpl-summary .tpl-title {line-height:1.4}

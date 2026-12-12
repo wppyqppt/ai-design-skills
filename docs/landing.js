@@ -4,25 +4,25 @@
   const I18N = {
     zh: {
       'nav.capabilities': '核心能力',
-      'nav.suites': '7 卷展厅',
-      'nav.masters': '24 套母版',
-      'nav.quickstart': '30秒接入',
+      'nav.suites': '模块展厅',
+      'nav.masters': '模板库',
+      'nav.quickstart': '快速接入',
       'nav.studioBtn': '打开 Studio →',
       'ruler.status': 'ZERO-CDN · WCAG AA 自愈 · 确定性渲染',
-      'ruler.spec': '24 母版 / 520 套件模块 / 308 本地资产 / 7 品牌',
+      'ruler.spec': '28 母版 / 520 套件模块 / 330 本地资产 / 7 品牌',
       'hero.kicker': 'AI AGENT 开源视觉设计引擎 // v2.5',
-      'hero.title': '把 AI 视觉设计，做成可验证的精密工程。',
-      'hero.sub': '面向 Antigravity、Claude Code、Cursor 与 Codex 的开源设计工具链：从一行命令生成全套发布会物料、公众号免失效排版，到 24 套离线母版、7 卷 520 个高定模块与像素级 Auto-Fix 审计。',
+      'hero.title': '给 AI 一套\n设计工具箱',
+      'hero.sub': '从海报、演示文稿到交互网页和动效，选一套模板，换上你的品牌风格，在浏览器里预览和导出。',
       'hero.copy': '复制',
       'hero.copied': '已复制',
-      'hero.ctaStudio': '进入在线 Studio 工作台 →',
-      'hero.ctaSuites': '浏览 7 卷 520 模块 ↓',
+      'hero.ctaStudio': '进入 Studio ↗',
+      'hero.ctaSuites': '浏览模板 ↓',
       'spec.t1': '01 / 96变量三品牌换肤',
       'spec.t2': '02 / 有声宣传片 · SRT混音',
       'spec.t3': '03 / Bento 产品看板 @2x',
       'spec.t4': '04 / 全屏主视觉安全区',
       'spec.meta': 'REAL RENDER · 0 BLOCKING ERRORS',
-      'm.1.l': '离线高定母版（20 静态 + 4 动效）',
+      'm.1.l': '离线高定母版（24 静态 + 4 动效）',
       'm.2.l': '7 卷 Template Suites 源码模块',
       'm.3.l': '本地零版权资产（含 30 Rams 工程矢量）',
       'm.4.l': '公开 MCP 工具 + 4 个 App 内部工具',
@@ -31,7 +31,7 @@
       'pipe.desc': '通过三段可量化的工程闭环，将“抽卡式拼页面”升级为可审计、可复用、零外网依赖的生产流水线。',
       'pipe.caliper': '工程流水线游标 · 随滚动推进',
       'pipe.s1.t': '联邦资产检索，告别盲写占位符',
-      'pipe.s1.b': '内置 308 个本地零版权资产（162+ SVG 图标、40 Bauhaus/HUD/Ortho/Y2K + 30 Dieter Rams 精密刻度矢量）并挂载 14 个开源仓库与 6 大外部 API，支持 CIE Lab ΔE 色差与 3×3 安全区匹配。',
+      'pipe.s1.b': '内置 330 个本地零版权资产（162+ SVG 图标、40 Bauhaus/HUD/Ortho/Y2K + 30 Dieter Rams 精密刻度矢量）并挂载 14 个开源仓库与 6 大外部 API，支持 CIE Lab ΔE 色差与 3×3 安全区匹配。',
       'pipe.s2.t': '96 变量生态色阶与 WCAG 强约束',
       'pipe.s2.b': '输入任意十六进制主色或参考图，自动反推中性色阶、生态三色与多背景对比度自愈，内置 7 套高定品牌预设，一套母版一键换肤零穿帮。',
       'pipe.s3.t': 'DOM + 边缘去噪像素审计与自愈',
@@ -57,9 +57,13 @@
       'suites.f.html': 'HTML5 交互展厅 (300)',
       'suites.f.remotion': 'Remotion 视频工程 (220)',
       'masters.eyebrow': '04 / OFFLINE MASTERS SPECIMEN',
-      'masters.title': '24 套零外网依赖核心母版（20 静态 + 4 动效）',
+      'masters.title': '模板库',
+      'gallery.featured': '精选',
+      'gallery.motion': '动效',
+      'gallery.all': '全部 28',
+
       'masters.desc': '点击任意样张直接进入 Studio 工作台换肤、改字与导出；新增 CAD 泳道架构图、科研双轴信息图、品牌活文档、奢品画册海报与 Canvas 镜头运镜母版。',
-      'masters.allBtn': '在 Studio 中浏览全部 24 套母版 →',
+      'masters.allBtn': '在 Studio 中浏览全部 28 套母版 →',
       'qs.eyebrow': '05 / 30-SECOND INTEGRATION',
       'qs.title': '30 秒接入你的 AI Agent',
       'qs.desc': '支持 Antigravity、Claude Code、Cursor 与 Codex；既可一键安装标准 Skill，也可通过 FastMCP Server 直接调用全部 12 个设计工具。',
@@ -69,25 +73,25 @@
     },
     en: {
       'nav.capabilities': 'Capabilities',
-      'nav.suites': '7-Vol Suites',
-      'nav.masters': '24 Masters',
-      'nav.quickstart': '30s Setup',
+      'nav.suites': 'Modules',
+      'nav.masters': 'Templates',
+      'nav.quickstart': 'Quick start',
       'nav.studioBtn': 'Launch Studio →',
       'ruler.status': 'ZERO-CDN · WCAG AA AUTO-FIX · DETERMINISTIC RENDER',
-      'ruler.spec': '24 MASTERS / 520 SUITE MODULES / 308 LOCAL ASSETS / 7 BRANDS',
+      'ruler.spec': '28 MASTERS / 520 SUITE MODULES / 330 LOCAL ASSETS / 7 BRANDS',
       'hero.kicker': 'OPEN-SOURCE VISUAL DESIGN ENGINE FOR AI AGENTS // v2.5',
-      'hero.title': 'Deterministic visual design engineering for AI Agents.',
-      'hero.sub': 'Built for Antigravity, Claude Code, Cursor & Codex: one-command Launch Kits, WeChat inline-style publishing, 24 zero-CDN offline masters, 7-volume 520-module Template Suites, and pixel-level Auto-Fix auditing.',
+      'hero.title': 'A design kit\nfor AI agents',
+      'hero.sub': 'Choose a template, apply your brand and preview the result in your browser. Create posters, slides, interactive sites and motion graphics.',
       'hero.copy': 'Copy',
       'hero.copied': 'Copied',
-      'hero.ctaStudio': 'Open Visual Studio →',
-      'hero.ctaSuites': 'Explore 520 Suite Modules ↓',
+      'hero.ctaStudio': 'Open Studio ↗',
+      'hero.ctaSuites': 'Templates ↓',
       'spec.t1': '01 / 96-Var Brand Skinning',
       'spec.t2': '02 / Narrated Promo · SRT Mix',
       'spec.t3': '03 / Bento Dashboard @2x',
       'spec.t4': '04 / Safe-Zone Hero Composite',
       'spec.meta': 'REAL RENDER · 0 BLOCKING ERRORS',
-      'm.1.l': 'Offline Masters (20 Static + 4 Motion)',
+      'm.1.l': 'Offline Masters (24 Static + 4 Motion)',
       'm.2.l': 'Template Suites Modules (7 Volumes)',
       'm.3.l': 'Bundled Zero-Copyright Assets (incl. 30 Rams SVGs)',
       'm.4.l': 'Public MCP Tools + 4 App-Only Tools',
@@ -96,7 +100,7 @@
       'pipe.desc': 'Three measurable engineering stages replace random visual guesswork with an auditable, zero-CDN production pipeline.',
       'pipe.caliper': 'PIPELINE VERNIER · SCROLL-DRIVEN',
       'pipe.s1.t': 'Federated Asset Retrieval, Zero Placeholders',
-      'pipe.s1.b': '308 bundled local assets (162+ SVG icons, 40 Bauhaus/HUD/Ortho/Y2K + 30 Dieter Rams precision technical SVGs) plus 14 GitHub repos & 6 external APIs with CIE Lab ΔE and 3×3 safe-zone matching.',
+      'pipe.s1.b': '330 bundled local assets (162+ SVG icons, 40 Bauhaus/HUD/Ortho/Y2K + 30 Dieter Rams precision technical SVGs) plus 14 GitHub repos & 6 external APIs with CIE Lab ΔE and 3×3 safe-zone matching.',
       'pipe.s2.t': '96-Var Ecological Tokens & WCAG Healing',
       'pipe.s2.b': 'Synthesize full neutral ramps, ecological tertiary hues, and multi-background WCAG AA contrast fixes from any hex color or reference image, alongside 7 built-in brand presets.',
       'pipe.s3.t': 'DOM + Edge-Trimmed Pixel Audit & Auto-Fix',
@@ -122,9 +126,13 @@
       'suites.f.html': 'HTML5 Galleries (300)',
       'suites.f.remotion': 'Remotion Pipelines (220)',
       'masters.eyebrow': '04 / OFFLINE MASTERS SPECIMEN',
-      'masters.title': '24 Zero-CDN Core Masters (20 Static + 4 Motion)',
+      'masters.title': 'Templates',
+      'gallery.featured': 'Featured',
+      'gallery.motion': 'Motion',
+      'gallery.all': 'All 28',
+
       'masters.desc': 'Click any specimen to open it directly in Visual Studio for live skinning, slot editing, and export—including new CAD Swimlane, Science Dual-Axis, Living Brand Spec, Luxury Monograph, and Canvas Camera masters.',
-      'masters.allBtn': 'Browse All 24 Masters in Studio →',
+      'masters.allBtn': 'Browse All 28 Masters in Studio →',
       'qs.eyebrow': '05 / 30-SECOND INTEGRATION',
       'qs.title': 'Connect Your AI Agent in 30 Seconds',
       'qs.desc': 'Works natively with Antigravity, Claude Code, Cursor, and Codex via standard `skills` CLI or FastMCP stdio server exposing all 12 public tools.',
@@ -262,6 +270,24 @@
   let currentBrand = 0;
   let currentSuiteFilter = 'all';
 
+  let gallery = [];
+  function renderGallery() {
+    const group = document.querySelector('.gallery-tabs [aria-pressed=true]').dataset.group;
+    const featured = ['web_editorial_storefront', 'poster_swiss_grid', 'web_retro_os_showcase', 'ui_bento_showcase'];
+    const items = group === 'featured' ? featured.map(id => gallery.find(t => t.id === id)).filter(Boolean)
+      : gallery.filter(t => group === 'all' || (group === 'motion' ? t.is_motion : t.tag === 'WEB'));
+    document.querySelector('.masters-grid').replaceChildren(...items.map(t => {
+      const link = document.createElement('a');
+      link.className = 'master-card';
+      link.href = './studio.html?template=' + encodeURIComponent(t.id);
+      const name = currentLang === 'en' ? t.id.replaceAll('_', ' ') : t.title.split('（')[0];
+      link.innerHTML = '<div class="master-thumb"><img alt="" loading="lazy"></div><div class="master-info"><span class="master-name"></span><span aria-hidden="true">↗</span></div>';
+      link.querySelector('img').src = './showcase/thumbs/' + t.id + '.png';
+      link.querySelector('.master-name').textContent = name;
+      return link;
+    }));
+  }
+
   function applyLang(lang) {
     currentLang = lang;
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
@@ -273,6 +299,7 @@
       const key = el.dataset.i18n;
       if (dict[key]) el.textContent = dict[key];
     });
+    renderGallery();
     renderSpecimenCaption();
     renderSuites();
     renderBrandReadout();
@@ -445,6 +472,34 @@
       });
     });
 
+    const toggle = document.querySelector('.menu-toggle');
+    const menu = document.querySelector('.topnav');
+    function showMenu(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('open', open);
+    }
+    toggle.onclick = () => showMenu(!menu.classList.contains('open'));
+    document.addEventListener('click', e => {
+      if (!toggle.contains(e.target)) showMenu(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        showMenu(false);
+        toggle.focus();
+      }
+    });
+    const tabs = document.querySelectorAll('.gallery-tabs button');
+    tabs.forEach(tab => tab.onclick = () => {
+      tabs.forEach(btn => btn.setAttribute('aria-pressed', String(btn === tab)));
+      renderGallery();
+    });
+    fetch('./templates_registry.json').then(r => r.json()).then(data => {
+      gallery = data.templates;
+      renderGallery();
+    }).catch(() => {
+      document.querySelector('.gallery-tabs').hidden = true;
+      document.querySelector('.masters-grid').innerHTML = '<a href="./studio.html">Studio ↗</a>';
+    });
     initBrands();
     initCliDock();
     applyLang('zh');

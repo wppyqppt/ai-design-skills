@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Design Skills v2.5 — 确定性 AI 视觉设计工程引擎</title>
-  <meta name="description" content="面向 AI Agent 的开源确定性视觉设计与动效引擎：24 套零 CDN 母版、7 卷 520 模块、308 本地资产、7 套品牌预设、一键 Launch Kit 与像素级 Auto-Fix 审计。" />
+  <meta name="description" content="面向 AI Agent 的开源确定性视觉设计与动效引擎：28 套零 CDN 母版、7 卷 520 模块、330 本地资产、7 套品牌预设、一键 Launch Kit 与像素级 Auto-Fix 审计。" />
   <link rel="stylesheet" href="./landing.css" />
 </head>
 <body>
@@ -13,81 +13,70 @@
     <div class="container topbar-inner">
       <a href="./index.html" class="brand-lockup">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
-            <rect x="2" y="2" width="12" height="12"/>
-            <line x1="2" y1="8" x2="14" y2="8"/>
-            <line x1="8" y1="2" x2="8" y2="14"/>
-          </svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4"><path d="M12 1V23M2.47 6.5l19.06 11M2.47 17.5l19.06-11"/></svg>
         </span>
         <span>AI Design Skills</span>
         <span class="brand-ver">v2.5</span>
       </a>
 
-      <nav class="topnav" aria-label="主导航">
+      <nav id="navigation" class="topnav" aria-label="主导航">
         <a href="#capabilities" data-i18n="nav.capabilities">核心能力</a>
         <a href="#suites" data-i18n="nav.suites">7 卷展厅</a>
-        <a href="#masters" data-i18n="nav.masters">24 套母版</a>
+        <a href="#masters" data-i18n="nav.masters">28 套母版</a>
         <a href="#quickstart" data-i18n="nav.quickstart">30秒接入</a>
         <a href="https://github.com/wppyqppt/ai-design-skills" target="_blank" rel="noreferrer">GitHub ↗</a>
       </nav>
 
       <div class="topbar-actions">
+        <button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="导航 / Menu">
+          <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+        </button>
         <div class="lang-switch" role="group" aria-label="Language switch">
           <button type="button" class="lang-btn active" data-lang="zh">中文</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
-        <a href="./studio.html" class="btn-signal btn-sm" data-i18n="nav.studioBtn">打开 Studio →</a>
+        <a href="./studio.html" class="btn-outline btn-sm" data-i18n="nav.studioBtn">打开 Studio →</a>
       </div>
     </div>
   </header>
 
-  <!-- MILLIMETER RULER TELEMETRY STRIP -->
-  <div class="ruler-strip" aria-hidden="true">
-    <div class="container ruler-inner">
-      <span class="status-led" data-i18n="ruler.status">ZERO-CDN · WCAG AA 自愈 · 确定性渲染</span>
-      <div class="ruler-ticks"></div>
-      <span class="ruler-spec" data-i18n="ruler.spec">24 母版 / 520 套件模块 / 308 本地资产 / 7 品牌</span>
-    </div>
-  </div>
-
   <main>
-    <!-- HERO: FULL-WIDTH TYPOGRAPHIC HEADER + DUAL-TRACK INSTRUMENT STRIP -->
+    <!-- §2.1 / §3.6: Studio first, template browsing second, setup under quickstart. -->
     <section class="hero">
-      <div class="container">
-        <div class="hero-kicker">
-          <strong>SPEC // 00</strong>
-          <span data-i18n="hero.kicker">AI AGENT 开源视觉设计引擎 // v2.5</span>
-        </div>
-
-        <h1 class="hero-title" data-i18n="hero.title">把 AI 视觉设计，做成可验证的精密工程。</h1>
-        <p class="hero-sub" data-i18n="hero.sub">
-          面向 Antigravity、Claude Code、Cursor 与 Codex 的开源设计工具链：从一行命令生成全套发布会物料、公众号免失效排版，到 24 套离线母版、7 卷 520 个高定模块与像素级 Auto-Fix 审计。
-        </p>
-
-        <!-- Dual-Track Action Strip: Developer CLI + Visual Studio -->
-        <div class="hero-controls">
-          <div class="cli-dock">
-            <div class="cli-tabs" role="tablist" aria-label="Install commands">
-              <button type="button" class="cli-tab active" data-cli="skills">SKILLS</button>
-              <button type="button" class="cli-tab" data-cli="pip">PIP / CLI</button>
-              <button type="button" class="cli-tab" data-cli="launch">LAUNCH-KIT</button>
-            </div>
-            <code class="cli-cmd" id="cliCmdText">npx skills add wppyqppt/ai-design-skills</code>
-            <button type="button" class="cli-copy" id="cliCopyBtn" aria-label="Copy command">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
-                <rect x="5" y="5" width="9" height="9"/>
-                <path d="M11 5V2H2v9h3"/>
-              </svg>
-              <span data-i18n="hero.copy">复制</span>
-            </button>
-          </div>
-
+      <div class="container intro">
+        <div class="intro-copy">
+          <div class="hero-kicker">OPEN SOURCE &nbsp; / &nbsp; AI DESIGN SKILLS</div>
+          <h1 class="hero-title" data-i18n="hero.title">给 AI 一套
+设计工具箱</h1>
+          <p class="hero-sub" data-i18n="hero.sub">从海报、演示文稿到交互网页和动效，选一套模板，换上你的品牌风格，在浏览器里预览和导出。</p>
           <div class="hero-cta-group">
-            <a href="./studio.html" class="btn-signal" data-i18n="hero.ctaStudio">进入在线 Studio 工作台 →</a>
-            <a href="#suites" class="btn-outline" data-i18n="hero.ctaSuites">浏览 7 卷 520 模块 ↓</a>
+            <a href="./studio.html" class="btn-signal" data-i18n="hero.ctaStudio">进入 Studio ↗</a>
+            <a href="#masters" class="btn-outline" data-i18n="hero.ctaSuites">浏览模板 ↓</a>
           </div>
         </div>
-
+        <div class="module-art" aria-hidden="true">
+          <span>+ </span><span>+</span>
+          <img src="./showcase/module.webp" width="1350" height="1140" fetchpriority="high" alt="">
+          <span>+ </span><span>+</span>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="masters">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="masters.title">模板精选</h2>
+          <div class="gallery-tabs">
+            <button aria-pressed="true" data-group="featured" data-i18n="gallery.featured">精选</button>
+            <button aria-pressed="false" data-group="web">Web</button>
+            <button aria-pressed="false" data-group="motion" data-i18n="gallery.motion">动效</button>
+            <button aria-pressed="false" data-group="all" data-i18n="gallery.all">全部 28</button>
+          </div>
+        </div>
+        <div class="masters-grid" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="section proofs">
+      <div class="container">
         <!-- LIVE SPECIMEN STAGE (REAL RENDERED PROOFS) -->
         <div class="specimen-stage">
           <div class="specimen-bar">
@@ -112,15 +101,15 @@
 
           <div class="metrics-strip">
             <div class="metric-cell">
-              <div class="metric-val">24<span>+</span></div>
-              <div class="metric-label" data-i18n="m.1.l">离线高定母版（20 静态 + 4 动效）</div>
+              <div class="metric-val">28<span>+</span></div>
+              <div class="metric-label" data-i18n="m.1.l">离线高定母版（24 静态 + 4 动效）</div>
             </div>
             <div class="metric-cell">
               <div class="metric-val">520</div>
               <div class="metric-label" data-i18n="m.2.l">7 卷 Template Suites 源码模块</div>
             </div>
             <div class="metric-cell">
-              <div class="metric-val">308</div>
+              <div class="metric-val">330</div>
               <div class="metric-label" data-i18n="m.3.l">本地零版权资产（含 30 Rams 工程矢量）</div>
             </div>
             <div class="metric-cell">
@@ -160,7 +149,7 @@
               <div class="step-num">STAGE 01 // ASSETS</div>
               <h3 class="step-title" data-i18n="pipe.s1.t">联邦资产检索，告别盲写占位符</h3>
               <p class="step-body" data-i18n="pipe.s1.b">
-                内置 308 个本地零版权资产（162+ SVG 图标、40 Bauhaus/HUD/Ortho/Y2K + 30 Dieter Rams 精密刻度矢量）并挂载 14 个开源仓库与 6 大外部 API，支持 CIE Lab ΔE 色差与 3×3 安全区匹配。
+                内置 330 个本地零版权资产（162+ SVG 图标、40 Bauhaus/HUD/Ortho/Y2K + 30 Dieter Rams 精密刻度矢量）并挂载 14 个开源仓库与 6 大外部 API，支持 CIE Lab ΔE 色差与 3×3 安全区匹配。
               </p>
               <div class="step-spec">SQLite FTS5 · CIE Lab ΔE · 3×3 Safe Zone</div>
             </div>
@@ -292,53 +281,6 @@
       </div>
     </section>
 
-    <!-- SECTION 4: 24 OFFLINE MASTERS SPECIMEN WALL -->
-    <section class="section" id="masters">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <div>
-            <div class="section-eyebrow" data-i18n="masters.eyebrow">04 / OFFLINE MASTERS SPECIMEN</div>
-            <h2 class="section-title" data-i18n="masters.title">24 套零外网依赖核心母版（20 静态 + 4 动效）</h2>
-          </div>
-          <a href="./studio.html" class="btn-signal btn-sm" data-i18n="masters.allBtn">在 Studio 中浏览全部 24 套母版 →</a>
-        </div>
-
-        <div class="masters-grid" data-reveal>
-          <a href="./studio.html" class="master-card">
-            <div class="master-thumb"><img src="./showcase/thumbs/poster_swiss_grid.png" alt="Swiss Grid Poster" /></div>
-            <div class="master-info"><span class="master-name">Swiss Grid Poster</span><span class="master-ratio">16:9 / 3:4</span></div>
-          </a>
-          <a href="./studio.html" class="master-card">
-            <div class="master-thumb"><img src="./showcase/thumbs/ui_bento_showcase.png" alt="UI Bento Showcase" /></div>
-            <div class="master-info"><span class="master-name">UI Bento Showcase</span><span class="master-ratio">16:9</span></div>
-          </a>
-          <a href="./studio.html" class="master-card">
-            <div class="master-thumb"><img src="./showcase/thumbs/architecture_diagram_master.png" alt="System Architecture" /></div>
-            <div class="master-info"><span class="master-name">Architecture Master</span><span class="master-ratio">16:9</span></div>
-          </a>
-          <a href="./studio.html" class="master-card">
-            <div class="master-thumb"><img src="./showcase/thumbs/data_chart_infographic.png" alt="Data Chart Infographic" /></div>
-            <div class="master-info"><span class="master-name">SVG Data Chart</span><span class="master-ratio">16:9</span></div>
-          </a>
-          <a href="./studio.html" class="master-card">
-            <div class="master-thumb"><img src="./showcase/thumbs/slide_deck_master.png" alt="Slide Deck Master" /></div>
-            <div class="master-info"><span class="master-name">Slide Deck (.pptx)</span><span class="master-ratio">16:9</span></div>
-          </a>
-          <a href="./studio.html" class="master-card">
-            <div class="master-thumb"><img src="./showcase/thumbs/social_carousel_master.png" alt="Social Carousel" /></div>
-            <div class="master-info"><span class="master-name">Social Carousel</span><span class="master-ratio">3:4</span></div>
-          </a>
-          <a href="./studio.html" class="master-card">
-            <div class="master-thumb"><img src="./showcase/thumbs/pricing_comparison_grid.png" alt="Pricing Grid" /></div>
-            <div class="master-info"><span class="master-name">SaaS Pricing Grid</span><span class="master-ratio">16:9</span></div>
-          </a>
-          <a href="./studio.html" class="master-card">
-            <div class="master-thumb"><img src="./showcase/thumbs/developer_cli_launch.png" alt="Developer CLI Launch" /></div>
-            <div class="master-info"><span class="master-name">CLI Launch Card</span><span class="master-ratio">16:9</span></div>
-          </a>
-        </div>
-      </div>
-    </section>
 
     <!-- SECTION 5: 30-SECOND INTEGRATION (HIGH-CONTRAST DARK STAGE) -->
     <section class="section section-dark" id="quickstart">
@@ -352,6 +294,22 @@
             支持 Antigravity、Claude Code、Cursor 与 Codex；既可一键安装标准 Skill，也可通过 FastMCP Server 直接调用全部 12 个设计工具。
           </p>
         </div>
+
+          <div class="cli-dock">
+            <div class="cli-tabs" role="tablist" aria-label="Install commands">
+              <button type="button" class="cli-tab active" data-cli="skills">SKILLS</button>
+              <button type="button" class="cli-tab" data-cli="pip">PIP / CLI</button>
+              <button type="button" class="cli-tab" data-cli="launch">LAUNCH-KIT</button>
+            </div>
+            <code class="cli-cmd" id="cliCmdText">npx skills add wppyqppt/ai-design-skills</code>
+            <button type="button" class="cli-copy" id="cliCopyBtn" aria-label="Copy command">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                <rect x="5" y="5" width="9" height="9"/>
+                <path d="M11 5V2H2v9h3"/>
+              </svg>
+              <span data-i18n="hero.copy">复制</span>
+            </button>
+          </div>
 
         <div class="code-grid" data-reveal>
           <div class="code-panel">

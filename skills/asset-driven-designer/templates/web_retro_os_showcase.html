@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- ads-template: {
+  "title": "90 年代像素 OS 展示页",
+  "subtitle": "pack-web-interactive · 阶梯边框窗口 + 可开关 CRT 扫描线 + 角色/属性切换卡 + 卡带画廊 Lightbox（1440px / 390px）",
+  "tag": "WEB",
+  "tags": [
+    "web",
+    "responsive",
+    "retro",
+    "pixel",
+    "crt",
+    "win95",
+    "mac-os-9",
+    "pack-web-interactive",
+    "像素",
+    "复古",
+    "扫描线",
+    "画廊"
+  ],
+  "style_anchors": [
+    "kinetic-campaign",
+    "dieter-rams-braun"
+  ],
+  "slots": [
+    "os_menubar",
+    "crt_toggle",
+    "character_switcher",
+    "cartridge_gallery",
+    "retro_lightbox"
+  ],
+  "media_requirement": "none",
+  "supports_pptx": false,
+  "audit_views": [
+    {
+      "size": "1440x960",
+      "query": null
+    },
+    {
+      "size": "390x844",
+      "query": null
+    }
+  ],
+  "category": "ui_bento",
+  "default_width": 1440,
+  "default_height": 960,
+  "ratio_label": "WEB",
+  "is_motion": false
+} -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIXEL-OS 96｜90 年代像素 OS 展示页</title>
+<style>
+:root {
+  --desk: #008080;
+  --win: #C0C0C0;
+  --win-hi: #FFFFFF;
+  --win-lo: #808080;
+  --win-dk: #000000;
+  --bar: #000080;
+  --text: #000000;
+  --font: "Courier New", "PingFang SC", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  overflow-x: hidden; min-height: 100vh; background: var(--desk);
+  font-family: var(--font); color: var(--text); font-size: 13px;
+  image-rendering: pixelated; font-variant-numeric: tabular-nums;
+}
+.bevel-out { border: 2px solid; border-color: var(--win-hi) var(--win-dk) var(--win-dk) var(--win-hi); box-shadow: inset -1px -1px 0 var(--win-lo); background: var(--win); }
+.bevel-in { border: 2px solid; border-color: var(--win-lo) var(--win-hi) var(--win-hi) var(--win-lo); background: #FFFFFF; }
+.menubar {
+  position: sticky; top: 0; z-index: 40; background: var(--win);
+  border-bottom: 2px solid var(--win-dk); padding: 5px 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.menu-left { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+.crt-btn {
+  padding: 3px 10px; font-family: var(--font); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.crt-btn.on { background: #000080; color: #00FF88; }
+.desktop { max-width: 1180px; margin: 22px auto 40px; padding: 0 16px; display: flex; flex-direction: column; gap: 20px; }
+.window { box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
+.titlebar {
+  background: var(--bar); color: #FFFFFF; padding: 5px 8px;
+  display: flex; align-items: center; justify-content: space-between; font-weight: 700;
+}
+.win-btns { display: flex; gap: 4px; }
+.win-btns button { width: 18px; height: 18px; font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer; }
+.win-body { padding: 14px; }
+.char-layout { display: grid; grid-template-columns: 230px 1fr; gap: 14px; }
+.slot-btn {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 8px;
+  cursor: pointer; text-align: left; font-family: var(--font); font-size: 12.5px;
+}
+.slot-btn.active { background: #000080; color: #FFFFFF; }
+.slot-btn img { width: 32px; height: 32px; image-rendering: pixelated; background: #fff; border: 1px solid #000; }
+.stat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.seg-bar { display: flex; gap: 2px; flex: 1; height: 14px; background: #000; padding: 2px; }
+.seg-cell { flex: 1; background: #222; }
+.seg-cell.fill-hp { background: #22C55E; }
+.seg-cell.fill-atk { background: #EF4444; }
+.seg-cell.fill-spd { background: #38BDF8; }
+.cart-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.cart { padding: 10px; cursor: pointer; text-align: center; }
+.cart:hover { background: #D8D8D8; }
+.cart img { width: 64px; height: 64px; image-rendering: pixelated; background: #fff; border: 2px solid #000; margin-bottom: 8px; }
+.statusbar { border-top: 2px solid var(--win-lo); padding: 4px 10px; font-size: 11.5px; display: flex; justify-content: space-between; }
+.crt-layer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 90; display: none;
+  background-image: url('../assets/library/overlay/crt_scanlines_pixel/ovl_crt_scanline_50gray_1x1.png');
+  background-size: 128px 128px; mix-blend-mode: overlay; opacity: 0.55;
+}
+.crt-glow {
+  position: fixed; inset: 0; pointer-events: none; z-index: 91; display: none;
+  background: radial-gradient(circle at center, rgba(34,211,238,0.06), rgba(0,0,0,0.28));
+}
+body.crt-on .crt-layer, body.crt-on .crt-glow { display: block; }
+.lb-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+.lb-mask.open { display: flex; }
+@media (max-width: 720px) {
+  .char-layout { grid-template-columns: 1fr; }
+  .cart-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body class="crt-on">
+<div class="crt-layer"></div>
+<div class="crt-glow"></div>
+
+<header class="menubar">
+  <div class="menu-left">
+    <span>💾 PIXEL-OS 96</span>
+    <span>文件(F)</span><span>视图(V)</span><span>卡带库(C)</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button id="crtToggle" class="bevel-out crt-btn on" onclick="toggleCRT()" aria-pressed="true">CRT: ON</button>
+    <span class="bevel-in" id="clock" style="padding:2px 8px;font-weight:700;">09:41:00</span>
+  </div>
+</header>
+
+<main class="desktop">
+  <section class="window bevel-out">
+    <div class="titlebar">
+      <span>CHARACTER_SELECT.EXE — 像素角色与属性终端</span>
+      <div class="win-btns">
+        <button class="bevel-out" aria-label="最小化">_</button>
+        <button class="bevel-out" aria-label="最大化">□</button>
+        <button class="bevel-out" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div class="win-body char-layout">
+      <div id="slotList"></div>
+      <div class="bevel-in" style="padding:16px;" id="charDetail"></div>
+    </div>
+    <div class="statusbar">
+      <span>READY // 16-BIT PALETTE LOCKED</span>
+      <span>MEM: 640K FREE</span>
+    </div>
+  </section>
+
+  <section class="window bevel-out">
+    <div class="titlebar">
+      <span>CARTRIDGE_GALLERY.DIR — 经典像素卡带画廊（点击灯箱预览，支持 ← / → 切换）</span>
+      <div class="win-btns"><button class="bevel-out">?</button></div>
+    </div>
+    <div class="win-body cart-grid" id="cartGrid"></div>
+  </section>
+</main>
+
+<div class="lb-mask" id="lbMask" role="dialog" aria-modal="true" aria-label="卡带灯箱" onclick="if(event.target===this)closeLB()">
+  <div class="window bevel-out" style="width:420px;max-width:100%;">
+    <div class="titlebar">
+      <span id="lbTitle">PREVIEW.BMP</span>
+      <div class="win-btns"><button class="bevel-out" onclick="closeLB()">×</button></div>
+    </div>
+    <div class="win-body" style="text-align:center;">
+      <img id="lbImg" src="" alt="" style="width:180px;height:180px;image-rendering:pixelated;background:#fff;border:2px solid #000;margin-bottom:12px;">
+      <div id="lbDesc" style="margin-bottom:14px;font-size:12.5px;"></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;">
+        <button class="bevel-out" style="padding:6px 14px;cursor:pointer;font-weight:700;" onclick="stepLB(-1)">◀ 上一张</button>
+        <button class="bevel-out" style="padding:6px 14px;cursor:pointer;font-weight:700;" onclick="stepLB(1)">下一张 ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CHARS = [
+  { name:'SYSOP 领航员', cls:'CRT 架构师', icon:'../assets/library/illustration/pixel_ui_icons/pixel_icon_crt_pc.png', hp:8, atk:7, spd:9, skill:'开启硬件级扫描线加速，渲染帧率稳定锁定 60Hz。' },
+  { name:'DISK 存档骑士', cls:'磁介质守护者', icon:'../assets/library/illustration/pixel_ui_icons/pixel_icon_floppy.png', hp:10, atk:6, spd:6, skill:'1.44MB 零损压缩护盾，抵御一切断电与内存溢出攻击。' },
+  { name:'CHIP 声卡吟游者', cls:'8-Bit 合成师', icon:'../assets/library/illustration/pixel_ui_icons/pixel_icon_speaker.png', hp:6, atk:9, spd:8, skill:'释放方波与三角波和弦冲击，鼓舞全队攻击速度 +25%。' },
+  { name:'PAD 街机游侠', cls:'十字键大师', icon:'../assets/library/illustration/pixel_ui_icons/pixel_icon_gamepad.png', hp:7, atk:9, spd:10, skill:'输入上上下下左右左右 B A，触发隐藏无敌连招。' }
+];
+const CARTS = [
+  { title:'FOLDER_96.ROM', desc:'经典米黄桌面文件夹像素图标 · 32×32 硬边缘', img:'../assets/library/illustration/pixel_ui_icons/pixel_icon_folder.png' },
+  { title:'SAVE_DISK.ROM', desc:'3.5 英寸钴蓝软盘存档卡带 · 1.44MB', img:'../assets/library/illustration/pixel_ui_icons/pixel_icon_floppy.png' },
+  { title:'TAPE_MIX.ROM', desc:'青灰双轮复古磁带与游戏卡带', img:'../assets/library/illustration/pixel_ui_icons/pixel_icon_cassette.png' },
+  { title:'SAND_WAIT.ROM', desc:'经典系统沙漏等待光标 · 16-bit', img:'../assets/library/illustration/pixel_ui_icons/pixel_icon_hourglass.png' },
+  { title:'HEART_1UP.ROM', desc:'8-Bit 猩红生命值像素红心', img:'../assets/library/illustration/pixel_ui_icons/pixel_icon_heart.png' },
+  { title:'STAR_COIN.ROM', desc:'金色像素星星成就勋章', img:'../assets/library/illustration/pixel_ui_icons/pixel_icon_star_coin.png' },
+  { title:'CRT_DESK.ROM', desc:'1996 桌面显像管主机终端图标', img:'../assets/library/illustration/pixel_ui_icons/pixel_icon_crt_pc.png' },
+  { title:'PAD_HERO.ROM', desc:'经典双红键复古掌机手柄', img:'../assets/library/illustration/pixel_ui_icons/pixel_icon_gamepad.png' }
+];
+let selChar = 0, lbIdx = 0;
+
+function toggleCRT() {
+  const on = document.body.classList.toggle('crt-on');
+  const b = document.getElementById('crtToggle');
+  b.textContent = on ? 'CRT: ON' : 'CRT: OFF';
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', String(on));
+}
+function segBar(val, cls) {
+  return `<div class="seg-bar">${Array.from({length:10},(_,i)=>`<div class="seg-cell ${i<val?cls:''}"></div>`).join('')}</div>`;
+}
+function renderChars() {
+  document.getElementById('slotList').innerHTML = CHARS.map((c,i)=>`
+    <button class="bevel-out slot-btn ${i===selChar?'active':''}" onclick="selChar=${i};renderChars()">
+      <img src="${c.icon}" alt="${c.name}">
+      <div><strong>${c.name}</strong><div style="font-size:11px;opacity:.8;">${c.cls}</div></div>
+    </button>`).join('');
+  const c = CHARS[selChar];
+  document.getElementById('charDetail').innerHTML = `
+    <div style="display:flex;gap:16px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
+      <img src="${c.icon}" alt="${c.name}" style="width:96px;height:96px;image-rendering:pixelated;border:2px solid #000;background:#f8fafc;">
+      <div>
+        <div style="font-size:18px;font-weight:700;">${c.name}</div>
+        <div style="font-size:12px;color:#000080;font-weight:700;margin-top:2px;">CLASS // ${c.cls}</div>
+      </div>
+    </div>
+    <div class="stat-row"><strong style="width:42px;">HP</strong>${segBar(c.hp,'fill-hp')}<strong style="width:32px;text-align:right;">${c.hp}0</strong></div>
+    <div class="stat-row"><strong style="width:42px;">ATK</strong>${segBar(c.atk,'fill-atk')}<strong style="width:32px;text-align:right;">${c.atk}0</strong></div>
+    <div class="stat-row"><strong style="width:42px;">SPD</strong>${segBar(c.spd,'fill-spd')}<strong style="width:32px;text-align:right;">${c.spd}0</strong></div>
+    <div style="margin-top:12px;padding:10px;background:#F0F0F0;border:1px dashed #000;font-size:12px;"><strong>招牌技能：</strong>${c.skill}</div>`;
+}
+function renderCarts() {
+  document.getElementById('cartGrid').innerHTML = CARTS.map((c,i)=>`
+    <div class="bevel-out cart" onclick="openLB(${i})">
+      <img src="${c.img}" alt="${c.title}">
+      <div style="font-weight:700;font-size:12px;">${c.title}</div>
+    </div>`).join('');
+}
+function openLB(i) {
+  lbIdx = i;
+  const c = CARTS[lbIdx];
+  document.getElementById('lbTitle').textContent = c.title;
+  document.getElementById('lbImg').src = c.img;
+  document.getElementById('lbDesc').textContent = c.desc;
+  document.getElementById('lbMask').classList.add('open');
+}
+function stepLB(d) { openLB((lbIdx + d + CARTS.length) % CARTS.length); }
+function closeLB() { document.getElementById('lbMask').classList.remove('open'); }
+window.addEventListener('keydown', e => {
+  if (!document.getElementById('lbMask').classList.contains('open')) return;
+  if (e.key === 'Escape') closeLB();
+  if (e.key === 'ArrowLeft') stepLB(-1);
+  if (e.key === 'ArrowRight') stepLB(1);
+});
+setInterval(() => { document.getElementById('clock').textContent = new Date().toTimeString().slice(0,8); }, 1000);
+renderChars(); renderCarts();
+</script>
+</body>
+</html>

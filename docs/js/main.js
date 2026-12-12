@@ -107,7 +107,8 @@ function renderTemplateList() {
       const ratio = t.ratio_label || t.ratio || '16:9';
       return `
       <button class="tpl-btn ${file === state.template ? 'active' : ''}" data-tpl="${file}" data-w="${w}" data-h="${h}" data-ratio="${ratio}">
-        <div>
+        <img class="tpl-preview" loading="lazy" alt="" src="./showcase/thumbs/${t.id}.png">
+        <div class="tpl-summary">
           <div class="tpl-title">${t.title}</div>
           <div class="tpl-sub">${t.subtitle || ''}</div>
         </div>
@@ -353,5 +354,12 @@ function wireEvents() {
   wireCopilotBar();
   await detectBackend();
   await hydrateTemplatesFromManifest();
-  loadTemplateIntoStage();
+  const id = new URLSearchParams(location.search).get('template');
+  const requested = state.templatesRegistry.find(t => t.id === id);
+  const button = requested && Array.from($$('#templateList .tpl-btn')).find(b => b.dataset.tpl === requested.filename);
+  if (button) {
+    button.click();
+    $('#templateList').scrollTop = button.offsetTop - $('#templateList').offsetTop;
+  }
+  else loadTemplateIntoStage();
 })();

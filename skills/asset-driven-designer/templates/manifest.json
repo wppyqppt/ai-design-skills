@@ -1524,6 +1524,223 @@
       ]
     },
     {
+      "id": "web_dense_terminal",
+      "file": "web_dense_terminal.html",
+      "title": "机构级高密度监控工作台",
+      "subtitle": "pack-web-interactive · KPI 状态栏 + 熔断确认弹窗 + 左筛选 + 等比双轴 SVG 折线图 + 排序表与右侧详情抽屉（1440px / 390px）",
+      "tag": "WEB",
+      "category": "static",
+      "semantic_category": "ui_bento",
+      "width": 1440,
+      "height": 960,
+      "ratio": "WEB",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": false,
+      "supports_pptx": false,
+      "slots": [
+        "kpi_status_bar",
+        "circuit_breaker_modal",
+        "filter_sidebar",
+        "dual_axis_svg_chart",
+        "sortable_table",
+        "detail_drawer"
+      ],
+      "tags": [
+        "web",
+        "responsive",
+        "terminal",
+        "dark",
+        "monitoring",
+        "telemetry",
+        "b2b",
+        "pack-web-interactive",
+        "监控台",
+        "工作台",
+        "熔断",
+        "双轴图表",
+        "数据表"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "dieter-rams-braun"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/web_dense_terminal.png",
+      "audit_views": [
+        {
+          "size": "1440x960",
+          "query": null
+        },
+        {
+          "size": "390x844",
+          "query": null
+        }
+      ]
+    },
+    {
+      "id": "web_editorial_storefront",
+      "file": "web_editorial_storefront.html",
+      "title": "温暖编辑风预售 / 电商独立站",
+      "subtitle": "pack-web-interactive · 时段提示条 + 分类筛选 + 搜索 + 规格切换商品网格 + 滑出购物袋实时算价（1440px / 390px）",
+      "tag": "WEB",
+      "category": "static",
+      "semantic_category": "ui_bento",
+      "width": 1440,
+      "height": 960,
+      "ratio": "WEB",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": false,
+      "supports_pptx": false,
+      "slots": [
+        "promo_banner",
+        "brand_nav",
+        "category_filter",
+        "product_cards",
+        "cart_drawer"
+      ],
+      "tags": [
+        "web",
+        "responsive",
+        "ecommerce",
+        "bakery",
+        "editorial",
+        "kinfolk",
+        "interactive",
+        "pack-web-interactive",
+        "电商",
+        "预售",
+        "烘焙",
+        "编辑风",
+        "购物袋"
+      ],
+      "style_anchors": [
+        "muji-aesop-quiet",
+        "swiss-editorial"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/web_editorial_storefront.png",
+      "audit_views": [
+        {
+          "size": "1440x960",
+          "query": null
+        },
+        {
+          "size": "390x844",
+          "query": null
+        }
+      ]
+    },
+    {
+      "id": "web_family_guide_booking",
+      "file": "web_family_guide_booking.html",
+      "title": "亲子 / 文旅多屏导览预约官网",
+      "subtitle": "pack-web-interactive · 主题展馆切换 + 年龄筛选时间表 + 实时家庭算价预约器 + SVG 交通图与 FAQ 手风琴（1440px / 390px）",
+      "tag": "WEB",
+      "category": "static",
+      "semantic_category": "ui_bento",
+      "width": 1440,
+      "height": 960,
+      "ratio": "WEB",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": false,
+      "supports_pptx": false,
+      "slots": [
+        "hero",
+        "pavilion_tabs",
+        "age_schedule",
+        "family_pricing_calculator",
+        "transit_map",
+        "faq_accordion"
+      ],
+      "tags": [
+        "web",
+        "responsive",
+        "family",
+        "kids",
+        "museum",
+        "booking",
+        "nature",
+        "pack-web-interactive",
+        "亲子",
+        "文旅",
+        "导览",
+        "预约",
+        "算价器"
+      ],
+      "style_anchors": [
+        "muji-aesop-quiet",
+        "swiss-editorial"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/web_family_guide_booking.png",
+      "audit_views": [
+        {
+          "size": "1440x960",
+          "query": null
+        },
+        {
+          "size": "390x844",
+          "query": null
+        }
+      ]
+    },
+    {
+      "id": "web_retro_os_showcase",
+      "file": "web_retro_os_showcase.html",
+      "title": "90 年代像素 OS 展示页",
+      "subtitle": "pack-web-interactive · 阶梯边框窗口 + 可开关 CRT 扫描线 + 角色/属性切换卡 + 卡带画廊 Lightbox（1440px / 390px）",
+      "tag": "WEB",
+      "category": "static",
+      "semantic_category": "ui_bento",
+      "width": 1440,
+      "height": 960,
+      "ratio": "WEB",
+      "slides": null,
+      "supports_motion": false,
+      "supports_safe_zone": false,
+      "supports_pptx": false,
+      "slots": [
+        "os_menubar",
+        "crt_toggle",
+        "character_switcher",
+        "cartridge_gallery",
+        "retro_lightbox"
+      ],
+      "tags": [
+        "web",
+        "responsive",
+        "retro",
+        "pixel",
+        "crt",
+        "win95",
+        "mac-os-9",
+        "pack-web-interactive",
+        "像素",
+        "复古",
+        "扫描线",
+        "画廊"
+      ],
+      "style_anchors": [
+        "kinetic-campaign",
+        "dieter-rams-braun"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/web_retro_os_showcase.png",
+      "audit_views": [
+        {
+          "size": "1440x960",
+          "query": null
+        },
+        {
+          "size": "390x844",
+          "query": null
+        }
+      ]
+    },
+    {
       "id": "wechat_cover_master",
       "file": "wechat_cover_master.html",
       "title": "WeChat Official Account 2.35:1 Cover — Asset-Driven Designer",

@@ -8,12 +8,12 @@
 
 [![Asset-Driven Designer CI](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/wppyqppt/ai-design-skills/actions/workflows/ci.yml)
 [![Version: 2.5.0](https://img.shields.io/badge/Version-2.5.0-E64815.svg)](https://github.com/wppyqppt/ai-design-skills/releases)
-[![Templates: 24 Masters + 520 Suites](https://img.shields.io/badge/Templates-24_Masters_+_520_Suites-111111.svg)](./template-suites/)
+[![Templates: 28 Masters + 520 Suites](https://img.shields.io/badge/Templates-28_Masters_+_520_Suites-111111.svg)](./template-suites/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-15803D.svg)](./LICENSE)
 
 </div>
 
-> Open-source deterministic visual design & code-motion engine built for **Antigravity, Claude Code, Cursor, and Codex**: ships with **24 zero-CDN offline masters (20 static + 4 motion)**, **7-volume 520-module Template Suites (`template-suites/`)**, **308 bundled zero-copyright assets**, **7 brand presets**, **one-command Launch Kit factory (`ads launch-kit`)**, **WeChat inline-style publisher (`ads wechat`)**, **pixel-level Auto-Fix auditing**, and an **Antigravity SEP-1865 MCP App**.
+> Open-source deterministic visual design & code-motion engine built for **Antigravity, Claude Code, Cursor, and Codex**: ships with **28 zero-CDN offline masters (24 static + 4 motion)**, **7-volume 520-module Template Suites (`template-suites/`)**, **330 bundled zero-copyright assets**, **7 brand presets**, **one-command Launch Kit factory (`ads launch-kit`)**, **WeChat inline-style publisher (`ads wechat`)**, **pixel-level Auto-Fix auditing**, and an **Antigravity SEP-1865 MCP App**.
 
 ![Brand Token Switch Comparison](./docs/showcase/brand_switch_comparison.png)
 
@@ -24,7 +24,7 @@
 | What Breaks in Generic AI UI/Design Generation | How AI Design Skills Solves It Deterministically |
 |---|---|
 | Visual lottery on every prompt—drifting typography, broken contrast, unrepeatable layouts | **96-Var Ecological Tokens + WCAG AA Healing**: Synthesizes full neutral/semantic ramps from any `--hex` or reference image with multi-background WCAG AA enforcement + 7 built-in brand presets |
-| Broken external icon links, placeholder boxes, overlapping text over noisy photos | **308 Local Assets + Federated Vault + Edge-Trimmed Pixel Audit**: Bundles 162+ SVG icons, 40 Bauhaus/HUD/Ortho/Y2K + 30 Dieter Rams precision technical SVGs, plus 14 GitHub repos & 6 APIs; ~730ms warm Playwright audit with `--auto-fix` |
+| Broken external icon links, placeholder boxes, overlapping text over noisy photos | **330 Local Assets + Federated Vault + Edge-Trimmed Pixel Audit**: Bundles 162+ SVG icons, 40 Bauhaus/HUD/Ortho/Y2K + 30 Dieter Rams precision technical SVGs, plus 14 GitHub repos & 6 APIs; ~730ms warm Playwright audit with `--auto-fix` |
 | Static dead-end screenshots that cannot ship as editable decks, WeChat posts, or videos | **Production Exporters**: Export `@2x PNG`, vector `PDF`, native editable `.pptx`, WeChat-safe inline-style HTML, and deterministic `window.renderAt(t)` narrated MP4/GIF with SRT cuts & `-16dB` SFX |
 
 ---
@@ -74,7 +74,7 @@ ads studio
 
 - 🚀 **Automated Developer Launch Engine (`ads launch-kit` + Reusable GitHub Action `action.yml` + `Dockerfile`)**: Point at any local repo, GitHub URL, or **product website URL** (`--lang auto|en|zh`) to generate **Product Hunt `1270×760` 3-Slide Gallery + 1200×630 OG Card + 9-Node System Architecture + 9:16 Release Changelog + 5-Slide Editable `.pptx` / Vector `.pdf` + 4 Social Cards + Product Hunt/X/Show HN `LAUNCH_POST.md` + release `.zip`** (plus optional `--with-video` narrated CLI typewriter MP4). Drop `uses: wppyqppt/ai-design-skills@main` into any repo to auto-build and attach Launch Kits on every GitHub Release.
 - 📝 **WeChat Official Account Publishing Studio (`ads wechat`)**: Converts Markdown into 100% inline-style HTML (`style="..."`) that survives copy-paste into `mp.weixin.qq.com`, plus `750px` mobile long-image PNG & `2.35:1` headline cover.
-- 🎨 **24 Zero-CDN Offline Masters + 7 Brand Presets**: Includes new `poster_luxury_monograph`, `brand_spec_living_doc`, `cad_swimlane_architecture`, `science_dual_axis_infographic`, and `motion_canvas_camera_master`, paired with `default_tech`, `editorial_minimal`, `vibrant_campaign`, `celadon_day`, `celadon_night`, `riotgrid_brutal`, and `wonder_forest`.
+- 🎨 **28 Zero-CDN Offline Masters + 7 Brand Presets**: Includes new `poster_luxury_monograph`, `brand_spec_living_doc`, `cad_swimlane_architecture`, `science_dual_axis_infographic`, and `motion_canvas_camera_master`, paired with `default_tech`, `editorial_minimal`, `vibrant_campaign`, `celadon_day`, `celadon_night`, `riotgrid_brutal`, and `wonder_forest`.
 - 🎬 **Deterministic Code Motion (`ads voice` / `ads motion`)**: Pure `window.renderAt(t)` rendering with double-render frame determinism verification, SRT breath-pause cutting, procedural BGM ducking, and `-16dB` studio SFX mixing.
 
 ---
@@ -97,9 +97,9 @@ ads studio
 
 | Skill | Path | Core Capability |
 |---|---|---|
-| **asset-driven-designer** *(Flagship)* | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | Full pipeline: 308 local assets + 14 repos + 6 APIs, 96-var WCAG ecological tokens & 7 brands, 24 zero-CDN masters + 16 atomic blocks, DOM + pixel Auto-Fix audit, editable `.pptx`, and deterministic MP4/GIF. |
+| **asset-driven-designer** *(Flagship)* | [`skills/asset-driven-designer/`](./skills/asset-driven-designer/) | Full pipeline: 330 local assets + 14 repos + 6 APIs, 96-var WCAG ecological tokens & 7 brands, 28 zero-CDN masters + 16 atomic blocks, DOM + pixel Auto-Fix audit, editable `.pptx`, and deterministic MP4/GIF. |
 | **design-token-architect** *(Specialist)* | [`skills/design-token-architect/`](./skills/design-token-architect/) | Synthesize WCAG AA 96-var brand ramps, ecological tertiary hues & living spec docs from `--hex` or `--from-image`. |
-| **static-visual-studio** *(Specialist)* | [`skills/static-visual-studio/`](./skills/static-visual-studio/) | 20 static masters with `--auto-fix` self-healing and `@2x` PNG / vector PDF / editable `.pptx` export. |
+| **static-visual-studio** *(Specialist)* | [`skills/static-visual-studio/`](./skills/static-visual-studio/) | 20 static production masters with `--auto-fix` self-healing and `@2x` PNG / vector PDF / editable `.pptx` export. |
 | **code-motion-director** *(Specialist)* | [`skills/code-motion-director/`](./skills/code-motion-director/) | Deterministic `window.renderAt(t)` motion, TTS voiceover, SRT beat alignment, and `-16dB` SFX mixing. |
 | **anime-2d-seedance** *(Specialist)* | [`skills/anime-2d-seedance/`](./skills/anime-2d-seedance/) | Japanese 2D TV anime production workflow & 6-part Seedance storyboard prompting. |
 

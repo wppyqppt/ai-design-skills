@@ -358,7 +358,7 @@ def inspect_template_file(html_path: Path) -> Dict[str, Any]:
         slide_count = max(2, inferred["slide_count"])
     supports_safe_zone = bool(merged.get("supports_safe_zone", False))
     media_req = str(merged.get("media_requirement") or inferred["media_requirement"])
-    slots = extract_slots(html_text)
+    slots = meta.get("slots", extract_slots(html_text))
 
     tags = list(dict.fromkeys([str(t).strip() for t in merged.get("tags", []) if str(t).strip()]))
     if not tags:
@@ -383,7 +383,8 @@ def inspect_template_file(html_path: Path) -> Dict[str, Any]:
         "slide_count": slide_count,
         "supports_safe_zone": supports_safe_zone,
         "is_motion": is_motion,
-        "supports_pptx": not is_motion,
+        "supports_pptx": meta.get("supports_pptx", not is_motion),
+        **({"audit_views": meta["audit_views"]} if "audit_views" in meta else {}),
         "slots": slots,
         "tags": tags,
         "style_anchors": style_anchors,
@@ -426,7 +427,7 @@ def build_manifest_entry(rec: Dict[str, Any]) -> Dict[str, Any]:
         "style_anchors": rec["style_anchors"],
         "media_requirement": rec["media_requirement"],
         "thumbnail": rec["thumbnail"],
-        "audit_views": audit_views,
+        "audit_views": rec.get("audit_views", audit_views),
     }
 
 
@@ -507,6 +508,22 @@ def sync_templates(
 
     html_files.sort(key=_sort_key)
     records = [inspect_template_file(p) for p in html_files]
+
+    # Include literal HTML, CSS and JS references (including initially hidden cards).
+    library = templates_dir.parent / "assets" / "library"
+    references = {
+        match
+        for src in html_files
+        for match in re.findall(r"\.\./assets/library/([\w./-]+\.\w+)", src.read_text(encoding="utf-8"))
+    }
+    for relative in sorted(references):
+        asset = library / relative
+        if not asset.resolve().is_relative_to(library.resolve()) or not asset.is_file():
+            raise FileNotFoundError(f"Missing template asset: {relative}")
+        destination = docs_dir / "assets" / "library" / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if asset.resolve() != destination.resolve():
+            shutil.copy2(asset, destination)
 
     registry_payload = {
         "schema_version": "2.1",

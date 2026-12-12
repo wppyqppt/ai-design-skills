@@ -1,6 +1,6 @@
 {
   "schema_version": "2.1",
-  "total_templates": 24,
+  "total_templates": 28,
   "categories": [
     "diagram",
     "infographic",
@@ -1510,6 +1510,239 @@
       "media_requirement": "none",
       "thumbnail": "docs/showcase/thumbs/timeline_roadmap_master.png",
       "sha256": "87c75a7ee3094ab3c090f610964897c481951b72aec346551a7ccae866dd7111"
+    },
+    {
+      "id": "web_dense_terminal",
+      "filename": "web_dense_terminal.html",
+      "title": "机构级高密度监控工作台",
+      "subtitle": "pack-web-interactive · KPI 状态栏 + 熔断确认弹窗 + 左筛选 + 等比双轴 SVG 折线图 + 排序表与右侧详情抽屉（1440px / 390px）",
+      "tag": "WEB",
+      "category": "ui_bento",
+      "default_width": 1440,
+      "default_height": 960,
+      "ratio_label": "WEB",
+      "supported_ratios": [
+        "WEB"
+      ],
+      "supports_slides": false,
+      "slide_count": 1,
+      "supports_safe_zone": false,
+      "is_motion": false,
+      "supports_pptx": false,
+      "audit_views": [
+        {
+          "size": "1440x960",
+          "query": null
+        },
+        {
+          "size": "390x844",
+          "query": null
+        }
+      ],
+      "slots": [
+        "kpi_status_bar",
+        "circuit_breaker_modal",
+        "filter_sidebar",
+        "dual_axis_svg_chart",
+        "sortable_table",
+        "detail_drawer"
+      ],
+      "tags": [
+        "web",
+        "responsive",
+        "terminal",
+        "dark",
+        "monitoring",
+        "telemetry",
+        "b2b",
+        "pack-web-interactive",
+        "监控台",
+        "工作台",
+        "熔断",
+        "双轴图表",
+        "数据表"
+      ],
+      "style_anchors": [
+        "linear-precision",
+        "dieter-rams-braun"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/web_dense_terminal.png",
+      "sha256": "39f2ea284182367d75f0e6a55384f0055497d068b524070601ff26565cac5d4c"
+    },
+    {
+      "id": "web_editorial_storefront",
+      "filename": "web_editorial_storefront.html",
+      "title": "温暖编辑风预售 / 电商独立站",
+      "subtitle": "pack-web-interactive · 时段提示条 + 分类筛选 + 搜索 + 规格切换商品网格 + 滑出购物袋实时算价（1440px / 390px）",
+      "tag": "WEB",
+      "category": "ui_bento",
+      "default_width": 1440,
+      "default_height": 960,
+      "ratio_label": "WEB",
+      "supported_ratios": [
+        "WEB"
+      ],
+      "supports_slides": false,
+      "slide_count": 1,
+      "supports_safe_zone": false,
+      "is_motion": false,
+      "supports_pptx": false,
+      "audit_views": [
+        {
+          "size": "1440x960",
+          "query": null
+        },
+        {
+          "size": "390x844",
+          "query": null
+        }
+      ],
+      "slots": [
+        "promo_banner",
+        "brand_nav",
+        "category_filter",
+        "product_cards",
+        "cart_drawer"
+      ],
+      "tags": [
+        "web",
+        "responsive",
+        "ecommerce",
+        "bakery",
+        "editorial",
+        "kinfolk",
+        "interactive",
+        "pack-web-interactive",
+        "电商",
+        "预售",
+        "烘焙",
+        "编辑风",
+        "购物袋"
+      ],
+      "style_anchors": [
+        "muji-aesop-quiet",
+        "swiss-editorial"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/web_editorial_storefront.png",
+      "sha256": "466ab865a90986ff1210bbce983dc81f77bdb960524059f6d15a0cc5db3d4ee8"
+    },
+    {
+      "id": "web_family_guide_booking",
+      "filename": "web_family_guide_booking.html",
+      "title": "亲子 / 文旅多屏导览预约官网",
+      "subtitle": "pack-web-interactive · 主题展馆切换 + 年龄筛选时间表 + 实时家庭算价预约器 + SVG 交通图与 FAQ 手风琴（1440px / 390px）",
+      "tag": "WEB",
+      "category": "ui_bento",
+      "default_width": 1440,
+      "default_height": 960,
+      "ratio_label": "WEB",
+      "supported_ratios": [
+        "WEB"
+      ],
+      "supports_slides": false,
+      "slide_count": 1,
+      "supports_safe_zone": false,
+      "is_motion": false,
+      "supports_pptx": false,
+      "audit_views": [
+        {
+          "size": "1440x960",
+          "query": null
+        },
+        {
+          "size": "390x844",
+          "query": null
+        }
+      ],
+      "slots": [
+        "hero",
+        "pavilion_tabs",
+        "age_schedule",
+        "family_pricing_calculator",
+        "transit_map",
+        "faq_accordion"
+      ],
+      "tags": [
+        "web",
+        "responsive",
+        "family",
+        "kids",
+        "museum",
+        "booking",
+        "nature",
+        "pack-web-interactive",
+        "亲子",
+        "文旅",
+        "导览",
+        "预约",
+        "算价器"
+      ],
+      "style_anchors": [
+        "muji-aesop-quiet",
+        "swiss-editorial"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/web_family_guide_booking.png",
+      "sha256": "f5e881fbd047a40fb9bf77907d2ed86c851577a92c4efe93f09f73f210c67f5b"
+    },
+    {
+      "id": "web_retro_os_showcase",
+      "filename": "web_retro_os_showcase.html",
+      "title": "90 年代像素 OS 展示页",
+      "subtitle": "pack-web-interactive · 阶梯边框窗口 + 可开关 CRT 扫描线 + 角色/属性切换卡 + 卡带画廊 Lightbox（1440px / 390px）",
+      "tag": "WEB",
+      "category": "ui_bento",
+      "default_width": 1440,
+      "default_height": 960,
+      "ratio_label": "WEB",
+      "supported_ratios": [
+        "WEB"
+      ],
+      "supports_slides": false,
+      "slide_count": 1,
+      "supports_safe_zone": false,
+      "is_motion": false,
+      "supports_pptx": false,
+      "audit_views": [
+        {
+          "size": "1440x960",
+          "query": null
+        },
+        {
+          "size": "390x844",
+          "query": null
+        }
+      ],
+      "slots": [
+        "os_menubar",
+        "crt_toggle",
+        "character_switcher",
+        "cartridge_gallery",
+        "retro_lightbox"
+      ],
+      "tags": [
+        "web",
+        "responsive",
+        "retro",
+        "pixel",
+        "crt",
+        "win95",
+        "mac-os-9",
+        "pack-web-interactive",
+        "像素",
+        "复古",
+        "扫描线",
+        "画廊"
+      ],
+      "style_anchors": [
+        "kinetic-campaign",
+        "dieter-rams-braun"
+      ],
+      "media_requirement": "none",
+      "thumbnail": "docs/showcase/thumbs/web_retro_os_showcase.png",
+      "sha256": "6d051d381f76157c66b6e1c4d000fb9dba3d2671d1b5b5418f7d5548efb5006d"
     },
     {
       "id": "wechat_cover_master",

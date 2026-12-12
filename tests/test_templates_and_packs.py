@@ -60,6 +60,29 @@ class TestTemplatesAndPacks(unittest.TestCase):
         ):
             self.assertIn(expected, ids)
 
+    def test_web_templates_survive_docs_rebuild(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sync_templates.sync_templates(registry_path=root / "registry.json", docs_dir=root,
+                                          templates_dir=self._copy_templates(root))
+            manifest = json.loads((root / "templates/manifest.json").read_text())
+            web = [t for t in manifest["templates"] if t["tag"] == "WEB"]
+            self.assertGreaterEqual(len(web), 4)
+            for t in web:
+                self.assertFalse(t["supports_pptx"])
+                self.assertTrue(t["slots"])
+                self.assertIn("390x844", [v["size"] for v in t["audit_views"]])
+                self.assertTrue((REPO_ROOT / t["thumbnail"]).is_file())
+            self.assertTrue((root / "assets/library/illustration/food_bakery/bakery_sourdough_boule.webp").is_file())
+            self.assertTrue((root / "assets/library/overlay/crt_scanlines_pixel/ovl_crt_scanline_50gray_1x1.png").is_file())
+
+    def _copy_templates(self, root: Path) -> Path:
+        import shutil
+        src = root / "source"
+        shutil.copytree(SKILL_ROOT / "templates", src / "templates")
+        (src / "assets").symlink_to(SKILL_ROOT / "assets", target_is_directory=True)
+        return src / "templates"
+
     def test_p03_bilingual_query_templates(self) -> None:
         r1 = query_templates.query_templates(query="SaaS 定价", ratio="16:9", top_k=3)
         self.assertGreaterEqual(r1["returned"], 1)

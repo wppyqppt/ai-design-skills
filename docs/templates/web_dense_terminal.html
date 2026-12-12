@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- ads-template: {
+  "title": "机构级高密度监控工作台",
+  "subtitle": "pack-web-interactive · KPI 状态栏 + 熔断确认弹窗 + 左筛选 + 等比双轴 SVG 折线图 + 排序表与右侧详情抽屉（1440px / 390px）",
+  "tag": "WEB",
+  "tags": [
+    "web",
+    "responsive",
+    "terminal",
+    "dark",
+    "monitoring",
+    "telemetry",
+    "b2b",
+    "pack-web-interactive",
+    "监控台",
+    "工作台",
+    "熔断",
+    "双轴图表",
+    "数据表"
+  ],
+  "style_anchors": [
+    "linear-precision",
+    "dieter-rams-braun"
+  ],
+  "slots": [
+    "kpi_status_bar",
+    "circuit_breaker_modal",
+    "filter_sidebar",
+    "dual_axis_svg_chart",
+    "sortable_table",
+    "detail_drawer"
+  ],
+  "media_requirement": "none",
+  "supports_pptx": false,
+  "audit_views": [
+    {
+      "size": "1440x960",
+      "query": null
+    },
+    {
+      "size": "390x844",
+      "query": null
+    }
+  ],
+  "category": "ui_bento",
+  "default_width": 1440,
+  "default_height": 960,
+  "ratio_label": "WEB",
+  "is_motion": false
+} -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS TERMINAL｜机构级高密度监控工作台</title>
+<style>
+:root {
+  --bg: #070B14;
+  --surface: #0D1422;
+  --surface-2: #131D31;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #E2E8F0;
+  --muted: #8B9BB4;
+  --accent: #38BDF8;
+  --green: #22C55E;
+  --amber: #F59E0B;
+  --red: #EF4444;
+  --mono: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow-x: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 13px; }
+.mono { font-family: var(--mono); }
+.readonly-banner {
+  display: none; background: rgba(239, 68, 68, 0.18); border-bottom: 1px solid var(--red);
+  color: #FCA5A5; padding: 8px 20px; font-size: 12px; font-weight: 700;
+  justify-content: space-between; align-items: center;
+}
+.readonly-banner.active { display: flex; }
+.topbar {
+  border-bottom: 1px solid var(--border); background: var(--surface);
+  padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.kpi-bar { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; }
+.kpi { display: flex; flex-direction: column; }
+.kpi .kl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.kpi .kv { font-size: 16px; font-weight: 700; font-family: var(--mono); }
+.health-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; box-shadow: 0 0 8px var(--green); }
+.kill-btn {
+  border: 1px solid var(--red); background: rgba(239, 68, 68, 0.14); color: #FCA5A5;
+  padding: 7px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.kill-btn:hover { background: var(--red); color: #fff; }
+.layout { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 58px); }
+.sidebar { border-right: 1px solid var(--border); background: var(--surface); padding: 16px; display: flex; flex-direction: column; gap: 18px; }
+.main { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.seg button { border: none; background: transparent; color: var(--muted); padding: 4px 10px; font-size: 11.5px; cursor: pointer; font-family: var(--mono); }
+.seg button.active { background: var(--surface-2); color: var(--accent); font-weight: 700; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin-bottom: 7px; cursor: pointer; }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: right; padding: 8px 10px; color: var(--muted); border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono); white-space: nowrap; }
+tr:hover td { background: var(--surface-2); cursor: pointer; }
+.st-pill { padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 700; }
+.st-ok { background: rgba(34,197,94,0.14); color: var(--green); }
+.st-warn { background: rgba(245,158,11,0.14); color: var(--amber); }
+.st-crit { background: rgba(239,68,68,0.16); color: #FCA5A5; }
+.modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-mask.open { display: flex; }
+.modal { width: 420px; max-width: 100%; background: var(--surface); border: 1px solid var(--red); border-radius: 10px; padding: 20px; }
+.detail-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 70; display: none; justify-content: flex-end; }
+.detail-mask.open { display: flex; }
+.detail-drawer { width: 390px; max-width: 100%; height: 100%; background: var(--surface); border-left: 1px solid var(--border); padding: 20px; overflow-y: auto; }
+.mob-filter-btn { display: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+@media (max-width: 780px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; position: fixed; inset: 0 auto 0 0; width: 260px; z-index: 75; box-shadow: 12px 0 32px rgba(0,0,0,0.6); }
+  .sidebar.mob-open { display: flex; overflow-y: auto; }
+  .mob-filter-btn { display: inline-flex; }
+}
+</style>
+</head>
+<body>
+<div class="readonly-banner" id="roBanner" role="alert">
+  <span>⚠ 系统已触发紧急熔断：当前处于受限只读模式（Write Ops Halted）</span>
+  <button onclick="restoreSystem()" style="border:1px solid #FCA5A5;background:transparent;color:#FCA5A5;padding:3px 10px;border-radius:4px;cursor:pointer;font-size:11px;">解除熔断</button>
+</div>
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="mob-filter-btn" id="filterOpen" aria-controls="sidebar" aria-expanded="false" onclick="showFilters(true)">筛选</button>
+    <span class="health-dot" id="hDot"></span>
+    <strong class="mono" style="letter-spacing:0.06em;">NEXUS // TELEMETRY</strong>
+  </div>
+  <div class="kpi-bar">
+    <div class="kpi"><span class="kl">Global QPS</span><span class="kv" id="kQps">48,920</span></div>
+    <div class="kpi"><span class="kl">P99 Latency</span><span class="kv" id="kLat" style="color:var(--accent);">62.4ms</span></div>
+    <div class="kpi"><span class="kl">Error Rate</span><span class="kv" style="color:var(--green);">0.018%</span></div>
+    <div class="kpi"><span class="kl">Active Nodes</span><span class="kv">24 / 24</span></div>
+  </div>
+  <button class="kill-btn" onclick="openKillModal()">紧急熔断</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <button class="mob-filter-btn" id="filterClose" onclick="showFilters(false)">关闭筛选</button>
+    <div>
+      <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px;">时间跨度</div>
+      <div class="seg" id="spanSeg">
+        <button class="active" onclick="setSpan('1H',this)">1H</button>
+        <button onclick="setSpan('24H',this)">24H</button>
+        <button onclick="setSpan('7D',this)">7D</button>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px;">节点状态</div>
+      <label class="chk"><input type="checkbox" checked onchange="toggleF('st','OK',this.checked)"> 正常 (OK)</label>
+      <label class="chk"><input type="checkbox" checked onchange="toggleF('st','WARN',this.checked)"> 预警 (WARN)</label>
+      <label class="chk"><input type="checkbox" checked onchange="toggleF('st','CRIT',this.checked)"> 严重 (CRIT)</label>
+    </div>
+    <div>
+      <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px;">大区集群</div>
+      <label class="chk"><input type="checkbox" checked onchange="toggleF('rg','ap-east',this.checked)"> ap-east (亚太东)</label>
+      <label class="chk"><input type="checkbox" checked onchange="toggleF('rg','us-west',this.checked)"> us-west (美西)</label>
+      <label class="chk"><input type="checkbox" checked onchange="toggleF('rg','eu-cent',this.checked)"> eu-cent (欧洲中)</label>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="panel">
+      <div class="panel-head">
+        <strong style="font-size:12.5px;">双轴等比遥测曲线：左轴吞吐 (kQPS) · 右轴 P99 延迟 (ms)</strong>
+        <span class="mono" id="chReadout" style="font-size:11.5px;color:var(--muted);">悬停曲线查看精确时间片</span>
+      </div>
+      <div style="width:100%;max-height:290px;">
+        <svg id="dualSvg" viewBox="0 0 920 260" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block;"></svg>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <strong style="font-size:12.5px;">集群节点实时状态表（点击列头排序 · 点击行展开详情抽屉）</strong>
+        <span class="mono" id="rowCount" style="font-size:11px;color:var(--muted);"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th onclick="sortTbl('node')">节点 ID ↕</th>
+            <th onclick="sortTbl('region')">集群 ↕</th>
+            <th onclick="sortTbl('status')">状态 ↕</th>
+            <th onclick="sortTbl('qps')">QPS ↕</th>
+            <th onclick="sortTbl('p99')">P99 (ms) ↕</th>
+            <th onclick="sortTbl('err')">错误率 ↕</th>
+          </tr></thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-mask" id="killMask" role="dialog" aria-modal="true" aria-label="紧急熔断确认">
+  <div class="modal">
+    <h3 style="color:#FCA5A5;margin-bottom:8px;">⚠ 确认执行全局紧急熔断？</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">执行后所有集群将切换为受限只读状态。请输入 <strong class="mono" style="color:#fff;">CONFIRM</strong> 解锁执行按钮。</p>
+    <input id="confirmIn" type="text" placeholder="输入 CONFIRM" oninput="checkConfirm()" style="width:100%;padding:9px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:#fff;font-family:var(--mono);margin-bottom:14px;">
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button onclick="closeKillModal()" style="border:1px solid var(--border);background:transparent;color:var(--text);padding:7px 14px;border-radius:6px;cursor:pointer;">取消</button>
+      <button id="execKillBtn" disabled onclick="executeKill()" style="border:none;background:var(--red);color:#fff;padding:7px 14px;border-radius:6px;font-weight:700;cursor:pointer;opacity:0.4;">确认熔断</button>
+    </div>
+  </div>
+</div>
+
+<div class="detail-mask" id="detailMask" role="dialog" aria-modal="true" aria-label="节点详情" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-drawer" id="detailContent"></div>
+</div>
+
+<script>
+const SERIES = {
+  '1H':  { qps:[42,44,47,45,49,52,50,48,51,54,49,48.9], p99:[54,56,61,59,64,78,72,63,65,69,64,62.4] },
+  '24H': { qps:[31,28,35,44,51,56,53,48,59,62,55,48.9], p99:[48,45,51,58,66,84,74,61,88,92,70,62.4] },
+  '7D':  { qps:[38,41,45,43,49,54,58,52,55,60,57,48.9], p99:[52,55,58,56,63,71,76,68,69,74,66,62.4] }
+};
+const NODES = [
+  { node:'edge-ap-01', region:'ap-east', status:'OK',   qps:8420, p99:48.2, err:0.01, logs:['16:40 Health probe passed','16:32 Auto-scaled +2 workers'] },
+  { node:'edge-ap-02', region:'ap-east', status:'WARN', qps:9610, p99:86.5, err:0.14, logs:['16:41 WARN: GC pause 42ms','16:38 Queue depth > 80%'] },
+  { node:'core-us-01', region:'us-west', status:'OK',   qps:7890, p99:54.1, err:0.02, logs:['16:42 Replication lag 4ms'] },
+  { node:'core-us-04', region:'us-west', status:'CRIT', qps:6120, p99:142.8,err:1.24, logs:['16:43 CRIT: DB pool saturated','16:41 Circuit half-open triggered'] },
+  { node:'gw-eu-01',   region:'eu-cent', status:'OK',   qps:8940, p99:59.0, err:0.01, logs:['16:40 TLS cert valid (82d)'] },
+  { node:'gw-eu-02',   region:'eu-cent', status:'WARN', qps:7940, p99:79.4, err:0.08, logs:['16:39 Upstream retry +18/min'] }
+];
+let span = '1H', sortCol = 'p99', sortAsc = false;
+const filters = { st:new Set(['OK','WARN','CRIT']), rg:new Set(['ap-east','us-west','eu-cent']) };
+
+function showFilters(open) {
+  document.getElementById('sidebar').classList.toggle('mob-open', open);
+  document.getElementById('filterOpen').setAttribute('aria-expanded', String(open));
+  document.getElementById(open ? 'filterClose' : 'filterOpen').focus();
+}
+function setSpan(s, el) {
+  span = s;
+  document.querySelectorAll('#spanSeg button').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderChart();
+}
+function toggleF(grp, val, on) { if (on) filters[grp].add(val); else filters[grp].delete(val); renderTable(); }
+function sortTbl(c) { if (sortCol===c) sortAsc=!sortAsc; else { sortCol=c; sortAsc=false; } renderTable(); }
+
+function renderChart() {
+  const ds = SERIES[span], svg = document.getElementById('dualSvg');
+  const W=920, H=260, M={t:18,r:52,b:28,l:52}, PW=W-M.l-M.r, PH=H-M.t-M.b;
+  const xs = ds.qps.map((_,i)=>M.l + (i/(ds.qps.length-1))*PW);
+  const yQ = v => M.t + PH - ((v-20)/50)*PH;
+  const yP = v => M.t + PH - ((v-30)/80)*PH;
+  let html = '';
+  [20,35,50,65].forEach(t => {
+    const y = yQ(t);
+    html += `<line x1="${M.l}" y1="${y}" x2="${W-M.r}" y2="${y}" stroke="rgba(148,163,184,0.12)"/>`;
+    html += `<text x="${M.l-8}" y="${y+4}" text-anchor="end" fill="#8B9BB4" font-size="10.5" class="mono">${t}k</text>`;
+  });
+  [30,60,90,110].forEach(t => {
+    html += `<text x="${W-M.r+8}" y="${yP(t)+4}" fill="#F59E0B" font-size="10.5" class="mono">${t}ms</text>`;
+  });
+  const dQ = ds.qps.map((v,i)=>`${i===0?'M':'L'}${xs[i].toFixed(1)} ${yQ(v).toFixed(1)}`).join(' ');
+  const dP = ds.p99.map((v,i)=>`${i===0?'M':'L'}${xs[i].toFixed(1)} ${yP(v).toFixed(1)}`).join(' ');
+  html += `<path d="${dQ}" fill="none" stroke="#38BDF8" stroke-width="2.2"/>`;
+  html += `<path d="${dP}" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 3"/>`;
+  html += `<line id="chL" y1="${M.t}" y2="${M.t+PH}" stroke="#E2E8F0" stroke-dasharray="3 3" opacity="0.5" style="display:none;"/>`;
+  html += `<rect id="chHit" x="${M.l}" y="${M.t}" width="${PW}" height="${PH}" fill="transparent" style="cursor:crosshair;"/>`;
+  svg.innerHTML = html;
+  const hit = document.getElementById('chHit'), line = document.getElementById('chL');
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect();
+    const sx = (e.clientX - r.left) * (W / r.width);
+    const idx = Math.max(0, Math.min(xs.length-1, Math.round(((sx-M.l)/PW)*(xs.length-1))));
+    line.style.display = 'block'; line.setAttribute('x1', xs[idx]); line.setAttribute('x2', xs[idx]);
+    document.getElementById('chReadout').textContent = `T-${xs.length-1-idx} · QPS ${ds.qps[idx]}k · P99 ${ds.p99[idx]}ms`;
+  });
+  hit.addEventListener('mouseleave', () => { line.style.display = 'none'; });
+}
+
+function renderTable() {
+  const rows = NODES.filter(n => filters.st.has(n.status) && filters.rg.has(n.region)).sort((a,b)=>{
+    const c = typeof a[sortCol]==='number' ? a[sortCol]-b[sortCol] : String(a[sortCol]).localeCompare(String(b[sortCol]));
+    return sortAsc ? c : -c;
+  });
+  document.getElementById('rowCount').textContent = `${rows.length} / ${NODES.length} 节点`;
+  document.getElementById('tblBody').innerHTML = rows.map(n => `
+    <tr onclick="openDetail('${n.node}')">
+      <td><strong>${n.node}</strong></td>
+      <td>${n.region}</td>
+      <td><span class="st-pill ${n.status==='OK'?'st-ok':(n.status==='WARN'?'st-warn':'st-crit')}">${n.status}</span></td>
+      <td>${n.qps.toLocaleString()}</td>
+      <td style="color:${n.p99>100?'#FCA5A5':(n.p99>75?'var(--amber)':'var(--text)')};">${n.p99.toFixed(1)}</td>
+      <td>${n.err.toFixed(2)}%</td>
+    </tr>`).join('');
+}
+function openDetail(id) {
+  const n = NODES.find(x=>x.node===id);
+  document.getElementById('detailContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <strong class="mono" style="font-size:16px;">${n.node}</strong>
+      <button onclick="closeDetail()" style="border:none;background:none;color:var(--muted);font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+      <div class="panel"><div style="font-size:11px;color:var(--muted);">QPS</div><div class="mono" style="font-size:18px;font-weight:700;">${n.qps}</div></div>
+      <div class="panel"><div style="font-size:11px;color:var(--muted);">P99 延迟</div><div class="mono" style="font-size:18px;font-weight:700;">${n.p99}ms</div></div>
+    </div>
+    <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:8px;">近期告警日志</div>
+    <div class="mono" style="background:var(--bg);padding:12px;border-radius:8px;font-size:11.5px;line-height:1.8;margin-bottom:16px;">${n.logs.join('<br>')}</div>
+    <button onclick="alert('已向 ${n.node} 下发优雅摘流指令')" style="width:100%;border:1px solid var(--accent);background:rgba(56,189,248,0.14);color:var(--accent);padding:9px;border-radius:6px;font-weight:700;cursor:pointer;">执行节点优雅摘流</button>`;
+  document.getElementById('detailMask').classList.add('open');
+}
+function closeDetail(){ document.getElementById('detailMask').classList.remove('open'); }
+function openKillModal(){ document.getElementById('confirmIn').value=''; checkConfirm(); document.getElementById('killMask').classList.add('open'); }
+function closeKillModal(){ document.getElementById('killMask').classList.remove('open'); }
+function checkConfirm(){
+  const ok = document.getElementById('confirmIn').value.trim() === 'CONFIRM';
+  const b = document.getElementById('execKillBtn');
+  b.disabled = !ok; b.style.opacity = ok ? '1' : '0.4';
+}
+function executeKill(){
+  document.getElementById('roBanner').classList.add('active');
+  document.getElementById('hDot').style.background = 'var(--red)';
+  closeKillModal();
+}
+function restoreSystem(){
+  document.getElementById('roBanner').classList.remove('active');
+  document.getElementById('hDot').style.background = 'var(--green)';
+}
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeKillModal(); closeDetail(); } });
+renderChart(); renderTable();
+</script>
+</body>
+</html>
